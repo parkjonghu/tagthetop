@@ -13,9 +13,8 @@ A clickable prototype of the site. Every score, name and message is sample data.
 | Home | `index.html` |
 | Game (Block Stack) | `game.html` |
 | Hall of Fame | `hall-of-fame.html` |
-| Share your rank | `share.html` |
 
-`styles.css` holds the shared styles and `site.js` the small interactions (genre tabs, closing the record popup).
+`styles.css` holds the shared styles and `site.js` the small interactions (sliding promotions, genre tabs, the record popup and its share view).
 
 ## View it
 

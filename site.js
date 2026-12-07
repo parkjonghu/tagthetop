@@ -59,6 +59,10 @@
   if (popup) {
     popup.addEventListener('submit', function (e) { e.preventDefault(); });
     var close = popup.querySelector('button[aria-label="Close"]');
-    if (close) close.addEventListener('click', function () { popup.hidden = true; });
+    if (close) close.addEventListener('click', function () { (popup.closest('.t-pop') || popup).hidden = true; });
+    // labels that act as buttons also answer to the keyboard
+    document.querySelectorAll('label[role="button"]').forEach(function (l) {
+      l.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
+    });
   }
 })();

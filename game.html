@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column">
+<div class="ttt t-share" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column">
 
   <header style="background: var(--paper)">
     <div style="max-width: 1080px; margin: 0 auto; padding: 10px 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
@@ -125,7 +125,9 @@
         <span style="position: absolute; left: 14px; bottom: 10px; font-size: 12px; font-weight: 600; color: var(--muted)">Game canvas 16:9, shown at game over</span>
         <span style="position: absolute; right: 14px; top: 10px; font-size: 12px; font-weight: 600; color: var(--muted)">In-game controls: restart, sound</span>
 
-        <form data-popup aria-label="Register your record" style="position: relative; width: 540px; max-width: 100%; max-height: 100%; overflow-y: auto; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px">
+        <div class="t-pop" style="position: relative; max-width: 100%; max-height: 100%; display: flex; justify-content: center">
+        <input class="t-pr" type="checkbox" id="pop-share" aria-label="Show the share view">
+        <form class="t-pop-record" aria-label="Register your record" style="position: relative; width: 540px; max-width: 100%; max-height: 100%; overflow-y: auto; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px">
           <button type="button" aria-label="Close" style="position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
           </button>
@@ -153,10 +155,93 @@
               <span style="padding: 1px 6px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: 11px; font-weight: 700">Ad</span>
             </button>
             <span style="flex-grow: 1"></span>
-            <a href="share.html" class="t-btn t-btn-paper" style="height: 40px; padding: 0 14px; font-size: 14px">Share my rank</a>
-            <button type="button" class="t-btn t-btn-ink" style="height: 40px; padding: 0 14px; font-size: 14px">Claim the throne</button>
+            <label for="pop-share" role="button" tabindex="0" class="t-btn t-btn-paper" style="height: 40px; padding: 0 14px; font-size: 14px">Share my rank</label>
+            <button type="button" class="t-btn t-btn-ink" style="height: 40px; padding: 0 14px; font-size: 14px">Register</button>
           </div>
         </form>
+        <div class="t-pop-share" style="display: none; position: relative; width: 760px; max-width: 100%; box-sizing: border-box; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 20px; padding: 24px 28px; gap: 28px; font-size: 14px; line-height: 1.45; box-shadow: 8px 8px 0 var(--ink)">
+  <label for="pop-share" role="button" tabindex="0" aria-label="Close share and go back to your record" style="position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></label>
+  <div style="position: relative; width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 700">Preview</div>
+    <input class="t-pr" type="radio" name="pv" id="pv-1" aria-label="Show the rank card" checked>
+    <input class="t-pr" type="radio" name="pv" id="pv-2" aria-label="Show game capture 1">
+    <input class="t-pr" type="radio" name="pv" id="pv-3" aria-label="Show game capture 2">
+    <div class="t-pview" style="width: 300px; height: 330px">
+      <div class="t-ptrack">
+          <div class="t-pslide"><div class="t-frame" role="img" aria-label="Rank card: Block Stack champion, HJK, 215,800 points, message 이 점수 넘으면 커피 삼">
+            <div class="t-card-in">
+              <div class="c-left">
+                <span class="c-brand">tagthetop.com, rank verified</span>
+                <span class="c-game">Block Stack champion</span>
+                <span class="c-id"><span class="c-ini">HJK</span><span class="c-score">215,800</span></span>
+              </div>
+              <span class="c-msg">이 점수 넘으면 커피 삼</span>
+            </div>
+          </div></div>
+          <div class="t-pslide"><div class="t-frame" role="img" aria-label="Game capture 1">
+            <div class="t-shot">
+              <span style="font-size: 15px; font-weight: 800">Game capture 1</span>
+              <span style="font-size: 12px; color: var(--muted)">Saved automatically at game over</span>
+              <span class="t-shot-bar"><span>Block Stack, #1</span><span>HJK 215,800</span></span>
+            </div>
+          </div></div>
+          <div class="t-pslide"><div class="t-frame" role="img" aria-label="Game capture 2">
+            <div class="t-shot">
+              <span style="font-size: 15px; font-weight: 800">Game capture 2</span>
+              <span style="font-size: 12px; color: var(--muted)">Saved automatically at your highest combo</span>
+              <span class="t-shot-bar"><span>Block Stack, #1</span><span>HJK 215,800</span></span>
+            </div>
+          </div></div>
+      </div>
+    </div>
+    <div class="t-pnav" style="display: flex; align-items: center; justify-content: center; gap: 14px">
+      <label class="t-parrow" data-on="1" for="pv-3" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label><label class="t-parrow" data-on="2" for="pv-1" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label><label class="t-parrow" data-on="3" for="pv-2" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label>
+      <div class="t-pdots" role="group" aria-label="Choose an image" style="display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+        <label for="pv-1" aria-label="Rank card" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
+        <label for="pv-2" aria-label="Game capture 1" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
+        <label for="pv-3" aria-label="Game capture 2" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
+      </div>
+      <label class="t-parrow" data-on="1" for="pv-2" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label><label class="t-parrow" data-on="2" for="pv-3" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label><label class="t-parrow" data-on="3" for="pv-1" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label>
+    </div>
+  </div>
+
+  <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+    <div>
+      <h2 class="t-display" style="margin: 0; padding-right: 40px; font-size: 24px; line-height: 1.1">Share your rank</h2>
+      <div style="font-size: 13px; color: var(--muted); margin-top: 6px">Block Stack, rank #1, 215,800 points. Recorded 2026-11-12 17:40.</div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="sns-pick" style="font-size: 13px; font-weight: 700">Share to</label>
+      <div style="display: flex; gap: 12px">
+        <select id="sns-pick" class="t-input" style="flex: 1 1 0; min-width: 0">
+          <option value="facebook" selected>Facebook</option>
+          <option value="x">X</option>
+          <option value="instagram">Instagram</option>
+          <option value="tiktok">TikTok</option>
+        </select>
+        <button type="button" class="t-btn t-btn-ink" style="flex-shrink: 0">Share</button>
+      </div>
+      <div style="font-size: 12px; color: var(--muted)">Images are sized for it: <span class="t-size" data-for="facebook">1200 × 630, wide</span><span class="t-size" data-for="x">1200 × 675, wide</span><span class="t-size" data-for="instagram">1080 × 1080, square</span><span class="t-size" data-for="tiktok">1080 × 1920, tall</span></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px">
+      <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Save images</button>
+      <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Copy link</button>
+    </div>
+
+    <div>
+      <div style="font-size: 13px; font-weight: 700; min-height: 30px; display: flex; align-items: center; border-bottom: 1px solid var(--line)">What's on the card</div>
+      <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 30px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Game and rank</span><span>Block Stack champion (rank #1)</span></div>
+      <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 30px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Initials and score</span><span style="font-weight: 700">HJK, 215,800</span></div>
+      <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 30px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Message</span><span>이 점수 넘으면 커피 삼</span></div>
+      <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 30px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Verification link</span><span style="font-weight: 600">tagthetop.com/r/8F3K2</span></div>
+    </div>
+
+    <p style="margin: 0; font-size: 12px; line-height: 1.55; color: var(--muted)">The link opens this record with a button to beat it. The rank is frozen when you share. Instagram and TikTok can't be posted to from a desktop browser, so there Share saves the images for you to upload in the app.</p>
+  </div>
+</div>
+        </div>
       </div>
 
       <div style="display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start; margin-top: 20px">
