@@ -46,6 +46,14 @@
       if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
     });
   }
+  // Share screen: the chosen network sets the shape of the preview images
+  var pick = document.getElementById('sns-pick');
+  var share = document.querySelector('.t-share');
+  if (pick && share) {
+    var apply = function () { share.setAttribute('data-sns', pick.value); };
+    pick.addEventListener('change', apply);
+    apply();
+  }
   // Game page: the record popup can be closed
   var popup = document.querySelector('form[data-popup]');
   if (popup) {

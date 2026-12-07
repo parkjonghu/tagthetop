@@ -15,22 +15,50 @@
 <body>
 <div class="t-stage">
 <a class="t-back" href="game.html">Back to the game</a>
-<div class="ttt" data-theme="light" style="width: 880px; height: 640px; box-sizing: border-box; background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; border: 2px solid var(--ink); border-radius: 20px; padding: 30px 32px; display: flex; gap: 32px">
+<div class="ttt t-share" data-theme="light" style="width: 880px; height: 640px; box-sizing: border-box; background: var(--paper); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; border: 2px solid var(--ink); border-radius: 20px; padding: 28px 32px; display: flex; gap: 32px">
 
-  <div style="width: 288px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px">
-    <div style="font-size: 12px; font-weight: 600; color: var(--muted)">Preview, story 9:16</div>
-    <div role="img" aria-label="Rank card preview — Block Stack #12 HJK 168,900" style="width: 288px; height: 512px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 14px; background: #ffd23f; color: #14121f; padding: 24px; display: flex; flex-direction: column; overflow: hidden; position: relative">
-      <span style="font-size: 12px; font-weight: 700">TagTheTop · RANK VERIFIED</span>
-      <span style="font-size: 16px; font-weight: 700; margin-top: 40px">Block Stack · #12</span>
-      <span style="margin: 24px -24px 0; background: #14121f; color: #ffd23f; padding: 16px 24px 20px; font-size: 44px; font-weight: 900; line-height: 1.15; text-align: center; word-break: keep-all">이 점수 넘으면 커피 삼</span>
-      <span style="display: flex; align-items: baseline; gap: 12px; margin-top: 28px">
-        <span style="font-family: var(--font-mono); font-size: 48px; font-weight: 700; line-height: 1; text-shadow: 2px 2px 0 #ff3d8b">HJK</span>
-        <span style="font-family: var(--font-mono); font-size: 20px">168,900</span>
-      </span>
-      <span style="margin-top: auto; margin-bottom: 4px; align-self: flex-start; background: #2ee6d6; color: #14121f; padding: 8px 14px; font-size: 14px; font-weight: 900; line-height: 1; box-shadow: 3px 3px 0 #14121f">Beat This Record →</span>
-      <svg aria-hidden="true" width="64" height="64" viewBox="0 0 24 24" style="position: absolute; right: 16px; top: 40px; transform: rotate(12deg)"><path fill="#ff3d8b" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#ff3d8b"/></svg>
-      <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" style="position: absolute; right: 40px; bottom: 90px; transform: rotate(-16deg)"><path fill="#7b5cff" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" style="position: absolute; right: 20px; bottom: 40px; transform: rotate(20deg)"><path fill="#2ee6d6" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+  <div style="position: relative; width: 400px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 13px; font-weight: 700">Preview</div>
+    <input class="t-pr" type="radio" name="pv" id="pv-1" aria-label="Show the rank card" checked>
+    <input class="t-pr" type="radio" name="pv" id="pv-2" aria-label="Show game capture 1">
+    <input class="t-pr" type="radio" name="pv" id="pv-3" aria-label="Show game capture 2">
+    <div class="t-pview">
+      <div class="t-ptrack">
+          <div class="t-pslide"><div class="t-frame" role="img" aria-label="Rank card: Block Stack, rank 12, HJK, 168,900 points, message 이 점수 넘으면 커피 삼">
+            <div class="t-card-in">
+              <div class="c-left">
+                <span class="c-brand">TagTheTop, rank verified</span>
+                <span class="c-game">Block Stack, #12</span>
+                <span class="c-id"><span class="c-ini">HJK</span><span class="c-score">168,900</span></span>
+                <span class="c-cta">Beat this record</span>
+              </div>
+              <span class="c-msg">이 점수 넘으면 커피 삼</span>
+            </div>
+          </div></div>
+          <div class="t-pslide"><div class="t-frame" role="img" aria-label="Game capture 1">
+            <div class="t-shot">
+              <span style="font-size: 15px; font-weight: 800">Game capture 1</span>
+              <span style="font-size: 12px; color: var(--muted)">Saved automatically at game over</span>
+              <span class="t-shot-bar"><span>Block Stack, #12</span><span>HJK 168,900</span></span>
+            </div>
+          </div></div>
+          <div class="t-pslide"><div class="t-frame" role="img" aria-label="Game capture 2">
+            <div class="t-shot">
+              <span style="font-size: 15px; font-weight: 800">Game capture 2</span>
+              <span style="font-size: 12px; color: var(--muted)">Saved automatically at your highest combo</span>
+              <span class="t-shot-bar"><span>Block Stack, #12</span><span>HJK 168,900</span></span>
+            </div>
+          </div></div>
+      </div>
+    </div>
+    <div class="t-pnav" style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+      <label class="t-parrow" data-on="1" for="pv-3" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label><label class="t-parrow" data-on="2" for="pv-1" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label><label class="t-parrow" data-on="3" for="pv-2" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label>
+      <div class="t-ptabs" role="group" aria-label="Choose an image">
+        <label for="pv-1">Rank card</label>
+        <label for="pv-2">Capture 1</label>
+        <label for="pv-3">Capture 2</label>
+      </div>
+      <label class="t-parrow" data-on="1" for="pv-2" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label><label class="t-parrow" data-on="2" for="pv-3" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label><label class="t-parrow" data-on="3" for="pv-1" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label>
     </div>
   </div>
 
@@ -40,29 +68,34 @@
       <div style="font-size: 13px; color: var(--muted); margin-top: 6px">Block Stack, rank #12, 168,900 points. Recorded 2026-11-12 17:40.</div>
     </div>
 
-    <div>
-      <div style="font-size: 13px; font-weight: 700">Card format</div>
-      <div style="border-bottom: 2px solid var(--ink)">
-        <div class="t-tabs" role="tablist"><button type="button" role="tab" aria-selected="true" data-genre="Story 9:16">Story 9:16</button><button type="button" role="tab" aria-selected="false" data-genre="Feed 1:1">Feed 1:1</button><button type="button" role="tab" aria-selected="false" data-genre="Link card">Link card</button></div>
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <label for="sns-pick" style="font-size: 13px; font-weight: 700">Share to</label>
+      <div style="display: flex; gap: 12px">
+        <select id="sns-pick" class="t-input" style="flex: 1 1 0; min-width: 0">
+          <option value="facebook" selected>Facebook</option>
+          <option value="x">X</option>
+          <option value="instagram">Instagram</option>
+          <option value="tiktok">TikTok</option>
+        </select>
+        <button type="button" class="t-btn t-btn-ink" style="flex-shrink: 0">Share</button>
       </div>
+      <div style="font-size: 12px; color: var(--muted)">Images are sized for it: <span class="t-size" data-for="facebook">1200 × 630, wide</span><span class="t-size" data-for="x">1200 × 675, wide</span><span class="t-size" data-for="instagram">1080 × 1080, square</span><span class="t-size" data-for="tiktok">1080 × 1920, tall</span></div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; gap: 12px">
+      <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Save images</button>
+      <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Copy link</button>
     </div>
 
     <div>
       <div style="font-size: 13px; font-weight: 700; min-height: 30px; display: flex; align-items: center; border-bottom: 1px solid var(--line)">What's on the card</div>
-      <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 32px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Game and rank</span><span>Block Stack, #12 (says Champion when you are #1)</span></div>
+      <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 32px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Game and rank</span><span>Block Stack, #12 (says Champion at #1)</span></div>
       <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 32px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Initials and score</span><span style="font-weight: 700">HJK, 168,900</span></div>
-      <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 32px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Message</span><span>이 점수 넘으면 커피 삼 (only if you wrote one)</span></div>
+      <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 32px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Message</span><span>이 점수 넘으면 커피 삼</span></div>
       <div style="display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; min-height: 32px; border-bottom: 1px solid var(--line); font-size: 13px"><span style="color: var(--muted)">Verification link</span><span style="font-weight: 600">tagthetop.com/r/8F3K2</span></div>
     </div>
 
-    <div style="display: flex; flex-wrap: wrap; gap: 12px">
-      <button type="button" class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Save image</button>
-      <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Copy link</button>
-      <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Share on Facebook</button>
-      <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Instagram story</button>
-    </div>
-
-    <p style="margin: auto 0 0; font-size: 12px; line-height: 1.7; color: var(--muted)">The verification link opens a page with this record and a button to beat it. The rank is frozen at the moment you share. Instagram can't be posted to from the web: on desktop, save the image and upload it in the app. On mobile, it opens your phone's share sheet.</p>
+    <p style="margin: auto 0 0; font-size: 12px; line-height: 1.6; color: var(--muted)">The link opens this record with a button to beat it. The rank is frozen when you share. Instagram and TikTok can't be posted to from a desktop browser, so there Share saves the images for you to upload in the app.</p>
   </div>
 </div>
 </div>
