@@ -15,7 +15,7 @@
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column">
 
-  <header style="background: var(--paper); border-bottom: 2px solid var(--ink)">
+  <header style="background: var(--paper)">
     <div style="max-width: 1080px; margin: 0 auto; padding: 10px 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
       <a href="index.html" style="display: flex; align-items: center; gap: 10px">
         <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: var(--pink); border: 2px solid var(--ink); box-sizing: border-box; display: flex; align-items: center; justify-content: center; transform: rotate(-6deg)">
@@ -39,27 +39,75 @@
     </div>
   </header>
 
-  <section id="hall" aria-label="Promotion and live records" style="position: relative; overflow: hidden; background: var(--sun); color: var(--ink); border-bottom: 2px solid var(--ink)">
-    <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none">
-      <span style="position: absolute; left: calc(50% - 860px); top: -180px; width: 520px; height: 520px; border-radius: 50%; background: #ffe37a"></span>
-      <span style="position: absolute; left: calc(50% - 250px); bottom: -260px; width: 460px; height: 460px; border-radius: 50%; background: #ffe37a"></span>
-      <svg aria-hidden="true" width="170" height="170" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 190px); top: 190px; transform: rotate(14deg)"><path fill="#2ee6d6" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#2ee6d6" stroke="#17142b" stroke-width="0.6"/></svg>
-      <svg aria-hidden="true" width="96" height="96" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 700px); top: 40px; transform: rotate(-14deg)"><path fill="#ff3d8b" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
-      <svg aria-hidden="true" width="64" height="64" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 90px); top: 44px; transform: rotate(18deg)"><path fill="#7b5cff" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
-      <svg aria-hidden="true" width="44" height="44" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 640px); bottom: 60px; transform: rotate(10deg)"><path fill="#b6f23a" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
-      <svg aria-hidden="true" width="120" height="120" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% + 560px); top: 30px; transform: rotate(-12deg)"><path fill="#7b5cff" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#7b5cff" stroke="#17142b" stroke-width="0.6"/></svg>
-      <svg aria-hidden="true" width="80" height="80" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% + 620px); bottom: 40px; transform: rotate(16deg)"><path fill="#2ee6d6" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
-    </div>
-    <div style="position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
-
-      <div style="flex: 999 1 440px; align-self: stretch; min-width: 0; min-height: 320px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px">
-        <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--pink); font-size: 13px; font-weight: 700">Launch week</span>
-        <h1 class="t-display" style="margin: 0; font-size: 56px; line-height: 1.02">Every throne<br>is empty</h1>
-        <p style="margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.5; font-weight: 600">Set the first record in any game and your name and message go on top.</p>
-        <a href="#games" class="t-btn t-btn-ink" style="margin-top: 6px">Pick a game</a>
+  <section id="hall" class="t-promo" aria-label="Promotions and live records" style="position: relative; overflow: hidden; color: var(--ink)">
+    <input class="t-pr" type="radio" name="promo" id="promo-1" aria-label="Show promotion 1 of 3" checked>
+    <input class="t-pr" type="radio" name="promo" id="promo-2" aria-label="Show promotion 2 of 3">
+    <input class="t-pr" type="radio" name="promo" id="promo-3" aria-label="Show promotion 3 of 3">
+    <div class="t-track">
+      <div class="t-slide" role="group" aria-label="Promotion 1 of 3" style="background: var(--sun)">
+        <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none">
+          <span style="position: absolute; left: calc(50% - 860px); top: -180px; width: 520px; height: 520px; border-radius: 50%; background: #ffe37a"></span>
+          <span style="position: absolute; left: calc(50% - 250px); bottom: -260px; width: 460px; height: 460px; border-radius: 50%; background: #ffe37a"></span>
+          <svg aria-hidden="true" width="170" height="170" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 190px); top: 190px; transform: rotate(14deg)"><path fill="#2ee6d6" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#2ee6d6" stroke="#17142b" stroke-width="0.6"/></svg>
+          <svg aria-hidden="true" width="96" height="96" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 700px); top: 40px; transform: rotate(-14deg)"><path fill="#ff3d8b" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="64" height="64" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 90px); top: 44px; transform: rotate(18deg)"><path fill="#7b5cff" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="44" height="44" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 640px); bottom: 60px; transform: rotate(10deg)"><path fill="#b6f23a" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="120" height="120" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% + 560px); top: 30px; transform: rotate(-12deg)"><path fill="#7b5cff" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#7b5cff" stroke="#17142b" stroke-width="0.6"/></svg>
+          <svg aria-hidden="true" width="80" height="80" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% + 620px); bottom: 40px; transform: rotate(16deg)"><path fill="#2ee6d6" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+        </div>
+        <div style="position: relative; max-width: 1080px; margin: 0 auto; padding: 36px 24px 0; box-sizing: border-box">
+          <div style="max-width: 470px; height: 320px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px">
+            <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--pink); font-size: 13px; font-weight: 700">Launch week</span>
+            <h1 class="t-display" style="margin: 0; font-size: 56px; line-height: 1.02">Every throne<br>is empty</h1>
+            <p style="margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.5; font-weight: 600">Set the first record in any game and your name and message go on top.</p>
+            <a href="#games" class="t-btn t-btn-ink" style="margin-top: 6px">Pick a game</a>
+          </div>
+        </div>
       </div>
-
-      <div style="flex: 1 1 500px; max-width: 500px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column">
+      <div class="t-slide" role="group" aria-label="Promotion 2 of 3" style="background: var(--mint)">
+        <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none">
+          <span style="position: absolute; left: calc(50% - 860px); top: -180px; width: 520px; height: 520px; border-radius: 50%; background: #7ff1e6"></span>
+          <span style="position: absolute; left: calc(50% - 250px); bottom: -260px; width: 460px; height: 460px; border-radius: 50%; background: #7ff1e6"></span>
+          <svg aria-hidden="true" width="150" height="150" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 170px); top: 200px; transform: rotate(-10deg)"><path fill="#ffd23f" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="90" height="90" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 700px); top: 50px; transform: rotate(-12deg)"><path fill="#ff3d8b" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#ff3d8b" stroke="#17142b" stroke-width="0.6"/></svg>
+          <svg aria-hidden="true" width="56" height="56" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 80px); top: 50px; transform: rotate(14deg)"><path fill="#7b5cff" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="44" height="44" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 650px); bottom: 56px; transform: rotate(20deg)"><path fill="#ffd23f" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="110" height="110" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% + 570px); top: 40px; transform: rotate(12deg)"><path fill="#ff3d8b" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="84" height="84" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% + 620px); bottom: 36px; transform: rotate(-14deg)"><path fill="#ffd23f" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#ffd23f" stroke="#17142b" stroke-width="0.6"/></svg>
+        </div>
+        <div style="position: relative; max-width: 1080px; margin: 0 auto; padding: 36px 24px 0; box-sizing: border-box">
+          <div style="max-width: 470px; height: 320px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px">
+            <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 13px; font-weight: 700">New games</span>
+            <h1 class="t-display" style="margin: 0; font-size: 56px; line-height: 1.02">3 new games,<br>0 champions</h1>
+            <p style="margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.5; font-weight: 600">Sudoku, Memory Match and Pinball just arrived. The first record takes the top.</p>
+            <a href="#games" class="t-btn t-btn-ink" style="margin-top: 6px">Play the new games</a>
+          </div>
+        </div>
+      </div>
+      <div class="t-slide" role="group" aria-label="Promotion 3 of 3" style="background: var(--pink)">
+        <div aria-hidden="true" style="position: absolute; inset: 0; overflow: hidden; pointer-events: none">
+          <span style="position: absolute; left: calc(50% - 860px); top: -180px; width: 520px; height: 520px; border-radius: 50%; background: #ff7fb1"></span>
+          <span style="position: absolute; left: calc(50% - 250px); bottom: -260px; width: 460px; height: 460px; border-radius: 50%; background: #ff7fb1"></span>
+          <svg aria-hidden="true" width="160" height="160" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 180px); top: 196px; transform: rotate(12deg)"><path fill="#ffd23f" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#ffd23f" stroke="#17142b" stroke-width="0.6"/></svg>
+          <svg aria-hidden="true" width="90" height="90" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 700px); top: 44px; transform: rotate(-16deg)"><path fill="#2ee6d6" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="60" height="60" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 86px); top: 46px; transform: rotate(16deg)"><path fill="#b6f23a" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="44" height="44" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% - 640px); bottom: 60px; transform: rotate(8deg)"><path fill="#ffd23f" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+          <svg aria-hidden="true" width="110" height="110" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% + 565px); top: 34px; transform: rotate(-10deg)"><path fill="#2ee6d6" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#2ee6d6" stroke="#17142b" stroke-width="0.6"/></svg>
+          <svg aria-hidden="true" width="84" height="84" viewBox="-1 -1 26 26" style="position: absolute; left: calc(50% + 615px); bottom: 40px; transform: rotate(18deg)"><path fill="#ffd23f" stroke="#17142b" stroke-width="0.6" stroke-linejoin="round" d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.6l-6.4 3.6 1.4-7.2-5.3-5 7.2-.9z"/></svg>
+        </div>
+        <div style="position: relative; max-width: 1080px; margin: 0 auto; padding: 36px 24px 0; box-sizing: border-box">
+          <div style="max-width: 470px; height: 320px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px">
+            <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--sun); font-size: 13px; font-weight: 700">Share your rank</span>
+            <h1 class="t-display" style="margin: 0; font-size: 56px; line-height: 1.02">Say it<br>from the top</h1>
+            <p style="margin: 0; max-width: 34ch; font-size: 16px; line-height: 1.5; font-weight: 600">Take a rank, write your message, and send the card to your friends.</p>
+            <a href="hall-of-fame.html" class="t-btn t-btn-ink" style="margin-top: 6px">See the Hall of Fame</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="position: relative; z-index: 1; pointer-events: none; max-width: 1080px; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+      <div aria-hidden="true" style="flex: 999 1 440px; min-width: 0; min-height: 320px"></div>
+      <div style="pointer-events: auto; flex: 1 1 500px; max-width: 500px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 12px">
           <h2 class="t-display" style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; line-height: 1"><span aria-hidden="true" class="t-live" style="width: 10px; height: 10px; border-radius: 50%; background: var(--pink)"></span>Live records</h2>
           <span style="font-size: 12px; color: var(--muted)">Every game, as records come in</span>
@@ -119,10 +167,18 @@
         </a>
       </div>
     </div>
-    <div role="group" aria-label="Promotions" style="position: absolute; z-index: 2; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
-      <span aria-label="Promotion 1 of 3, showing" style="width: 8px; height: 8px; border-radius: 50%; background: var(--ink)"></span>
-      <span aria-label="Promotion 2 of 3" style="width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--ink)"></span>
-      <span aria-label="Promotion 3 of 3" style="width: 8px; height: 8px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--ink)"></span>
+    <div class="t-arrows">
+      <label class="t-arrow t-prev" data-on="1" for="promo-3" aria-label="Previous promotion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label>
+      <label class="t-arrow t-next" data-on="1" for="promo-2" aria-label="Next promotion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label>
+      <label class="t-arrow t-prev" data-on="2" for="promo-1" aria-label="Previous promotion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label>
+      <label class="t-arrow t-next" data-on="2" for="promo-3" aria-label="Next promotion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label>
+      <label class="t-arrow t-prev" data-on="3" for="promo-2" aria-label="Previous promotion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label>
+      <label class="t-arrow t-next" data-on="3" for="promo-1" aria-label="Next promotion"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label>
+    </div>
+    <div class="t-dots" role="group" aria-label="Choose a promotion">
+      <label for="promo-1" aria-label="Promotion 1"></label>
+      <label for="promo-2" aria-label="Promotion 2"></label>
+      <label for="promo-3" aria-label="Promotion 3"></label>
     </div>
   </section>
 
