@@ -70,7 +70,7 @@ body{margin:0}
 .ttt.t-share[data-sns="instagram"] .c-brand,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .c-brand,.ttt.t-share[data-sns="tiktok"] .c-brand,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-brand{order:1;font-size:4.2cqw}
 .ttt.t-share[data-sns="instagram"] .c-game,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .c-game,.ttt.t-share[data-sns="tiktok"] .c-game,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-game{order:2;margin-top:3cqw;font-size:5.4cqw}
 .ttt.t-share[data-sns="instagram"] .c-msg,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .c-msg,.ttt.t-share[data-sns="tiktok"] .c-msg,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-msg{order:3;align-self:stretch;margin:5cqw -7cqw 0;padding:5cqw 7cqw;font-size:11cqw}
-.ttt.t-share[data-sns="instagram"] .c-id,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .c-id,.ttt.t-share[data-sns="tiktok"] .c-id,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-id{order:4;margin-top:6cqw;gap:3cqw}
+.ttt.t-share[data-sns="instagram"] .c-id,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .c-id,.ttt.t-share[data-sns="tiktok"] .c-id,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-id{order:4;margin-top:auto;gap:3cqw}
 .ttt.t-share[data-sns="instagram"] .c-ini,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .c-ini,.ttt.t-share[data-sns="tiktok"] .c-ini,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-ini{font-size:13cqw}
 .ttt.t-share[data-sns="instagram"] .c-score,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .c-score,.ttt.t-share[data-sns="tiktok"] .c-score,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-score{font-size:5.4cqw}
 .ttt.t-share[data-sns="instagram"] .c-cta,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .c-cta,.ttt.t-share[data-sns="tiktok"] .c-cta,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-cta{order:5;margin-top:auto;padding:2.4cqw 3.6cqw;font-size:4.4cqw;box-shadow:1cqw 1cqw 0 #17142b}
@@ -78,7 +78,6 @@ body{margin:0}
 .ttt.t-share[data-sns="tiktok"] .c-brand,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-brand{font-size:5cqw}
 .ttt.t-share[data-sns="tiktok"] .c-game,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-game{margin-top:14cqw;font-size:6.4cqw}
 .ttt.t-share[data-sns="tiktok"] .c-msg,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-msg{margin:9cqw -8cqw 0;padding:7cqw 8cqw;font-size:14cqw}
-.ttt.t-share[data-sns="tiktok"] .c-id,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-id{margin-top:11cqw}
 .ttt.t-share[data-sns="tiktok"] .c-ini,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-ini{font-size:17cqw}
 .ttt.t-share[data-sns="tiktok"] .c-score,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-score{font-size:7cqw}
 .ttt.t-share[data-sns="tiktok"] .c-cta,.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .c-cta{padding:3cqw 4.4cqw;font-size:5.6cqw}
@@ -91,8 +90,8 @@ body{margin:0}
 .ttt .t-parrow:hover{background:var(--sun)}
 .ttt #pv-1:checked ~ .t-pnav [data-on="1"],.ttt #pv-2:checked ~ .t-pnav [data-on="2"],.ttt #pv-3:checked ~ .t-pnav [data-on="3"]{display:flex}
 .ttt .t-pr:focus-visible ~ .t-pnav .t-pdots{outline:3px solid var(--violet);outline-offset:3px}
-.ttt .t-for{display:none}
-.ttt.t-share[data-sns="facebook"] .t-for[data-for~="facebook"],.ttt.t-share:not([data-sns]):has(#sns-pick option[value="facebook"]:checked) .t-for[data-for~="facebook"],.ttt.t-share[data-sns="x"] .t-for[data-for~="x"],.ttt.t-share:not([data-sns]):has(#sns-pick option[value="x"]:checked) .t-for[data-for~="x"],.ttt.t-share[data-sns="instagram"] .t-for[data-for~="instagram"],.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .t-for[data-for~="instagram"],.ttt.t-share[data-sns="tiktok"] .t-for[data-for~="tiktok"],.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .t-for[data-for~="tiktok"]{display:contents}
+.ttt .t-size{display:none}
+.ttt.t-share[data-sns="facebook"] .t-size[data-for="facebook"],.ttt.t-share:not([data-sns]):has(#sns-pick option[value="facebook"]:checked) .t-size[data-for="facebook"],.ttt.t-share[data-sns="x"] .t-size[data-for="x"],.ttt.t-share:not([data-sns]):has(#sns-pick option[value="x"]:checked) .t-size[data-for="x"],.ttt.t-share[data-sns="instagram"] .t-size[data-for="instagram"],.ttt.t-share:not([data-sns]):has(#sns-pick option[value="instagram"]:checked) .t-size[data-for="instagram"],.ttt.t-share[data-sns="tiktok"] .t-size[data-for="tiktok"],.ttt.t-share:not([data-sns]):has(#sns-pick option[value="tiktok"]:checked) .t-size[data-for="tiktok"]{display:inline}
 .ttt select.t-input{appearance:auto;font-weight:700;cursor:pointer}
 .ttt .t-live{animation:t-pulse 1.6s ease-in-out infinite}
 @keyframes t-pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,61,139,.55)}50%{box-shadow:0 0 0 7px rgba(255,61,139,0)}}
