@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hall of Fame on TagTheTop</title>
+<meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column">
+
+  <header style="background: var(--paper); border-bottom: 2px solid var(--ink)">
+    <div style="max-width: 1080px; margin: 0 auto; padding: 10px 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+      <a href="index.html" style="display: flex; align-items: center; gap: 10px">
+        <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: var(--pink); border: 2px solid var(--ink); box-sizing: border-box; display: flex; align-items: center; justify-content: center; transform: rotate(-6deg)">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#17142b" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#17142b"/></svg>
+        </span>
+        <span class="t-display" style="font-size: 24px; line-height: 1">TagTheTop</span>
+      </a>
+      <nav class="t-nav" aria-label="Main menu" style="display: flex; gap: 24px; flex-grow: 1; font-size: 15px">
+        <a href="index.html">All Games</a>
+        <a href="index.html">New Games</a>
+        <a href="hall-of-fame.html" aria-current="page">Hall of Fame</a>
+      </nav>
+      <label style="display: flex; align-items: center; height: 36px; padding: 0 14px; gap: 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--page)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input type="search" aria-label="Search games" placeholder="Search games" style="width: 150px; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
+      </label>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <a href="#login" style="font-weight: 600">Log in</a>
+        <a href="#signup" class="t-btn t-btn-sm t-btn-ink">Sign up</a>
+      </div>
+    </div>
+  </header>
+
+  <section aria-label="Live records" style="background: var(--sun); color: var(--ink); border-bottom: 2px solid var(--ink)">
+    <div style="max-width: 1080px; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+
+      <div style="flex: 999 1 440px; min-width: 0; min-height: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" style="flex-shrink: 0; transform: rotate(-8deg)"><path fill="#17142b" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#17142b"/></svg>
+          <h2 class="t-display" style="margin: 0; flex-grow: 1; font-size: 30px; line-height: 1.1">New #1 in Snake</h2>
+          <span style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 600; white-space: nowrap"><span aria-hidden="true" class="t-live" style="width: 8px; height: 8px; border-radius: 50%; background: var(--pink)"></span>1 min ago</span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 28px">
+          <span class="t-display" style="font-size: 72px; line-height: 1; letter-spacing: 0.03em">MIN</span>
+          <span class="t-display" style="flex: 1 1 0; min-width: 0; height: 136px; box-sizing: border-box; padding: 10px 18px 12px; background: var(--pink); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 30px; line-height: 1.25; text-align: center; word-break: keep-all">꼬리 물기 금지</span>
+        </div>
+
+        <div style="display: flex; align-items: baseline; gap: 12px">
+          <span class="t-display" style="font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums">4,820</span>
+          <span style="font-size: 14px; font-weight: 600">points</span>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Took the Snake throne from <b>DKN</b> by 30 points.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 2px">
+          <a href="game.html" class="t-btn t-btn-ink">Take the throne</a>
+        </div>
+      </div>
+
+      <div style="flex: 1 1 500px; max-width: 500px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 12px">
+          <h2 class="t-display" style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; line-height: 1"><span aria-hidden="true" class="t-live" style="width: 10px; height: 10px; border-radius: 50%; background: var(--pink)"></span>Live records</h2>
+          <span style="font-size: 12px; color: var(--muted)">Every game, as records come in</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 50px 88px 40px 40px 60px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
+          <span>When</span><span>Game</span><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
+        </div>
+        
+          <a href="game.html" class="t-row" style="display: grid; grid-template-columns: 50px 88px 40px 40px 60px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span style="font-size: 12px; color: var(--muted)">3 min</span>
+            <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Block Stack</span>
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #f5f3fb; border: 1.5px solid #dedbea">#2</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">209,750</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 줄 차이로 졌다 곧 다시 온다</span>
+          </a>
+        
+          <a href="game.html" class="t-row" style="display: grid; grid-template-columns: 50px 88px 40px 40px 60px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span style="font-size: 12px; color: var(--muted)">6 min</span>
+            <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Minesweeper</span>
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">#1</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">SSH</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">9,870</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 번도 안 찍고 깼음 진짜임</span>
+          </a>
+        
+          <a href="game.html" class="t-row" style="display: grid; grid-template-columns: 50px 88px 40px 40px 60px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span style="font-size: 12px; color: var(--muted)">9 min</span>
+            <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Jump Runner</span>
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #f5f3fb; border: 1.5px solid #dedbea">#4</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">DKN</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">14,880</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">점프 타이밍 연구 중</span>
+          </a>
+        
+          <a href="game.html" class="t-row" style="display: grid; grid-template-columns: 50px 88px 40px 40px 60px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span style="font-size: 12px; color: var(--muted)">14 min</span>
+            <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Brick Breaker</span>
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">#1</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">248,600</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">이 점수 넘으면 커피 삼</span>
+          </a>
+        
+          <a href="game.html" class="t-row" style="display: grid; grid-template-columns: 50px 88px 40px 40px 60px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span style="font-size: 12px; color: var(--muted)">21 min</span>
+            <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Tile Match</span>
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #f5f3fb; border: 1.5px solid #dedbea">#3</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">35,600</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 판만 더</span>
+          </a>
+        
+        <a href="index.html" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 0 16px; background: var(--mint); font-size: 13px; font-weight: 700">
+          <span>3 new games have no champion yet</span>
+          <span style="white-space: nowrap; text-decoration: underline; text-underline-offset: 3px">Set the first record</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+    <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
+        <h1 class="t-display" style="margin: 0; font-size: 28px; line-height: 1.1">Rankings by game</h1>
+        <span style="font-size: 13px; color: var(--muted)">Top 5 of every game. Each game is ranked on its own.</span>
+      </div>
+      <div style="overflow-x: auto; border-bottom: 2px solid var(--ink)">
+        <div class="t-tabs" role="tablist" data-filter><button type="button" role="tab" aria-selected="true" data-genre="All">All<span class="t-count">17</span></button><button type="button" role="tab" aria-selected="false" data-genre="Arcade">Arcade<span class="t-count">4</span></button><button type="button" role="tab" aria-selected="false" data-genre="Puzzle">Puzzle<span class="t-count">7</span></button><button type="button" role="tab" aria-selected="false" data-genre="Action">Action<span class="t-count">4</span></button><button type="button" role="tab" aria-selected="false" data-genre="Card &amp; Board">Card &amp; Board<span class="t-count">2</span></button></div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px">
+        <div role="img" aria-label="Ad slot 300×250" style="grid-column: 3; grid-row: 1; min-height: 250px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 700">Advertisement</span><span>300×250</span></div>
+        
+          <section data-board data-genre="Arcade" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Brick Breaker</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ffd23f; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Arcade</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">248,600</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">이 점수 넘으면 커피 삼</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">HJS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">241,300</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">어제까진 내 자리였음</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">DKN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">229,800</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">OHS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">218,450</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">패들이 작아졌을 뿐</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">205,700</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>2,311 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Puzzle" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Block Stack</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">PHT</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">212,300</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">선영아 사랑해</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">209,750</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 줄 차이로 졌다 곧 다시 온다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">198,400</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">내일 점심시간에 다시 도전한다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">AAA</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">191,120</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">4줄 지우기만 노리는 사람</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">SSH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">186,060</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">레벨 12의 벽은 생각보다 높았다</span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>3,812 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Puzzle" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Number Merge</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">65,536</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">2등은 아무도 기억하지 않는다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">32,768</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">절반이라도 됐다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">OHS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">30,120</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">MIN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">28,400</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">다음엔 65536</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">PHT</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">24,960</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>1,947 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Arcade" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Bubble Shooter</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ffd23f; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Arcade</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">AAA</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">54,100</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">누가 좀 이겨봐 제발 심심하다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">MIN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">51,880</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">곧 간다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">SSH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">47,300</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">HJS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">45,020</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">색깔 맞추기 장인</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">JJH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">41,700</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>1,520 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Action" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Jump Runner</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ff3d8b; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Action</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">JJH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">18,250</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">손목 나갈 뻔했지만 후회 없음</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">17,990</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">260점 차이 실화냐</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">HJS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">15,400</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">DKN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">14,880</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">점프 타이밍 연구 중</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">13,210</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>864 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Puzzle" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Minesweeper</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">SSH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">9,870</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 번도 안 찍고 깼음 진짜임</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">OHS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">9,640</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">찍어서 졌다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">PHT</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">9,210</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">8,870</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">깃발 꽂기 달인</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">AAA</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">8,320</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>702 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Card &amp; Board" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Solitaire</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #7b5cff; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Card &amp; Board</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">7,440</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">회의 전 한 판</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">7,310</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">회의 끝나고 다시 옴</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">DKN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">6,980</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">6,750</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">카드 운이 없었다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">MIN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">6,420</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>1,133 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Arcade" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Snake</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ffd23f; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Arcade</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">MIN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">4,820</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">꼬리 물기 금지</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">DKN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">4,790</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">30점 차이</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">AAA</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">4,100</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">OHS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">3,960</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">벽에 박았다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">HJS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">3,540</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>421 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Puzzle" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Tile Match</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">OHS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">38,900</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">눈이 빠질 것 같다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">SSH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">37,150</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">35,600</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 판만 더</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">MIN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">33,480</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">31,200</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>938 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Action" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Space Dodger</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ff3d8b; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Action</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">DKN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">27,450</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">운석은 내 친구</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">JJH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">26,900</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">550점 차이</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">AAA</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">24,310</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">PHT</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">22,870</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">HJS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">21,040</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>655 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Puzzle" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Word Hunt</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">HJS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">12,360</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">사전은 안 봤음</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">11,980</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">11,240</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">단어가 안 떠올라</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">DKN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">10,650</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">OHS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">9,900</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>512 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Action" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Fruit Slice</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ff3d8b; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Action</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">31,700</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">수박은 내 거</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">MIN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">30,950</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">JJH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">28,400</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">폭탄만 안 건드렸어도</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">SSH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">26,120</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">24,880</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>774 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Puzzle" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Maze Escape</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">8,240</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">왼손 법칙이면 된다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">PHT</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">8,010</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">DKN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">7,560</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">막다른 길 전문가</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">OHS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">7,130</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">AAA</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">6,700</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>389 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Arcade" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pixel Racer</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ffd23f; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Arcade</span>
+            </a>
+            
+            
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: #ffd23f; border: 1.5px solid #17142b">1</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">AAA</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">22,180</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">브레이크는 장식</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">2</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">HJS</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">21,640</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">코너에서 졌다</span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">3</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">19,900</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">4</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">JJH</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">18,350</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+                <div style="display: grid; grid-template-columns: 34px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
+                  <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: transparent; border: 1.5px solid transparent">5</span></span>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                  <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">17,020</span>
+                  <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap"></span>
+                </div>
+              
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>601 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Puzzle" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Sudoku</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </a>
+            
+              <a href="game.html" style="flex-grow: 1; min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px">
+                <span style="color: var(--muted)">No champion yet</span>
+                <span style="height: 26px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--lime); border: 1.5px solid var(--ink); font-size: 13px; font-weight: 700">Be the first</span>
+              </a>
+            
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>0 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Card &amp; Board" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Memory Match</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #7b5cff; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Card &amp; Board</span>
+            </a>
+            
+              <a href="game.html" style="flex-grow: 1; min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px">
+                <span style="color: var(--muted)">No champion yet</span>
+                <span style="height: 26px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--lime); border: 1.5px solid var(--ink); font-size: 13px; font-weight: 700">Be the first</span>
+              </a>
+            
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>0 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+          <section data-board data-genre="Action" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
+            <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
+              <span aria-hidden="true" style="width: 44px; height: 26px; flex-shrink: 0; border: 1.5px solid var(--ink); border-radius: 6px; box-sizing: border-box; background: repeating-linear-gradient(45deg, #efecf9 0 6px, #e4e0f3 6px 12px)"></span>
+              <span style="font-size: 15px; font-weight: 700; flex-grow: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pinball</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ff3d8b; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Action</span>
+            </a>
+            
+              <a href="game.html" style="flex-grow: 1; min-height: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 13px">
+                <span style="color: var(--muted)">No champion yet</span>
+                <span style="height: 26px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--lime); border: 1.5px solid var(--ink); font-size: 13px; font-weight: 700">Be the first</span>
+              </a>
+            
+            
+            <a href="game.html" style="margin-top: auto; height: 40px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); background: var(--page)">
+              <span>0 players</span>
+              <span class="t-link" style="color: var(--ink)">Full ranking</span>
+            </a>
+          </section>
+        
+      </div>
+    </main>
+
+  </div>
+
+  <footer style="margin-top: auto; position: sticky; bottom: 0; z-index: 2; background: var(--paper); border-top: 2px solid var(--ink)">
+    <div style="max-width: 1080px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 13px; color: var(--muted)">
+      <span style="flex-grow: 1"><span class="t-display" style="font-size: 16px; color: var(--ink)">TagTheTop</span>&nbsp;&nbsp;Casual games, no install needed</span>
+      <a href="#terms">Terms of Service</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#ads">Advertise</a>
+    </div>
+  </footer>
+</div>
+<script src="site.js"></script>
+</body>
+</html>

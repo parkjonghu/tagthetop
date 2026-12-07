@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Block Stack on TagTheTop</title>
+<meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column">
+
+  <header style="background: var(--paper); border-bottom: 2px solid var(--ink)">
+    <div style="max-width: 1080px; margin: 0 auto; padding: 10px 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+      <a href="index.html" style="display: flex; align-items: center; gap: 10px">
+        <span aria-hidden="true" style="width: 36px; height: 36px; border-radius: 10px; background: var(--pink); border: 2px solid var(--ink); box-sizing: border-box; display: flex; align-items: center; justify-content: center; transform: rotate(-6deg)">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#17142b" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#17142b"/></svg>
+        </span>
+        <span class="t-display" style="font-size: 24px; line-height: 1">TagTheTop</span>
+      </a>
+      <nav class="t-nav" aria-label="Main menu" style="display: flex; gap: 24px; flex-grow: 1; font-size: 15px">
+        <a href="index.html">All Games</a>
+        <a href="index.html">New Games</a>
+        <a href="hall-of-fame.html">Hall of Fame</a>
+      </nav>
+      <label style="display: flex; align-items: center; height: 36px; padding: 0 14px; gap: 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--page)">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input type="search" aria-label="Search games" placeholder="Search games" style="width: 150px; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
+      </label>
+      <div style="display: flex; align-items: center; gap: 16px">
+        <a href="#login" style="font-weight: 600">Log in</a>
+        <a href="#signup" class="t-btn t-btn-sm t-btn-ink">Sign up</a>
+      </div>
+    </div>
+  </header>
+
+  <section aria-label="Block Stack Hall of Fame" style="background: var(--sun); color: var(--ink); border-bottom: 2px solid var(--ink)">
+    <div style="max-width: 1080px; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+
+      <div style="flex: 999 1 440px; min-width: 0; min-height: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+        <div style="display: flex; align-items: center; gap: 12px">
+          <svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" style="flex-shrink: 0; transform: rotate(-8deg)"><path fill="#17142b" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#17142b"/></svg>
+          <h1 class="t-display" style="margin: 0; flex-grow: 1; font-size: 30px; line-height: 1.1">#1 in Block Stack</h1>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 28px">
+          <span class="t-display" style="font-size: 72px; line-height: 1; letter-spacing: 0.03em">PHT</span>
+          <span class="t-display" style="flex: 1 1 0; min-width: 0; height: 136px; box-sizing: border-box; padding: 10px 18px 12px; background: var(--pink); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 30px; line-height: 1.25; text-align: center; word-break: keep-all">선영아 사랑해</span>
+        </div>
+
+        <div style="display: flex; align-items: baseline; gap: 12px">
+          <span class="t-display" style="font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums">212,300</span>
+          <span style="font-size: 14px; font-weight: 600">points</span>
+        </div>
+        <p style="margin: 0; font-size: 14px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">1,284 challengers so far. On the throne for 2h 6m.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 2px">
+          <a href="#play" class="t-btn t-btn-ink">Take the throne</a>
+          <a href="#ranking" class="t-btn t-btn-paper">Full ranking</a>
+        </div>
+      </div>
+
+      <div style="flex: 1 1 500px; max-width: 500px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 12px">
+          <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1">Block Stack ranking</h2>
+          <span style="font-size: 12px; color: var(--muted)">This game's records only</span>
+        </div>
+        <div style="display: grid; grid-template-columns: 44px 48px 72px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
+          <span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
+        </div>
+        
+          <div style="display: grid; grid-template-columns: 44px 48px 72px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--page); border: 1.5px solid var(--line)">#2</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">KJW</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">209,750</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 줄 차이로 졌다 곧 다시 온다</span>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 44px 48px 72px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--page); border: 1.5px solid var(--line)">#3</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">198,400</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">내일 점심시간에 다시 도전한다</span>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 44px 48px 72px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--page); border: 1.5px solid var(--line)">#4</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">AAA</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">191,120</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">4줄 지우기만 노리는 사람</span>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 44px 48px 72px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--page); border: 1.5px solid var(--line)">#5</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">SSH</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">186,060</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">레벨 12의 벽은 생각보다 높았다</span>
+          </div>
+        
+          <div style="display: grid; grid-template-columns: 44px 48px 72px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--page); border: 1.5px solid var(--line)">#6</span></span>
+            <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">181,480</span>
+            <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">회의 시작 5분 전에 세운 기록</span>
+          </div>
+        
+        <div style="display: grid; grid-template-columns: 44px 48px 72px minmax(0, 1fr); column-gap: 8px; align-items: center; min-height: 44px; padding: 0 16px; background: var(--mint); font-size: 13px; font-weight: 700">
+          <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-size: 12px; background: var(--paper); border: 1.5px solid var(--ink)">#12</span></span>
+          <span style="font-weight: 800; letter-spacing: 0.04em">YOU</span>
+          <span style="text-align: right; font-variant-numeric: tabular-nums">168,900</span>
+          <span style="padding-left: 6px">43,400 points to the throne</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+
+    <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div id="play" style="position: relative; aspect-ratio: 16 / 9; min-height: 440px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 16px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: center; justify-content: center; padding: 16px">
+        <span style="position: absolute; left: 14px; bottom: 10px; font-size: 12px; font-weight: 600; color: var(--muted)">Game canvas 16:9, shown at game over</span>
+        <span style="position: absolute; right: 14px; top: 10px; font-size: 12px; font-weight: 600; color: var(--muted)">In-game controls: restart, sound</span>
+
+        <form data-popup aria-label="Register your record" style="position: relative; width: 540px; max-width: 100%; max-height: 100%; overflow-y: auto; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 26px 28px; display: flex; flex-direction: column; gap: 14px">
+          <button type="button" aria-label="Close" style="position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; padding: 0; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+          </button>
+          <div><span class="t-display" style="display: inline-block; padding: 6px 14px 8px; background: var(--lime); border: 2px solid var(--ink); border-radius: 10px; font-size: 18px; line-height: 1; transform: rotate(-3deg)">New record</span></div>
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+            <span class="t-display" style="font-size: 42px; line-height: 1; font-variant-numeric: tabular-nums">215,800</span>
+            <span style="font-size: 14px; color: var(--muted); text-align: right">Beats <b style="color: var(--ink)">PHT</b>'s 212,300 by 3,500</span>
+          </div>
+          <div style="display: flex; gap: 14px; align-items: flex-start">
+            <label style="flex: 0 0 112px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700">Initials
+              <input class="t-input" type="text" maxlength="3" placeholder="AAA" aria-describedby="hint-initials" style="width: 100%; height: 40px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase">
+              <span id="hint-initials" style="font-size: 12px; font-weight: 400; color: var(--muted)">3 letters or numbers</span>
+            </label>
+            <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700">Message
+              <input class="t-input" type="text" maxlength="20" placeholder="Say something to the next challenger" aria-describedby="hint-message" style="width: 100%; height: 40px">
+              <span id="hint-message" style="font-size: 12px; font-weight: 400; color: var(--muted)">Up to 20 characters. You can leave it empty.</span>
+            </label>
+          </div>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted)">Your initials and message stay at the top of this game until someone beats your score. Inappropriate words are filtered. After you register, you can share your rank card.</p>
+          <p style="margin: 0; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted)">Try again plays a short video ad (15 to 30 seconds) before the next run. Your first run of each game has no ad.</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+            <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 14px; font-size: 14px">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>
+              Try again
+              <span style="padding: 1px 6px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: 11px; font-weight: 700">Ad</span>
+            </button>
+            <span style="flex-grow: 1"></span>
+            <a href="share.html" class="t-btn t-btn-paper" style="height: 40px; padding: 0 14px; font-size: 14px">Share my rank</a>
+            <button type="button" class="t-btn t-btn-ink" style="height: 40px; padding: 0 14px; font-size: 14px">Claim the throne</button>
+          </div>
+        </form>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start; margin-top: 20px">
+      <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div style="display: flex; flex-wrap: wrap; gap: 24px 40px">
+        <section style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+          <div>
+            <h2 class="t-display" style="margin: 0 0 8px; font-size: 20px; line-height: 1.2">About the game</h2>
+            <p style="margin: 0; line-height: 1.7; color: var(--muted)">Rotate and move the falling blocks to stack them. Fill a horizontal line with no gaps and it clears for points. The next three blocks are shown in advance, and the game ends when the stack reaches the top of the screen.</p>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 8px; font-size: 15px; font-weight: 700">Scoring</h3>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px; row-gap: 4px; line-height: 1.7">
+              <span>Clear 1 line</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">100</span>
+              <span>Clear 2 lines at once</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">300</span>
+              <span>Clear 3 lines at once</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">500</span>
+              <span>Clear 4 lines at once</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">800</span>
+              <span>Each back-to-back clear</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">+50</span>
+              <span>Hard drop, per cell</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">2</span>
+            </div>
+          </div>
+        </section>
+        <section style="flex: 1 1 260px; min-width: 0">
+          <h2 class="t-display" style="margin: 0 0 12px; font-size: 20px; line-height: 1.2">Controls</h2>
+          <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); row-gap: 8px; align-items: center; line-height: 1.5">
+            <span style="display: flex; gap: 4px"><span class="t-key">←</span><span class="t-key">→</span></span><span>Move block left or right</span>
+            <span style="display: flex; gap: 4px"><span class="t-key">↓</span></span><span>Soft drop</span>
+            <span style="display: flex; gap: 4px"><span class="t-key">↑</span><span class="t-key">X</span></span><span>Rotate clockwise</span>
+            <span style="display: flex; gap: 4px"><span class="t-key">Z</span></span><span>Rotate counterclockwise</span>
+            <span style="display: flex; gap: 4px"><span class="t-key">Space</span></span><span>Hard drop to the bottom</span>
+            <span style="display: flex; gap: 4px"><span class="t-key">C</span></span><span>Hold block, or swap with the held block</span>
+            <span style="display: flex; gap: 4px"><span class="t-key">P</span></span><span>Pause, press again to resume</span>
+            <span style="display: flex; gap: 4px"><span class="t-key">F</span></span><span>Toggle fullscreen</span>
+          </div>
+          <p style="margin: 12px 0 0; font-size: 12px; color: var(--muted)">Restart and sound settings are in the in-game menu. Hold can be used once per block.</p>
+        </section>
+      </div>
+      <h2 class="t-display" style="margin: 16px 0 0; padding-top: 24px; border-top: 2px solid var(--ink); font-size: 20px; line-height: 1.2">Similar games</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px">
+        
+          <a href="game.html" class="t-game" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+            <span aria-hidden="true" class="t-thumb" style="aspect-ratio: 16 / 9; border: 2px solid var(--ink); border-radius: 12px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: flex-end; padding: 6px 10px; box-sizing: border-box; font-size: 12px; font-weight: 600; color: var(--muted)">Thumbnail 16:9</span>
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Number Merge</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </span>
+            
+              <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px">
+                <span style="display: flex; align-items: center; gap: 6px">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path fill="#17142b" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#17142b"/></svg>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">YUN</span>
+                </span>
+                <span style="font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums">65,536</span>
+              </span>
+            
+            
+          </a>
+        
+          <a href="game.html" class="t-game" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+            <span aria-hidden="true" class="t-thumb" style="aspect-ratio: 16 / 9; border: 2px solid var(--ink); border-radius: 12px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: flex-end; padding: 6px 10px; box-sizing: border-box; font-size: 12px; font-weight: 600; color: var(--muted)">Thumbnail 16:9</span>
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Minesweeper</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Puzzle</span>
+            </span>
+            
+              <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px">
+                <span style="display: flex; align-items: center; gap: 6px">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path fill="#17142b" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#17142b"/></svg>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">SSH</span>
+                </span>
+                <span style="font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums">9,870</span>
+              </span>
+            
+            
+          </a>
+        
+          <a href="game.html" class="t-game" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+            <span aria-hidden="true" class="t-thumb" style="aspect-ratio: 16 / 9; border: 2px solid var(--ink); border-radius: 12px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: flex-end; padding: 6px 10px; box-sizing: border-box; font-size: 12px; font-weight: 600; color: var(--muted)">Thumbnail 16:9</span>
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Solitaire</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #7b5cff; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Card &amp; Board</span>
+            </span>
+            
+              <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px">
+                <span style="display: flex; align-items: center; gap: 6px">
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path fill="#17142b" d="M2.5 7l5 4.5L12 4l4.5 7.5 5-4.5-2 11.5h-15z"/><rect x="4.5" y="20" width="15" height="2.5" fill="#17142b"/></svg>
+                  <span style="font-weight: 800; letter-spacing: 0.04em">LEE</span>
+                </span>
+                <span style="font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums">7,440</span>
+              </span>
+            
+            
+          </a>
+        
+      </div>
+      </div>
+        <div role="img" aria-label="Ad slot 300×250" style="flex: 1 1 300px; max-width: 300px; height: 250px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 700">Advertisement</span><span>300×250</span></div>
+      </div>
+    </main>
+
+  </div>
+
+  <footer style="margin-top: auto; position: sticky; bottom: 0; z-index: 2; background: var(--paper); border-top: 2px solid var(--ink)">
+    <div style="max-width: 1080px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 13px; color: var(--muted)">
+      <span style="flex-grow: 1"><span class="t-display" style="font-size: 16px; color: var(--ink)">TagTheTop</span>&nbsp;&nbsp;Casual games, no install needed</span>
+      <a href="#terms">Terms of Service</a>
+      <a href="#privacy">Privacy Policy</a>
+      <a href="#ads">Advertise</a>
+    </div>
+  </footer>
+</div>
+<script src="site.js"></script>
+</body>
+</html>
