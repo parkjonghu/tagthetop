@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=e4f2f904cb">
+<link rel="stylesheet" href="styles.css?v=949507bb50">
 </head>
 <body>
 <div class="ttt t-share" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-height: 100vh; display: flex; flex-direction: column">
@@ -161,11 +161,21 @@
         </form>
         <div class="t-pop-share" style="display: none; position: relative; width: 760px; max-width: 100%; box-sizing: border-box; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 20px; padding: 24px 28px; gap: 28px; font-size: 14px; line-height: 1.45; box-shadow: 8px 8px 0 var(--ink)">
   <label for="pop-share" role="button" tabindex="0" aria-label="Close share and go back to your record" style="position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></label>
+  <input class="t-pr tpx tp1" type="radio" name="tp" id="tp-1" aria-label="Classic template, free" checked>
+  <input class="t-pr tpx tp2" type="radio" name="tp" id="tp-2" aria-label="Neon template, $0.99">
+  <input class="t-pr tpx tp3" type="radio" name="tp" id="tp-3" aria-label="Gold template, $0.99">
+  <input class="t-pr tpx tp4" type="radio" name="tp" id="tp-4" aria-label="Sweet template, $0.99">
+  <input class="t-pr buy2" type="checkbox" id="buy-2" aria-label="Open the Neon purchase">
+  <input class="t-pr buy3" type="checkbox" id="buy-3" aria-label="Open the Gold purchase">
+  <input class="t-pr buy4" type="checkbox" id="buy-4" aria-label="Open the Sweet purchase">
+  <input class="t-pr own2" type="checkbox" id="own-2" aria-label="Neon is unlocked">
+  <input class="t-pr own3" type="checkbox" id="own-3" aria-label="Gold is unlocked">
+  <input class="t-pr own4" type="checkbox" id="own-4" aria-label="Sweet is unlocked">
   <div style="position: relative; width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px">
     <div style="font-size: 13px; font-weight: 700">Preview</div>
-    <input class="t-pr" type="radio" name="pv" id="pv-1" aria-label="Show the rank card" checked>
-    <input class="t-pr" type="radio" name="pv" id="pv-2" aria-label="Show game capture 1">
-    <input class="t-pr" type="radio" name="pv" id="pv-3" aria-label="Show game capture 2">
+    <input class="t-pr pv1" type="radio" name="pv" id="pv-1" aria-label="Show the rank card" checked>
+    <input class="t-pr pv2" type="radio" name="pv" id="pv-2" aria-label="Show game capture 1">
+    <input class="t-pr pv3" type="radio" name="pv" id="pv-3" aria-label="Show game capture 2">
     <div class="t-pview" style="width: 300px; height: 300px">
       <div class="t-ptrack">
           <div class="t-pslide"><div class="t-frame" role="img" aria-label="Rank card: Block Stack champion, HJK, 215,800 points, message 이 점수 넘으면 커피 삼">
@@ -197,11 +207,17 @@
     <div class="t-pnav" style="display: flex; align-items: center; justify-content: center; gap: 14px">
       <label class="t-parrow" data-on="1" for="pv-3" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label><label class="t-parrow" data-on="2" for="pv-1" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label><label class="t-parrow" data-on="3" for="pv-2" aria-label="Previous image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></label>
       <div class="t-pdots" role="group" aria-label="Choose an image" style="display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
-        <label for="pv-1" aria-label="Rank card" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
-        <label for="pv-2" aria-label="Game capture 1" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
-        <label for="pv-3" aria-label="Game capture 2" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
+        <label for="pv-1" data-pv="1" aria-label="Rank card" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
+        <label for="pv-2" data-pv="2" aria-label="Game capture 1" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
+        <label for="pv-3" data-pv="3" aria-label="Game capture 2" style="width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 50%; cursor: pointer"></label>
       </div>
       <label class="t-parrow" data-on="1" for="pv-2" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label><label class="t-parrow" data-on="2" for="pv-3" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label><label class="t-parrow" data-on="3" for="pv-1" aria-label="Next image"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></label>
+    </div>
+    <div class="t-tpls" role="group" aria-label="Card template">
+      <label class="t-tpl" data-tp="1" for="tp-1"><span class="t-tpl-chip t-chip-1">Classic</span><span>Free</span></label>
+      <label class="t-tpl" data-tp="2" for="tp-2"><span class="t-tpl-chip t-chip-2">Neon<span class="t-tpl-lock" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></span><span><span class="t-tpl-price">$0.99</span><span class="t-tpl-owned">Owned</span></span></label>
+      <label class="t-tpl" data-tp="3" for="tp-3"><span class="t-tpl-chip t-chip-3">Gold<span class="t-tpl-lock" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></span><span><span class="t-tpl-price">$0.99</span><span class="t-tpl-owned">Owned</span></span></label>
+      <label class="t-tpl" data-tp="4" for="tp-4"><span class="t-tpl-chip t-chip-4">Sweet<span class="t-tpl-lock" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span></span><span><span class="t-tpl-price">$0.99</span><span class="t-tpl-owned">Owned</span></span></label>
     </div>
   </div>
 
@@ -219,12 +235,15 @@
           <option value="instagram">Instagram</option>
           <option value="tiktok">TikTok</option>
         </select>
-        <button type="button" class="t-btn t-btn-ink" style="flex-shrink: 0">Share</button>
+        <button type="button" class="t-btn t-btn-ink t-share-go" style="flex-shrink: 0">Share</button>
+        <label for="buy-2" role="button" tabindex="0" class="t-btn t-btn-sun t-unlock" data-tp="2" style="flex-shrink: 0">Unlock Neon, $0.99</label>
+        <label for="buy-3" role="button" tabindex="0" class="t-btn t-btn-sun t-unlock" data-tp="3" style="flex-shrink: 0">Unlock Gold, $0.99</label>
+        <label for="buy-4" role="button" tabindex="0" class="t-btn t-btn-sun t-unlock" data-tp="4" style="flex-shrink: 0">Unlock Sweet, $0.99</label>
       </div>
     </div>
 
     <div style="display: flex; flex-wrap: wrap; gap: 12px">
-      <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Save images</button>
+      <button type="button" class="t-btn t-btn-paper t-save" style="height: 40px; padding: 0 16px; font-size: 14px">Save images</button>
       <button type="button" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Copy verification link</button>
     </div>
 
@@ -237,6 +256,57 @@
     </div>
 
     <p style="margin: 0; font-size: 12px; line-height: 1.55; color: var(--muted)">The link opens this record with a button to beat it. The rank is frozen when you share. Instagram and TikTok can't be posted to from a desktop browser, so there Share saves the images for you to upload in the app.</p>
+  </div>
+  <div class="t-buy" data-tp="2" role="dialog" aria-label="Unlock the Neon template">
+    <div style="width: 340px; max-width: calc(100% - 32px); box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span class="t-tpl-chip t-chip-2" style="width: 72px; height: 40px; flex-shrink: 0">Neon</span>
+        <div style="min-width: 0">
+          <div class="t-display" style="font-size: 22px; line-height: 1.1">Unlock Neon</div>
+          <div style="font-size: 13px; color: var(--muted)">Card template, $0.99 once</div>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.55">Use it on every game and every share. It only changes how your card looks. Your score and rank stay the same.</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">This is a prototype. Nothing is charged.</p>
+      <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 4px">
+        <label for="buy-2" role="button" tabindex="0" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Cancel</label>
+        <label for="own-2" role="button" tabindex="0" class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Pay $0.99</label>
+      </div>
+    </div>
+  </div>
+  <div class="t-buy" data-tp="3" role="dialog" aria-label="Unlock the Gold template">
+    <div style="width: 340px; max-width: calc(100% - 32px); box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span class="t-tpl-chip t-chip-3" style="width: 72px; height: 40px; flex-shrink: 0">Gold</span>
+        <div style="min-width: 0">
+          <div class="t-display" style="font-size: 22px; line-height: 1.1">Unlock Gold</div>
+          <div style="font-size: 13px; color: var(--muted)">Card template, $0.99 once</div>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.55">Use it on every game and every share. It only changes how your card looks. Your score and rank stay the same.</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">This is a prototype. Nothing is charged.</p>
+      <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 4px">
+        <label for="buy-3" role="button" tabindex="0" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Cancel</label>
+        <label for="own-3" role="button" tabindex="0" class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Pay $0.99</label>
+      </div>
+    </div>
+  </div>
+  <div class="t-buy" data-tp="4" role="dialog" aria-label="Unlock the Sweet template">
+    <div style="width: 340px; max-width: calc(100% - 32px); box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); padding: 22px 24px; display: flex; flex-direction: column; gap: 12px">
+      <div style="display: flex; align-items: center; gap: 14px">
+        <span class="t-tpl-chip t-chip-4" style="width: 72px; height: 40px; flex-shrink: 0">Sweet</span>
+        <div style="min-width: 0">
+          <div class="t-display" style="font-size: 22px; line-height: 1.1">Unlock Sweet</div>
+          <div style="font-size: 13px; color: var(--muted)">Card template, $0.99 once</div>
+        </div>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.55">Use it on every game and every share. It only changes how your card looks. Your score and rank stay the same.</p>
+      <p style="margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted)">This is a prototype. Nothing is charged.</p>
+      <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 4px">
+        <label for="buy-4" role="button" tabindex="0" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Cancel</label>
+        <label for="own-4" role="button" tabindex="0" class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Pay $0.99</label>
+      </div>
+    </div>
   </div>
 </div>
         </div>
