@@ -295,6 +295,8 @@ export async function listRecords({ env, request, url }) {
   if (game) { where.push('g.slug = ?'); binds.push(game); }
   const member = url.searchParams.get('member');
   if (member) { where.push('r.member_id = ?'); binds.push(member); }
+  const board = url.searchParams.get('board') === '1';
+  if (board) where.push("((r.is_best = 1 AND r.status = 'public') OR r.status = 'removed')");
   if (url.searchParams.get('reported') === '1') where.push("EXISTS (SELECT 1 FROM reports p WHERE p.record_id = r.id AND p.status = 'open')");
   const limit = intIn(url.searchParams.get('limit'), 1, 100, 30);
   const offset = intIn(url.searchParams.get('offset'), 0, 1_000_000, 0);
@@ -302,7 +304,7 @@ export async function listRecords({ env, request, url }) {
     `SELECT r.*, g.slug, g.title, g.review_above, m.email, m.status AS member_status,
        (SELECT COUNT(*) FROM reports p WHERE p.record_id = r.id AND p.status = 'open') AS open_reports
      FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
-     WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC LIMIT ? OFFSET ?`
+     WHERE ${where.join(' AND ')} ORDER BY ${board ? "CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at" : 'r.created_at DESC'} LIMIT ? OFFSET ?`
   ).bind(...binds, limit, offset).all();
   const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM records r JOIN games g ON g.id = r.game_id WHERE ${where.join(' AND ')}`).bind(...binds).first();
   return json({
@@ -322,7 +324,7 @@ export async function updateRecord({ env, request, params }) {
   const body = await readJson(request);
   const r = await env.DB.prepare('SELECT * FROM records WHERE id = ?').bind(params.id).first();
   if (!r) fail(404, 'not_found', 'That record was not found.');
-  const status = body.status === undefined ? r.status : (['public', 'removed'].includes(body.status) ? body.status : fail(400, 'bad_status', 'Unknown status.'));
+  const status = body.status === undefined ? r.status : (['public', 'removed', 'review'].includes(body.status) ? body.status : fail(400, 'bad_status', 'Unknown status.'));
   const hidden = body.messageHidden === undefined ? r.message_hidden : (body.messageHidden ? 1 : 0);
   const t = now();
   await env.DB.batch([
@@ -358,11 +360,16 @@ const adminMember = (m) => ({
   id: m.id, initials: m.initials, email: m.email, photoUrl: m.photo_url, role: m.role, status: m.status,
   statusReason: m.status_reason, statusUntil: m.status_until, since: m.created_at, lastLoginAt: m.last_login_at,
   country: m.country, records: m.records ?? undefined, methods: m.methods ? m.methods.split(',') : undefined,
+  reports: m.reports ?? 0, thrones: m.thrones ?? 0,
 });
 
 const MEMBER_SELECT = `SELECT m.*,
   (SELECT COUNT(*) FROM records r WHERE r.member_id = m.id AND r.status != 'removed') AS records,
-  (SELECT GROUP_CONCAT(provider) FROM member_identities i WHERE i.member_id = m.id) AS methods
+  (SELECT GROUP_CONCAT(provider) FROM member_identities i WHERE i.member_id = m.id) AS methods,
+  (SELECT COUNT(*) FROM reports p JOIN records r ON r.id = p.record_id WHERE r.member_id = m.id AND p.status = 'open') AS reports,
+  (SELECT COUNT(*) FROM records r JOIN games g ON g.id = r.game_id WHERE r.member_id = m.id AND r.is_best = 1 AND r.status = 'public'
+     AND NOT EXISTS (SELECT 1 FROM records o WHERE o.game_id = r.game_id AND o.is_best = 1 AND o.status = 'public'
+       AND (CASE WHEN g.rank_order = 'low' THEN o.score < r.score ELSE o.score > r.score END OR (o.score = r.score AND o.created_at < r.created_at)))) AS thrones
   FROM members m`;
 
 export async function listMembers({ env, request, url }) {
@@ -384,7 +391,14 @@ export async function getMember({ env, request, params }) {
   const m = await env.DB.prepare(`${MEMBER_SELECT} WHERE m.id = ?`).bind(params.id).first();
   if (!m) fail(404, 'not_found', 'That member was not found.');
   const log = await env.DB.prepare("SELECT action, detail, created_at FROM admin_log WHERE target_type = 'member' AND target_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 20").bind(m.id).all();
-  return json({ member: adminMember(m), history: log.results.map((l) => ({ action: l.action, detail: l.detail ? JSON.parse(l.detail) : null, at: l.created_at })) });
+  const recs = await env.DB.prepare(
+    `SELECT r.score, r.message, r.message_hidden, g.title,
+       1 + (SELECT COUNT(*) FROM records o WHERE o.game_id = r.game_id AND o.is_best = 1 AND o.status = 'public'
+            AND (CASE WHEN g.rank_order = 'low' THEN o.score < r.score ELSE o.score > r.score END OR (o.score = r.score AND o.created_at < r.created_at))) AS rank
+     FROM records r JOIN games g ON g.id = r.game_id
+     WHERE r.member_id = ? AND r.is_best = 1 AND r.status = 'public' ORDER BY r.created_at DESC LIMIT 8`
+  ).bind(m.id).all();
+  return json({ member: adminMember(m), records: recs.results.map((r) => ({ game: r.title, rank: r.rank, score: r.score, message: r.message_hidden ? null : r.message })), history: log.results.map((l) => ({ action: l.action, detail: l.detail ? JSON.parse(l.detail) : null, at: l.created_at })) });
 }
 
 // body: { status: 'active' | 'muted' | 'suspended', reason?, days? }   days empty = until lifted

@@ -506,54 +506,143 @@
       }, function (err) { hst.style.color = '#b3134f'; hst.textContent = 'Not changed. ' + err.message; });
     });
   }
-  // Admin: records to review
+  // Admin: records to review and each game's board, from the server
   var rec = document.querySelector('[data-queue]');
   if (rec) {
-    var qcount = document.querySelector('[data-qcount]');
-    var pending = function () { var n = rec.querySelectorAll('[data-rrow]:not([data-done])').length; qcount.textContent = n; rec.querySelector('[data-qempty]').hidden = n > 0; };
+    var qcount = document.querySelector('[data-qcount]'), qempty = rec.querySelector('[data-qempty]');
+    var qRows = Array.prototype.slice.call(rec.querySelectorAll('[data-rrow]'));
+    var reviewTpl = qRows.filter(function (r) { return r.querySelector('[data-rm-row]'); })[0].cloneNode(true);
+    var reportTpl = qRows.filter(function (r) { return r.querySelector('[data-hide-msg]'); })[0].cloneNode(true);
+    var boardEl = document.querySelector('[data-board]'), boardTplRow = boardEl.querySelector('[data-rrow]').cloneNode(true);
+    var bgame = document.querySelector('[data-bgame]'), bnote = document.querySelector('[data-bnote]');
+    var nfmt = function (n) { return Number(n).toLocaleString('en-US'); };
+    var agoText = function (at) {
+      var s = Math.max(0, Math.floor(Date.now() / 1000) - at);
+      return s < 3600 ? Math.max(1, Math.floor(s / 60)) + ' min ago' : s < 86400 ? Math.floor(s / 3600) + ' h ago' : Math.floor(s / 86400) + ' d ago';
+    };
+    var patchRec = function (id, body) { return window.tttApi('PATCH', '/api/admin/records/' + encodeURIComponent(id), body); };
+    var msgCell = function (cell, r) {
+      cell.textContent = '';
+      if (r.messageHidden) { var h = document.createElement('span'); h.style.color = 'var(--muted)'; h.textContent = 'Hidden by admin'; cell.appendChild(h); }
+      else cell.textContent = r.message || '';
+    };
+    var qPending = function () { var n = rec.querySelectorAll('[data-rrow]:not([data-done])').length; qcount.textContent = n; qempty.hidden = n > 0; };
+    var qFail = function (row, err) { var acts = row.lastElementChild; var e = acts.querySelector('[data-err]') || acts.appendChild(document.createElement('span')); e.setAttribute('data-err', ''); e.style.color = '#b3134f'; e.textContent = err.message; };
+    var qDone = function (row, what, undo) {
+      var acts = row.lastElementChild;
+      row.setAttribute('data-done', ''); row.__acts = acts.innerHTML;
+      acts.innerHTML = '<span style="font-weight: 700">' + what + '</span>' + (undo ? '<button type="button" class="t-chipbtn" data-undo>Undo</button>' : '');
+      row.__undo = undo; qPending();
+    };
+    var adminQueue = function () {
+      Promise.all([adminGet('/api/admin/records?status=review&limit=100'), adminGet('/api/admin/records?reported=1&limit=100')]).then(function (res) {
+        rec.querySelectorAll('[data-rrow]').forEach(function (r) { r.remove(); });
+        var seen = {};
+        res[0].records.concat(res[1].records).forEach(function (r) {
+          if (seen[r.id]) return; seen[r.id] = true;
+          var review = r.status === 'review', row = (review ? reviewTpl : reportTpl).cloneNode(true), c = row.children;
+          row.__rec = r;
+          c[0].textContent = r.game.title; c[1].textContent = review ? '' : (r.best ? 'Best' : '');
+          c[2].textContent = r.initials; c[3].textContent = nfmt(r.score); msgCell(c[4], r);
+          c[5].firstElementChild.textContent = review ? 'Beyond the review limit (' + (r.game.reviewAbove == null ? 'none' : nfmt(r.game.reviewAbove)) + ')' : 'Reported by ' + r.openReports + (r.openReports === 1 ? ' player' : ' players');
+          rec.insertBefore(row, qempty);
+        });
+        qPending();
+      }, function () { qempty.hidden = false; qempty.textContent = 'The records could not be loaded. Reload the page.'; });
+    };
+    var adminBoard = function () {
+      if (!bgame.value) return;
+      adminGet('/api/admin/records?board=1&limit=100&game=' + encodeURIComponent(bgame.value)).then(function (res) {
+        boardEl.querySelectorAll('[data-rrow]').forEach(function (r) { r.remove(); });
+        var place = 0;
+        res.records.forEach(function (r) {
+          var row = boardTplRow.cloneNode(true), c = row.children, gone = r.status === 'removed';
+          row.__rec = r;
+          if (!gone) place += 1;
+          c[0].textContent = gone ? '' : '#' + place; c[1].textContent = r.initials; c[2].textContent = nfmt(r.score); msgCell(c[3], r); c[4].textContent = agoText(r.at);
+          if (gone) row.setAttribute('data-removed', '');
+          c[5].querySelector('[data-rm-row]').textContent = gone ? 'Restore' : 'Remove';
+          c[5].querySelector('[data-hide-msg]').textContent = r.messageHidden ? 'Show message' : 'Hide message';
+          c[5].querySelector('[data-hide-msg]').hidden = gone || (!r.message && !r.messageHidden);
+          boardEl.appendChild(row);
+        });
+        if (bnote) { bnote.hidden = res.records.length > 0; bnote.textContent = 'No records in this game yet.'; }
+      }, function () { if (bnote) { bnote.hidden = false; bnote.textContent = 'The board could not be loaded. Reload the page.'; } });
+    };
     document.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return;
-      var row = b.closest('[data-rrow]'); if (!row) return;
-      var inQueue = rec.contains(row), acts = b.parentNode;
-      if (inQueue && !b.hasAttribute('data-undo')) {
-        var what = b.hasAttribute('data-ok-row') ? (b.textContent === 'Keep' ? 'Kept' : 'Approved') : b.hasAttribute('data-hide-msg') ? 'Message hidden' : 'Record removed';
-        row.setAttribute('data-done', ''); row.__acts = acts.innerHTML;
-        acts.innerHTML = '<span style="font-weight: 700">' + what + '</span><button type="button" class="t-chipbtn" data-undo>Undo</button>';
-        if (what === 'Message hidden') { var m = row.querySelector('[data-msg]'); m.__t = m.innerHTML; m.innerHTML = '<span style="color: var(--muted)">Hidden by admin</span>'; }
-        pending(); return;
-      }
+      var row = b.closest('[data-rrow]'); if (!row || !row.__rec) return;
+      var r = row.__rec, inQueue = rec.contains(row);
       if (b.hasAttribute('data-undo')) {
-        var mm = row.querySelector('[data-msg]'); if (mm.__t != null) { mm.innerHTML = mm.__t; mm.__t = null; }
-        acts.innerHTML = row.__acts; row.removeAttribute('data-done'); pending(); return;
-      }
-      if (b.hasAttribute('data-rm-row')) {
-        if (row.hasAttribute('data-removed')) { row.removeAttribute('data-removed'); b.textContent = 'Remove'; }
-        else { row.setAttribute('data-removed', ''); b.textContent = 'Restore'; }
+        b.disabled = true;
+        patchRec(r.id, row.__undo).then(function () { adminQueue(); adminBoard(); }, function (err) { b.disabled = false; qFail(row, err); });
         return;
       }
-      if (b.hasAttribute('data-hide-msg')) {
-        var msg = row.querySelector('[data-msg]');
-        if (msg.__t != null) { msg.innerHTML = msg.__t; msg.__t = null; b.textContent = 'Hide message'; }
-        else { msg.__t = msg.innerHTML; msg.innerHTML = '<span style="color: var(--muted)">Hidden by admin</span>'; b.textContent = 'Show message'; }
+      b.disabled = true;
+      var qAfter = function (what, undo) { return function () { if (inQueue) { qDone(row, what, undo); adminBoard(); } else { adminBoard(); adminQueue(); } }; };
+      var qOops = function (err) { b.disabled = false; qFail(row, err); };
+      if (b.hasAttribute('data-ok-row')) {
+        if (r.status === 'review') patchRec(r.id, { status: 'public' }).then(qAfter('Approved', { status: 'review' }), qOops);
+        else patchRec(r.id, {}).then(qAfter('Kept', null), qOops);
+      } else if (b.hasAttribute('data-hide-msg')) {
+        patchRec(r.id, { messageHidden: !r.messageHidden }).then(qAfter('Message hidden', { messageHidden: false }), qOops);
+      } else if (b.hasAttribute('data-rm-row')) {
+        var back = r.status === 'removed';
+        patchRec(r.id, { status: back ? 'public' : 'removed' }).then(qAfter('Record removed', { status: r.status }), qOops);
       }
     });
-    var bgame = document.querySelector('[data-bgame]');
-    bgame.addEventListener('change', function () { document.querySelector('[data-bnote]').hidden = bgame.value === 'Block Stack'; });
-    pending();
+    adminGet('/api/admin/games').then(function (res) {
+      bgame.innerHTML = '';
+      res.games.filter(function (g) { return g.status === 'live' || g.status === 'new'; }).forEach(function (g) {
+        var o = document.createElement('option'); o.value = g.slug; o.textContent = g.title; bgame.appendChild(o);
+      });
+      var first = res.games.filter(function (g) { return g.recordCount > 0 && (g.status === 'live' || g.status === 'new'); })[0];
+      if (first) bgame.value = first.slug;
+      adminBoard();
+    }, function () {});
+    bgame.addEventListener('change', adminBoard);
+    boardEl.querySelectorAll('[data-rrow]').forEach(function (r) { r.remove(); });
+    adminQueue();
   }
 
-  // Admin: members (sample data, kept in this browser)
+  // Admin: members, from the server
   var mlist = document.querySelector('[data-mlist]');
   if (mlist) {
     var MKEY = 'ttt-admin-members', ML = { active: 'Active', muted: 'Muted', suspended: 'Suspended' };
-    var roster; try { roster = JSON.parse(localStorage.getItem(MKEY)); } catch (e) {}
-    if (!roster || !roster.length) roster = JSON.parse(document.querySelector('[data-mseed]').textContent);
+    var roster = [];
+    var mDay = function (at) {
+      if (!at) return 'Never';
+      var d = new Date(at * 1000), now = new Date();
+      return d.toDateString() === now.toDateString() ? 'Today' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+    };
+    var mHow = { google: 'Google', apple: 'Apple', email: 'Email code' };
+    var mFromServer = function (m) {
+      var len = m.statusUntil ? Math.max(1, Math.ceil((m.statusUntil - Date.now() / 1000) / 86400)) + ' more days' : 'Until lifted';
+      return {
+        key: m.id, id: m.id, ini: m.initials, email: m.email || 'No email', how: (m.methods || []).map(function (k) { return mHow[k] || k; }).join(', ') || 'None',
+        joined: mDay(m.since), seen: mDay(m.lastLoginAt), recs: m.records || 0, thrones: m.thrones || 0, reports: m.reports || 0,
+        status: m.status, held: m.status === 'active' ? '' : (m.statusReason || 'No reason given') + '|' + len, list: [], role: m.role
+      };
+    };
+    var loadRoster = function (keepMsg) {
+      return adminGet('/api/admin/members?limit=100').then(function (res) {
+        roster = res.members.map(mFromServer);
+        if (!roster.some(function (x) { return x.key === mst.sel; })) mst.sel = roster.length ? (roster.filter(function (x) { return x.reports; })[0] || roster[0]).key : null;
+        drawMembers();
+      }, function () { document.querySelector('[data-msummary]').textContent = 'The members could not be loaded. Reload the page.'; });
+    };
     var mst = { f: 'all', q: '', sel: null };
     var D = function (k) { return document.querySelector('[data-md-' + k + ']'); };
-    var keepM = function () { try { localStorage.setItem(MKEY, JSON.stringify(roster)); } catch (e) {} };
     var drawDetail = function () {
-      var m = roster.filter(function (x) { return x.ini + x.email === mst.sel; })[0], box = document.querySelector('[data-mdetail]');
+      var m = roster.filter(function (x) { return x.key === mst.sel; })[0], box = document.querySelector('[data-mdetail]');
       box.hidden = !m; if (!m) return;
+      if (!m.loaded) {
+        m.loaded = true;
+        adminGet('/api/admin/members/' + encodeURIComponent(m.id)).then(function (res) {
+          m.list = (res.records || []).map(function (r) { return [r.game, r.rank || '-', Number(r.score).toLocaleString('en-US'), r.message || '']; });
+          if (mst.sel === m.key) drawDetail();
+        }, function () {});
+      }
       D('ini').textContent = m.ini; D('email').textContent = m.email; D('how').textContent = m.how; D('joined').textContent = m.joined; D('seen').textContent = m.seen;
       D('recs').textContent = m.recs + ' records, ' + m.thrones + (m.thrones === 1 ? ' throne' : ' thrones');
       var pill = D('pill'); pill.setAttribute('data-s', m.status); pill.textContent = m.status === 'muted' ? 'Messages muted' : ML[m.status];
@@ -581,7 +670,7 @@
         return (m.ini + ' ' + m.email).toLowerCase().indexOf(mst.q) !== -1;
       });
       mlist.innerHTML = hit.map(function (m) {
-        var id = m.ini + m.email;
+        var id = m.key;
         return '<div class="t-mgrid t-row t-mrow" data-mrow="' + esc(id) + '" role="button" tabindex="0" aria-selected="' + (id === mst.sel) + '" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">' +
           '<span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">' + esc(m.ini) + '</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(m.email) + '</span></span>' +
           '<span style="color: var(--muted)">' + esc(m.joined) + '</span><span style="color: var(--muted)">' + esc(m.seen) + '</span><span style="text-align: right; font-weight: 700">' + m.recs + '</span>' +
@@ -596,25 +685,33 @@
     mlist.addEventListener('keydown', function (e) { var r = e.target.closest('[data-mrow]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickRow(r); } });
     document.querySelectorAll('[data-mfilter]').forEach(function (b) { b.addEventListener('click', function () { mst.f = b.getAttribute('data-mfilter'); drawMembers(); }); });
     document.querySelector('[data-msearch]').addEventListener('input', function (e) { mst.q = e.target.value.trim().toLowerCase(); drawMembers(); });
-    var cur = function () { return roster.filter(function (x) { return x.ini + x.email === mst.sel; })[0]; };
+    var cur = function () { return roster.filter(function (x) { return x.key === mst.sel; })[0]; };
     D('kind').addEventListener('change', function () {
       D('explain').textContent = D('kind').value === 'muted' ? 'Records still count, but this member\'s messages are not shown.' : 'The member can\'t log in or register records. Existing records are hidden until it ends.';
     });
+    var mPatch = function (m, body, note) {
+      D('msg').style.color = ''; D('msg').textContent = 'Saving…';
+      window.tttApi('PATCH', '/api/admin/members/' + encodeURIComponent(m.id), body).then(function () {
+        return loadRoster().then(function () { D('msg').textContent = note; });
+      }, function (err) { D('msg').style.color = '#b3134f'; D('msg').textContent = err.message; });
+    };
     D('apply').addEventListener('click', function () {
       var m = cur(); if (!m) return;
-      m.status = D('kind').value; m.held = D('reason').value + '|' + D('len').value; m.reports = 0;
-      keepM(); drawMembers(); D('msg').textContent = (m.status === 'muted' ? 'Muted ' : 'Suspended ') + m.ini + '. An email tells them why and for how long.';
+      var kind = D('kind').value, days = parseInt(D('len').value, 10);
+      mPatch(m, { status: kind, reason: D('reason').value, days: isNaN(days) ? null : days }, (kind === 'muted' ? 'Muted ' : 'Suspended ') + m.ini + '.');
     });
-    D('lift').addEventListener('click', function () { var m = cur(); if (!m) return; m.status = 'active'; m.held = ''; keepM(); drawMembers(); D('msg').textContent = m.ini + ' is active again.'; });
+    D('lift').addEventListener('click', function () { var m = cur(); if (!m) return; mPatch(m, { status: 'active' }, m.ini + ' is active again.'); });
     D('del').addEventListener('click', function () { D('confirm').hidden = false; D('delno').focus(); });
     D('delno').addEventListener('click', function () { D('confirm').hidden = true; });
     D('delyes').addEventListener('click', function () {
       var m = cur(); if (!m) return;
-      roster = roster.filter(function (x) { return x !== m; }); mst.sel = roster.length ? roster[0].ini + roster[0].email : null;
-      keepM(); drawMembers(); D('msg').textContent = 'Deleted ' + m.ini + ' and their records.';
+      D('msg').style.color = ''; D('msg').textContent = 'Deleting…';
+      window.tttApi('DELETE', '/api/admin/members/' + encodeURIComponent(m.id)).then(function () {
+        mst.sel = null;
+        return loadRoster().then(function () { D('msg').textContent = 'Deleted ' + m.ini + ' and their records.'; });
+      }, function (err) { D('msg').style.color = '#b3134f'; D('msg').textContent = err.message; });
     });
-    mst.sel = (roster.filter(function (x) { return x.reports; })[0] || roster[0]).ini + (roster.filter(function (x) { return x.reports; })[0] || roster[0]).email;
-    drawMembers();
+    loadRoster();
   }
   // Admin menu: Add a game is highlighted while a new game is being entered
   var navAdd = document.querySelector('[data-nav-add]');
