@@ -132,6 +132,31 @@ try {
   await page.waitForTimeout(800);
   check('score preview by address is for admins only', !(await page.locator('form[data-popup]').isVisible()));
   check('draft game has no page', await page.goto(BASE + '/game.html?g=no-such-game').then(() => page.waitForURL(/index\.html|\/$/, { timeout: 4000 }).then(() => true, () => false)));
+  // ---- board size and account deletion ----
+  await page.goto(BASE + '/game.html?g=brick-breaker');
+  await page.waitForFunction(() => document.title.startsWith('Brick Breaker'), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  const boardH = await page.evaluate(() => [...document.querySelectorAll('section h2')].find((h) => /ranking$/.test(h.textContent)).parentElement.parentElement.offsetHeight);
+  check('empty board keeps its full height', boardH >= 300, boardH);
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/game-empty.png', clip: { x: 0, y: 0, width: 1280, height: 460 } });
+  await page.goto(BASE + '/account.html');
+  await page.waitForTimeout(600);
+  check('delete dialog is closed until asked for', !(await page.locator('[data-leave]').isVisible()));
+  await page.locator('[data-acct-leave-open]').click();
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/leave.png' });
+  check('delete dialog opens with the initials', await page.locator('[data-leave]').isVisible() && (await page.locator('[data-leave-ini]').textContent()) === 'K2M');
+  await page.locator('[data-leave-form] button[type="submit"]').click();
+  check('nothing is deleted without the tick', /Tick the box/.test(await page.locator('[data-leave-form] .t-err').textContent()) && (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member !== null);
+  await page.locator('[data-leave] [data-leave-close]').last().click();
+  check('Keep my account closes the dialog', !(await page.locator('[data-leave]').isVisible()));
+  await page.locator('[data-acct-leave-open]').click();
+  await page.locator('[data-leave-form] input[name="sure"]').check();
+  await page.locator('[data-leave-form] button[type="submit"]').click();
+  await page.waitForURL(/index\.html|\/$/, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  check('account deleted and signed out', (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member === null && await page.locator('.t-guest').first().isVisible());
+  const after = await page.evaluate(() => fetch('/api/games/jump-runner/ranking').then((r) => r.json()));
+  check('deleted member left the board', after.total === 0, after);
   check('no script errors', errors.length === 0, errors);
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }

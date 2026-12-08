@@ -677,7 +677,7 @@
     draw();
   }
   // Accounts: sign-up, log-in and the account page talk to the server under /api/.
-  var auth = document.querySelector('.t-auth');
+  var auth = document.querySelector('.t-auth:not([data-leave])');
   if (auth) {
     var acct = null, cfg = { google: null, apple: null, email: true };
     var api = function (method, path, body) {
@@ -1042,6 +1042,39 @@
         }).catch(function (e2) { saveBtn.disabled = false; notSaved('Not saved. ' + e2.message); });
       });
     }
+    // Account page: Delete account opens its own dialog, and nothing is deleted until it is confirmed there.
+    var leave = document.querySelector('.t-auth[data-leave]'), leaveOpen = document.querySelector('[data-acct-leave-open]');
+    if (leave && leaveOpen) {
+      var leaveForm = leave.querySelector('[data-leave-form]'), leaveErr = leaveForm.querySelector('.t-err');
+      var leaveShut = function () { leave.hidden = true; leaveOpen.focus(); };
+      leaveOpen.addEventListener('click', function () {
+        var a = load(); if (!a) return;
+        leaveForm.reset(); leaveErr.textContent = '';
+        leave.querySelector('[data-leave-ini]').textContent = a.initials;
+        leave.hidden = false;
+        leaveForm.sure.focus();
+      });
+      leave.querySelectorAll('[data-leave-close]').forEach(function (b) { b.addEventListener('click', leaveShut); });
+      leave.addEventListener('mousedown', function (e) { if (e.target === leave) leaveShut(); });
+      document.addEventListener('keydown', function (e) {
+        if (leave.hidden) return;
+        if (e.key === 'Escape') { leaveShut(); return; }
+        if (e.key !== 'Tab') return;
+        var f = Array.prototype.filter.call(leave.querySelectorAll('button, input'), function (el) { return !el.disabled; });
+        if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+        else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+      });
+      leaveForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var btn = leaveForm.querySelector('button[type="submit"]');
+        if (!leaveForm.sure.checked) { leaveErr.textContent = 'Tick the box to confirm.'; leaveForm.sure.focus(); return; }
+        leaveErr.textContent = ''; btn.disabled = true; btn.textContent = 'Deleting…';
+        api('DELETE', '/api/me').then(function () {
+          try { localStorage.removeItem('ttt-last-method'); } catch (e2) {}
+          location.href = 'index.html';
+        }, function (err) { btn.disabled = false; btn.textContent = 'Delete account'; leaveErr.textContent = err.message; });
+      });
+    }
     paint();
     api('GET', '/api/auth/config').then(function (c) { cfg = c; setUpProviders(); }, function () { setUpProviders(); });
     api('GET', '/api/me').then(function (res) { acct = fromMember(res.member); paint(); }, function () {});
@@ -1073,6 +1106,10 @@
       var boardBox = Array.prototype.filter.call(hero.querySelectorAll('h2'), function (h) { return /ranking$/.test(h.textContent); })[0].parentElement.parentElement;
       var mineRow = boardBox.lastElementChild;
       var rowTpl = boardBox.children[2].cloneNode(true);
+      // The board keeps the size it was designed with, however few records there are.
+      boardBox.style.minHeight = boardBox.offsetHeight + 'px';
+      mineRow.style.marginTop = 'auto';
+      var boardRows = Math.max(1, boardBox.children.length - 3);
       var regBtn2 = gpop.querySelector('[data-register]');
       var msgInput = gpop.querySelector('input[maxlength="20"]');
       var regErr = document.createElement('div');
@@ -1108,7 +1145,7 @@
         col.children[2].children[1].textContent = unit();
         col.children[3].textContent = fmt(gs.game.plays) + (gs.game.plays === 1 ? ' challenger' : ' challengers') + ' so far.' + (top ? ' On the throne for ' + since(top.at) + '.' : ' Set the first record.');
         while (boardBox.children.length > 3) boardBox.removeChild(boardBox.children[2]);
-        var rest = b.records.slice(1);
+        var rest = b.records.slice(1, 1 + boardRows);
         rest.forEach(function (r) {
           var row = rowTpl.cloneNode(true);
           row.children[0].firstElementChild.textContent = '#' + r.rank;
