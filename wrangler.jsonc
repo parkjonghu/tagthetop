@@ -13,8 +13,8 @@
     {
       "binding": "DB",
       "database_name": "tagthetop",
-      // Filled in once the database exists in Cloudflare.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // Cloudflare D1 database "tagthetop" (Asia Pacific).
+      "database_id": "7a01b092-201b-437c-9fb3-6e51c2fe59a3",
       "migrations_dir": "database/migrations"
     }
   ],
