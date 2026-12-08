@@ -65,6 +65,56 @@
       l.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
     });
   }
+  // Header: the account menu closes on a click elsewhere or Escape
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details.t-menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    document.querySelectorAll('details.t-menu[open]').forEach(function (d) { d.open = false; d.querySelector('summary').focus(); });
+  });
+  // My records: filter, search, sort and show more (sample data)
+  var recs = document.querySelector('[data-recs]');
+  if (recs) {
+    var PAGE = 6;
+    var list = recs.querySelector('[data-rec-list]');
+    var rows = Array.prototype.slice.call(list.querySelectorAll('[data-rec]'));
+    var rs = { q: '', f: 'all', sort: 'latest', shown: PAGE };
+    var countEl = recs.querySelector('[data-rec-count]'), moreBtn = recs.querySelector('[data-rec-more]'), emptyEl = recs.querySelector('[data-rec-empty]');
+    var searchEl = recs.querySelector('[data-rec-search]'), sortEl = recs.querySelector('[data-rec-sort]');
+    var num = function (r, k) { return parseInt(r.getAttribute(k), 10); };
+    var keep = function (r) {
+      var rank = num(r, 'data-rank');
+      if (rs.f === 'top10' && rank > 10) return false;
+      if (rs.f === 'out' && rank <= 10) return false;
+      if (rs.f === 'dropped' && !r.hasAttribute('data-dropped')) return false;
+      return r.getAttribute('data-game').indexOf(rs.q) !== -1;
+    };
+    var draw = function () {
+      var hit = rows.filter(keep);
+      hit.sort(function (a, b) {
+        if (rs.sort === 'rank') return num(a, 'data-rank') - num(b, 'data-rank');
+        if (rs.sort === 'name') return a.getAttribute('data-game') < b.getAttribute('data-game') ? -1 : 1;
+        return num(a, 'data-order') - num(b, 'data-order');
+      });
+      rows.forEach(function (r) { r.hidden = true; });
+      hit.forEach(function (r, i) { list.appendChild(r); r.hidden = i >= rs.shown; });
+      var showing = Math.min(rs.shown, hit.length), left = hit.length - showing;
+      countEl.textContent = hit.length ? 'Showing ' + showing + ' of ' + hit.length + (hit.length === rows.length ? ', your best in each game' : ' matching records') : 'No matching records';
+      moreBtn.hidden = left <= 0;
+      moreBtn.textContent = 'Show ' + Math.min(PAGE, left) + ' more';
+      emptyEl.hidden = hit.length > 0;
+      recs.querySelectorAll('[data-rec-filter]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-rec-filter') === rs.f ? 'true' : 'false'); });
+    };
+    recs.querySelectorAll('[data-rec-filter]').forEach(function (b) {
+      b.addEventListener('click', function () { rs.f = b.getAttribute('data-rec-filter'); rs.shown = PAGE; draw(); });
+    });
+    searchEl.addEventListener('input', function () { rs.q = searchEl.value.trim().toLowerCase(); rs.shown = PAGE; draw(); });
+    sortEl.addEventListener('change', function () { rs.sort = sortEl.value; rs.shown = PAGE; draw(); });
+    moreBtn.addEventListener('click', function () { rs.shown += PAGE; draw(); });
+    recs.querySelector('[data-rec-clear]').addEventListener('click', function () { rs.q = ''; rs.f = 'all'; rs.shown = PAGE; searchEl.value = ''; draw(); });
+    draw();
+  }
   // Accounts: a simulated sign-up. Nothing leaves this browser.
   var auth = document.querySelector('.t-auth');
   if (auth) {
@@ -88,7 +138,7 @@
       document.querySelectorAll('.t-guest').forEach(function (el) { el.hidden = on; });
       document.querySelectorAll('.t-user').forEach(function (el) { el.hidden = !on; });
       document.querySelectorAll('[data-user-ini]').forEach(function (el) {
-        if (on) { el.textContent = a.initials; el.setAttribute('aria-label', 'Signed in as ' + a.initials); }
+        if (on) { el.textContent = a.initials; var sm = el.closest('summary'); if (sm) sm.setAttribute('aria-label', 'Account menu, signed in as ' + a.initials); }
       });
       if (on && recIni && !recIni.value) recIni.value = a.initials;
       // My records page
@@ -98,7 +148,7 @@
         document.querySelectorAll('[data-acct-ini]').forEach(function (el) { el.textContent = a.initials; });
         document.querySelectorAll('[data-acct-since]').forEach(function (el) { el.textContent = a.since || 'today'; });
         document.querySelectorAll('[data-acct-method]').forEach(function (el) { el.textContent = a.method === 'Email' ? 'Email, ' + a.email : a.method; });
-        document.querySelectorAll('[data-acct-alerts]').forEach(function (el) { el.checked = !!a.alerts; });
+        document.querySelectorAll('[data-acct-pref]').forEach(function (el) { el.checked = !!a[el.getAttribute('data-acct-pref')]; });
         document.querySelectorAll('[data-acct-initials] input[name="initials"]').forEach(function (el) { el.value = a.initials; });
       }
     };
@@ -214,7 +264,11 @@
       a.addEventListener('click', function (e) { e.preventDefault(); open(a.getAttribute('data-auth-open'), false); });
     });
     document.querySelectorAll('[data-auth-logout]').forEach(function (b) {
-      b.addEventListener('click', function () { var a = load(); if (a) { a.signedIn = false; save(a); } paint(); });
+      b.addEventListener('click', function () {
+        var a = load(); if (a) { a.signedIn = false; save(a); }
+        document.querySelectorAll('details.t-menu[open]').forEach(function (d) { d.open = false; });
+        paint();
+      });
     });
     // Registering a top 10 record needs an account
     if (regBtn) regBtn.addEventListener('click', function () {
@@ -233,8 +287,8 @@
         err.textContent = '';
         if (a) { a.initials = v; save(a); paint(); savedNote.hidden = false; }
       });
-      document.querySelectorAll('[data-acct-alerts]').forEach(function (box) {
-        box.addEventListener('change', function () { var a = load(); if (a) { a.alerts = box.checked; save(a); } });
+      document.querySelectorAll('[data-acct-pref]').forEach(function (box) {
+        box.addEventListener('change', function () { var a = load(); if (a) { a[box.getAttribute('data-acct-pref')] = box.checked; save(a); } });
       });
       var confirmBox = document.querySelector('[data-acct-confirm]');
       document.querySelector('[data-acct-delete]').addEventListener('click', function () { confirmBox.hidden = false; confirmBox.querySelector('[data-acct-delete-no]').focus(); });
