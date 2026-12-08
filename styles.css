@@ -120,6 +120,33 @@ body{margin:0}
 .ttt .t-buy{display:none;position:absolute;inset:0;z-index:5;border-radius:18px;background:rgba(23,20,43,.6);align-items:center;justify-content:center}
 .ttt .buy2:checked ~ .own2:not(:checked) ~ .t-buy[data-tp="2"],.ttt .buy3:checked ~ .own3:not(:checked) ~ .t-buy[data-tp="3"],.ttt .buy4:checked ~ .own4:not(:checked) ~ .t-buy[data-tp="4"]{display:flex}
 .ttt .t-btn-sun{background:var(--sun)}
+.ttt [hidden]{display:none !important}
+.ttt .t-auth{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:48px 16px;box-sizing:border-box;background:rgba(23,20,43,.6);overflow-y:auto}
+.ttt .t-auth-box{position:relative;width:440px;max-width:100%;box-sizing:border-box;margin:auto;background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:20px;box-shadow:8px 8px 0 var(--ink);padding:28px;display:flex;flex-direction:column;gap:14px;font-size:14px;line-height:1.5}
+.ttt .t-auth-box h2{margin:0;padding-right:40px;font-size:26px;line-height:1.1}
+.ttt .t-auth-box p{margin:0}
+.ttt .t-auth-box form{display:flex;flex-direction:column;gap:12px}
+.ttt .t-auth-box a{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.ttt .t-wide{width:100%}
+.ttt .t-btn[disabled]{opacity:.55;cursor:default;transform:none}
+.ttt .t-field{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:700}
+.ttt .t-field .t-input{width:100%}
+.ttt .t-hint{font-size:12px;font-weight:400;color:var(--muted)}
+.ttt .t-err{font-size:13px;font-weight:700;color:#b3134f}
+.ttt .t-err:empty{display:none}
+.ttt .t-note{padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--mint);font-size:13px;font-weight:600}
+.ttt .t-check{display:flex;align-items:flex-start;gap:10px;font-size:13px;cursor:pointer}
+.ttt .t-check input{flex-shrink:0;width:18px;height:18px;margin:1px 0 0;accent-color:var(--ink)}
+.ttt .t-or{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+.ttt .t-or::before,.ttt .t-or::after{content:"";flex:1 1 0;height:1px;background:var(--line)}
+.ttt .t-perks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.ttt .t-perks li{display:flex;align-items:flex-start;gap:10px}
+.ttt .t-perks svg{flex-shrink:0;margin-top:2px}
+.ttt .t-x{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ttt .t-x:hover{background:var(--sun)}
+.ttt .t-avatar{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--sun);font-weight:800;letter-spacing:.08em}
+.ttt .t-textbtn{padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.ttt .t-textbtn:hover{text-decoration:underline;text-underline-offset:3px}
 @media (prefers-reduced-motion: reduce){.ttt .t-tpl-chip{transition:none}.ttt .t-ptrack,.ttt .t-frame{transition:none}.ttt .t-track{transition:none}.ttt .t-live{animation:none}.ttt .t-btn,.ttt .t-game .t-thumb{transition:none}}
 .ttt .t-tabs{display:flex;gap:4px}
 .ttt .t-tabs button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:transparent;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}

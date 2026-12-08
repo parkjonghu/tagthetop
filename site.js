@@ -65,4 +65,152 @@
       l.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
     });
   }
+  // Accounts: a simulated sign-up. Nothing leaves this browser.
+  var auth = document.querySelector('.t-auth');
+  if (auth) {
+    var KEY = 'ttt-account', mem = null;
+    var load = function () { try { return JSON.parse(localStorage.getItem(KEY)) || mem; } catch (e) { return mem; } };
+    var save = function (a) { mem = a; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+    var steps = {};
+    auth.querySelectorAll('[data-step]').forEach(function (el) { steps[el.getAttribute('data-step')] = el; });
+    var st = { mode: 'signup', record: false, method: '', email: '', back: false };
+    var opener = null;
+    var regBtn = document.querySelector('[data-register]');
+    var recIni = document.querySelector('[data-record-initials]');
+    var q = function (step, sel) { return steps[step].querySelector(sel); };
+    var show = function (name) {
+      Object.keys(steps).forEach(function (k) { steps[k].hidden = k !== name; });
+      var first = steps[name].querySelector('input:not([type="checkbox"]), [data-auth-finish]') || steps[name].querySelector('button:not([data-auth-close])');
+      if (first) first.focus();
+    };
+    var paint = function () {
+      var a = load(), on = !!(a && a.signedIn);
+      document.querySelectorAll('.t-guest').forEach(function (el) { el.hidden = on; });
+      document.querySelectorAll('.t-user').forEach(function (el) { el.hidden = !on; });
+      document.querySelectorAll('[data-user-ini]').forEach(function (el) {
+        if (on) { el.textContent = a.initials; el.setAttribute('aria-label', 'Signed in as ' + a.initials); }
+      });
+      if (on && recIni && !recIni.value) recIni.value = a.initials;
+    };
+    var registered = function () {
+      if (!regBtn) return;
+      var a = load();
+      if (recIni && a) recIni.value = a.initials;
+      regBtn.textContent = 'Registered';
+      regBtn.disabled = true;
+    };
+    var setMode = function (mode) {
+      st.mode = mode;
+      var login = mode === 'login';
+      q('method', '[data-auth-title]').textContent = login ? 'Log in' : 'Create your account';
+      q('method', '[data-auth-lead]').textContent = login ? 'Welcome back. Use the same way you signed up.' : 'Your records stay on the board for good, and we tell you when someone beats you.';
+      q('method', '[data-auth-switch-text]').textContent = login ? 'New here?' : 'Already have an account?';
+      var sw = q('method', '[data-auth-switch]');
+      sw.textContent = login ? 'Sign up' : 'Log in';
+      sw.setAttribute('href', login ? '#signup' : '#login');
+    };
+    var open = function (mode, record) {
+      opener = document.activeElement;
+      st.record = !!record; st.method = ''; st.email = ''; st.back = false;
+      setMode(mode);
+      q('method', '[data-auth-record]').hidden = !st.record;
+      auth.querySelectorAll('.t-err').forEach(function (el) { el.textContent = ''; });
+      auth.querySelectorAll('form').forEach(function (f) { f.reset(); });
+      auth.querySelectorAll('[data-auth-provider]').forEach(function (b) { b.disabled = false; b.textContent = 'Continue with ' + b.getAttribute('data-auth-provider'); });
+      auth.hidden = false;
+      show('method');
+    };
+    var close = function () {
+      auth.hidden = true;
+      if (opener && opener.focus) opener.focus();
+    };
+    var done = function () {
+      var a = load();
+      q('done', '[data-auth-hello]').textContent = st.back ? 'Welcome back' : 'Welcome';
+      q('done', '[data-auth-ini]').textContent = a.initials;
+      q('done', '[data-auth-record]').hidden = !st.record;
+      q('done', '[data-alerts="on"]').hidden = !a.alerts;
+      q('done', '[data-alerts="off"]').hidden = !!a.alerts;
+      q('done', '[data-auth-finish]').textContent = st.record ? 'Back to my record' : 'Start playing';
+      paint();
+      if (st.record) registered();
+      show('done');
+    };
+    // identity confirmed by Google, Apple or the email code
+    var identified = function () {
+      var a = load();
+      if (st.mode === 'login' && a && a.initials) {
+        a.signedIn = true; save(a); st.back = true; done();
+        return;
+      }
+      q('profile', '[data-auth-new]').hidden = st.mode !== 'login';
+      q('profile', '[data-auth-with]').textContent = st.method === 'Email' ? 'Signing up as ' + st.email + '.' : 'Signing up with ' + st.method + '.';
+      var typed = recIni && /^[A-Za-z0-9]{3}$/.test(recIni.value.trim()) ? recIni.value.trim().toUpperCase() : '';
+      q('profile', 'input[name="initials"]').value = typed;
+      show('profile');
+    };
+    auth.querySelectorAll('[data-auth-provider]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        st.method = b.getAttribute('data-auth-provider');
+        auth.querySelectorAll('[data-auth-provider]').forEach(function (o) { o.disabled = true; });
+        b.textContent = 'Connecting to ' + st.method + '…';
+        setTimeout(function () { if (!auth.hidden) identified(); }, 700);
+      });
+    });
+    q('method', '[data-auth-email]').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = this.email.value.trim(), err = this.querySelector('.t-err');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like you@example.com.'; this.email.focus(); return; }
+      err.textContent = '';
+      st.method = 'Email'; st.email = v;
+      q('code', '[data-auth-email-show]').textContent = v;
+      show('code');
+    });
+    q('code', '[data-auth-code]').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var err = this.querySelector('.t-err');
+      if (!/^\d{6}$/.test(this.code.value.trim())) { err.textContent = 'The code is 6 digits. Check the email and try again.'; this.code.focus(); return; }
+      err.textContent = '';
+      identified();
+    });
+    q('code', '[data-auth-back]').addEventListener('click', function (e) { e.preventDefault(); show('method'); });
+    q('method', '[data-auth-switch]').addEventListener('click', function (e) {
+      e.preventDefault();
+      setMode(st.mode === 'login' ? 'signup' : 'login');
+    });
+    q('profile', '[data-auth-profile]').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var ini = this.initials.value.trim().toUpperCase(), err = this.querySelector('.t-err');
+      if (!/^[A-Z0-9]{3}$/.test(ini)) { err.textContent = 'Initials need exactly 3 letters or numbers.'; this.initials.focus(); return; }
+      if (!this.terms.checked) { err.textContent = 'Agree to the terms to create your account.'; this.terms.focus(); return; }
+      err.textContent = '';
+      save({ initials: ini, method: st.method, email: st.email, alerts: this.alerts.checked, signedIn: true });
+      st.back = false;
+      done();
+    });
+    auth.querySelectorAll('[data-auth-close], [data-auth-finish]').forEach(function (b) { b.addEventListener('click', close); });
+    auth.addEventListener('mousedown', function (e) { if (e.target === auth) close(); });
+    document.addEventListener('keydown', function (e) {
+      if (auth.hidden) return;
+      if (e.key === 'Escape') { close(); return; }
+      if (e.key !== 'Tab') return;
+      var box = Object.keys(steps).map(function (k) { return steps[k]; }).filter(function (el) { return !el.hidden; })[0];
+      var f = Array.prototype.filter.call(box.querySelectorAll('a[href], button, input'), function (el) { return !el.disabled && el.offsetParent !== null; });
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    document.querySelectorAll('[data-auth-open]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); open(a.getAttribute('data-auth-open'), false); });
+    });
+    document.querySelectorAll('[data-auth-logout]').forEach(function (b) {
+      b.addEventListener('click', function () { var a = load(); if (a) { a.signedIn = false; save(a); } paint(); });
+    });
+    // Registering a top 10 record needs an account
+    if (regBtn) regBtn.addEventListener('click', function () {
+      var a = load();
+      if (a && a.signedIn) registered(); else open('signup', true);
+    });
+    paint();
+  }
 })();
