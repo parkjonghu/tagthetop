@@ -129,19 +129,34 @@
 
     <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
       <div id="play" style="position: relative; aspect-ratio: 16 / 9; min-height: 440px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 16px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: center; justify-content: center; padding: 16px">
-        <span style="position: absolute; left: 14px; bottom: 10px; font-size: 12px; font-weight: 600; color: var(--muted)">Game canvas 16:9</span>
-        <span style="position: absolute; right: 14px; top: 10px; font-size: 12px; font-weight: 600; color: var(--muted)">In-game controls: restart, sound</span>
+        
+        
 
-        <div class="t-stage" data-stage style="display: flex; flex-direction: column; align-items: center; gap: 14px; max-width: 460px; text-align: center">
-          <div data-stage-play style="display: flex; flex-direction: column; align-items: center; gap: 14px">
-            <span class="t-display" style="font-size: 32px; line-height: 1.1">Block Stack is running</span>
-            <span style="font-size: 14px; line-height: 1.5; color: var(--muted)">The game plays here. In this prototype, end the run to see what happens after a game over.</span>
-            <button type="button" class="t-btn t-btn-ink" data-stage-end>End this run</button>
+        <div class="t-arcade" data-game style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 28px">
+          <div style="width: 150px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px"><span style="font-size: 12px; font-weight: 700; color: var(--muted)">Hold</span><canvas data-hold aria-label="Held block"></canvas></div>
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px"><span style="font-size: 12px; font-weight: 700; color: var(--muted)">Score</span><span class="t-display" data-g-score style="font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums">0</span></div>
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; flex-direction: row; justify-content: space-between">
+              <span style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; font-weight: 700; color: var(--muted)">Lines</span><span class="t-display" data-g-lines style="font-size: 20px; line-height: 1">0</span></span>
+              <span style="display: flex; flex-direction: column; gap: 4px; text-align: right"><span style="font-size: 12px; font-weight: 700; color: var(--muted)">Level</span><span class="t-display" data-g-level style="font-size: 20px; line-height: 1">1</span></span>
+            </div>
+            <div style="font-size: 12px; line-height: 1.5; color: var(--muted)">To take the throne: <b style="color: var(--ink)">212,300</b></div>
           </div>
-          <div data-stage-ad hidden role="status" style="display: flex; flex-direction: column; align-items: center; gap: 10px">
-            <span style="padding: 2px 8px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: 12px; font-weight: 700">Ad</span>
-            <span class="t-display" style="font-size: 26px; line-height: 1.1">A short video ad plays here</span>
-            <span style="font-size: 14px; color: var(--muted)">15 to 30 seconds, then the next run starts</span>
+          <div style="position: relative; flex-shrink: 0">
+            <canvas data-board role="img" aria-label="Block Stack board" style="display: block; border: 2px solid var(--ink); border-radius: 10px; background: #fff"></canvas>
+            <div data-g-msg style="position: absolute; inset: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 0 22px; border-radius: 8px; background: rgba(255, 255, 255, 0.9); text-align: center">
+              <span class="t-display" data-g-title style="font-size: 30px; line-height: 1.1">Block Stack</span>
+              <span data-g-sub style="font-size: 13px; line-height: 1.5; color: var(--muted)">Beat 212,300 to take the throne</span>
+              <button type="button" class="t-btn t-btn-ink" data-g-start>Start</button>
+              <span data-g-key style="font-size: 12px; color: var(--muted)">or press Enter</span>
+            </div>
+          </div>
+          <div style="width: 150px; display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px"><span style="font-size: 12px; font-weight: 700; color: var(--muted)">Next</span><canvas data-next aria-label="Next blocks"></canvas></div>
+            <div style="display: flex; gap: 8px">
+              <button type="button" class="t-chipbtn" data-g-pause>Pause</button>
+              <button type="button" class="t-chipbtn" data-g-restart>Restart</button>
+            </div>
           </div>
         </div>
         <div class="t-pop" hidden style="position: relative; max-width: 100%; max-height: 100%; display: flex; justify-content: center">
@@ -531,6 +546,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=2f9fdc38f5"></script>
+<script src="site.js?v=df27cbeee4"></script>
 </body>
 </html>
