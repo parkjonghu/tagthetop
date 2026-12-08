@@ -148,6 +148,13 @@
         document.querySelectorAll('[data-acct-ini]').forEach(function (el) { el.textContent = a.initials; });
         document.querySelectorAll('[data-acct-since]').forEach(function (el) { el.textContent = a.since || 'today'; });
         document.querySelectorAll('[data-acct-method]').forEach(function (el) { el.textContent = a.method === 'Email' ? 'Email, ' + a.email : a.method; });
+        document.querySelectorAll('[data-acct-photo]').forEach(function (el) {
+          var small = el.classList.contains('t-face-sm');
+          el.style.backgroundImage = a.photo ? 'url(' + a.photo + ')' : '';
+          el.classList.toggle('t-has-photo', !!a.photo);
+          if (small) el.hidden = !a.photo;
+        });
+        document.querySelectorAll('[data-acct-photo-remove]').forEach(function (el) { el.hidden = !a.photo; });
         document.querySelectorAll('[data-acct-pref]').forEach(function (el) { el.checked = !!a[el.getAttribute('data-acct-pref')]; });
         document.querySelectorAll('[data-acct-initials] input[name="initials"]').forEach(function (el) { el.value = a.initials; });
       }
@@ -289,6 +296,30 @@
       });
       document.querySelectorAll('[data-acct-pref]').forEach(function (box) {
         box.addEventListener('change', function () { var a = load(); if (a) { a[box.getAttribute('data-acct-pref')] = box.checked; save(a); } });
+      });
+      // Profile picture: cropped to a 256px square in the browser, kept with the account
+      var picCard = document.querySelector('[data-acct-picture]');
+      var fileEl = picCard.querySelector('[data-acct-file]'), picErr = picCard.querySelector('.t-err');
+      fileEl.addEventListener('change', function () {
+        var f = fileEl.files && fileEl.files[0];
+        fileEl.value = '';
+        if (!f) return;
+        if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { picErr.textContent = 'That file is not a JPG, PNG or WebP picture.'; return; }
+        if (f.size > 5 * 1024 * 1024) { picErr.textContent = 'That picture is over 5 MB. Pick a smaller one.'; return; }
+        var url = URL.createObjectURL(f), img = new Image();
+        img.onload = function () {
+          var side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas');
+          c.width = c.height = 256;
+          c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
+          URL.revokeObjectURL(url);
+          var a = load();
+          if (a) { a.photo = c.toDataURL('image/jpeg', 0.85); save(a); picErr.textContent = ''; paint(); }
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); picErr.textContent = 'That picture could not be opened. Try another file.'; };
+        img.src = url;
+      });
+      picCard.querySelector('[data-acct-photo-remove]').addEventListener('click', function () {
+        var a = load(); if (a) { delete a.photo; save(a); } picErr.textContent = ''; paint();
       });
       var confirmBox = document.querySelector('[data-acct-confirm]');
       document.querySelector('[data-acct-delete]').addEventListener('click', function () { confirmBox.hidden = false; confirmBox.querySelector('[data-acct-delete-no]').focus(); });
