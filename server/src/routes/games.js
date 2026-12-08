@@ -12,7 +12,9 @@ export function gameView(g) {
     controls: g.controls,
     thumbUrl: g.thumb_url,
     buildUrl: g.build_url,
-    status: g.status,
+    status: g.status === 'new' && g.new_until && g.new_until < Math.floor(Date.now() / 1000) ? 'live' : g.status,
+    blurb: g.blurb,
+    champion: g.champ ? { initials: g.champ, score: g.champ_score, message: g.champ_message || null } : null,
     rankOrder: g.rank_order,
     scoreUnit: g.score_unit,
     plays: g.plays,
@@ -20,7 +22,11 @@ export function gameView(g) {
   };
 }
 
-const SELECT = `SELECT g.*, ge.name AS genre_name, ge.color AS genre_color
+const TOP = `FROM records r WHERE r.game_id = g.id AND r.is_best = 1 AND r.status = 'public'
+    ORDER BY CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at LIMIT 1`;
+const SELECT = `SELECT g.*, ge.name AS genre_name, ge.color AS genre_color,
+  (SELECT r.initials ${TOP}) AS champ, (SELECT r.score ${TOP}) AS champ_score,
+  (SELECT CASE WHEN r.message_hidden = 1 THEN NULL ELSE r.message END ${TOP}) AS champ_message
   FROM games g LEFT JOIN genres ge ON ge.id = g.genre_id`;
 const SORTS = {
   manual: "g.sort_order, g.published_at DESC",
@@ -40,7 +46,7 @@ export async function listGames({ env, url }) {
   const where = ["g.status IN ('live','new')"], binds = [];
   const genre = url.searchParams.get('genre');
   if (genre) { where.push('g.genre_id = ?'); binds.push(genre); }
-  if (url.searchParams.get('new') === '1') where.push("g.status = 'new'");
+  if (url.searchParams.get('new') === '1') { where.push("g.status = 'new' AND (g.new_until IS NULL OR g.new_until > ?)"); binds.push(now()); }
   const q = (url.searchParams.get('q') || '').trim().slice(0, 60);
   if (q) { where.push("g.title LIKE ? ESCAPE '\\'"); binds.push(`%${q.replace(/[%_\\]/g, '\\$&')}%`); }
   let sort = url.searchParams.get('sort');

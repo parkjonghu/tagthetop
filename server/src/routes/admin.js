@@ -9,7 +9,10 @@ const like = (q) => `%${q.replace(/[%_\\]/g, '\\$&')}%`;
 
 // ---- games ----------------------------------------------------------------
 
-const GAME_SELECT = `SELECT g.*, ge.name AS genre_name, d.name AS developer_name,
+const TOP = `FROM records r WHERE r.game_id = g.id AND r.is_best = 1 AND r.status = 'public'
+    ORDER BY CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at LIMIT 1`;
+const GAME_SELECT = `SELECT g.*, ge.name AS genre_name, d.name AS developer_name, d.contact_email AS developer_email,
+  (SELECT r.initials ${TOP}) AS champ, (SELECT r.score ${TOP}) AS champ_score,
   (SELECT COUNT(*) FROM records r WHERE r.game_id = g.id AND r.status = 'public') AS record_count
   FROM games g LEFT JOIN genres ge ON ge.id = g.genre_id LEFT JOIN developers d ON d.id = g.developer_id`;
 
@@ -21,8 +24,31 @@ function adminGame(g) {
     rankOrder: g.rank_order, scoreUnit: g.score_unit, reviewAbove: g.review_above,
     minPlaySeconds: g.min_play_seconds, status: g.status, sortOrder: g.sort_order, plays: g.plays,
     recordCount: g.record_count ?? 0, createdAt: g.created_at, updatedAt: g.updated_at, publishedAt: g.published_at,
+    blurb: g.blurb, details: parseDetails(g.details), newUntil: g.new_until, developerEmail: g.developer_email,
+    champ: g.champ || null, champScore: g.champ_score ?? null,
     missing: missingForPublish(g),
   };
+}
+
+function parseDetails(text) {
+  try { return text ? JSON.parse(text) : {}; } catch { return {}; }
+}
+
+// The developer named in the game form: the one with that name, or a new one.
+async function developerByName(env, admin, name, email) {
+  const clean = cleanText(name, 80, { name: 'developer' });
+  if (!clean) return null;
+  const mail = email ? cleanEmail(email) : null;
+  const t = now();
+  const found = await env.DB.prepare('SELECT id, contact_email FROM developers WHERE name = ? COLLATE NOCASE').bind(clean).first();
+  if (found) {
+    if (mail && mail !== found.contact_email) await env.DB.prepare('UPDATE developers SET contact_email = ?, updated_at = ? WHERE id = ?').bind(mail, t, found.id).run();
+    return found.id;
+  }
+  const id = uid();
+  await env.DB.prepare('INSERT INTO developers (id, name, contact_email, created_at, updated_at) VALUES (?,?,?,?,?)').bind(id, clean, mail, t, t).run();
+  await logAdmin(env, admin, 'developer.create', 'developer', id, { name: clean });
+  return id;
 }
 
 // What still has to be filled in before a game can open.
@@ -48,8 +74,19 @@ async function freeSlug(env, wanted, exceptId) {
   return slug;
 }
 
-async function gameFields(env, body, current) {
+async function gameFields(env, admin, body, current) {
   const g = { ...current };
+  if (body.genreName !== undefined && body.genreId === undefined) {
+    const genre = await env.DB.prepare('SELECT id FROM genres WHERE name = ? COLLATE NOCASE').bind(String(body.genreName)).first();
+    g.genre_id = genre ? genre.id : null;
+  }
+  if (body.developerName !== undefined) g.developer_id = await developerByName(env, admin, body.developerName, body.developerEmail);
+  if (body.blurb !== undefined) g.blurb = cleanText(body.blurb, 120, { name: 'short description' });
+  if (body.details !== undefined) {
+    const text = JSON.stringify(body.details && typeof body.details === 'object' ? body.details : {});
+    if (text.length > 8000 || text.includes('"data:')) fail(400, 'bad_details', 'The game details are too large.');
+    g.details = text;
+  }
   if (body.title !== undefined) g.title = cleanText(body.title, 80, { required: true, name: 'title' });
   if (body.genreId !== undefined) {
     g.genre_id = body.genreId || null;
@@ -102,7 +139,7 @@ export async function getGame({ env, request, params }) {
 async function saveGame(env, admin, body, current) {
   const t = now();
   const creating = !current;
-  const g = await gameFields(env, body, current || {
+  const g = await gameFields(env, admin, body, current || {
     id: uid(), status: 'draft', rank_order: 'high', min_play_seconds: 3, sort_order: 0, exclusive: 0, plays: 0, created_at: t,
   });
   if (!g.title) fail(400, 'missing', 'Enter the title.', { field: 'title' });
@@ -113,20 +150,26 @@ async function saveGame(env, admin, body, current) {
     if (missing.length) fail(400, 'not_ready', `Fill these in before opening the game: ${missing.join(', ')}.`, { missing });
     if (!g.published_at) g.published_at = t;
   }
+  // "New" lasts for the number of days set in the form.
+  const days = Number(parseDetails(g.details).newDays) || 0;
+  if (g.status === 'new' && (body.status === 'new' || !g.new_until)) g.new_until = days > 0 ? t + days * 86400 : null;
+  if (g.status !== 'new') g.new_until = null;
   g.updated_at = t;
   await env.DB.prepare(
     `INSERT INTO games (id, slug, title, genre_id, developer_id, description, controls, thumb_url, build_url, exclusive,
-       rank_order, score_unit, review_above, min_play_seconds, status, sort_order, plays, created_at, updated_at, published_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+       rank_order, score_unit, review_above, min_play_seconds, status, sort_order, plays, created_at, updated_at, published_at, blurb, details, new_until)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, title=excluded.title, genre_id=excluded.genre_id,
        developer_id=excluded.developer_id, description=excluded.description, controls=excluded.controls,
        thumb_url=excluded.thumb_url, build_url=excluded.build_url, exclusive=excluded.exclusive,
        rank_order=excluded.rank_order, score_unit=excluded.score_unit, review_above=excluded.review_above,
        min_play_seconds=excluded.min_play_seconds, status=excluded.status, sort_order=excluded.sort_order,
-       updated_at=excluded.updated_at, published_at=excluded.published_at`
+       updated_at=excluded.updated_at, published_at=excluded.published_at,
+       blurb=excluded.blurb, details=excluded.details, new_until=excluded.new_until`
   ).bind(g.id, g.slug, g.title, g.genre_id ?? null, g.developer_id ?? null, g.description ?? null, g.controls ?? null,
     g.thumb_url ?? null, g.build_url ?? null, g.exclusive, g.rank_order, g.score_unit ?? null, g.review_above ?? null,
-    g.min_play_seconds, g.status, g.sort_order, g.plays, g.created_at, g.updated_at, g.published_at ?? null).run();
+    g.min_play_seconds, g.status, g.sort_order, g.plays, g.created_at, g.updated_at, g.published_at ?? null,
+    g.blurb ?? null, g.details ?? null, g.new_until ?? null).run();
   await logAdmin(env, admin, creating ? 'game.create' : 'game.update', 'game', g.id, { title: g.title, status: g.status, changed: Object.keys(body) });
   const row = await env.DB.prepare(`${GAME_SELECT} WHERE g.id = ?`).bind(g.id).first();
   return json({ game: adminGame(row) }, creating ? 201 : 200);

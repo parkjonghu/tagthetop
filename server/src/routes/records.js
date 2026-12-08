@@ -141,6 +141,21 @@ export async function hallOfFame({ env }) {
   return json({ games: [...games.values()] });
 }
 
+// The latest records across every open game, for the home page.
+export async function recentRecords({ env, url }) {
+  const limit = intIn(url.searchParams.get('limit'), 1, 20, 5);
+  const rows = await env.DB.prepare(
+    `SELECT r.*, g.slug, g.title,
+       1 + (SELECT COUNT(*) FROM records o WHERE o.game_id = r.game_id AND o.is_best = 1 AND o.status = 'public'
+            AND (CASE WHEN g.rank_order = 'low' THEN o.score < r.score ELSE o.score > r.score END
+                 OR (o.score = r.score AND o.created_at < r.created_at))) AS rank
+     FROM records r JOIN games g ON g.id = r.game_id
+     WHERE r.is_best = 1 AND r.status = 'public' AND g.status IN ('live','new')
+     ORDER BY r.created_at DESC, r.rowid DESC LIMIT ?`
+  ).bind(limit).all();
+  return json({ records: rows.results.map((r) => ({ ...recordView(r), rank: r.rank, game: { slug: r.slug, title: r.title } })) });
+}
+
 export async function myRecords({ env, request, url }) {
   const member = await requireMember(env, request);
   const limit = intIn(url.searchParams.get('limit'), 1, 50, 6);
