@@ -685,12 +685,39 @@
     recs.querySelector('[data-rec-clear]').addEventListener('click', function () { rs.q = ''; rs.f = 'all'; rs.shown = PAGE; searchEl.value = ''; draw(); });
     draw();
   }
-  // Accounts: a simulated sign-up. Nothing leaves this browser.
+  // Accounts: sign-up, log-in and the account page talk to the server under /api/.
   var auth = document.querySelector('.t-auth');
   if (auth) {
-    var KEY = 'ttt-account', mem = null;
-    var load = function () { try { return JSON.parse(localStorage.getItem(KEY)) || mem; } catch (e) { return mem; } };
-    var save = function (a) { mem = a; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+    var acct = null, cfg = { google: null, apple: null };
+    var api = function (method, path, body) {
+      return fetch(path, {
+        method: method, credentials: 'same-origin',
+        headers: body ? { 'content-type': 'application/json' } : {},
+        body: body ? JSON.stringify(body) : undefined
+      }).then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (res.ok) return data;
+          var err = new Error((data.error && data.error.message) || 'Something went wrong. Try again.');
+          err.code = data.error && data.error.code; err.info = data.error || {};
+          throw err;
+        });
+      }, function () { throw new Error('No connection. Check the network and try again.'); });
+    };
+    window.tttApi = api;
+    var LABEL = { google: 'Google', apple: 'Apple', email: 'Email' };
+    // What this browser used last, to point at the right button next time. Never the account itself.
+    var lastUsed = function () { try { return JSON.parse(localStorage.getItem('ttt-last-method')) || {}; } catch (e) { return {}; } };
+    var remember = function (method, email) { try { localStorage.setItem('ttt-last-method', JSON.stringify({ method: method, email: method === 'Email' ? email : '' })); } catch (e) {} };
+    var fromMember = function (m, method) {
+      if (!m) return null;
+      var label = method ? LABEL[method] || method : (m.methods && m.methods.length ? LABEL[m.methods[0]] || m.methods[0] : '');
+      return {
+        id: m.id, initials: m.initials, email: m.email || '', method: label, alerts: !!m.alerts, newGames: !!m.newGames,
+        photo: m.photoUrl || '', role: m.role, status: m.status, statusReason: m.statusReason, signedIn: true,
+        since: new Date(m.since * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+      };
+    };
+    var load = function () { return acct; };
     var steps = {};
     auth.querySelectorAll('[data-step]').forEach(function (el) { steps[el.getAttribute('data-step')] = el; });
     var st = { mode: 'signup', record: false, method: '', email: '', back: false };
@@ -711,7 +738,6 @@
         if (on) { el.textContent = a.initials; var sm = el.closest('summary'); if (sm) sm.setAttribute('aria-label', 'Account menu, signed in as ' + a.initials); }
       });
       if (on && recIni && !recIni.value) recIni.value = a.initials;
-      // My records page
       document.querySelectorAll('[data-acct-in]').forEach(function (el) { el.hidden = !on; });
       document.querySelectorAll('[data-acct-out]').forEach(function (el) { el.hidden = on; });
       if (on) {
@@ -728,6 +754,7 @@
         document.querySelectorAll('[data-acct-pref]').forEach(function (el) { el.checked = !!a[el.getAttribute('data-acct-pref')]; });
         document.querySelectorAll('[data-acct-initials] input[name="initials"]').forEach(function (el) { el.value = a.initials; });
       }
+      document.dispatchEvent(new CustomEvent('tagthetop:account', { detail: on ? a : null }));
     };
     var registered = function () {
       if (!regBtn) return;
@@ -735,6 +762,9 @@
       if (recIni && a) recIni.value = a.initials;
       regBtn.textContent = 'Registered';
       regBtn.disabled = true;
+    };
+    var resetProviders = function () {
+      auth.querySelectorAll('[data-auth-provider]').forEach(function (b) { b.disabled = false; b.querySelector('[data-auth-label]').textContent = 'Continue with ' + b.getAttribute('data-auth-provider'); });
     };
     var setMode = function (mode) {
       st.mode = mode;
@@ -746,23 +776,27 @@
       sw.textContent = login ? 'Sign up' : 'Log in';
       sw.setAttribute('href', login ? '#signup' : '#login');
       q('method', '[data-auth-trouble]').hidden = !login;
-      // on log in, point at the method this browser used last
-      var a = load(), last = login && a && a.method ? a.method : '';
+      var used = lastUsed(), last = login && used.method ? used.method : '';
       auth.querySelectorAll('[data-auth-provider]').forEach(function (b) { b.querySelector('[data-auth-last]').hidden = b.getAttribute('data-auth-provider') !== last; });
       q('method', '[data-auth-provider-email] [data-auth-last]').hidden = last !== 'Email';
       var mail = q('method', 'input[name="email"]');
-      if (last === 'Email' && !mail.value) mail.value = a.email;
+      if (last === 'Email' && !mail.value) mail.value = used.email || '';
+    };
+    var methodErr = function (text) {
+      var el = q('method', '[data-auth-email] .t-err');
+      if (el) el.textContent = text || '';
     };
     var open = function (mode, record) {
       opener = document.activeElement;
-      st.record = !!record; st.method = ''; st.email = ''; st.back = false; st.already = false; st.tries = 0;
+      st.record = !!record; st.method = ''; st.email = ''; st.back = false; st.already = false; st.ticket = '';
       q('method', '[data-auth-record]').hidden = !st.record;
       auth.querySelectorAll('.t-err').forEach(function (el) { el.textContent = ''; });
       auth.querySelectorAll('form').forEach(function (f) { f.reset(); });
-      auth.querySelectorAll('[data-auth-provider]').forEach(function (b) { b.disabled = false; b.querySelector('[data-auth-label]').textContent = 'Continue with ' + b.getAttribute('data-auth-provider'); });
+      resetProviders();
       setMode(mode);
       auth.hidden = false;
       show('method');
+      placeGoogle();
     };
     var close = function () {
       auth.hidden = true;
@@ -778,87 +812,134 @@
       q('done', '[data-alerts="off"]').hidden = !!a.alerts;
       q('done', '[data-auth-finish]').textContent = st.record ? 'Back to my record' : 'Start playing';
       paint();
-      if (st.record) registered();
+      if (st.record) document.dispatchEvent(new CustomEvent('tagthetop:signedin-for-record'));
       show('done');
     };
-    // identity confirmed by Google, Apple or the email code
-    var identified = function () {
-      var a = load();
-      // the same sign-in always lands in the same account, whichever button was pressed
-      var same = a && a.initials && (st.method === 'Email' ? a.email === st.email : a.method === st.method);
-      if (same) {
-        a.signedIn = true; save(a); st.back = true; st.already = st.mode === 'signup'; done();
+    // The server confirmed who this is: either an existing member, or a ticket to finish sign-up with.
+    var identified = function (res) {
+      resetProviders();
+      if (res.member) {
+        acct = fromMember(res.member, res.method);
+        remember(acct.method, acct.email);
+        st.back = true; st.already = st.mode === 'signup'; done();
         return;
       }
+      st.ticket = res.signupTicket;
+      if (res.email) st.email = res.email;
       q('profile', '[data-auth-new]').hidden = st.mode !== 'login';
       q('profile', '[data-auth-with]').textContent = st.method === 'Email' ? 'Signing up as ' + st.email + '.' : 'Signing up with ' + st.method + '.';
       var typed = recIni && /^[A-Za-z0-9]{3}$/.test(recIni.value.trim()) ? recIni.value.trim().toUpperCase() : '';
       q('profile', 'input[name="initials"]').value = typed;
       show('profile');
     };
-    auth.querySelectorAll('[data-auth-provider]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        st.method = b.getAttribute('data-auth-provider');
-        auth.querySelectorAll('[data-auth-provider]').forEach(function (o) { o.disabled = true; });
-        b.querySelector('[data-auth-label]').textContent = 'Connecting to ' + st.method + '…';
-        setTimeout(function () { if (!auth.hidden) identified(); }, 700);
-      });
-    });
+    // Google: its own button sits invisibly on top of ours, so a click opens Google's sign-in window.
+    var googleBtn = auth.querySelector('[data-auth-provider="Google"]'), appleBtn = auth.querySelector('[data-auth-provider="Apple"]');
+    var googleReady = false, googleHolder = null;
+    var onGoogle = function (response) {
+      st.method = 'Google';
+      googleBtn.querySelector('[data-auth-label]').textContent = 'Connecting to Google…';
+      api('POST', '/api/auth/oidc/google', { idToken: response.credential }).then(identified, function (err) { resetProviders(); methodErr(err.message); });
+    };
+    var placeGoogle = function () {
+      if (!googleReady || !googleBtn || auth.hidden || googleBtn.hidden) return;
+      var w = Math.max(200, Math.min(400, Math.round(googleBtn.offsetWidth)));
+      if (!googleHolder) {
+        googleBtn.style.position = 'relative';
+        googleHolder = document.createElement('div');
+        googleHolder.style.cssText = 'position:absolute;inset:0;overflow:hidden;opacity:0.01;display:flex;align-items:center;justify-content:center';
+        googleBtn.appendChild(googleHolder);
+      }
+      googleHolder.innerHTML = '';
+      window.google.accounts.id.renderButton(googleHolder, { type: 'standard', size: 'large', width: w, text: 'continue_with' });
+      googleHolder.style.transform = 'scaleY(' + Math.max(1, googleBtn.offsetHeight / 40).toFixed(2) + ')';
+    };
+    var setUpProviders = function () {
+      if (googleBtn) googleBtn.hidden = !cfg.google;
+      if (appleBtn) appleBtn.hidden = !cfg.apple;
+      if (!cfg.google || !googleBtn) return;
+      var s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = function () {
+        window.google.accounts.id.initialize({ client_id: cfg.google, callback: onGoogle, ux_mode: 'popup' });
+        googleReady = true; placeGoogle();
+      };
+      document.head.appendChild(s);
+    };
+    if (appleBtn) appleBtn.addEventListener('click', function () { methodErr('Apple sign-in is not available yet.'); });
+    var sendCode = function (email) { return api('POST', '/api/auth/email/start', { email: email }); };
+    var codeNote = function (res) {
+      // Only a local development server ever returns the code.
+      q('code', '[data-auth-resend-note]').textContent = res && res.devCode ? 'Development code: ' + res.devCode : '';
+    };
     q('method', '[data-auth-email]').addEventListener('submit', function (e) {
       e.preventDefault();
-      var v = this.email.value.trim(), err = this.querySelector('.t-err');
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like you@example.com.'; this.email.focus(); return; }
-      err.textContent = '';
-      st.method = 'Email'; st.email = v.toLowerCase(); st.tries = 0;
-      q('code', '[data-auth-email-show]').textContent = v;
-      q('code', '[data-auth-resend-note]').textContent = '';
-      q('code', 'button[type="submit"]').disabled = false;
-      show('code');
+      var form = this, v = form.email.value.trim(), err = form.querySelector('.t-err'), btn = form.querySelector('button[type="submit"]');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like you@example.com.'; form.email.focus(); return; }
+      err.textContent = ''; btn.disabled = true;
+      sendCode(v).then(function (res) {
+        btn.disabled = false;
+        st.method = 'Email'; st.email = v.toLowerCase();
+        q('code', '[data-auth-email-show]').textContent = v;
+        q('code', '.t-err').textContent = '';
+        q('code', 'button[type="submit"]').disabled = false;
+        codeNote(res);
+        show('code');
+      }, function (e2) { btn.disabled = false; err.textContent = e2.message; });
     });
     q('code', '[data-auth-code]').addEventListener('submit', function (e) {
       e.preventDefault();
-      var err = this.querySelector('.t-err');
-      if (!/^\d{6}$/.test(this.code.value.trim())) {
-        st.tries += 1;
-        if (st.tries >= 5) { err.textContent = 'Too many wrong codes. Send a new code to keep going.'; this.querySelector('button[type="submit"]').disabled = true; return; }
-        err.textContent = 'The code is 6 digits. Check the email and try again.'; this.code.focus(); return;
-      }
-      err.textContent = '';
-      identified();
+      var form = this, err = form.querySelector('.t-err'), btn = form.querySelector('button[type="submit"]'), code = form.code.value.trim();
+      if (!/^\d{6}$/.test(code)) { err.textContent = 'The code is 6 digits. Check the email and try again.'; form.code.focus(); return; }
+      err.textContent = ''; btn.disabled = true;
+      api('POST', '/api/auth/email/verify', { email: st.email, code: code }).then(function (res) {
+        btn.disabled = false; identified(res);
+      }, function (e2) {
+        err.textContent = e2.code === 'too_many_tries' ? 'Too many wrong codes. Send a new code to keep going.' : e2.message;
+        btn.disabled = e2.code === 'too_many_tries';
+        if (!btn.disabled) form.code.focus();
+      });
     });
-    q('code', '[data-auth-back]').addEventListener('click', function (e) { e.preventDefault(); show('method'); });
+    q('code', '[data-auth-back]').addEventListener('click', function (e) { e.preventDefault(); show('method'); placeGoogle(); });
     // a new code at most every 30 seconds
     var resendBtn = q('code', '[data-auth-resend]'), resendNote = q('code', '[data-auth-resend-note]'), resendTimer = null;
-    resendBtn.addEventListener('click', function () {
-      var left = 30;
-      st.tries = 0;
-      q('code', '.t-err').textContent = '';
-      q('code', 'button[type="submit"]').disabled = false;
+    var countdown = function (left, lead) {
       resendBtn.disabled = true;
-      resendNote.textContent = 'New code sent. Ask again in ' + left + 's.';
       clearInterval(resendTimer);
+      var say = function () { resendNote.textContent = lead + ' Ask again in ' + left + 's.'; };
+      say();
       resendTimer = setInterval(function () {
         left -= 1;
         if (left <= 0) { clearInterval(resendTimer); resendBtn.disabled = false; resendNote.textContent = ''; return; }
-        resendNote.textContent = 'New code sent. Ask again in ' + left + 's.';
+        say();
       }, 1000);
+    };
+    resendBtn.addEventListener('click', function () {
+      q('code', '.t-err').textContent = '';
+      sendCode(st.email).then(function (res) {
+        q('code', 'button[type="submit"]').disabled = false;
+        countdown(res.resendIn || 30, res.devCode ? 'Development code: ' + res.devCode + '.' : 'New code sent.');
+      }, function (e2) {
+        if (e2.code === 'wait' && e2.info.resendIn) countdown(e2.info.resendIn, 'A code was just sent.');
+        else q('code', '.t-err').textContent = e2.message;
+      });
     });
     // find your account: the same answer whether or not the email has an account
     q('method', '[data-auth-find]').addEventListener('click', function (e) { e.preventDefault(); show('find'); });
     q('find', '[data-auth-find-form]').addEventListener('submit', function (e) {
       e.preventDefault();
-      var v = this.email.value.trim(), err = this.querySelector('.t-err'), a = load();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like you@example.com.'; this.email.focus(); return; }
+      var form = this, v = form.email.value.trim(), err = form.querySelector('.t-err');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like you@example.com.'; form.email.focus(); return; }
       err.textContent = '';
-      q('sent', '[data-auth-find-show]').textContent = v;
-      q('sent', '[data-auth-find-sim]').textContent = a && a.email && a.email === v.toLowerCase()
-        ? 'email this address that the account signs in with an email code, with a log-in link.'
-        : 'send nothing, because no account in this browser uses that email.';
-      show('sent');
+      api('POST', '/api/auth/find', { email: v }).then(function () {
+        q('sent', '[data-auth-find-show]').textContent = v;
+        var sim = q('sent', '[data-auth-find-sim]');
+        if (sim && sim.parentElement) sim.parentElement.hidden = true;
+        show('sent');
+      }, function (e2) { err.textContent = e2.message; });
     });
     q('sent', '[data-auth-find-again]').addEventListener('click', function () { show('find'); });
     auth.querySelectorAll('[data-auth-to-login]').forEach(function (el) {
-      el.addEventListener('click', function (e) { e.preventDefault(); setMode('login'); show('method'); });
+      el.addEventListener('click', function (e) { e.preventDefault(); setMode('login'); show('method'); placeGoogle(); });
     });
     q('method', '[data-auth-switch]').addEventListener('click', function (e) {
       e.preventDefault();
@@ -866,13 +947,17 @@
     });
     q('profile', '[data-auth-profile]').addEventListener('submit', function (e) {
       e.preventDefault();
-      var ini = this.initials.value.trim().toUpperCase(), err = this.querySelector('.t-err');
-      if (!/^[A-Z0-9]{3}$/.test(ini)) { err.textContent = 'Initials need exactly 3 letters or numbers.'; this.initials.focus(); return; }
-      if (!this.terms.checked) { err.textContent = 'Agree to the terms to create your account.'; this.terms.focus(); return; }
-      err.textContent = '';
-      save({ initials: ini, method: st.method, email: st.email, alerts: this.alerts.checked, signedIn: true, since: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) });
-      st.back = false;
-      done();
+      var form = this, ini = form.initials.value.trim().toUpperCase(), err = form.querySelector('.t-err'), btn = form.querySelector('button[type="submit"]');
+      if (!/^[A-Z0-9]{3}$/.test(ini)) { err.textContent = 'Initials need exactly 3 letters or numbers.'; form.initials.focus(); return; }
+      if (!form.terms.checked) { err.textContent = 'Agree to the terms to create your account.'; form.terms.focus(); return; }
+      err.textContent = ''; if (btn) btn.disabled = true;
+      api('POST', '/api/auth/signup', { signupTicket: st.ticket, initials: ini, alerts: form.alerts.checked }).then(function (res) {
+        if (btn) btn.disabled = false;
+        acct = fromMember(res.member, res.method);
+        remember(acct.method, acct.email);
+        st.back = false;
+        done();
+      }, function (e2) { if (btn) btn.disabled = false; err.textContent = e2.message; });
     });
     auth.querySelectorAll('[data-auth-close], [data-auth-finish]').forEach(function (b) { b.addEventListener('click', close); });
     auth.addEventListener('mousedown', function (e) { if (e.target === auth) close(); });
@@ -891,9 +976,12 @@
     });
     document.querySelectorAll('[data-auth-logout]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var a = load(); if (a) { a.signedIn = false; save(a); }
-        document.querySelectorAll('details.t-menu[open]').forEach(function (d) { d.open = false; });
-        paint();
+        var after = function () {
+          acct = null;
+          document.querySelectorAll('details.t-menu[open]').forEach(function (d) { d.open = false; });
+          paint();
+        };
+        api('POST', '/api/auth/logout').then(after, after);
       });
     });
     // Registering a top 10 record needs an account
@@ -901,6 +989,7 @@
       var a = load();
       if (a && a.signedIn) registered(); else open('signup', true);
     });
+    document.addEventListener('tagthetop:signedin-for-record', registered);
     // Account page: every edit is a draft until Save
     var saveBtn = document.querySelector('[data-acct-save]');
     if (saveBtn) {
@@ -942,16 +1031,29 @@
       saveBtn.addEventListener('click', function () {
         var a = load(), v = iniEl.value.trim().toUpperCase();
         if (!a) return;
-        if (!/^[A-Z0-9]{3}$/.test(v)) { iniErr.textContent = 'Initials need exactly 3 letters or numbers.'; statusEl.style.color = '#b3134f'; statusEl.textContent = 'Not saved. Fix the initials first.'; iniEl.focus(); return; }
+        var notSaved = function (text) { statusEl.style.color = '#b3134f'; statusEl.textContent = text; };
+        if (!/^[A-Z0-9]{3}$/.test(v)) { iniErr.textContent = 'Initials need exactly 3 letters or numbers.'; notSaved('Not saved. Fix the initials first.'); iniEl.focus(); return; }
         iniErr.textContent = '';
-        a.initials = v;
-        document.querySelectorAll('[data-acct-pref]').forEach(function (box) { a[box.getAttribute('data-acct-pref')] = box.checked; });
-        if (draft.touched) { if (draft.photo) a.photo = draft.photo; else delete a.photo; }
-        draft.touched = false;
-        save(a); paint();
-        statusEl.style.color = 'var(--ink)'; statusEl.textContent = 'Saved';
+        var body = { initials: v };
+        document.querySelectorAll('[data-acct-pref]').forEach(function (box) { body[box.getAttribute('data-acct-pref')] = box.checked; });
+        saveBtn.disabled = true; statusEl.style.color = 'var(--muted)'; statusEl.textContent = 'Saving…';
+        var photoStep = !draft.touched ? Promise.resolve(null)
+          : draft.photo ? api('PUT', '/api/me/photo', { dataUrl: draft.photo }) : api('DELETE', '/api/me/photo');
+        photoStep.then(function (p) {
+          return api('PATCH', '/api/me', body).then(function (res) {
+            var method = a.method;
+            acct = fromMember(res.member); acct.method = method;
+            if (p) acct.photo = p.photoUrl || '';
+            draft.touched = false;
+            saveBtn.disabled = false;
+            paint();
+            statusEl.style.color = 'var(--ink)'; statusEl.textContent = 'Saved';
+          });
+        }).catch(function (e2) { saveBtn.disabled = false; notSaved('Not saved. ' + e2.message); });
       });
     }
     paint();
+    api('GET', '/api/auth/config').then(function (c) { cfg = c; setUpProviders(); }, function () { setUpProviders(); });
+    api('GET', '/api/me').then(function (res) { acct = fromMember(res.member); paint(); }, function () {});
   }
 })();

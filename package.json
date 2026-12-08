@@ -7,7 +7,7 @@
     "db:local": "wrangler d1 migrations apply tagthetop --local",
     "db:remote": "wrangler d1 migrations apply tagthetop --remote",
     "deploy": "wrangler d1 migrations apply tagthetop --remote && wrangler deploy",
-    "test": "node tests/run.mjs"
+    "test": "node tests/run.mjs && node tests/browser.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.171.1"

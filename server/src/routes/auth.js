@@ -149,13 +149,39 @@ export async function signup({ env, request }) {
     env.DB.prepare(
       `INSERT INTO members (id, initials, email, alerts_rank, alerts_new_games, country, role, created_at, updated_at)
        VALUES (?,?,?,?,?,?,?,?,?)`
-    ).bind(id, initials, ticket.e, 1, body.newGames ? 1 : 0, request.cf?.country || null, role, t, t),
+    ).bind(id, initials, ticket.e, body.alerts === false ? 0 : 1, body.newGames ? 1 : 0, request.cf?.country || null, role, t, t),
     env.DB.prepare('INSERT INTO member_identities (id, member_id, provider, provider_uid, email, created_at, last_used_at) VALUES (?,?,?,?,?,?,?)')
       .bind(uid(), id, ticket.p, ticket.u, ticket.e, t, t),
   ]);
   const cookie = await startSession(env, request, id);
   const member = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(id).first();
   return json({ member: memberView(member), method: ticket.p, created: true }, 201, { 'set-cookie': cookie });
+}
+
+// "Find your account": mails the address how its account signs in. Same answer either way,
+// so nobody can use this to learn whether an address has an account.
+export async function findAccount({ env, request }) {
+  const body = await readJson(request);
+  const email = cleanEmail(body.email);
+  const t = now();
+  const ipHash = await keyedHash(env, 'ip:' + clientIp(request));
+  const counts = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM email_codes WHERE email = ?1 AND created_at > ?3) AS by_email,
+            (SELECT COUNT(*) FROM email_codes WHERE ip_hash = ?2 AND created_at > ?3) AS by_ip`
+  ).bind(email, ipHash, t - 3600).first();
+  if (counts.by_email >= CODES_PER_HOUR || counts.by_ip >= CODES_PER_HOUR_IP) fail(429, 'too_many_codes', 'Too many requests. Try again in an hour.');
+  // Counted against the same hourly limits as codes (stored already used, so it can never log anyone in).
+  await env.DB.prepare('INSERT INTO email_codes (id, email, code_hash, ip_hash, created_at, expires_at, consumed_at) VALUES (?,?,?,?,?,?,?)')
+    .bind(uid(), email, 'find', ipHash, t, t, t).run();
+  const rows = await env.DB.prepare(
+    `SELECT DISTINCT i.provider FROM member_identities i JOIN members m ON m.id = i.member_id WHERE i.email = ? AND m.status != 'deleted'`
+  ).bind(email).all();
+  if (rows.results.length) {
+    const names = { google: 'Google', apple: 'Apple', email: 'an email code' };
+    const ways = rows.results.map((r) => names[r.provider] || r.provider).join(' or ');
+    await sendEmail(env, { to: email, subject: 'How to log in to TagTheTop', text: `Your TagTheTop account logs in with ${ways}.\n\nGo to the site, press Log in, and use that method with this address.` });
+  }
+  return json({ ok: true });
 }
 
 export async function logout({ env, request }) {

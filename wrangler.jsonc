@@ -22,7 +22,7 @@
     // "log": codes are written to the server log only. "resend": sent through Resend.
     "EMAIL_MODE": "log",
     "EMAIL_FROM": "TagTheTop <no-reply@tagthetop.com>",
-    "GOOGLE_CLIENT_ID": "",
+    "GOOGLE_CLIENT_ID": "443253544173-ov995p02gei02duskevjjs3fiq47hn28.apps.googleusercontent.com",
     "APPLE_CLIENT_ID": ""
   }
   // Secrets, set in the Cloudflare dashboard (never in this file):

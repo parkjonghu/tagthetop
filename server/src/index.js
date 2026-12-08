@@ -15,6 +15,7 @@ const ROUTES = [
   ['POST', '/api/auth/email/verify', auth.emailVerify],
   ['POST', '/api/auth/oidc/:provider', auth.oidcSignIn],
   ['POST', '/api/auth/signup', auth.signup],
+  ['POST', '/api/auth/find', auth.findAccount],
   ['POST', '/api/auth/logout', auth.logout],
 
   // the member's own account

@@ -245,7 +245,7 @@ async function main() {
   check('unknown key refused', await rejects(verifyIdToken(await token(good, 'k2'), cfg, jwks)));
   check('not set up means refused', await rejects(verifyIdToken(await token(good), { ...cfg, audience: '' }, jwks)));
   const unset = await browser()('POST', '/api/auth/oidc/google', { idToken: await token(good) });
-  check('server says Google is not set up yet', unset.status === 503, unset.body);
+  check('unconfirmed Google token is refused by the server', unset.status === 401 || unset.status === 503, unset.body);
 }
 
 // ---------- start a clean local server, run, stop ----------
