@@ -168,7 +168,7 @@ async function main() {
   check('too-good time waits for review', (await bob('POST', '/api/records', { playId: playU.body.playId, score: 20 })).body.record.status === 'review');
 
   const hof = await ann('GET', '/api/hall-of-fame');
-  check('hall of fame lists the top of each game', hof.body.games.length === 2 && hof.body.games.find((g) => g.slug === 'block-stack').top[0].score === 700, hof.body);
+  check('hall of fame lists the top of each game', hof.body.games.length === 2 && hof.body.games.find((g) => g.slug === 'block-stack').top[0].score === 700 && hof.body.games[0].genre.name, hof.body);
   const mine = await ann('GET', '/api/me/records?sort=newest&limit=10');
   check('my records', mine.body.total === 3 && mine.body.records.find((r) => r.score === 500).rank === 2 && mine.body.records.find((r) => r.score === 100).rank === null, mine.body);
   check('my records search', (await ann('GET', '/api/me/records?q=zzz')).body.total === 0 && (await ann('GET', '/api/me/records?best=1')).body.total === 2);

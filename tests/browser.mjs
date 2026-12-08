@@ -254,9 +254,24 @@ try {
   check('home lists only open games from the database', card && card.cards === 18, card && card.cards);
   const live = await hp.evaluate(() => [...document.querySelectorAll('.t-promo a.t-row')].filter((r) => r.children.length === 6).map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
   check('Live records shows the real record', live.length === 5 && /Sky Hopper #1 ADM 777 first!/.test(live[0]) && !/KJW|SSH/.test(live.join(' ')), live);
+  await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
   await hp.fill('input[placeholder="Search games"]', 'sky');
   check('search narrows the list', (await hp.locator('a.t-game:visible').count()) === 1);
+  await hp.goto(BASE + '/hall-of-fame.html');
+  await hp.waitForFunction(() => document.querySelectorAll('section[data-board] a[href^="game.html?g="]').length > 0, null, { timeout: 6000 }).catch(() => {});
+  const hof = await hp.evaluate(() => { const bs = [...document.querySelectorAll('section[data-board]')]; const sky = bs.find((b) => /Sky Hopper/.test(b.textContent)); return { boards: bs.length, sky: sky ? sky.textContent.replace(/\s+/g, ' ') : '', all: document.body.textContent }; });
+  check('Hall of Fame has a board for every open game', hof.boards === 18, hof.boards);
+  await hp.waitForTimeout(500);
+  await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/hof.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
+  const hofAll = await hp.evaluate(() => document.querySelector('main') ? document.body.textContent.replace(/\s+/g, ' ') : '');
+  check('Hall of Fame shows real records only', /ADM 777 first!/.test(hof.sky) && /1 player/.test(hof.sky) && /New #1 in Sky Hopper/.test(hofAll) && !/KJW|HJS|DKN|2,311/.test(hofAll), hof.sky.slice(0, 160));
   await v2.close();
+  await page.goto(BASE + '/my-records.html');
+  await page.waitForFunction(() => document.querySelectorAll('[data-rec]').length === 1 && /Sky Hopper/.test(document.querySelector('[data-rec]').textContent), null, { timeout: 6000 }).catch(() => {});
+  const mineText = await page.evaluate(() => ({ rows: [...document.querySelectorAll('[data-rec]')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()), hero: document.querySelector('section[data-acct-in]').textContent.replace(/\s+/g, ' '), count: document.querySelector('[data-rec-count]').textContent }));
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/mine.png', fullPage: false });
+  check('My records lists the member\'s real records', mineText.rows.length === 1 && /Sky Hopper/.test(mineText.rows[0]) && /#1/.test(mineText.rows[0]) && /777/.test(mineText.rows[0]) && /On the throne/.test(mineText.rows[0]), mineText.rows);
+  check('My records summary is real', /1 ?throne now/.test(mineText.hero) && /1 ?in a top 10/.test(mineText.hero) && /1 ?games played/.test(mineText.hero) && /Your throne/.test(mineText.hero) && /Sky Hopper/.test(mineText.hero) && !/Block Stack|215,800/.test(mineText.hero), mineText.hero.slice(0, 300));
   check('no script errors', errors.length === 0, errors);
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }

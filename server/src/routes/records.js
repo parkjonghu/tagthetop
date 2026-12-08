@@ -122,23 +122,34 @@ export async function ranking({ env, request, url, params }) {
   });
 }
 
-// Top three of every open game.
+// Every open game with its top five.
 export async function hallOfFame({ env }) {
+  const games = await env.DB.prepare(
+    `SELECT g.id, g.slug, g.title, g.thumb_url, g.score_unit, ge.id AS genre_id, ge.name AS genre_name, ge.color AS genre_color,
+       (SELECT COUNT(*) FROM records r WHERE r.game_id = g.id AND r.is_best = 1 AND r.status = 'public') AS players
+     FROM games g LEFT JOIN genres ge ON ge.id = g.genre_id WHERE g.status IN ('live','new') ORDER BY g.sort_order, g.title`
+  ).all();
   const rows = await env.DB.prepare(
     `SELECT * FROM (
-       SELECT r.*, m.photo_url, g.slug, g.title, g.thumb_url, g.genre_id, g.score_unit, g.sort_order AS g_sort,
+       SELECT r.*, m.photo_url,
               ROW_NUMBER() OVER (PARTITION BY r.game_id
                 ORDER BY CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at) AS place
        FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
        WHERE r.is_best = 1 AND r.status = 'public' AND g.status IN ('live','new'))
-     WHERE place <= 3 ORDER BY g_sort, title, place`
+     WHERE place <= 5 ORDER BY place`
   ).all();
-  const games = new Map();
+  const tops = new Map();
   for (const r of rows.results) {
-    if (!games.has(r.game_id)) games.set(r.game_id, { slug: r.slug, title: r.title, thumbUrl: r.thumb_url, genre: r.genre_id, scoreUnit: r.score_unit, top: [] });
-    games.get(r.game_id).top.push({ rank: r.place, ...recordView(r) });
+    if (!tops.has(r.game_id)) tops.set(r.game_id, []);
+    tops.get(r.game_id).push({ rank: r.place, ...recordView(r) });
   }
-  return json({ games: [...games.values()] });
+  return json({
+    games: games.results.map((g) => ({
+      slug: g.slug, title: g.title, thumbUrl: g.thumb_url, scoreUnit: g.score_unit, players: g.players,
+      genre: g.genre_id ? { id: g.genre_id, name: g.genre_name, color: g.genre_color } : null,
+      top: tops.get(g.id) || [],
+    })),
+  });
 }
 
 // The latest records across every open game, for the home page.

@@ -687,7 +687,9 @@
     sortEl.addEventListener('change', function () { rs.sort = sortEl.value; rs.shown = PAGE; draw(); });
     moreBtn.addEventListener('click', function () { rs.shown += PAGE; draw(); });
     recs.querySelector('[data-rec-clear]').addEventListener('click', function () { rs.q = ''; rs.f = 'all'; rs.shown = PAGE; searchEl.value = ''; draw(); });
-    draw();
+    recs.__tpl = rows[0] ? rows[0].cloneNode(true) : null;
+    recs.__set = function (made) { rows.forEach(function (r) { r.remove(); }); rows = made; rs.shown = PAGE; draw(); };
+    recs.__set([]);
   }
   // Accounts: sign-up, log-in and the account page talk to the server under /api/.
   var auth = document.querySelector('.t-auth:not([data-leave])');
@@ -1124,6 +1126,13 @@
         }
         if (found) a.setAttribute('href', 'game.html?g=' + encodeURIComponent(found.slug) + hash);
       });
+      // "N games have no champion yet", wherever a page shows it
+      Array.prototype.forEach.call(document.querySelectorAll('span'), function (strip) {
+        if (strip.children.length || !/no champion yet$/.test(strip.textContent)) return;
+        var open = res.games.filter(function (g) { return !g.champion; });
+        strip.textContent = open.length ? open.length + (open.length === 1 ? ' game has' : ' games have') + ' no champion yet' : 'Every game has a champion';
+        var link = strip.closest('a'); if (link && open.length) link.setAttribute('href', 'game.html?g=' + encodeURIComponent(open[0].slug));
+      });
     }, function () {});
 
     // Home page: the game list and Live records come from the server.
@@ -1173,16 +1182,12 @@
           return c;
         });
         pageCards();
-        // the strip under Live records
-        var strip = Array.prototype.filter.call(document.querySelectorAll('.t-promo span'), function (s2) { return /no champion yet$/.test(s2.textContent); })[0];
-        if (strip) {
-          var open = res.games.filter(function (g) { return !g.champion; });
-          strip.textContent = open.length ? open.length + (open.length === 1 ? ' game has' : ' games have') + ' no champion yet' : 'Every game has a champion';
-          var link = strip.closest('a'); if (link && open.length) link.setAttribute('href', 'game.html?g=' + encodeURIComponent(open[0].slug));
-        }
       }, function () {});
 
-      var liveRows = Array.prototype.filter.call(document.querySelectorAll('.t-promo a.t-row'), function (r) { return r.children.length === 6; });
+    }
+
+    // Live records: the latest records across every game (home page and Hall of Fame).
+      var liveRows = Array.prototype.filter.call(document.querySelectorAll('.t-promo a.t-row, section[aria-label="Live records"] a.t-row'), function (r) { return r.children.length === 6; });
       if (liveRows.length) {
         var ago = function (at) {
           var s2 = Math.max(0, Math.floor(Date.now() / 1000) - at);
@@ -1191,7 +1196,19 @@
         var topRow = liveRows.filter(function (r) { return r.children[2].textContent.trim() === '#1'; })[0] || liveRows[0];
         var otherRow = liveRows.filter(function (r) { return r.children[2].textContent.trim() !== '#1'; })[0] || liveRows[0];
         var rowsBox = liveRows[0].parentNode, rowsEnd = liveRows[liveRows.length - 1].nextSibling, slots = liveRows.length;
-        gApi('GET', '/api/records/recent?limit=' + slots).then(function (res) {
+        gApi('GET', '/api/records/recent?limit=20').then(function (res) {
+          // Hall of Fame: the newest champion on the left
+          var lead = document.querySelector('section[aria-label="Live records"] h2');
+          if (lead && /^New #1/.test(lead.textContent)) {
+            var box = lead.parentElement.parentElement, champ = res.records.filter(function (r) { return r.rank === 1; })[0];
+            lead.textContent = champ ? 'New #1 in ' + champ.game.title : 'No champion yet';
+            lead.nextElementSibling.lastChild.nodeValue = champ ? ago(champ.at) + ' ago' : '';
+            box.children[1].children[0].textContent = champ ? champ.initials : '---';
+            box.children[1].children[1].textContent = champ ? (champ.message || '') : 'The throne is empty';
+            box.children[2].children[0].textContent = champ ? fmt(champ.score) : '0';
+            box.children[3].textContent = champ ? 'Holds the ' + champ.game.title + ' throne.' : 'Set the first record in any game.';
+            var go = box.children[4].querySelector('a'); if (go) go.setAttribute('href', champ ? 'game.html?g=' + encodeURIComponent(champ.game.slug) : 'index.html');
+          }
           liveRows.forEach(function (r) { r.remove(); });
           for (var i = 0; i < slots; i++) {
             var rec = res.records[i], row = (rec && rec.rank === 1 ? topRow : otherRow).cloneNode(true);
@@ -1210,6 +1227,104 @@
           }
         }, function () {});
       }
+
+    // Hall of Fame: one board per open game, from the server.
+    var boardTpl = document.querySelector('section[data-board]');
+    if (boardTpl) {
+      var boardsBox = boardTpl.parentNode, oldBoards = Array.prototype.slice.call(boardsBox.querySelectorAll('section[data-board]'));
+      gApi('GET', '/api/hall-of-fame').then(function (res) {
+        var activeTab = document.querySelector('.t-tabs[data-filter] button[aria-selected="true"]'), want = activeTab ? activeTab.getAttribute('data-genre') : 'All';
+        res.games.forEach(function (g) {
+          var b = boardTpl.cloneNode(true), head = b.querySelector('a'), genre = g.genre ? g.genre.name : '';
+          b.setAttribute('data-genre', genre);
+          b.hidden = want !== 'All' && want !== genre;
+          head.setAttribute('href', 'game.html?g=' + encodeURIComponent(g.slug));
+          var th = head.children[0];
+          if (g.thumbUrl) { th.style.backgroundImage = 'url(' + g.thumbUrl + ')'; th.style.backgroundSize = 'cover'; th.style.backgroundPosition = 'center'; th.textContent = ''; }
+          head.children[1].textContent = g.title;
+          if (g.genre) { head.children[2].lastChild.nodeValue = g.genre.name; head.children[2].firstElementChild.style.background = g.genre.color; }
+          var rws = Array.prototype.filter.call(b.querySelectorAll('div'), function (d) { return d.children.length === 4 && d.querySelectorAll('div').length === 0; });
+          rws.forEach(function (rw, i) {
+            var r = g.top[i];
+            rw.children[1].textContent = r ? r.initials : '';
+            rw.children[2].textContent = r ? fmt(r.score) : '';
+            rw.children[3].textContent = r ? (r.message || '') : (i === 0 ? 'No records yet' : '');
+            if (!r) { rw.children[0].style.opacity = '0.35'; rw.children[3].style.color = 'var(--muted)'; }
+          });
+          Array.prototype.forEach.call(b.querySelectorAll('span'), function (sp) {
+            if (/players?$/.test(sp.textContent.trim()) && !sp.children.length) sp.textContent = fmt(g.players) + (g.players === 1 ? ' player' : ' players');
+          });
+          Array.prototype.forEach.call(b.querySelectorAll('a'), function (a) { a.setAttribute('href', 'game.html?g=' + encodeURIComponent(g.slug)); });
+          boardsBox.appendChild(b);
+        });
+        oldBoards.forEach(function (b) { b.remove(); });
+        document.querySelectorAll('.t-tabs[data-filter] button[role="tab"]').forEach(function (tab) {
+          var ge = tab.getAttribute('data-genre'), n = res.games.filter(function (g) { return ge === 'All' || (g.genre && g.genre.name === ge); }).length;
+          var num = tab.querySelector('span'); if (num) num.textContent = n;
+        });
+      }, function () {});
+    }
+
+    // My records: the member's best record in each game, from the server.
+    var recsBox = document.querySelector('[data-recs]');
+    if (recsBox && recsBox.__set && recsBox.__tpl) {
+      var recTpl = recsBox.__tpl;
+      var statNums = Array.prototype.slice.call(document.querySelectorAll('section[data-acct-in] .t-display')).filter(function (e) { return /^\d+$/.test(e.textContent.trim()) && e.nextElementSibling; });
+      var throneCard = Array.prototype.filter.call(document.querySelectorAll('section[data-acct-in] h2'), function (h) { return /throne/i.test(h.textContent); })[0];
+      throneCard = throneCard ? throneCard.parentElement.parentElement : null;
+      var sinceText = function (at) {
+        var s2 = Math.max(0, Math.floor(Date.now() / 1000) - at);
+        return s2 < 3600 ? Math.max(1, Math.floor(s2 / 60)) + ' min' : s2 < 86400 ? Math.floor(s2 / 3600) + ' h' : Math.floor(s2 / 86400) + ' d';
+      };
+      var dayText = function (at) {
+        var d = new Date(at * 1000), today = new Date();
+        return d.toDateString() === today.toDateString() ? 'Today' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      };
+      var genreColor = {};
+      var drawMine = function () {
+        gApi('GET', '/api/games').then(function (gres) { gres.genres.forEach(function (ge) { genreColor[ge.id] = ge.color; }); return gApi('GET', '/api/me/records?best=1&limit=50'); }).then(function (res) {
+          var mine = res.records.filter(function (r) { return r.status === 'public' && r.rank; });
+          var made = mine.map(function (r, i) {
+            var row = recTpl.cloneNode(true);
+            row.setAttribute('data-game', r.game.title.toLowerCase()); row.setAttribute('data-rank', r.rank); row.setAttribute('data-order', i); row.removeAttribute('data-dropped');
+            var cell = row.children[0], names = cell.children[1];
+            cell.children[0].style.background = genreColor[r.game.genre] || 'var(--paper)';
+            names.children[0].textContent = r.game.title; if (names.children[1]) names.children[1].textContent = dayText(r.at);
+            var pill = row.children[1].firstElementChild;
+            while (row.children[1].children.length > 1) row.children[1].removeChild(row.children[1].lastElementChild);
+            pill.textContent = '#' + r.rank;
+            if (r.rank !== 1) { pill.style.background = 'var(--page)'; pill.style.borderColor = 'var(--line)'; }
+            row.children[2].textContent = fmt(r.score);
+            row.children[3].textContent = r.messageHidden ? '' : (r.message || '');
+            row.children[4].textContent = r.rank === 1 ? 'On the throne for ' + sinceText(r.at) : r.rank <= 10 ? 'In the top 10' : 'Outside the top 10';
+            row.children[5].setAttribute('href', 'game.html?g=' + encodeURIComponent(r.game.slug));
+            return row;
+          });
+          recsBox.__set(made);
+          var tally = { all: mine.length, top10: mine.filter(function (r) { return r.rank <= 10; }).length, out: mine.filter(function (r) { return r.rank > 10; }).length, dropped: 0 };
+          recsBox.querySelectorAll('[data-rec-filter]').forEach(function (b) { var num = b.querySelector('span'); if (num) num.textContent = tally[b.getAttribute('data-rec-filter')]; });
+          if (statNums.length >= 3) {
+            statNums[0].textContent = mine.filter(function (r) { return r.rank === 1; }).length;
+            statNums[1].textContent = mine.filter(function (r) { return r.rank <= 10; }).length;
+            statNums[2].textContent = mine.length;
+          }
+          if (throneCard) {
+            var best = mine.slice().sort(function (a, b) { return a.rank - b.rank || b.at - a.at; })[0];
+            throneCard.hidden = !best;
+            if (best) {
+              var parts = throneCard.children, h2 = throneCard.querySelector('h2');
+              h2.textContent = best.rank === 1 ? 'Your throne' : 'Your best rank';
+              if (h2.nextElementSibling) h2.nextElementSibling.textContent = best.rank === 1 ? 'On it for ' + sinceText(best.at) : '#' + best.rank + ' in this game';
+              parts[1].children[0].textContent = best.game.title;
+              parts[1].children[1].children[0].textContent = fmt(best.score);
+              parts[1].children[1].children[1].textContent = best.game.scoreUnit || 'points';
+              parts[2].textContent = best.messageHidden ? '' : (best.message || '');
+              Array.prototype.forEach.call(parts[3].querySelectorAll('a'), function (a) { a.setAttribute('href', 'game.html?g=' + encodeURIComponent(best.game.slug)); });
+            }
+          }
+        }).catch(function () {});
+      };
+      document.addEventListener('tagthetop:account', function (e) { if (e.detail) drawMine(); });
     }
 
     var gpop = document.querySelector('form[data-popup]');
