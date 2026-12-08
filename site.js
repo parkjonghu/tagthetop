@@ -380,6 +380,86 @@
     pending();
   }
 
+  // Admin: members (sample data, kept in this browser)
+  var mlist = document.querySelector('[data-mlist]');
+  if (mlist) {
+    var MKEY = 'ttt-admin-members', ML = { active: 'Active', muted: 'Muted', suspended: 'Suspended' };
+    var roster; try { roster = JSON.parse(localStorage.getItem(MKEY)); } catch (e) {}
+    if (!roster || !roster.length) roster = JSON.parse(document.querySelector('[data-mseed]').textContent);
+    var mst = { f: 'all', q: '', sel: null };
+    var D = function (k) { return document.querySelector('[data-md-' + k + ']'); };
+    var keepM = function () { try { localStorage.setItem(MKEY, JSON.stringify(roster)); } catch (e) {} };
+    var drawDetail = function () {
+      var m = roster.filter(function (x) { return x.ini + x.email === mst.sel; })[0], box = document.querySelector('[data-mdetail]');
+      box.hidden = !m; if (!m) return;
+      D('ini').textContent = m.ini; D('email').textContent = m.email; D('how').textContent = m.how; D('joined').textContent = m.joined; D('seen').textContent = m.seen;
+      D('recs').textContent = m.recs + ' records, ' + m.thrones + (m.thrones === 1 ? ' throne' : ' thrones');
+      var pill = D('pill'); pill.setAttribute('data-s', m.status); pill.textContent = m.status === 'muted' ? 'Messages muted' : ML[m.status];
+      D('reports').hidden = !m.reports; D('reports').textContent = 'Reported by ' + m.reports + (m.reports === 1 ? ' player' : ' players');
+      D('list').innerHTML = m.list.map(function (r) {
+        return '<div style="padding: 8px 0; border-top: 1px solid var(--line)"><div style="display: flex; justify-content: space-between; gap: 8px; font-weight: 700"><span>' + esc(r[0]) + ' #' + r[1] + '</span><span style="font-variant-numeric: tabular-nums">' + esc(r[2]) + '</span></div><div style="color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(r[3] || 'No message') + '</div></div>';
+      }).join('');
+      var held = m.status !== 'active';
+      D('act').hidden = held; D('held').hidden = !held;
+      if (held) { var h = (m.held || '|').split('|'); D('heldtext').textContent = (m.status === 'muted' ? 'Messages muted' : 'Suspended') + ' for ' + h[0].toLowerCase() + (h[1] === 'Until lifted' ? ' until lifted.' : ' for ' + h[1] + '.'); }
+      D('confirm').hidden = true;
+    };
+    var drawMembers = function () {
+      var c = { active: 0, muted: 0, suspended: 0 }, rep = 0;
+      roster.forEach(function (m) { c[m.status] += 1; if (m.reports) rep += 1; });
+      document.querySelector('[data-msummary]').textContent = roster.length + ' members: ' + c.active + ' active, ' + c.muted + ' muted, ' + c.suspended + ' suspended';
+      document.querySelectorAll('[data-mfilter]').forEach(function (b) {
+        var k = b.getAttribute('data-mfilter');
+        b.querySelector('span').textContent = k === 'all' ? roster.length : k === 'reported' ? rep : c[k];
+        b.setAttribute('aria-pressed', k === mst.f ? 'true' : 'false');
+      });
+      var hit = roster.filter(function (m) {
+        if (mst.f === 'reported' && !m.reports) return false;
+        if ((mst.f === 'muted' || mst.f === 'suspended') && m.status !== mst.f) return false;
+        return (m.ini + ' ' + m.email).toLowerCase().indexOf(mst.q) !== -1;
+      });
+      mlist.innerHTML = hit.map(function (m) {
+        var id = m.ini + m.email;
+        return '<div class="t-mgrid t-row t-mrow" data-mrow="' + esc(id) + '" role="button" tabindex="0" aria-selected="' + (id === mst.sel) + '" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">' +
+          '<span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">' + esc(m.ini) + '</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(m.email) + '</span></span>' +
+          '<span style="color: var(--muted)">' + esc(m.joined) + '</span><span style="color: var(--muted)">' + esc(m.seen) + '</span><span style="text-align: right; font-weight: 700">' + m.recs + '</span>' +
+          '<span style="text-align: right">' + (m.reports ? '<span class="t-flag">' + m.reports + '</span>' : '<span style="color: var(--muted)">0</span>') + '</span>' +
+          '<span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="' + m.status + '">' + ML[m.status] + '</span></span></div>';
+      }).join('');
+      document.querySelector('[data-mempty]').hidden = hit.length > 0;
+      drawDetail();
+    };
+    var pickRow = function (el) { mst.sel = el.getAttribute('data-mrow'); D('msg').textContent = ''; drawMembers(); };
+    mlist.addEventListener('click', function (e) { var r = e.target.closest('[data-mrow]'); if (r) pickRow(r); });
+    mlist.addEventListener('keydown', function (e) { var r = e.target.closest('[data-mrow]'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickRow(r); } });
+    document.querySelectorAll('[data-mfilter]').forEach(function (b) { b.addEventListener('click', function () { mst.f = b.getAttribute('data-mfilter'); drawMembers(); }); });
+    document.querySelector('[data-msearch]').addEventListener('input', function (e) { mst.q = e.target.value.trim().toLowerCase(); drawMembers(); });
+    var cur = function () { return roster.filter(function (x) { return x.ini + x.email === mst.sel; })[0]; };
+    D('kind').addEventListener('change', function () {
+      D('explain').textContent = D('kind').value === 'muted' ? 'Records still count, but this member\'s messages are not shown.' : 'The member can\'t log in or register records. Existing records are hidden until it ends.';
+    });
+    D('apply').addEventListener('click', function () {
+      var m = cur(); if (!m) return;
+      m.status = D('kind').value; m.held = D('reason').value + '|' + D('len').value; m.reports = 0;
+      keepM(); drawMembers(); D('msg').textContent = (m.status === 'muted' ? 'Muted ' : 'Suspended ') + m.ini + '. An email tells them why and for how long.';
+    });
+    D('lift').addEventListener('click', function () { var m = cur(); if (!m) return; m.status = 'active'; m.held = ''; keepM(); drawMembers(); D('msg').textContent = m.ini + ' is active again.'; });
+    D('del').addEventListener('click', function () { D('confirm').hidden = false; D('delno').focus(); });
+    D('delno').addEventListener('click', function () { D('confirm').hidden = true; });
+    D('delyes').addEventListener('click', function () {
+      var m = cur(); if (!m) return;
+      roster = roster.filter(function (x) { return x !== m; }); mst.sel = roster.length ? roster[0].ini + roster[0].email : null;
+      keepM(); drawMembers(); D('msg').textContent = 'Deleted ' + m.ini + ' and their records.';
+    });
+    mst.sel = (roster.filter(function (x) { return x.reports; })[0] || roster[0]).ini + (roster.filter(function (x) { return x.reports; })[0] || roster[0]).email;
+    drawMembers();
+  }
+  // Admin menu: Add a game is highlighted while a new game is being entered
+  var navAdd = document.querySelector('[data-nav-add]');
+  if (navAdd && document.querySelector('[data-gform]') && !new URLSearchParams(location.search).get('id')) {
+    document.querySelectorAll('.t-anav a[aria-current]').forEach(function (a) { a.removeAttribute('aria-current'); });
+    navAdd.setAttribute('aria-current', 'page');
+  }
   // Home page: games published or hidden in the admin
   var gcards = document.querySelectorAll('a.t-game');
   if (gcards.length && aStored()) {

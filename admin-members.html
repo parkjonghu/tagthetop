@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1128">
+<title>Members: TagTheTop admin</title>
+<meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css?v=62da2fe0ce">
+</head>
+<body>
+<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 1100px; display: flex; flex-direction: column">
+  <header style="background: var(--ink); color: var(--paper)">
+    <div style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px">
+      <span class="t-display" style="font-size: 22px; line-height: 1">TagTheTop</span>
+      <span style="height: 22px; padding: 0 9px; display: inline-flex; align-items: center; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 12px; font-weight: 800">Admin</span>
+      <span style="flex-grow: 1"></span>
+      <a href="index.html" style="font-weight: 600; color: var(--paper); text-decoration: underline; text-underline-offset: 3px">View site</a>
+      <span style="font-weight: 600; color: #b9b5cc">Signed in as operator</span>
+    </div>
+  </header>
+  <div style="flex-grow: 1; display: flex; align-items: stretch">
+    <nav class="t-anav" aria-label="Admin menu" style="width: 220px; flex-shrink: 0; box-sizing: border-box; padding: 24px 16px; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px">
+      <span style="padding: 0 12px 4px; font-size: 12px; font-weight: 700; color: var(--muted)">Games</span>
+      <a href="admin.html">All games</a>
+      <a data-nav-add href="admin-game.html">Add a game</a>
+      <span style="padding: 14px 12px 4px; font-size: 12px; font-weight: 700; color: var(--muted)">Players</span>
+      <a href="admin-records.html">Records</a>
+      <a href="admin-members.html" aria-current="page">Members</a>
+      <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
+      <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
+    </nav>
+    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+      <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
+        <div>
+          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Members</h1>
+          <p data-msummary style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">12 members: 10 active, 1 muted, 1 suspended</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
+          <div role="group" aria-label="Filter members" style="display: flex; flex-wrap: wrap; gap: 8px; flex-grow: 1">
+          <button type="button" class="t-chipbtn" data-mfilter="all" aria-pressed="true">All<span>12</span></button>
+          <button type="button" class="t-chipbtn" data-mfilter="reported" aria-pressed="false">Reported<span>2</span></button>
+          <button type="button" class="t-chipbtn" data-mfilter="muted" aria-pressed="false">Muted<span>1</span></button>
+          <button type="button" class="t-chipbtn" data-mfilter="suspended" aria-pressed="false">Suspended<span>1</span></button>
+          </div>
+          <label style="flex: 0 1 280px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+            <input type="search" data-msearch aria-label="Search by initials or email" placeholder="Search by initials or email" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
+          </label>
+        </div>
+        <div style="display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start">
+          <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden">
+            <div class="t-mgrid" style="height: 34px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)"><span>Member</span><span>Joined</span><span>Last seen</span><span style="text-align: right">Records</span><span style="text-align: right">Reports</span><span style="text-align: right">Status</span></div>
+            <div data-mlist>
+            <div class="t-mgrid t-row t-mrow" data-mrow="PHT" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">PHT</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">pht@example.com</span></span>
+              <span style="color: var(--muted)">Nov 14</span><span style="color: var(--muted)">1 min ago</span><span style="text-align: right; font-weight: 700">6</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="KJW" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">KJW</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">kjw@example.com</span></span>
+              <span style="color: var(--muted)">Nov 12</span><span style="color: var(--muted)">3 min ago</span><span style="text-align: right; font-weight: 700">9</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="YUN" role="button" tabindex="0" aria-selected="true" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">YUN</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">yun@example.com</span></span>
+              <span style="color: var(--muted)">Nov 15</span><span style="color: var(--muted)">5 h ago</span><span style="text-align: right; font-weight: 700">7</span><span style="text-align: right"><span class="t-flag">3</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="AAA" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">AAA</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">aaa@example.com</span></span>
+              <span style="color: var(--muted)">Nov 13</span><span style="color: var(--muted)">Yesterday</span><span style="text-align: right; font-weight: 700">8</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="SSH" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">SSH</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ssh@example.com</span></span>
+              <span style="color: var(--muted)">Nov 18</span><span style="color: var(--muted)">Yesterday</span><span style="text-align: right; font-weight: 700">5</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="LEE" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">LEE</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">lee@example.com</span></span>
+              <span style="color: var(--muted)">Nov 12</span><span style="color: var(--muted)">2 days ago</span><span style="text-align: right; font-weight: 700">7</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="DKN" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">DKN</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">dkn@example.com</span></span>
+              <span style="color: var(--muted)">Nov 20</span><span style="color: var(--muted)">2 h ago</span><span style="text-align: right; font-weight: 700">6</span><span style="text-align: right"><span class="t-flag">1</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="muted">Muted</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="MIN" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">MIN</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">min@example.com</span></span>
+              <span style="color: var(--muted)">Nov 21</span><span style="color: var(--muted)">3 days ago</span><span style="text-align: right; font-weight: 700">5</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="OHS" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">OHS</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ohs@example.com</span></span>
+              <span style="color: var(--muted)">Nov 16</span><span style="color: var(--muted)">4 days ago</span><span style="text-align: right; font-weight: 700">6</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="JJH" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">JJH</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">jjh@example.com</span></span>
+              <span style="color: var(--muted)">Nov 25</span><span style="color: var(--muted)">5 days ago</span><span style="text-align: right; font-weight: 700">4</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="HJS" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">HJS</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">hjs@example.com</span></span>
+              <span style="color: var(--muted)">Nov 27</span><span style="color: var(--muted)">6 days ago</span><span style="text-align: right; font-weight: 700">5</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
+            </div>
+            <div class="t-mgrid t-row t-mrow" data-mrow="ZZZ" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">ZZZ</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">zzz@example.com</span></span>
+              <span style="color: var(--muted)">Dec 7</span><span style="color: var(--muted)">Yesterday</span><span style="text-align: right; font-weight: 700">1</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="suspended">Suspended</span></span>
+            </div>
+            </div>
+            <div data-mempty hidden style="padding: 28px 16px; border-top: 1px solid var(--line); text-align: center; font-weight: 700">No members match.</div>
+          </div>
+
+          <aside data-mdetail class="t-acard" style="position: sticky; top: 24px; gap: 14px">
+            <div style="display: flex; align-items: center; gap: 12px">
+              <span class="t-display" data-md-ini aria-hidden="true" style="flex-shrink: 0; width: 64px; height: 48px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 12px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 20px; letter-spacing: 0.03em">YUN</span>
+              <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px; align-items: flex-start">
+                <span data-md-email style="font-weight: 700; overflow-wrap: anywhere">yun@example.com</span>
+                <span class="t-pill" data-s="active" data-md-pill>Active</span>
+              </div>
+            </div>
+            <div>
+              <div class="t-kv" style="border-top-color: var(--ink)"><span>Sign-in</span><span data-md-how style="font-weight: 600">Apple</span></div>
+              <div class="t-kv"><span>Joined</span><span data-md-joined style="font-weight: 600">Nov 15</span></div>
+              <div class="t-kv"><span>Last seen</span><span data-md-seen style="font-weight: 600">5 h ago</span></div>
+              <div class="t-kv"><span>Records</span><span data-md-recs style="font-weight: 600">7 records, 2 thrones</span></div>
+            </div>
+            <div data-md-reports class="t-flag" style="align-self: flex-start">Reported by 3 players</div>
+            <div data-md-list style="display: flex; flex-direction: column; font-size: 13px">
+              <div style="padding: 8px 0; border-top: 1px solid var(--line)"><div style="display: flex; justify-content: space-between; gap: 8px; font-weight: 700"><span>Number Merge #1</span><span style="font-variant-numeric: tabular-nums">65,536</span></div><div style="color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">2등은 아무도 기억하지 않는다</div></div>
+              <div style="padding: 8px 0; border-top: 1px solid var(--line)"><div style="display: flex; justify-content: space-between; gap: 8px; font-weight: 700"><span>Block Stack #3</span><span style="font-variant-numeric: tabular-nums">198,400</span></div><div style="color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">내일 점심시간에 다시 도전한다</div></div>
+            </div>
+            <a href="admin-records.html" class="t-link" style="align-self: flex-start; font-size: 13px">Open Records</a>
+
+            <div data-md-act style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 2px solid var(--ink)">
+              <label class="t-field" style="font-size: 13px">Action
+                <select class="t-input" data-md-kind style="height: 38px; font-size: 13px"><option value="muted">Mute messages</option><option value="suspended">Suspend account</option></select>
+              </label>
+              <p data-md-explain class="t-hint2">Records still count, but this member's messages are not shown.</p>
+              <div style="display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px">
+                <label class="t-field" style="font-size: 13px">Reason<select class="t-input" data-md-reason style="height: 38px; font-size: 13px"><option>Offensive message</option><option>Offensive initials</option><option>Score tampering</option><option>Spam or ads</option><option>Other</option></select></label>
+                <label class="t-field" style="font-size: 13px">For<select class="t-input" data-md-len style="height: 38px; font-size: 13px"><option>7 days</option><option>30 days</option><option>Until lifted</option></select></label>
+              </div>
+              <button type="button" class="t-btn t-btn-ink" data-md-apply style="height: 40px; font-size: 14px">Apply</button>
+            </div>
+            <div data-md-held hidden style="display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 2px solid var(--ink)">
+              <p data-md-heldtext style="font-size: 13px; font-weight: 600">Suspended for score tampering until lifted.</p>
+              <button type="button" class="t-btn t-btn-paper" data-md-lift style="height: 40px; font-size: 14px">Lift it</button>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 10px">
+              <button type="button" class="t-textbtn" data-md-del style="align-self: flex-start; color: #b3134f; font-size: 13px">Delete account</button>
+              <div data-md-confirm hidden style="padding: 12px; border: 2px solid var(--ink); border-radius: 10px; background: #ffe1ee; font-size: 13px; display: flex; flex-direction: column; gap: 10px">
+                <span style="font-weight: 600">This removes the account and takes its records off every board. It can't be undone.</span>
+                <span style="display: flex; flex-wrap: wrap; gap: 8px"><button type="button" class="t-btn t-btn-ink" data-md-delyes style="height: 36px; padding: 0 12px; font-size: 13px; box-shadow: none">Delete for good</button><button type="button" class="t-btn t-btn-paper" data-md-delno style="height: 36px; padding: 0 12px; font-size: 13px; box-shadow: none">Keep</button></span>
+              </div>
+            </div>
+            <span data-md-msg role="status" class="t-result"></span>
+          </aside>
+        </div>
+        <script type="application/json" data-mseed>[{"ini": "PHT", "email": "pht@example.com", "how": "Google", "joined": "Nov 14", "seen": "1 min ago", "recs": 6, "thrones": 1, "status": "active", "reports": 0, "list": [["Block Stack", 1, "212,300", "선영아 사랑해"], ["Number Merge", 5, "24,960", ""]], "held": ""}, {"ini": "KJW", "email": "kjw@example.com", "how": "Email", "joined": "Nov 12", "seen": "3 min ago", "recs": 9, "thrones": 2, "status": "active", "reports": 0, "list": [["Brick Breaker", 1, "248,600", "이 점수 넘으면 커피 삼"], ["Block Stack", 2, "209,750", "한 줄 차이로 졌다 곧 다시 온다"]], "held": ""}, {"ini": "YUN", "email": "yun@example.com", "how": "Apple", "joined": "Nov 15", "seen": "5 h ago", "recs": 7, "thrones": 2, "status": "active", "reports": 3, "list": [["Number Merge", 1, "65,536", "2등은 아무도 기억하지 않는다"], ["Block Stack", 3, "198,400", "내일 점심시간에 다시 도전한다"]], "held": ""}, {"ini": "AAA", "email": "aaa@example.com", "how": "Google", "joined": "Nov 13", "seen": "Yesterday", "recs": 8, "thrones": 2, "status": "active", "reports": 0, "list": [["Bubble Shooter", 1, "54,100", "누가 좀 이겨봐 제발 심심하다"], ["Pixel Racer", 1, "22,180", "브레이크는 장식"]], "held": ""}, {"ini": "SSH", "email": "ssh@example.com", "how": "Email", "joined": "Nov 18", "seen": "Yesterday", "recs": 5, "thrones": 1, "status": "active", "reports": 0, "list": [["Minesweeper", 1, "9,870", "한 번도 안 찍고 깼음 진짜임"]], "held": ""}, {"ini": "LEE", "email": "lee@example.com", "how": "Google", "joined": "Nov 12", "seen": "2 days ago", "recs": 7, "thrones": 2, "status": "active", "reports": 0, "list": [["Solitaire", 1, "7,440", "회의 전 한 판"], ["Maze Escape", 1, "8,240", "왼손 법칙이면 된다"]], "held": ""}, {"ini": "DKN", "email": "dkn@example.com", "how": "Email", "joined": "Nov 20", "seen": "2 h ago", "recs": 6, "thrones": 1, "status": "muted", "reports": 1, "list": [["Space Dodger", 1, "27,450", "운석은 내 친구"], ["Snake", 2, "4,790", "[filtered word] 30점 차이"]], "held": "Offensive message|7 days"}, {"ini": "MIN", "email": "min@example.com", "how": "Apple", "joined": "Nov 21", "seen": "3 days ago", "recs": 5, "thrones": 1, "status": "active", "reports": 0, "list": [["Snake", 1, "4,820", "꼬리 물기 금지"]], "held": ""}, {"ini": "OHS", "email": "ohs@example.com", "how": "Google", "joined": "Nov 16", "seen": "4 days ago", "recs": 6, "thrones": 1, "status": "active", "reports": 0, "list": [["Tile Match", 1, "38,900", "눈이 빠질 것 같다"]], "held": ""}, {"ini": "JJH", "email": "jjh@example.com", "how": "Email", "joined": "Nov 25", "seen": "5 days ago", "recs": 4, "thrones": 1, "status": "active", "reports": 0, "list": [["Jump Runner", 1, "18,250", "손목 나갈 뻔했지만 후회 없음"]], "held": ""}, {"ini": "HJS", "email": "hjs@example.com", "how": "Google", "joined": "Nov 27", "seen": "6 days ago", "recs": 5, "thrones": 1, "status": "active", "reports": 0, "list": [["Word Hunt", 1, "12,360", "사전은 안 봤음"]], "held": ""}, {"ini": "ZZZ", "email": "zzz@example.com", "how": "Email", "joined": "Dec 7", "seen": "Yesterday", "recs": 1, "thrones": 0, "status": "suspended", "reports": 0, "list": [["Pixel Racer", 1, "9,999,999", "ez"]], "held": "Score tampering|Until lifted"}]</script>
+      </div>
+    </main>
+  </div>
+<div class="t-auth" hidden>
+<section class="t-auth-box" hidden data-step="method" role="dialog" aria-modal="true" aria-labelledby="auth-h-method">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="t-note" data-auth-record>Your 215,800 is #1 in Block Stack. Top 10 records need an account.</div>
+  <h2 id="auth-h-method" class="t-display" data-auth-title>Create your account</h2>
+  <p data-auth-lead>Your records stay on the board for good, and we tell you when someone beats you.</p>
+  <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Google"><span data-auth-label>Continue with Google</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Apple"><span data-auth-label>Continue with Apple</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  <div class="t-or">or</div>
+  <form data-auth-email novalidate>
+    <label class="t-field">Email
+      <input class="t-input" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide" data-auth-provider-email><span>Continue with email</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  </form>
+  <p style="font-size: 13px"><span data-auth-switch-text>Already have an account?</span> <a href="#login" data-auth-switch>Log in</a></p>
+  <p style="font-size: 13px" data-auth-trouble hidden><a href="#find" data-auth-find>Can't log in? Find your account</a></p>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No real account is created.</p>
+</section>
+<section class="t-auth-box" hidden data-step="code" role="dialog" aria-modal="true" aria-labelledby="auth-h-code">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-code" class="t-display">Check your email</h2>
+  <p>We sent a 6-digit code to <b data-auth-email-show>you@example.com</b>. It works for 10 minutes.</p>
+  <form data-auth-code novalidate>
+    <label class="t-field">Code
+      <input class="t-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-weight: 800; letter-spacing: 0.3em">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Verify</button>
+  </form>
+  <p style="font-size: 13px">Didn't get it? <button type="button" class="t-textbtn" data-auth-resend style="text-decoration: underline; text-underline-offset: 3px">Send a new code</button> <span data-auth-resend-note role="status" style="color: var(--muted)"></span></p>
+  <p style="font-size: 13px"><a href="#signup" data-auth-back>Use a different email</a></p>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No email is sent, and any 6 digits work.</p>
+</section>
+<section class="t-auth-box" hidden data-step="profile" role="dialog" aria-modal="true" aria-labelledby="auth-h-profile">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="t-note" data-auth-new hidden>No account yet for this sign-in. Let's create one.</div>
+  <h2 id="auth-h-profile" class="t-display">Pick your initials</h2>
+  <p>These 3 characters are your name on every board. <span data-auth-with>Signing up with Google.</span></p>
+  <form data-auth-profile novalidate>
+    <label class="t-field">Initials
+      <input class="t-input" type="text" name="initials" maxlength="3" placeholder="AAA" autocomplete="off" style="width: 112px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase">
+      <span class="t-hint">3 letters or numbers. You can change them later.</span>
+    </label>
+    <label class="t-check"><input type="checkbox" name="terms"><span>I agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
+    <label class="t-check"><input type="checkbox" name="alerts"><span>Email me when someone beats my record.</span></label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Create account</button>
+  </form>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No real account is created.</p>
+</section>
+<section class="t-auth-box" hidden data-step="done" role="dialog" aria-modal="true" aria-labelledby="auth-h-done">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div><span class="t-display" style="display: inline-block; padding: 6px 14px 8px; background: var(--lime); border: 2px solid var(--ink); border-radius: 10px; font-size: 18px; line-height: 1; transform: rotate(-3deg)">You're in</span></div>
+  <h2 id="auth-h-done" class="t-display"><span data-auth-hello>Welcome</span>, <span data-auth-ini>HJK</span></h2>
+  <div class="t-note" data-auth-already hidden style="background: var(--sun)">You already had an account with this sign-in, so we logged you in.</div>
+  <div class="t-note" data-auth-record>215,800 is registered. You hold the Block Stack throne.</div>
+  <ul class="t-perks">
+    <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Your records stay on the board for good.</span></li>
+    <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>The top 10 and the Hall of Fame are open to you.</span></li>
+    <li data-alerts="on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We email you when someone beats your record.</span></li>
+    <li data-alerts="off" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Rank emails are off. You can turn them on in your account.</span></li>
+  </ul>
+  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to my record</button>
+</section>
+<section class="t-auth-box" hidden data-step="find" role="dialog" aria-modal="true" aria-labelledby="auth-h-find">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-find" class="t-display">Find your account</h2>
+  <p>Enter an email you may have used: the one you signed up with, or the one on your Google or Apple account. We send a message that says how you signed up, with a link that logs you in.</p>
+  <form data-auth-find-form novalidate>
+    <label class="t-field">Email
+      <input class="t-input" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Send the email</button>
+  </form>
+  <p style="font-size: 13px"><a href="#login" data-auth-to-login>Back to log in</a></p>
+</section>
+<section class="t-auth-box" hidden data-step="sent" role="dialog" aria-modal="true" aria-labelledby="auth-h-sent">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-sent" class="t-display">Check your email</h2>
+  <p>If an account uses <b data-auth-find-show>you@example.com</b>, a message is on its way. It says how you signed up and has a link that logs you in. The link works for 30 minutes.</p>
+  <p style="font-size: 13px; color: var(--muted)">Nothing after a few minutes? Look in spam, or try another email you may have used.</p>
+  <div style="padding: 10px 12px; border: 2px dashed var(--line); border-radius: 10px; font-size: 12px; color: var(--muted)">Prototype only, no email is sent. What the real service would do: <span data-auth-find-sim style="color: var(--ink); font-weight: 600">send nothing, because no account in this browser uses that email.</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px">
+    <button type="button" class="t-btn t-btn-ink" data-auth-to-login style="height: 40px; padding: 0 16px; font-size: 14px">Back to log in</button>
+    <button type="button" class="t-btn t-btn-paper" data-auth-find-again style="height: 40px; padding: 0 16px; font-size: 14px">Try another email</button>
+  </div>
+</section>
+</div>
+</div>
+<script src="site.js?v=65d2a1374b"></script>
+</body>
+</html>

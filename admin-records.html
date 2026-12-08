@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=d86c75777b">
+<link rel="stylesheet" href="styles.css?v=62da2fe0ce">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 1280px; display: flex; flex-direction: column">
@@ -25,9 +25,13 @@
   </header>
   <div style="flex-grow: 1; display: flex; align-items: stretch">
     <nav class="t-anav" aria-label="Admin menu" style="width: 220px; flex-shrink: 0; box-sizing: border-box; padding: 24px 16px; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px">
-      <a href="admin.html">Games</a>
+      <span style="padding: 0 12px 4px; font-size: 12px; font-weight: 700; color: var(--muted)">Games</span>
+      <a href="admin.html">All games</a>
+      <a data-nav-add href="admin-game.html">Add a game</a>
+      <span style="padding: 14px 12px 4px; font-size: 12px; font-weight: 700; color: var(--muted)">Players</span>
       <a href="admin-records.html" aria-current="page">Records</a>
-      <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Members, payouts and ads come later.</p>
+      <a href="admin-members.html">Members</a>
+      <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
       <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
     </nav>
     <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
@@ -191,6 +195,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=44198f9e8a"></script>
+<script src="site.js?v=65d2a1374b"></script>
 </body>
 </html>
