@@ -175,15 +175,22 @@
       var sw = q('method', '[data-auth-switch]');
       sw.textContent = login ? 'Sign up' : 'Log in';
       sw.setAttribute('href', login ? '#signup' : '#login');
+      q('method', '[data-auth-trouble]').hidden = !login;
+      // on log in, point at the method this browser used last
+      var a = load(), last = login && a && a.method ? a.method : '';
+      auth.querySelectorAll('[data-auth-provider]').forEach(function (b) { b.querySelector('[data-auth-last]').hidden = b.getAttribute('data-auth-provider') !== last; });
+      q('method', '[data-auth-provider-email] [data-auth-last]').hidden = last !== 'Email';
+      var mail = q('method', 'input[name="email"]');
+      if (last === 'Email' && !mail.value) mail.value = a.email;
     };
     var open = function (mode, record) {
       opener = document.activeElement;
-      st.record = !!record; st.method = ''; st.email = ''; st.back = false;
-      setMode(mode);
+      st.record = !!record; st.method = ''; st.email = ''; st.back = false; st.already = false; st.tries = 0;
       q('method', '[data-auth-record]').hidden = !st.record;
       auth.querySelectorAll('.t-err').forEach(function (el) { el.textContent = ''; });
       auth.querySelectorAll('form').forEach(function (f) { f.reset(); });
-      auth.querySelectorAll('[data-auth-provider]').forEach(function (b) { b.disabled = false; b.textContent = 'Continue with ' + b.getAttribute('data-auth-provider'); });
+      auth.querySelectorAll('[data-auth-provider]').forEach(function (b) { b.disabled = false; b.querySelector('[data-auth-label]').textContent = 'Continue with ' + b.getAttribute('data-auth-provider'); });
+      setMode(mode);
       auth.hidden = false;
       show('method');
     };
@@ -196,6 +203,7 @@
       q('done', '[data-auth-hello]').textContent = st.back ? 'Welcome back' : 'Welcome';
       q('done', '[data-auth-ini]').textContent = a.initials;
       q('done', '[data-auth-record]').hidden = !st.record;
+      q('done', '[data-auth-already]').hidden = !st.already;
       q('done', '[data-alerts="on"]').hidden = !a.alerts;
       q('done', '[data-alerts="off"]').hidden = !!a.alerts;
       q('done', '[data-auth-finish]').textContent = st.record ? 'Back to my record' : 'Start playing';
@@ -206,8 +214,10 @@
     // identity confirmed by Google, Apple or the email code
     var identified = function () {
       var a = load();
-      if (st.mode === 'login' && a && a.initials) {
-        a.signedIn = true; save(a); st.back = true; done();
+      // the same sign-in always lands in the same account, whichever button was pressed
+      var same = a && a.initials && (st.method === 'Email' ? a.email === st.email : a.method === st.method);
+      if (same) {
+        a.signedIn = true; save(a); st.back = true; st.already = st.mode === 'signup'; done();
         return;
       }
       q('profile', '[data-auth-new]').hidden = st.mode !== 'login';
@@ -220,7 +230,7 @@
       b.addEventListener('click', function () {
         st.method = b.getAttribute('data-auth-provider');
         auth.querySelectorAll('[data-auth-provider]').forEach(function (o) { o.disabled = true; });
-        b.textContent = 'Connecting to ' + st.method + '…';
+        b.querySelector('[data-auth-label]').textContent = 'Connecting to ' + st.method + '…';
         setTimeout(function () { if (!auth.hidden) identified(); }, 700);
       });
     });
@@ -229,18 +239,57 @@
       var v = this.email.value.trim(), err = this.querySelector('.t-err');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like you@example.com.'; this.email.focus(); return; }
       err.textContent = '';
-      st.method = 'Email'; st.email = v;
+      st.method = 'Email'; st.email = v.toLowerCase(); st.tries = 0;
       q('code', '[data-auth-email-show]').textContent = v;
+      q('code', '[data-auth-resend-note]').textContent = '';
+      q('code', 'button[type="submit"]').disabled = false;
       show('code');
     });
     q('code', '[data-auth-code]').addEventListener('submit', function (e) {
       e.preventDefault();
       var err = this.querySelector('.t-err');
-      if (!/^\d{6}$/.test(this.code.value.trim())) { err.textContent = 'The code is 6 digits. Check the email and try again.'; this.code.focus(); return; }
+      if (!/^\d{6}$/.test(this.code.value.trim())) {
+        st.tries += 1;
+        if (st.tries >= 5) { err.textContent = 'Too many wrong codes. Send a new code to keep going.'; this.querySelector('button[type="submit"]').disabled = true; return; }
+        err.textContent = 'The code is 6 digits. Check the email and try again.'; this.code.focus(); return;
+      }
       err.textContent = '';
       identified();
     });
     q('code', '[data-auth-back]').addEventListener('click', function (e) { e.preventDefault(); show('method'); });
+    // a new code at most every 30 seconds
+    var resendBtn = q('code', '[data-auth-resend]'), resendNote = q('code', '[data-auth-resend-note]'), resendTimer = null;
+    resendBtn.addEventListener('click', function () {
+      var left = 30;
+      st.tries = 0;
+      q('code', '.t-err').textContent = '';
+      q('code', 'button[type="submit"]').disabled = false;
+      resendBtn.disabled = true;
+      resendNote.textContent = 'New code sent. Ask again in ' + left + 's.';
+      clearInterval(resendTimer);
+      resendTimer = setInterval(function () {
+        left -= 1;
+        if (left <= 0) { clearInterval(resendTimer); resendBtn.disabled = false; resendNote.textContent = ''; return; }
+        resendNote.textContent = 'New code sent. Ask again in ' + left + 's.';
+      }, 1000);
+    });
+    // find your account: the same answer whether or not the email has an account
+    q('method', '[data-auth-find]').addEventListener('click', function (e) { e.preventDefault(); show('find'); });
+    q('find', '[data-auth-find-form]').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = this.email.value.trim(), err = this.querySelector('.t-err'), a = load();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like you@example.com.'; this.email.focus(); return; }
+      err.textContent = '';
+      q('sent', '[data-auth-find-show]').textContent = v;
+      q('sent', '[data-auth-find-sim]').textContent = a && a.email && a.email === v.toLowerCase()
+        ? 'email this address that the account signs in with an email code, with a log-in link.'
+        : 'send nothing, because no account in this browser uses that email.';
+      show('sent');
+    });
+    q('sent', '[data-auth-find-again]').addEventListener('click', function () { show('find'); });
+    auth.querySelectorAll('[data-auth-to-login]').forEach(function (el) {
+      el.addEventListener('click', function (e) { e.preventDefault(); setMode('login'); show('method'); });
+    });
     q('method', '[data-auth-switch]').addEventListener('click', function (e) {
       e.preventDefault();
       setMode(st.mode === 'login' ? 'signup' : 'login');
@@ -282,24 +331,25 @@
       var a = load();
       if (a && a.signedIn) registered(); else open('signup', true);
     });
-    // My records page: edit initials, rank emails, delete the account
-    var iniForm = document.querySelector('[data-acct-initials]');
-    if (iniForm) {
-      var savedNote = iniForm.querySelector('[data-acct-saved]');
-      iniForm.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var v = this.initials.value.trim().toUpperCase(), err = this.querySelector('.t-err'), a = load();
-        savedNote.hidden = true;
-        if (!/^[A-Z0-9]{3}$/.test(v)) { err.textContent = 'Initials need exactly 3 letters or numbers.'; this.initials.focus(); return; }
-        err.textContent = '';
-        if (a) { a.initials = v; save(a); paint(); savedNote.hidden = false; }
-      });
-      document.querySelectorAll('[data-acct-pref]').forEach(function (box) {
-        box.addEventListener('change', function () { var a = load(); if (a) { a[box.getAttribute('data-acct-pref')] = box.checked; save(a); } });
-      });
-      // Profile picture: cropped to a 256px square in the browser, kept with the account
+    // Account page: every edit is a draft until Save
+    var saveBtn = document.querySelector('[data-acct-save]');
+    if (saveBtn) {
+      var statusEl = document.querySelector('[data-acct-status]');
+      var iniEl = document.querySelector('#acct-initials'), iniErr = document.querySelector('[data-acct-initials] .t-err');
       var picCard = document.querySelector('[data-acct-picture]');
       var fileEl = picCard.querySelector('[data-acct-file]'), picErr = picCard.querySelector('.t-err');
+      var picTile = picCard.querySelector('[data-acct-photo]'), picRemove = picCard.querySelector('[data-acct-photo-remove]');
+      var draft = { touched: false, photo: '' };
+      var dirty = function () { statusEl.style.color = 'var(--muted)'; statusEl.textContent = 'Unsaved changes'; };
+      var preview = function (data) {
+        draft.touched = true; draft.photo = data;
+        picTile.style.backgroundImage = data ? 'url(' + data + ')' : '';
+        picTile.classList.toggle('t-has-photo', !!data);
+        picRemove.hidden = !data;
+        dirty();
+      };
+      iniEl.addEventListener('input', dirty);
+      document.querySelectorAll('[data-acct-pref]').forEach(function (box) { box.addEventListener('change', dirty); });
       fileEl.addEventListener('change', function () {
         var f = fileEl.files && fileEl.files[0];
         fileEl.value = '';
@@ -312,24 +362,25 @@
           c.width = c.height = 256;
           c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
           URL.revokeObjectURL(url);
-          var a = load();
-          if (a) { a.photo = c.toDataURL('image/jpeg', 0.85); save(a); picErr.textContent = ''; paint(); }
+          picErr.textContent = '';
+          preview(c.toDataURL('image/jpeg', 0.85));
         };
         img.onerror = function () { URL.revokeObjectURL(url); picErr.textContent = 'That picture could not be opened. Try another file.'; };
         img.src = url;
       });
-      picCard.querySelector('[data-acct-photo-remove]').addEventListener('click', function () {
-        var a = load(); if (a) { delete a.photo; save(a); } picErr.textContent = ''; paint();
+      picRemove.addEventListener('click', function () { picErr.textContent = ''; preview(''); });
+      saveBtn.addEventListener('click', function () {
+        var a = load(), v = iniEl.value.trim().toUpperCase();
+        if (!a) return;
+        if (!/^[A-Z0-9]{3}$/.test(v)) { iniErr.textContent = 'Initials need exactly 3 letters or numbers.'; statusEl.style.color = '#b3134f'; statusEl.textContent = 'Not saved. Fix the initials first.'; iniEl.focus(); return; }
+        iniErr.textContent = '';
+        a.initials = v;
+        document.querySelectorAll('[data-acct-pref]').forEach(function (box) { a[box.getAttribute('data-acct-pref')] = box.checked; });
+        if (draft.touched) { if (draft.photo) a.photo = draft.photo; else delete a.photo; }
+        draft.touched = false;
+        save(a); paint();
+        statusEl.style.color = 'var(--ink)'; statusEl.textContent = 'Saved';
       });
-      var confirmBox = document.querySelector('[data-acct-confirm]');
-      if (confirmBox) {
-      document.querySelector('[data-acct-delete]').addEventListener('click', function () { confirmBox.hidden = false; confirmBox.querySelector('[data-acct-delete-no]').focus(); });
-      document.querySelector('[data-acct-delete-no]').addEventListener('click', function () { confirmBox.hidden = true; });
-      document.querySelector('[data-acct-delete-yes]').addEventListener('click', function () {
-        mem = null; try { localStorage.removeItem(KEY); } catch (e) {}
-        confirmBox.hidden = true; paint();
-      });
-      }
     }
     paint();
   }
