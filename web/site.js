@@ -688,7 +688,7 @@
   // Accounts: sign-up, log-in and the account page talk to the server under /api/.
   var auth = document.querySelector('.t-auth');
   if (auth) {
-    var acct = null, cfg = { google: null, apple: null };
+    var acct = null, cfg = { google: null, apple: null, email: true };
     var api = function (method, path, body) {
       return fetch(path, {
         method: method, credentials: 'same-origin',
@@ -856,6 +856,13 @@
     var setUpProviders = function () {
       if (googleBtn) googleBtn.hidden = !cfg.google;
       if (appleBtn) appleBtn.hidden = !cfg.apple;
+      // Email sign-in is offered only while the server can actually send the code.
+      var mailForm = q('method', '[data-auth-email]'), orLine = q('method', '.t-or');
+      if (mailForm) {
+        mailForm.querySelector('label').hidden = !cfg.email;
+        mailForm.querySelector('button[type="submit"]').hidden = !cfg.email;
+      }
+      if (orLine) orLine.hidden = !cfg.email || (!cfg.google && !cfg.apple);
       if (!cfg.google || !googleBtn) return;
       var s = document.createElement('script');
       s.src = 'https://accounts.google.com/gsi/client'; s.async = true;

@@ -58,8 +58,11 @@ async function finish(env, request, provider, providerUid, email, emailVerified)
   return json({ member: memberView(member), method: provider }, 200, { 'set-cookie': cookie });
 }
 
-export async function authConfig({ env }) {
-  return json({ google: env.GOOGLE_CLIENT_ID || null, apple: env.APPLE_CLIENT_ID || null, email: true });
+export async function authConfig({ env, request }) {
+  // Email codes are offered only when they can reach the member: a mail service is set,
+  // or this is a local development server that shows the code on screen.
+  const email = (env.EMAIL_MODE && env.EMAIL_MODE !== 'log') || (env.DEV_SHOW_CODES === '1' && isLocal(request));
+  return json({ google: env.GOOGLE_CLIENT_ID || null, apple: env.APPLE_CLIENT_ID || null, email: !!email });
 }
 
 export async function emailStart({ env, request }) {
