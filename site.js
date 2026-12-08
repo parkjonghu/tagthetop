@@ -91,6 +91,16 @@
         if (on) { el.textContent = a.initials; el.setAttribute('aria-label', 'Signed in as ' + a.initials); }
       });
       if (on && recIni && !recIni.value) recIni.value = a.initials;
+      // My records page
+      document.querySelectorAll('[data-acct-in]').forEach(function (el) { el.hidden = !on; });
+      document.querySelectorAll('[data-acct-out]').forEach(function (el) { el.hidden = on; });
+      if (on) {
+        document.querySelectorAll('[data-acct-ini]').forEach(function (el) { el.textContent = a.initials; });
+        document.querySelectorAll('[data-acct-since]').forEach(function (el) { el.textContent = a.since || 'today'; });
+        document.querySelectorAll('[data-acct-method]').forEach(function (el) { el.textContent = a.method === 'Email' ? 'Email, ' + a.email : a.method; });
+        document.querySelectorAll('[data-acct-alerts]').forEach(function (el) { el.checked = !!a.alerts; });
+        document.querySelectorAll('[data-acct-initials] input[name="initials"]').forEach(function (el) { el.value = a.initials; });
+      }
     };
     var registered = function () {
       if (!regBtn) return;
@@ -184,7 +194,7 @@
       if (!/^[A-Z0-9]{3}$/.test(ini)) { err.textContent = 'Initials need exactly 3 letters or numbers.'; this.initials.focus(); return; }
       if (!this.terms.checked) { err.textContent = 'Agree to the terms to create your account.'; this.terms.focus(); return; }
       err.textContent = '';
-      save({ initials: ini, method: st.method, email: st.email, alerts: this.alerts.checked, signedIn: true });
+      save({ initials: ini, method: st.method, email: st.email, alerts: this.alerts.checked, signedIn: true, since: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) });
       st.back = false;
       done();
     });
@@ -211,6 +221,29 @@
       var a = load();
       if (a && a.signedIn) registered(); else open('signup', true);
     });
+    // My records page: edit initials, rank emails, delete the account
+    var iniForm = document.querySelector('[data-acct-initials]');
+    if (iniForm) {
+      var savedNote = iniForm.querySelector('[data-acct-saved]');
+      iniForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = this.initials.value.trim().toUpperCase(), err = this.querySelector('.t-err'), a = load();
+        savedNote.hidden = true;
+        if (!/^[A-Z0-9]{3}$/.test(v)) { err.textContent = 'Initials need exactly 3 letters or numbers.'; this.initials.focus(); return; }
+        err.textContent = '';
+        if (a) { a.initials = v; save(a); paint(); savedNote.hidden = false; }
+      });
+      document.querySelectorAll('[data-acct-alerts]').forEach(function (box) {
+        box.addEventListener('change', function () { var a = load(); if (a) { a.alerts = box.checked; save(a); } });
+      });
+      var confirmBox = document.querySelector('[data-acct-confirm]');
+      document.querySelector('[data-acct-delete]').addEventListener('click', function () { confirmBox.hidden = false; confirmBox.querySelector('[data-acct-delete-no]').focus(); });
+      document.querySelector('[data-acct-delete-no]').addEventListener('click', function () { confirmBox.hidden = true; });
+      document.querySelector('[data-acct-delete-yes]').addEventListener('click', function () {
+        mem = null; try { localStorage.removeItem(KEY); } catch (e) {}
+        confirmBox.hidden = true; paint();
+      });
+    }
     paint();
   }
 })();
