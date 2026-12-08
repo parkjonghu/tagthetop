@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1128">
+<title>Games: TagTheTop admin</title>
+<meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css?v=d86c75777b">
+</head>
+<body>
+<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 1520px; display: flex; flex-direction: column">
+  <header style="background: var(--ink); color: var(--paper)">
+    <div style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px">
+      <span class="t-display" style="font-size: 22px; line-height: 1">TagTheTop</span>
+      <span style="height: 22px; padding: 0 9px; display: inline-flex; align-items: center; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 12px; font-weight: 800">Admin</span>
+      <span style="flex-grow: 1"></span>
+      <a href="index.html" style="font-weight: 600; color: var(--paper); text-decoration: underline; text-underline-offset: 3px">View site</a>
+      <span style="font-weight: 600; color: #b9b5cc">Signed in as operator</span>
+    </div>
+  </header>
+  <div style="flex-grow: 1; display: flex; align-items: stretch">
+    <nav class="t-anav" aria-label="Admin menu" style="width: 220px; flex-shrink: 0; box-sizing: border-box; padding: 24px 16px; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px">
+      <a href="admin.html" aria-current="page">Games</a>
+      <a href="admin-records.html">Records</a>
+      <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Members, payouts and ads come later.</p>
+      <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
+    </nav>
+    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+      <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+          <div>
+            <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Games</h1>
+            <p data-gsummary style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">19 games: 14 live, 3 new, 1 draft, 1 hidden</p>
+          </div>
+          <a href="admin-game.html" data-gadd class="t-btn t-btn-ink">Add a game</a>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
+          <div role="group" aria-label="Filter by status" style="display: flex; flex-wrap: wrap; gap: 8px; flex-grow: 1">
+          <button type="button" class="t-chipbtn" data-gfilter="all" aria-pressed="true">All<span>19</span></button>
+          <button type="button" class="t-chipbtn" data-gfilter="live" aria-pressed="false">Live<span>14</span></button>
+          <button type="button" class="t-chipbtn" data-gfilter="new" aria-pressed="false">New<span>3</span></button>
+          <button type="button" class="t-chipbtn" data-gfilter="draft" aria-pressed="false">Draft<span>1</span></button>
+          <button type="button" class="t-chipbtn" data-gfilter="hidden" aria-pressed="false">Hidden<span>1</span></button>
+          </div>
+          <label style="flex: 0 1 280px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+            <input type="search" data-gsearch aria-label="Search games or developers" placeholder="Search games or developers" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
+          </label>
+        </div>
+        <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden">
+          <div class="t-agrid" style="height: 34px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)">
+            <span>Game</span><span>Status</span><span style="text-align: right">Plays, 7 days</span><span style="text-align: right">Avg. play</span><span>#1</span><span>Developer</span><span>Split</span><span></span>
+          </div>
+          <div data-glist>
+          <div class="t-agrid t-row" data-grow="brick-breaker" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Brick Breaker</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ffd23f; border: 1.5px solid var(--ink)"></span>Arcade</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">12,480</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">9m 10s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">KJW</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">248,600</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Paddle & Co</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="block-stack" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Block Stack</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">18,920</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">11m 30s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">PHT</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">212,300</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Bricksmith</span>
+            <span>70:30</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="number-merge" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Number Merge</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">7,310</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">8m 05s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">YUN</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">65,536</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Two Tiles</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="bubble-shooter" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Bubble Shooter</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ffd23f; border: 1.5px solid var(--ink)"></span>Arcade</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">6,040</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">7m 20s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">AAA</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">54,100</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pop Lab</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="jump-runner" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Jump Runner</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ff3d8b; border: 1.5px solid var(--ink)"></span>Action</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">3,980</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">5m 45s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">JJH</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">18,250</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Leap Works</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="minesweeper" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Minesweeper</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">2,760</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">6m 30s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">SSH</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">9,870</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Grid Garden</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="solitaire" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Solitaire</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #7b5cff; border: 1.5px solid var(--ink)"></span>Card & Board</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">4,520</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">9m 50s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">LEE</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">7,440</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Deck Hands</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="snake" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Snake</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ffd23f; border: 1.5px solid var(--ink)"></span>Arcade</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">1,910</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">4m 15s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">MIN</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">4,820</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pixel Pond</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="tile-match" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Tile Match</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">3,350</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">7m 40s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">OHS</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">38,900</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Grid Garden</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="space-dodger" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Space Dodger</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ff3d8b; border: 1.5px solid var(--ink)"></span>Action</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">2,480</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">5m 05s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">DKN</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">27,450</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Leap Works</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="word-hunt" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Word Hunt</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">1,870</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">6m 55s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">HJS</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">12,360</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Two Tiles</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="fruit-slice" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Fruit Slice</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ff3d8b; border: 1.5px solid var(--ink)"></span>Action</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">2,990</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">4m 50s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">YUN</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">31,700</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pop Lab</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="maze-escape" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Maze Escape</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">1,450</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">5m 30s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">LEE</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">8,240</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pixel Pond</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="pixel-racer" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pixel Racer</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ffd23f; border: 1.5px solid var(--ink)"></span>Arcade</span></span></span>
+            <span><span class="t-pill" data-s="live">Live</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">2,210</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">6m 10s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="font-weight: 800; letter-spacing: 0.04em">AAA</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">22,180</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Paddle & Co</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="sudoku" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Sudoku</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></span></span>
+            <span><span class="t-pill" data-s="new">New</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">640</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">7m 15s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="color: var(--muted)">No champion yet</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Grid Garden</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="memory-match" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Memory Match</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #7b5cff; border: 1.5px solid var(--ink)"></span>Card & Board</span></span></span>
+            <span><span class="t-pill" data-s="new">New</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">520</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">4m 40s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="color: var(--muted)">No champion yet</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Deck Hands</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="pinball" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pinball</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ff3d8b; border: 1.5px solid var(--ink)"></span>Action</span></span></span>
+            <span><span class="t-pill" data-s="new">New</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">810</span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums">6m 20s</span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="color: var(--muted)">No champion yet</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Bricksmith</span>
+            <span>70:30</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="color-sort" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Color Sort</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></span></span>
+            <span><span class="t-pill" data-s="draft">Draft</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums"><span style="color: var(--muted); font-weight: 400">None</span></span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums"><span style="color: var(--muted)">None</span></span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="color: var(--muted)">No champion yet</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Pop Lab</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          <div class="t-agrid t-row" data-grow="tower-hop" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
+            <span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" data-gthumb style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Tower Hop</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: #ff3d8b; border: 1.5px solid var(--ink)"></span>Action</span></span></span>
+            <span><span class="t-pill" data-s="hidden">Hidden</span></span>
+            <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums"><span style="color: var(--muted); font-weight: 400">None</span></span>
+            <span style="text-align: right; font-variant-numeric: tabular-nums"><span style="color: var(--muted)">None</span></span>
+            <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><span style="color: var(--muted)">No champion yet</span></span>
+            <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Leap Works</span>
+            <span>60:40</span>
+            <a href="admin-game.html" class="t-link" style="text-align: right">Edit</a>
+          </div>
+          </div>
+          <div data-gempty hidden style="padding: 28px 16px; border-top: 1px solid var(--line); text-align: center; font-weight: 700">No games match.</div>
+        </div>
+        <p style="margin: 0; font-size: 12px; color: var(--muted)">Split is developer : TagTheTop for rewarded video and in-game revenue. Banner revenue is all TagTheTop. Exclusive games get 70:30.</p>
+        <script type="application/json" data-gseed>[{"id": "brick-breaker", "title": "Brick Breaker", "genre": "Arcade", "status": "live", "plays": "12,480", "avg": "9m 10s", "champ": "KJW", "score": "248,600", "dev": "Paddle & Co", "exclusive": false}, {"id": "block-stack", "title": "Block Stack", "genre": "Puzzle", "status": "live", "plays": "18,920", "avg": "11m 30s", "champ": "PHT", "score": "212,300", "dev": "Bricksmith", "exclusive": true}, {"id": "number-merge", "title": "Number Merge", "genre": "Puzzle", "status": "live", "plays": "7,310", "avg": "8m 05s", "champ": "YUN", "score": "65,536", "dev": "Two Tiles", "exclusive": false}, {"id": "bubble-shooter", "title": "Bubble Shooter", "genre": "Arcade", "status": "live", "plays": "6,040", "avg": "7m 20s", "champ": "AAA", "score": "54,100", "dev": "Pop Lab", "exclusive": false}, {"id": "jump-runner", "title": "Jump Runner", "genre": "Action", "status": "live", "plays": "3,980", "avg": "5m 45s", "champ": "JJH", "score": "18,250", "dev": "Leap Works", "exclusive": false}, {"id": "minesweeper", "title": "Minesweeper", "genre": "Puzzle", "status": "live", "plays": "2,760", "avg": "6m 30s", "champ": "SSH", "score": "9,870", "dev": "Grid Garden", "exclusive": false}, {"id": "solitaire", "title": "Solitaire", "genre": "Card & Board", "status": "live", "plays": "4,520", "avg": "9m 50s", "champ": "LEE", "score": "7,440", "dev": "Deck Hands", "exclusive": false}, {"id": "snake", "title": "Snake", "genre": "Arcade", "status": "live", "plays": "1,910", "avg": "4m 15s", "champ": "MIN", "score": "4,820", "dev": "Pixel Pond", "exclusive": false}, {"id": "tile-match", "title": "Tile Match", "genre": "Puzzle", "status": "live", "plays": "3,350", "avg": "7m 40s", "champ": "OHS", "score": "38,900", "dev": "Grid Garden", "exclusive": false}, {"id": "space-dodger", "title": "Space Dodger", "genre": "Action", "status": "live", "plays": "2,480", "avg": "5m 05s", "champ": "DKN", "score": "27,450", "dev": "Leap Works", "exclusive": false}, {"id": "word-hunt", "title": "Word Hunt", "genre": "Puzzle", "status": "live", "plays": "1,870", "avg": "6m 55s", "champ": "HJS", "score": "12,360", "dev": "Two Tiles", "exclusive": false}, {"id": "fruit-slice", "title": "Fruit Slice", "genre": "Action", "status": "live", "plays": "2,990", "avg": "4m 50s", "champ": "YUN", "score": "31,700", "dev": "Pop Lab", "exclusive": false}, {"id": "maze-escape", "title": "Maze Escape", "genre": "Puzzle", "status": "live", "plays": "1,450", "avg": "5m 30s", "champ": "LEE", "score": "8,240", "dev": "Pixel Pond", "exclusive": false}, {"id": "pixel-racer", "title": "Pixel Racer", "genre": "Arcade", "status": "live", "plays": "2,210", "avg": "6m 10s", "champ": "AAA", "score": "22,180", "dev": "Paddle & Co", "exclusive": false}, {"id": "sudoku", "title": "Sudoku", "genre": "Puzzle", "status": "new", "plays": "640", "avg": "7m 15s", "champ": "", "score": "", "dev": "Grid Garden", "exclusive": false}, {"id": "memory-match", "title": "Memory Match", "genre": "Card & Board", "status": "new", "plays": "520", "avg": "4m 40s", "champ": "", "score": "", "dev": "Deck Hands", "exclusive": false}, {"id": "pinball", "title": "Pinball", "genre": "Action", "status": "new", "plays": "810", "avg": "6m 20s", "champ": "", "score": "", "dev": "Bricksmith", "exclusive": true}, {"id": "color-sort", "title": "Color Sort", "genre": "Puzzle", "status": "draft", "plays": "", "avg": "", "champ": "", "score": "", "dev": "Pop Lab", "exclusive": false}, {"id": "tower-hop", "title": "Tower Hop", "genre": "Action", "status": "hidden", "plays": "", "avg": "", "champ": "", "score": "", "dev": "Leap Works", "exclusive": false}]</script>
+      </div>
+    </main>
+  </div>
+<div class="t-auth" hidden>
+<section class="t-auth-box" hidden data-step="method" role="dialog" aria-modal="true" aria-labelledby="auth-h-method">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="t-note" data-auth-record>Your 215,800 is #1 in Block Stack. Top 10 records need an account.</div>
+  <h2 id="auth-h-method" class="t-display" data-auth-title>Create your account</h2>
+  <p data-auth-lead>Your records stay on the board for good, and we tell you when someone beats you.</p>
+  <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Google"><span data-auth-label>Continue with Google</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Apple"><span data-auth-label>Continue with Apple</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  <div class="t-or">or</div>
+  <form data-auth-email novalidate>
+    <label class="t-field">Email
+      <input class="t-input" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide" data-auth-provider-email><span>Continue with email</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  </form>
+  <p style="font-size: 13px"><span data-auth-switch-text>Already have an account?</span> <a href="#login" data-auth-switch>Log in</a></p>
+  <p style="font-size: 13px" data-auth-trouble hidden><a href="#find" data-auth-find>Can't log in? Find your account</a></p>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No real account is created.</p>
+</section>
+<section class="t-auth-box" hidden data-step="code" role="dialog" aria-modal="true" aria-labelledby="auth-h-code">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-code" class="t-display">Check your email</h2>
+  <p>We sent a 6-digit code to <b data-auth-email-show>you@example.com</b>. It works for 10 minutes.</p>
+  <form data-auth-code novalidate>
+    <label class="t-field">Code
+      <input class="t-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-weight: 800; letter-spacing: 0.3em">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Verify</button>
+  </form>
+  <p style="font-size: 13px">Didn't get it? <button type="button" class="t-textbtn" data-auth-resend style="text-decoration: underline; text-underline-offset: 3px">Send a new code</button> <span data-auth-resend-note role="status" style="color: var(--muted)"></span></p>
+  <p style="font-size: 13px"><a href="#signup" data-auth-back>Use a different email</a></p>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No email is sent, and any 6 digits work.</p>
+</section>
+<section class="t-auth-box" hidden data-step="profile" role="dialog" aria-modal="true" aria-labelledby="auth-h-profile">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="t-note" data-auth-new hidden>No account yet for this sign-in. Let's create one.</div>
+  <h2 id="auth-h-profile" class="t-display">Pick your initials</h2>
+  <p>These 3 characters are your name on every board. <span data-auth-with>Signing up with Google.</span></p>
+  <form data-auth-profile novalidate>
+    <label class="t-field">Initials
+      <input class="t-input" type="text" name="initials" maxlength="3" placeholder="AAA" autocomplete="off" style="width: 112px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase">
+      <span class="t-hint">3 letters or numbers. You can change them later.</span>
+    </label>
+    <label class="t-check"><input type="checkbox" name="terms"><span>I agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
+    <label class="t-check"><input type="checkbox" name="alerts"><span>Email me when someone beats my record.</span></label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Create account</button>
+  </form>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No real account is created.</p>
+</section>
+<section class="t-auth-box" hidden data-step="done" role="dialog" aria-modal="true" aria-labelledby="auth-h-done">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div><span class="t-display" style="display: inline-block; padding: 6px 14px 8px; background: var(--lime); border: 2px solid var(--ink); border-radius: 10px; font-size: 18px; line-height: 1; transform: rotate(-3deg)">You're in</span></div>
+  <h2 id="auth-h-done" class="t-display"><span data-auth-hello>Welcome</span>, <span data-auth-ini>HJK</span></h2>
+  <div class="t-note" data-auth-already hidden style="background: var(--sun)">You already had an account with this sign-in, so we logged you in.</div>
+  <div class="t-note" data-auth-record>215,800 is registered. You hold the Block Stack throne.</div>
+  <ul class="t-perks">
+    <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Your records stay on the board for good.</span></li>
+    <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>The top 10 and the Hall of Fame are open to you.</span></li>
+    <li data-alerts="on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We email you when someone beats your record.</span></li>
+    <li data-alerts="off" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Rank emails are off. You can turn them on in your account.</span></li>
+  </ul>
+  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to my record</button>
+</section>
+<section class="t-auth-box" hidden data-step="find" role="dialog" aria-modal="true" aria-labelledby="auth-h-find">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-find" class="t-display">Find your account</h2>
+  <p>Enter an email you may have used: the one you signed up with, or the one on your Google or Apple account. We send a message that says how you signed up, with a link that logs you in.</p>
+  <form data-auth-find-form novalidate>
+    <label class="t-field">Email
+      <input class="t-input" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Send the email</button>
+  </form>
+  <p style="font-size: 13px"><a href="#login" data-auth-to-login>Back to log in</a></p>
+</section>
+<section class="t-auth-box" hidden data-step="sent" role="dialog" aria-modal="true" aria-labelledby="auth-h-sent">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-sent" class="t-display">Check your email</h2>
+  <p>If an account uses <b data-auth-find-show>you@example.com</b>, a message is on its way. It says how you signed up and has a link that logs you in. The link works for 30 minutes.</p>
+  <p style="font-size: 13px; color: var(--muted)">Nothing after a few minutes? Look in spam, or try another email you may have used.</p>
+  <div style="padding: 10px 12px; border: 2px dashed var(--line); border-radius: 10px; font-size: 12px; color: var(--muted)">Prototype only, no email is sent. What the real service would do: <span data-auth-find-sim style="color: var(--ink); font-weight: 600">send nothing, because no account in this browser uses that email.</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px">
+    <button type="button" class="t-btn t-btn-ink" data-auth-to-login style="height: 40px; padding: 0 16px; font-size: 14px">Back to log in</button>
+    <button type="button" class="t-btn t-btn-paper" data-auth-find-again style="height: 40px; padding: 0 16px; font-size: 14px">Try another email</button>
+  </div>
+</section>
+</div>
+</div>
+<script src="site.js?v=44198f9e8a"></script>
+</body>
+</html>

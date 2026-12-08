@@ -113,6 +113,303 @@
       l.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
     });
   }
+  // Admin: the game list lives in this browser (prototype)
+  var AKEY = 'ttt-admin-games', aSeed = [{"id": "brick-breaker", "title": "Brick Breaker", "genre": "Arcade", "status": "live", "plays": "12,480", "avg": "9m 10s", "champ": "KJW", "score": "248,600", "dev": "Paddle & Co", "exclusive": false}, {"id": "block-stack", "title": "Block Stack", "genre": "Puzzle", "status": "live", "plays": "18,920", "avg": "11m 30s", "champ": "PHT", "score": "212,300", "dev": "Bricksmith", "exclusive": true}, {"id": "number-merge", "title": "Number Merge", "genre": "Puzzle", "status": "live", "plays": "7,310", "avg": "8m 05s", "champ": "YUN", "score": "65,536", "dev": "Two Tiles", "exclusive": false}, {"id": "bubble-shooter", "title": "Bubble Shooter", "genre": "Arcade", "status": "live", "plays": "6,040", "avg": "7m 20s", "champ": "AAA", "score": "54,100", "dev": "Pop Lab", "exclusive": false}, {"id": "jump-runner", "title": "Jump Runner", "genre": "Action", "status": "live", "plays": "3,980", "avg": "5m 45s", "champ": "JJH", "score": "18,250", "dev": "Leap Works", "exclusive": false}, {"id": "minesweeper", "title": "Minesweeper", "genre": "Puzzle", "status": "live", "plays": "2,760", "avg": "6m 30s", "champ": "SSH", "score": "9,870", "dev": "Grid Garden", "exclusive": false}, {"id": "solitaire", "title": "Solitaire", "genre": "Card & Board", "status": "live", "plays": "4,520", "avg": "9m 50s", "champ": "LEE", "score": "7,440", "dev": "Deck Hands", "exclusive": false}, {"id": "snake", "title": "Snake", "genre": "Arcade", "status": "live", "plays": "1,910", "avg": "4m 15s", "champ": "MIN", "score": "4,820", "dev": "Pixel Pond", "exclusive": false}, {"id": "tile-match", "title": "Tile Match", "genre": "Puzzle", "status": "live", "plays": "3,350", "avg": "7m 40s", "champ": "OHS", "score": "38,900", "dev": "Grid Garden", "exclusive": false}, {"id": "space-dodger", "title": "Space Dodger", "genre": "Action", "status": "live", "plays": "2,480", "avg": "5m 05s", "champ": "DKN", "score": "27,450", "dev": "Leap Works", "exclusive": false}, {"id": "word-hunt", "title": "Word Hunt", "genre": "Puzzle", "status": "live", "plays": "1,870", "avg": "6m 55s", "champ": "HJS", "score": "12,360", "dev": "Two Tiles", "exclusive": false}, {"id": "fruit-slice", "title": "Fruit Slice", "genre": "Action", "status": "live", "plays": "2,990", "avg": "4m 50s", "champ": "YUN", "score": "31,700", "dev": "Pop Lab", "exclusive": false}, {"id": "maze-escape", "title": "Maze Escape", "genre": "Puzzle", "status": "live", "plays": "1,450", "avg": "5m 30s", "champ": "LEE", "score": "8,240", "dev": "Pixel Pond", "exclusive": false}, {"id": "pixel-racer", "title": "Pixel Racer", "genre": "Arcade", "status": "live", "plays": "2,210", "avg": "6m 10s", "champ": "AAA", "score": "22,180", "dev": "Paddle & Co", "exclusive": false}, {"id": "sudoku", "title": "Sudoku", "genre": "Puzzle", "status": "new", "plays": "640", "avg": "7m 15s", "champ": "", "score": "", "dev": "Grid Garden", "exclusive": false}, {"id": "memory-match", "title": "Memory Match", "genre": "Card & Board", "status": "new", "plays": "520", "avg": "4m 40s", "champ": "", "score": "", "dev": "Deck Hands", "exclusive": false}, {"id": "pinball", "title": "Pinball", "genre": "Action", "status": "new", "plays": "810", "avg": "6m 20s", "champ": "", "score": "", "dev": "Bricksmith", "exclusive": true}, {"id": "color-sort", "title": "Color Sort", "genre": "Puzzle", "status": "draft", "plays": "", "avg": "", "champ": "", "score": "", "dev": "Pop Lab", "exclusive": false}, {"id": "tower-hop", "title": "Tower Hop", "genre": "Action", "status": "hidden", "plays": "", "avg": "", "champ": "", "score": "", "dev": "Leap Works", "exclusive": false}];
+  var GD = { 'Arcade': '#ffd23f', 'Puzzle': '#2ee6d6', 'Action': '#ff3d8b', 'Card & Board': '#7b5cff' };
+  var SL = { live: 'Live', 'new': 'New', draft: 'Draft', hidden: 'Hidden' };
+  var STRIPES = 'repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px)';
+  var aStored = function () { try { var v = JSON.parse(localStorage.getItem(AKEY)); return v && v.length ? v : null; } catch (e) { return null; } };
+  var aLoad = function () {
+    return aStored() || aSeed.map(function (g) { return Object.assign({ seeded: true, orig: g.title }, g); });
+  };
+  var aSave = function (list) { try { localStorage.setItem(AKEY, JSON.stringify(list)); } catch (e) {} };
+  var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; };
+  var stat = function (g) { return g.status === 'new' && g.newUntil && Date.now() > g.newUntil ? 'live' : g.status; };
+  var slugify = function (t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
+  var flash = function (m) { try { sessionStorage.setItem('ttt-admin-flash', m); } catch (e) {} };
+
+  // Admin: game list
+  var glist = document.querySelector('[data-glist]');
+  if (glist) {
+    var gst = { f: 'all', q: '' };
+    var drawGames = function () {
+      var list = aLoad(), counts = { live: 0, 'new': 0, draft: 0, hidden: 0 };
+      list.forEach(function (g) { counts[stat(g)] += 1; });
+      document.querySelector('[data-gsummary]').textContent = list.length + ' games: ' + counts.live + ' live, ' + counts['new'] + ' new, ' + counts.draft + ' draft, ' + counts.hidden + ' hidden';
+      document.querySelectorAll('[data-gfilter]').forEach(function (b) {
+        var k = b.getAttribute('data-gfilter');
+        b.querySelector('span').textContent = k === 'all' ? list.length : counts[k];
+        b.setAttribute('aria-pressed', k === gst.f ? 'true' : 'false');
+      });
+      var hit = list.filter(function (g) {
+        if (gst.f !== 'all' && stat(g) !== gst.f) return false;
+        return (g.title + ' ' + g.dev).toLowerCase().indexOf(gst.q) !== -1;
+      });
+      glist.innerHTML = hit.map(function (g) {
+        var st = stat(g), none = '<span style="color: var(--muted); font-weight: 400">None</span>';
+        var thumb = g.thumb && g.thumb !== 'placeholder' ? 'url(' + g.thumb + ')' : STRIPES;
+        var one = g.champ ? '<span style="font-weight: 800; letter-spacing: 0.04em">' + esc(g.champ) + '</span> <span style="color: var(--muted); font-variant-numeric: tabular-nums">' + esc(g.score) + '</span>' : '<span style="color: var(--muted)">No champion yet</span>';
+        return '<div class="t-agrid t-row" style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">' +
+          '<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><span aria-hidden="true" style="flex-shrink: 0; width: 64px; height: 36px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 6px; background: ' + thumb + '; background-size: cover; background-position: center"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(g.title) + '</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 2px; background: ' + GD[g.genre] + '; border: 1.5px solid var(--ink)"></span>' + esc(g.genre) + '</span></span></span>' +
+          '<span><span class="t-pill" data-s="' + st + '">' + SL[st] + '</span></span>' +
+          '<span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">' + (g.plays ? esc(g.plays) : none) + '</span>' +
+          '<span style="text-align: right; font-variant-numeric: tabular-nums">' + (g.avg ? esc(g.avg) : none) + '</span>' +
+          '<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">' + one + '</span>' +
+          '<span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(g.dev) + '</span>' +
+          '<span>' + (g.exclusive ? '70:30' : '60:40') + '</span>' +
+          '<a href="admin-game.html?id=' + encodeURIComponent(g.id) + '" class="t-link" style="text-align: right">Edit</a></div>';
+      }).join('');
+      document.querySelector('[data-gempty]').hidden = hit.length > 0;
+    };
+    document.querySelectorAll('[data-gfilter]').forEach(function (b) { b.addEventListener('click', function () { gst.f = b.getAttribute('data-gfilter'); drawGames(); }); });
+    document.querySelector('[data-gsearch]').addEventListener('input', function (e) { gst.q = e.target.value.trim().toLowerCase(); drawGames(); });
+    document.querySelector('[data-gadd]').setAttribute('href', 'admin-game.html?new=1');
+    var fm = null; try { fm = sessionStorage.getItem('ttt-admin-flash'); sessionStorage.removeItem('ttt-admin-flash'); } catch (e) {}
+    if (fm) {
+      var note = document.createElement('p');
+      note.setAttribute('role', 'status');
+      note.style.cssText = 'margin: 0; padding: 12px 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--mint); font-weight: 700';
+      note.textContent = fm;
+      glist.parentNode.parentNode.insertBefore(note, glist.parentNode);
+    }
+    drawGames();
+  }
+
+  // Admin: add or edit a game
+  var gform = document.querySelector('[data-gform]');
+  if (gform) {
+    var qs = new URLSearchParams(location.search), gid = qs.get('id');
+    var all = aLoad(), g = gid ? all.filter(function (x) { return x.id === gid; })[0] : null;
+    var isNew = !g;
+    if (isNew) g = { id: '', status: 'draft', genre: 'Arcade', exclusive: false, newDays: 14, controls: [], scoring: [], tested: {} };
+    if (g.seeded && !g.detail) {
+      // seeded games are already live; fill what the sample does not carry
+      g.slug = g.id; g.tested = { build: true, score: true }; g.thumb = 'placeholder'; g.newDays = 14;
+      g.email = 'hello@' + slugify(g.dev) + '.example';
+      g.build = 'https://games.' + slugify(g.dev) + '.example/' + g.id + '/index.html';
+      if (g.id !== 'block-stack') {
+        g.blurb = 'Play ' + g.title + ' in your browser'; g.about = '';
+        g.controls = [['Mouse', 'Click to play']]; g.scoring = [['Score', 'Counted by the game']];
+        g.max = g.score ? (Number(g.score.split(',').join('')) * 2).toLocaleString('en-US') : '100,000';
+        g.order = 'high';
+      }
+    }
+    var F = function (n) { return gform.elements[n]; };
+    var rowsOf = function (kind) { return gform.querySelector('[data-rows="' + kind + '"]'); };
+    var rowHtml = function (kind, a, b) {
+      var ctl = kind === 'controls';
+      return '<div class="t-row2" data-row><input class="t-input" data-a value="' + esc(a) + '" placeholder="' + (ctl ? 'Key' : 'Event') + '" aria-label="' + (ctl ? 'Key' : 'Event') + '" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="' + esc(b) + '" placeholder="' + (ctl ? 'What it does' : 'Points') + '" aria-label="' + (ctl ? 'What it does' : 'Points') + '" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>';
+    };
+    var readRows = function (kind) {
+      return Array.prototype.map.call(rowsOf(kind).querySelectorAll('[data-row]'), function (r) { return [r.querySelector('[data-a]').value.trim(), r.querySelector('[data-b]').value.trim()]; }).filter(function (r) { return r[0] || r[1]; });
+    };
+    var thumbView = gform.querySelector('[data-thumbview]');
+    var paintThumb = function () { thumbView.style.backgroundImage = g.thumb && g.thumb !== 'placeholder' ? 'url(' + g.thumb + ')' : STRIPES; };
+    var playOut = gform.querySelector('[data-testplay-out]'), scoreOut = gform.querySelector('[data-testscore-out]');
+    var paintTests = function () {
+      playOut.style.color = scoreOut.style.color = '';
+      playOut.textContent = g.tested.build ? 'Loaded in 1.4 s, 6.2 MB' : 'Not tested yet';
+      scoreOut.textContent = g.tested.score ? 'Received 12,345 from the game' : 'Not tested yet';
+    };
+    var slugTouched = !isNew;
+    var fill = function () {
+      if (g.seeded && !g.detail && g.id === 'block-stack') { paintThumb(); paintTests(); return; }
+      F('title').value = g.title || ''; F('slug').value = g.slug || g.id || ''; F('genre').value = g.genre || 'Arcade';
+      F('blurb').value = g.blurb || ''; F('about').value = g.about || ''; F('build').value = g.build || '';
+      F('max').value = g.max || ''; F('dev').value = g.dev || ''; F('email').value = g.email || '';
+      F('exclusive').checked = !!g.exclusive; F('newdays').value = g.newDays == null ? 14 : g.newDays;
+      Array.prototype.forEach.call(gform.querySelectorAll('input[name="order"]'), function (r) { r.checked = r.value === (g.order || 'high'); });
+      rowsOf('controls').innerHTML = (g.controls || []).map(function (r) { return rowHtml('controls', r[0], r[1]); }).join('');
+      rowsOf('scoring').innerHTML = (g.scoring || []).map(function (r) { return rowHtml('scoring', r[0], r[1]); }).join('');
+      if (isNew) { rowsOf('controls').innerHTML = rowHtml('controls', '', ''); rowsOf('scoring').innerHTML = rowHtml('scoring', '', ''); }
+      paintThumb(); paintTests();
+    };
+    var read = function () {
+      var o = Object.assign({}, g);
+      o.title = F('title').value.trim(); o.slug = slugify(F('slug').value || o.title); o.genre = F('genre').value;
+      o.blurb = F('blurb').value.trim(); o.about = F('about').value.trim(); o.build = F('build').value.trim();
+      o.max = F('max').value.trim(); o.dev = F('dev').value.trim(); o.email = F('email').value.trim();
+      o.exclusive = F('exclusive').checked; o.newDays = Math.max(0, Math.min(60, parseInt(F('newdays').value, 10) || 0));
+      o.order = (gform.querySelector('input[name="order"]:checked') || {}).value || 'high';
+      o.controls = readRows('controls'); o.scoring = readRows('scoring'); o.detail = true;
+      return o;
+    };
+    var checks = function (o) {
+      return {
+        title: !!(o.title && o.slug), genre: !!(o.genre && o.blurb), thumb: !!o.thumb, build: !!o.tested.build, score: !!o.tested.score,
+        controls: o.controls.some(function (r) { return r[0] && r[1]; }),
+        max: Number(String(o.max).split(',').join('')) > 0,
+        dev: !!(o.dev && o.email.indexOf('@') > 0 && o.email.indexOf('.') > 0)
+      };
+    };
+    var msgEl = gform.querySelector('[data-gmsg]');
+    var say = function (t, bad) { msgEl.textContent = t; msgEl.style.color = bad ? '#b3134f' : 'var(--ink)'; };
+    var refresh = function () {
+      var o = read(), c = checks(o), ok = true;
+      gform.querySelectorAll('[data-checklist] li').forEach(function (li) {
+        var v = c[li.getAttribute('data-c')]; if (!v) ok = false;
+        if (v) li.setAttribute('data-ok', ''); else li.removeAttribute('data-ok');
+      });
+      gform.querySelector('[data-slugview]').textContent = o.slug || 'game-name';
+      gform.querySelector('[data-split]').innerHTML = o.exclusive
+        ? '<b>Exclusive split.</b> Rewarded video and in-game revenue: developer 70, TagTheTop 30. Banner revenue: all TagTheTop.'
+        : '<b>Standard split.</b> Rewarded video and in-game revenue: developer 60, TagTheTop 40. Banner revenue: all TagTheTop.';
+      var st = stat(g);
+      gform.querySelector('[data-acts-draft]').hidden = st !== 'draft';
+      gform.querySelector('[data-acts-live]').hidden = !(st === 'live' || st === 'new');
+      gform.querySelector('[data-acts-hidden]').hidden = st !== 'hidden';
+      var pill = document.querySelector('[data-gpill]'); pill.setAttribute('data-s', st); pill.textContent = SL[st];
+      var name = o.title || 'Add a game';
+      document.querySelector('[data-gtitle]').textContent = isNew && !o.title ? 'Add a game' : name;
+      document.querySelector('[data-gcrumb]').textContent = isNew ? 'Add a game' : (g.title || name);
+      return ok;
+    };
+    var store = function (o, status, note) {
+      var list = aLoad();
+      var clash = list.some(function (x) { return x.id !== g.id && (x.id === o.slug || x.slug === o.slug); });
+      if (clash) { say('That page address is already used by another game.', true); F('slug').focus(); return; }
+      if (!o.id) o.id = o.slug;
+      o.status = status;
+      if (status === 'new') o.newUntil = Date.now() + o.newDays * 86400000;
+      var at = -1; list.forEach(function (x, i) { if (x.id === g.id && g.id) at = i; });
+      if (at >= 0) list[at] = o; else list.push(o);
+      aSave(list); flash(note); location.href = 'admin.html';
+    };
+    gform.addEventListener('input', function (e) {
+      if (e.target.name === 'title' && !slugTouched) F('slug').value = slugify(e.target.value);
+      if (e.target.name === 'slug') slugTouched = true;
+      if (e.target.name === 'build' && (g.tested.build || g.tested.score)) { g.tested = {}; paintTests(); }
+      refresh();
+    });
+    gform.addEventListener('change', refresh);
+    gform.addEventListener('submit', function (e) { e.preventDefault(); });
+    gform.addEventListener('click', function (e) {
+      var add = e.target.closest('[data-addrow]'), x = e.target.closest('[data-xrow]');
+      if (add) { var k = add.getAttribute('data-addrow'); rowsOf(k).insertAdjacentHTML('beforeend', rowHtml(k, '', '')); rowsOf(k).lastElementChild.querySelector('input').focus(); refresh(); }
+      if (x) { x.closest('[data-row]').remove(); refresh(); }
+    });
+    gform.querySelector('[data-thumbfile]').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0], err = gform.querySelector('[data-thumberr]');
+      e.target.value = '';
+      if (!f) return;
+      if (['image/png', 'image/jpeg', 'image/webp'].indexOf(f.type) === -1) { err.textContent = 'That file is not a JPG, PNG or WebP picture.'; return; }
+      if (f.size > 2 * 1024 * 1024) { err.textContent = 'That picture is over 2 MB. Pick a smaller one.'; return; }
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () {
+        var w = img.naturalWidth, h = img.naturalHeight, sw = w, sh = w * 9 / 16;
+        if (sh > h) { sh = h; sw = h * 16 / 9; }
+        var c = document.createElement('canvas'); c.width = 640; c.height = 360;
+        c.getContext('2d').drawImage(img, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, 640, 360);
+        URL.revokeObjectURL(url);
+        err.textContent = w < 1280 || h < 720 ? 'Uploaded. It is smaller than 1280×720, so it may look soft.' : '';
+        g.thumb = c.toDataURL('image/jpeg', 0.82); paintThumb(); refresh();
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); err.textContent = 'That picture could not be opened. Try another file.'; };
+      img.src = url;
+    });
+    gform.querySelector('[data-testplay]').addEventListener('click', function () {
+      var b = F('build').value.trim();
+      if (b.indexOf('https://') !== 0 || b.length < 12) { playOut.textContent = 'Enter an https:// address first.'; playOut.style.color = '#b3134f'; return; }
+      playOut.style.color = ''; playOut.textContent = 'Loading the build…';
+      setTimeout(function () { g.tested.build = true; paintTests(); refresh(); }, 900);
+    });
+    gform.querySelector('[data-testscore]').addEventListener('click', function () {
+      if (!g.tested.build) { scoreOut.textContent = 'Run Test play first.'; scoreOut.style.color = '#b3134f'; return; }
+      g.tested.score = true; paintTests(); refresh();
+    });
+    var need = function () { say('Finish the checklist first.', true); };
+    gform.querySelector('[data-savedraft]').addEventListener('click', function () {
+      var o = read(); if (!o.title) { say('Give the game a title first.', true); F('title').focus(); return; }
+      store(o, 'draft', 'Saved "' + o.title + '" as a draft. It is not on the site yet.');
+    });
+    gform.querySelector('[data-publish]').addEventListener('click', function () {
+      var o = read(); if (!refresh()) return need();
+      store(o, o.newDays > 0 ? 'new' : 'live', 'Published "' + o.title + '". It is on the home page now.');
+    });
+    gform.querySelector('[data-savelive]').addEventListener('click', function () {
+      var o = read(); if (!refresh()) return need();
+      store(o, stat(g), 'Saved changes to "' + o.title + '".');
+    });
+    gform.querySelector('[data-hidegame]').addEventListener('click', function () {
+      var o = read(); store(o, 'hidden', 'Hid "' + (o.title || g.title) + '" from the site. Its records are kept.');
+    });
+    gform.querySelector('[data-showgame]').addEventListener('click', function () {
+      var o = read(); if (!refresh()) return need();
+      store(o, 'live', '"' + o.title + '" is back on the site.');
+    });
+    gform.querySelector('[data-savehidden]').addEventListener('click', function () {
+      var o = read(); if (!o.title) { say('Give the game a title first.', true); return; }
+      store(o, 'hidden', 'Saved changes to "' + o.title + '". It is still hidden.');
+    });
+    fill(); refresh();
+  }
+
+  // Admin: records to review
+  var rec = document.querySelector('[data-queue]');
+  if (rec) {
+    var qcount = document.querySelector('[data-qcount]');
+    var pending = function () { var n = rec.querySelectorAll('[data-rrow]:not([data-done])').length; qcount.textContent = n; rec.querySelector('[data-qempty]').hidden = n > 0; };
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var row = b.closest('[data-rrow]'); if (!row) return;
+      var inQueue = rec.contains(row), acts = b.parentNode;
+      if (inQueue && !b.hasAttribute('data-undo')) {
+        var what = b.hasAttribute('data-ok-row') ? (b.textContent === 'Keep' ? 'Kept' : 'Approved') : b.hasAttribute('data-hide-msg') ? 'Message hidden' : 'Record removed';
+        row.setAttribute('data-done', ''); row.__acts = acts.innerHTML;
+        acts.innerHTML = '<span style="font-weight: 700">' + what + '</span><button type="button" class="t-chipbtn" data-undo>Undo</button>';
+        if (what === 'Message hidden') { var m = row.querySelector('[data-msg]'); m.__t = m.innerHTML; m.innerHTML = '<span style="color: var(--muted)">Hidden by admin</span>'; }
+        pending(); return;
+      }
+      if (b.hasAttribute('data-undo')) {
+        var mm = row.querySelector('[data-msg]'); if (mm.__t != null) { mm.innerHTML = mm.__t; mm.__t = null; }
+        acts.innerHTML = row.__acts; row.removeAttribute('data-done'); pending(); return;
+      }
+      if (b.hasAttribute('data-rm-row')) {
+        if (row.hasAttribute('data-removed')) { row.removeAttribute('data-removed'); b.textContent = 'Remove'; }
+        else { row.setAttribute('data-removed', ''); b.textContent = 'Restore'; }
+        return;
+      }
+      if (b.hasAttribute('data-hide-msg')) {
+        var msg = row.querySelector('[data-msg]');
+        if (msg.__t != null) { msg.innerHTML = msg.__t; msg.__t = null; b.textContent = 'Hide message'; }
+        else { msg.__t = msg.innerHTML; msg.innerHTML = '<span style="color: var(--muted)">Hidden by admin</span>'; b.textContent = 'Show message'; }
+      }
+    });
+    var bgame = document.querySelector('[data-bgame]');
+    bgame.addEventListener('change', function () { document.querySelector('[data-bnote]').hidden = bgame.value === 'Block Stack'; });
+    pending();
+  }
+
+  // Home page: games published or hidden in the admin
+  var gcards = document.querySelectorAll('a.t-game');
+  if (gcards.length && aStored()) {
+    var alist = aStored(), byTitle = {};
+    alist.forEach(function (g) { byTitle[(g.orig || g.title).toLowerCase()] = g; });
+    var titleOf = function (c) { return c.querySelector('span[style*="font-size: 15px"]'); };
+    var shown = {};
+    Array.prototype.forEach.call(gcards, function (c) {
+      var t = titleOf(c), g = t && byTitle[t.textContent.trim().toLowerCase()];
+      if (!g) return;
+      shown[g.id] = true;
+      var st = stat(g);
+      c.hidden = st === 'draft' || st === 'hidden';
+      if (g.title && g.title !== t.textContent) t.textContent = g.title;
+      if (g.thumb && g.thumb !== 'placeholder') { var th = c.querySelector('.t-thumb'); th.style.backgroundImage = 'url(' + g.thumb + ')'; th.style.backgroundSize = 'cover'; th.style.backgroundPosition = 'center'; th.textContent = ''; }
+    });
+    var model = Array.prototype.filter.call(gcards, function (c) { return c.textContent.indexOf('Be the first') !== -1; })[0] || gcards[gcards.length - 1];
+    alist.forEach(function (g) {
+      var st = stat(g);
+      if (shown[g.id] || (st !== 'live' && st !== 'new')) return;
+      var c = model.cloneNode(true);
+      c.hidden = false; c.setAttribute('href', 'game.html');
+      titleOf(c).textContent = g.title;
+      var gs = c.querySelector('span[style*="flex-shrink: 0; font-size: 12px"]');
+      if (gs) { gs.lastChild.nodeValue = g.genre; gs.firstElementChild.style.background = GD[g.genre]; }
+      var th = c.querySelector('.t-thumb');
+      if (g.thumb && g.thumb !== 'placeholder') { th.style.backgroundImage = 'url(' + g.thumb + ')'; th.style.backgroundSize = 'cover'; th.style.backgroundPosition = 'center'; th.textContent = ''; }
+      model.parentNode.appendChild(c);
+    });
+  }
   // Header: the account menu closes on a click elsewhere or Escape
   document.addEventListener('click', function (e) {
     document.querySelectorAll('details.t-menu[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
