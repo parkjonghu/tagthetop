@@ -62,202 +62,52 @@
     var pop = popup.closest('.t-pop') || popup;
     var shareBox = document.getElementById('pop-share');
     if (close) close.addEventListener('click', function () { pop.hidden = true; });
-    var game = document.querySelector('[data-game]');
-    if (game) {
-      // Block Stack: a small falling-block game drawn on canvas
-      var dpr = window.devicePixelRatio || 1;
-      var prep = function (c, w, h) {
-        c.style.width = w + 'px'; c.style.height = h + 'px';
-        c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-        var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); return x;
-      };
-      var CELL = 26, W = 10, H = 20, THRONE = 212300;
-      var bx = prep(game.querySelector('[data-board]'), W * CELL, H * CELL);
-      var hx = prep(game.querySelector('[data-hold]'), 118, 64);
-      var nx = prep(game.querySelector('[data-next]'), 118, 196);
-      var COLORS = { I: '#2ee6d6', O: '#ffd23f', T: '#7b5cff', S: '#b6f23a', Z: '#ff3d8b', J: '#5aa9ff', L: '#ff9f43' };
-      var SHAPES = { I: [[0, 1], [1, 1], [2, 1], [3, 1]], O: [[1, 0], [2, 0], [1, 1], [2, 1]], T: [[1, 0], [0, 1], [1, 1], [2, 1]], S: [[1, 0], [2, 0], [0, 1], [1, 1]], Z: [[0, 0], [1, 0], [1, 1], [2, 1]], J: [[0, 0], [0, 1], [1, 1], [2, 1]], L: [[2, 0], [0, 1], [1, 1], [2, 1]] };
-      var g = function (sel) { return game.querySelector(sel); };
-      var scoreEl = g('[data-g-score]'), linesEl = g('[data-g-lines]'), levelEl = g('[data-g-level]');
-      var msg = g('[data-g-msg]'), msgTitle = g('[data-g-title]'), msgSub = g('[data-g-sub]'), msgKey = g('[data-g-key]');
-      var startBtn = g('[data-g-start]'), pauseBtn = g('[data-g-pause]'), restartBtn = g('[data-g-restart]');
-      var board, cur = null, queue, bag, hold, held, score, lines, b2b, best = 0, state = 'ready', acc = 0, last = 0;
-      var empty = function () { var b = []; for (var y = 0; y < H; y++) { var r = []; for (var x = 0; x < W; x++) r.push(null); b.push(r); } return b; };
-      var pick = function () {
-        if (!bag.length) {
-          bag = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
-          for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
-        }
-        return bag.pop();
-      };
-      var make = function (t) { return { t: t, c: SHAPES[t].map(function (p) { return [p[0], p[1]]; }), x: 3, y: t === 'I' ? -1 : 0 }; };
-      var fits = function (c, x, y) {
-        for (var i = 0; i < c.length; i++) {
-          var cx = x + c[i][0], cy = y + c[i][1];
-          if (cx < 0 || cx >= W || cy >= H) return false;
-          if (cy >= 0 && board[cy][cx]) return false;
-        }
-        return true;
-      };
-      var level = function () { return Math.floor(lines / 10) + 1; };
-      var speed = function () { return Math.max(90, 800 - (level() - 1) * 70); };
-      var stats = function () { scoreEl.textContent = score.toLocaleString('en-US'); linesEl.textContent = lines; levelEl.textContent = level(); };
-      var showMsg = function (title, sub, btn) {
-        msg.hidden = false; msgTitle.textContent = title; msgSub.textContent = sub;
-        startBtn.hidden = !btn; msgKey.hidden = !btn; if (btn) startBtn.textContent = btn;
-      };
-      var spawn = function () {
-        cur = make(queue.shift()); queue.push(pick()); held = false;
-        if (!fits(cur.c, cur.x, cur.y)) over();
-      };
-      var move = function (dx, dy) { if (fits(cur.c, cur.x + dx, cur.y + dy)) { cur.x += dx; cur.y += dy; return true; } return false; };
-      var turn = function (dir) {
-        if (cur.t === 'O') return;
-        var n = cur.t === 'I' ? 4 : 3;
-        var c = cur.c.map(function (p) { return dir > 0 ? [n - 1 - p[1], p[0]] : [p[1], n - 1 - p[0]]; });
-        var kicks = [0, -1, 1, -2, 2];
-        for (var i = 0; i < kicks.length; i++) { if (fits(c, cur.x + kicks[i], cur.y)) { cur.c = c; cur.x += kicks[i]; return; } }
-      };
-      var lock = function () {
-        var top = false;
-        cur.c.forEach(function (p) { var cx = cur.x + p[0], cy = cur.y + p[1]; if (cy < 0) top = true; else board[cy][cx] = cur.t; });
-        if (top) { over(); return; }
-        var n = 0;
-        for (var y = H - 1; y >= 0; y--) {
-          if (board[y].every(function (v) { return v; })) {
-            board.splice(y, 1); var r = []; for (var x = 0; x < W; x++) r.push(null); board.unshift(r); n++; y++;
-          }
-        }
-        if (n) { score += [0, 100, 300, 500, 800][n] + (b2b ? 50 : 0); b2b = true; lines += n; } else b2b = false;
-        stats(); acc = 0; spawn();
-      };
-      var drop = function () { var d = 0; while (move(0, 1)) d++; score += d * 2; stats(); lock(); };
-      var keep = function () {
-        if (held) return;
-        var t = cur.t;
-        if (hold) cur = make(hold); else { cur = make(queue.shift()); queue.push(pick()); }
-        hold = t; held = true; acc = 0;
-      };
-      var cell = function (x, px, py, s, color, ghost) {
-        x.beginPath();
-        if (x.roundRect) x.roundRect(px + 1, py + 1, s - 2, s - 2, Math.max(2, s / 6)); else x.rect(px + 1, py + 1, s - 2, s - 2);
-        if (ghost) { x.setLineDash([3, 3]); x.lineWidth = 1.5; x.strokeStyle = 'rgba(23, 20, 43, 0.45)'; x.stroke(); x.setLineDash([]); return; }
-        x.fillStyle = color; x.fill(); x.lineWidth = 2; x.strokeStyle = '#17142b'; x.stroke();
-      };
-      var mini = function (x, t, cx, cy, s) {
-        var c = SHAPES[t], minx = 9, maxx = -9, miny = 9, maxy = -9;
-        c.forEach(function (p) { minx = Math.min(minx, p[0]); maxx = Math.max(maxx, p[0]); miny = Math.min(miny, p[1]); maxy = Math.max(maxy, p[1]); });
-        var ox = cx - (maxx - minx + 1) * s / 2, oy = cy - (maxy - miny + 1) * s / 2;
-        c.forEach(function (p) { cell(x, ox + (p[0] - minx) * s, oy + (p[1] - miny) * s, s, COLORS[t]); });
-      };
-      var render = function () {
-        bx.clearRect(0, 0, W * CELL, H * CELL);
-        bx.lineWidth = 1; bx.strokeStyle = '#efecf9';
-        for (var i = 1; i < W; i++) { bx.beginPath(); bx.moveTo(i * CELL + 0.5, 0); bx.lineTo(i * CELL + 0.5, H * CELL); bx.stroke(); }
-        for (var j = 1; j < H; j++) { bx.beginPath(); bx.moveTo(0, j * CELL + 0.5); bx.lineTo(W * CELL, j * CELL + 0.5); bx.stroke(); }
-        for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) if (board[y][x]) cell(bx, x * CELL, y * CELL, CELL, COLORS[board[y][x]]);
-        if (cur && state !== 'ready') {
-          var gy = cur.y; while (fits(cur.c, cur.x, gy + 1)) gy++;
-          if (state === 'playing' || state === 'paused') cur.c.forEach(function (p) { if (gy + p[1] >= 0) cell(bx, (cur.x + p[0]) * CELL, (gy + p[1]) * CELL, CELL, '', true); });
-          cur.c.forEach(function (p) { if (cur.y + p[1] >= 0) cell(bx, (cur.x + p[0]) * CELL, (cur.y + p[1]) * CELL, CELL, COLORS[cur.t]); });
-        }
-        hx.clearRect(0, 0, 118, 64); if (hold) mini(hx, hold, 59, 32, 18);
-        nx.clearRect(0, 0, 118, 196); for (var k = 0; k < 3; k++) mini(nx, queue[k], 59, 32 + k * 66, 18);
-      };
-      var frame = function (ts) {
-        if (state === 'playing') {
-          if (last) acc += ts - last;
-          last = ts;
-          if (acc >= speed()) { acc = 0; if (!move(0, 1)) lock(); }
-        } else last = 0;
-        render();
-        requestAnimationFrame(frame);
-      };
-      var reset = function () { board = empty(); bag = []; queue = [pick(), pick(), pick()]; hold = null; held = false; score = 0; lines = 0; b2b = false; acc = 0; last = 0; cur = null; stats(); };
-      var start = function () {
-        reset(); state = 'playing'; msg.hidden = true; pauseBtn.textContent = 'Pause'; spawn();
-        // keep the whole game area in view, clear of the sticky footer
-        var area = game.closest('#play'), r = area.getBoundingClientRect(), foot = document.querySelector('footer');
-        var room = window.innerHeight - (foot ? foot.offsetHeight : 0), gap = room > r.height ? (room - r.height) / 2 : 8;
-        if (r.top < gap - 1 || r.bottom > room - gap + 1) window.scrollTo({ top: window.scrollY + r.top - gap, behavior: 'smooth' });
-      };
-      var pause = function () {
-        if (state === 'playing') { state = 'paused'; pauseBtn.textContent = 'Resume'; showMsg('Paused', 'Press P or Resume to keep going', 'Resume'); }
-        else if (state === 'paused') { state = 'playing'; pauseBtn.textContent = 'Pause'; msg.hidden = true; }
-      };
-      // the result popup shows this run's score
-      var marks = [], labelled = [], beatsEl = null, labelEl = null;
-      var walk = document.createTreeWalker(pop, NodeFilter.SHOW_TEXT);
-      while (walk.nextNode()) if (walk.currentNode.nodeValue.indexOf('215,800') !== -1) marks.push({ n: walk.currentNode, v: walk.currentNode.nodeValue });
-      pop.querySelectorAll('[aria-label]').forEach(function (e) { var v = e.getAttribute('aria-label'); if (v.indexOf('215,800') !== -1) labelled.push({ e: e, v: v }); });
-      popup.querySelectorAll('span').forEach(function (e) {
-        var t = e.textContent.trim();
-        if (!beatsEl && t.indexOf('Beats ') === 0) beatsEl = e;
-        if (!labelEl && t === 'New record') labelEl = e;
+    // the game calls tagTheTop.gameOver(score) to open the record popup with that score
+    var marks = [], labelled = [], beatsEl = null, labelEl = null, best = 0, THRONE = 212300;
+    var walk = document.createTreeWalker(pop, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) if (walk.currentNode.nodeValue.indexOf('215,800') !== -1) marks.push({ n: walk.currentNode, v: walk.currentNode.nodeValue });
+    pop.querySelectorAll('[aria-label]').forEach(function (e) { var v = e.getAttribute('aria-label'); if (v.indexOf('215,800') !== -1) labelled.push({ e: e, v: v }); });
+    popup.querySelectorAll('span').forEach(function (e) {
+      var t = e.textContent.trim();
+      if (!beatsEl && t.indexOf('Beats ') === 0) beatsEl = e;
+      if (!labelEl && t === 'New record') labelEl = e;
+    });
+    var gameOver = function (score) {
+      score = Math.max(0, Math.floor(Number(score) || 0));
+      var s = score.toLocaleString('en-US');
+      marks.forEach(function (m) { m.n.nodeValue = m.v.split('215,800').join(s); });
+      labelled.forEach(function (m) { m.e.setAttribute('aria-label', m.v.split('215,800').join(s)); });
+      if (beatsEl) {
+        var b = document.createElement('b'); b.style.color = 'var(--ink)'; b.textContent = 'PHT';
+        beatsEl.textContent = '';
+        if (score > THRONE) beatsEl.append('Beats ', b, "'s 212,300 by " + (score - THRONE).toLocaleString('en-US'));
+        else beatsEl.append((THRONE - score).toLocaleString('en-US') + ' points short of ', b, "'s 212,300");
+      }
+      if (labelEl) labelEl.textContent = score > best ? 'New record' : 'Game over';
+      best = Math.max(best, score);
+      var rb = popup.querySelector('[data-register]'); if (rb) { rb.disabled = false; rb.textContent = 'Register'; }
+      if (shareBox) shareBox.checked = false;
+      pop.hidden = false;
+      var first = popup.querySelector('input[type="text"]'); if (first) first.focus();
+    };
+    // Try again closes the popup; the game shows the ad and starts the next run
+    Array.prototype.forEach.call(popup.querySelectorAll('button'), function (b) {
+      if (b.textContent.indexOf('Try again') === -1) return;
+      b.addEventListener('click', function () {
+        pop.hidden = true;
+        document.dispatchEvent(new CustomEvent('tagthetop:tryagain'));
       });
-      var result = function () {
-        var s = score.toLocaleString('en-US');
-        marks.forEach(function (m) { m.n.nodeValue = m.v.split('215,800').join(s); });
-        labelled.forEach(function (m) { m.e.setAttribute('aria-label', m.v.split('215,800').join(s)); });
-        if (beatsEl) {
-          var b = document.createElement('b'); b.style.color = 'var(--ink)'; b.textContent = 'PHT';
-          beatsEl.textContent = '';
-          if (score > THRONE) beatsEl.append('Beats ', b, "'s 212,300 by " + (score - THRONE).toLocaleString('en-US'));
-          else beatsEl.append((THRONE - score).toLocaleString('en-US') + ' points short of ', b, "'s 212,300");
-        }
-        if (labelEl) labelEl.textContent = score > best ? 'New record' : 'Game over';
-        best = Math.max(best, score);
-        var rb = popup.querySelector('[data-register]'); if (rb) { rb.disabled = false; rb.textContent = 'Register'; }
-        if (shareBox) shareBox.checked = false;
-        showMsg('Game over', 'Score ' + s, 'Play again');
-        pop.hidden = false;
-        var first = popup.querySelector('input[type="text"]'); if (first) first.focus();
-      };
-      var over = function () { state = 'over'; setTimeout(result, 600); };
-      startBtn.addEventListener('click', function () { if (state === 'paused') pause(); else start(); });
-      pauseBtn.addEventListener('click', pause);
-      restartBtn.addEventListener('click', function () { if (state !== 'ad') start(); });
-      Array.prototype.forEach.call(popup.querySelectorAll('button'), function (b) {
-        if (b.textContent.indexOf('Try again') === -1) return;
-        b.addEventListener('click', function () {
-          pop.hidden = true; state = 'ad';
-          showMsg('A short video ad plays here', '15 to 30 seconds, then the next run starts', '');
-          setTimeout(start, 1800);
-        });
-      });
-      document.querySelectorAll('a[href="#play"]').forEach(function (a) {
-        a.addEventListener('click', function () { if ((state === 'ready' || state === 'over') && pop.hidden) start(); });
-      });
-      document.addEventListener('visibilitychange', function () { if (document.hidden && state === 'playing') pause(); });
-      document.addEventListener('keydown', function (e) {
-        var t = e.target, tag = t && t.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || !pop.hidden) return;
-        var auth = document.querySelector('.t-auth'); if (auth && !auth.hidden) return;
-        var k = e.key;
-        if (state === 'ready' || state === 'over') { if (k === 'Enter' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); start(); } return; }
-        if (k === 'p' || k === 'P') { e.preventDefault(); pause(); return; }
-        if (k === 'f' || k === 'F') {
-          var area = game.closest('#play');
-          if (document.fullscreenElement) document.exitFullscreen(); else if (area.requestFullscreen) area.requestFullscreen();
-          return;
-        }
-        if (state !== 'playing') return;
-        var used = true;
-        if (k === 'ArrowLeft') move(-1, 0);
-        else if (k === 'ArrowRight') move(1, 0);
-        else if (k === 'ArrowDown') { if (move(0, 1)) acc = 0; }
-        else if (k === 'ArrowUp' || k === 'x' || k === 'X') turn(1);
-        else if (k === 'z' || k === 'Z') turn(-1);
-        else if (k === ' ') drop();
-        else if (k === 'c' || k === 'C') keep();
-        else used = false;
-        if (used) e.preventDefault();
-      });
-      reset();
-      showMsg('Block Stack', 'Beat 212,300 to take the throne', 'Start');
-      requestAnimationFrame(frame);
-      window.__blockStack = { state: function () { return state; }, score: function () { return score; }, end: function () { if (state === 'playing') over(); } };
-    }
+    });
+    window.tagTheTop = { gameOver: gameOver };
+    // preview without a game: game.html#game-over or #game-over=123456
+    var fromHash = function () {
+      var h = location.hash;
+      if (h.indexOf('#game-over') !== 0) return;
+      var v = h.split('=')[1];
+      gameOver(v ? v : 215800);
+    };
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
     // labels that act as buttons also answer to the keyboard
     document.querySelectorAll('label[role="button"]').forEach(function (l) {
       l.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
