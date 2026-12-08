@@ -3,6 +3,12 @@
   "name": "tagthetop",
   "main": "server/src/index.js",
   "compatibility_date": "2026-06-01",
+  // Addresses the site answers on. The workers.dev address stays on for testing.
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "tagthetop.com", "custom_domain": true },
+    { "pattern": "www.tagthetop.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "web",
     "binding": "ASSETS",
