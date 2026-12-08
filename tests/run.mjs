@@ -251,6 +251,8 @@ async function main() {
 // ---------- start a clean local server, run, stop ----------
 rmSync('.wrangler/state', { recursive: true, force: true });
 execSync('npx wrangler d1 migrations apply tagthetop --local', { stdio: 'ignore' });
+// The API checks build their own games, so start from an empty catalogue.
+execSync('npx wrangler d1 execute tagthetop --local --command "DELETE FROM games; DELETE FROM developers;"', { stdio: 'ignore' });
 const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--local'], { stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 let serverLog = '';
 server.stdout.on('data', (d) => { serverLog += d; });

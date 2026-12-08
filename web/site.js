@@ -132,15 +132,6 @@
       });
     });
     window.tagTheTop = { gameOver: gameOver };
-    // preview without a game: game.html#game-over or #game-over=123456
-    var fromHash = function () {
-      var h = location.hash;
-      if (h.indexOf('#game-over') !== 0) return;
-      var v = h.split('=')[1];
-      gameOver(v ? v : 215800);
-    };
-    window.addEventListener('hashchange', fromHash);
-    fromHash();
     // labels that act as buttons also answer to the keyboard
     document.querySelectorAll('label[role="button"]').forEach(function (l) {
       l.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
@@ -760,8 +751,7 @@
       if (!regBtn) return;
       var a = load();
       if (recIni && a) recIni.value = a.initials;
-      regBtn.textContent = 'Registered';
-      regBtn.disabled = true;
+      document.dispatchEvent(new CustomEvent('tagthetop:register'));
     };
     var resetProviders = function () {
       auth.querySelectorAll('[data-auth-provider]').forEach(function (b) { b.disabled = false; b.querySelector('[data-auth-label]').textContent = 'Continue with ' + b.getAttribute('data-auth-provider'); });
@@ -854,15 +844,6 @@
       googleHolder.style.transform = 'scaleY(' + Math.max(1, googleBtn.offsetHeight / 40).toFixed(2) + ')';
     };
     var setUpProviders = function () {
-      if (googleBtn) googleBtn.hidden = !cfg.google;
-      if (appleBtn) appleBtn.hidden = !cfg.apple;
-      // Email sign-in is offered only while the server can actually send the code.
-      var mailForm = q('method', '[data-auth-email]'), orLine = q('method', '.t-or');
-      if (mailForm) {
-        mailForm.querySelector('label').hidden = !cfg.email;
-        mailForm.querySelector('button[type="submit"]').hidden = !cfg.email;
-      }
-      if (orLine) orLine.hidden = !cfg.email || (!cfg.google && !cfg.apple);
       if (!cfg.google || !googleBtn) return;
       var s = document.createElement('script');
       s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
@@ -872,7 +853,8 @@
       };
       document.head.appendChild(s);
     };
-    if (appleBtn) appleBtn.addEventListener('click', function () { methodErr('Apple sign-in is not available yet.'); });
+    if (appleBtn) appleBtn.addEventListener('click', function () { methodErr('Apple sign-up is not open yet. Use Google for now.'); });
+    if (googleBtn) googleBtn.addEventListener('click', function () { if (!googleReady) methodErr(cfg.google ? 'Google is still loading. Try again in a moment.' : 'Google sign-up is not open yet.'); });
     var sendCode = function (email) { return api('POST', '/api/auth/email/start', { email: email }); };
     var codeNote = function (res) {
       // Only a local development server ever returns the code.
@@ -882,6 +864,7 @@
       e.preventDefault();
       var form = this, v = form.email.value.trim(), err = form.querySelector('.t-err'), btn = form.querySelector('button[type="submit"]');
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) { err.textContent = 'Enter an email address like you@example.com.'; form.email.focus(); return; }
+      if (!cfg.email) { err.textContent = 'Email sign-up is not open yet. Use Google for now.'; return; }
       err.textContent = ''; btn.disabled = true;
       sendCode(v).then(function (res) {
         btn.disabled = false;
@@ -1062,5 +1045,167 @@
     paint();
     api('GET', '/api/auth/config').then(function (c) { cfg = c; setUpProviders(); }, function () { setUpProviders(); });
     api('GET', '/api/me').then(function (res) { acct = fromMember(res.member); paint(); }, function () {});
+  }
+  // Games: every link to a game opens that game's own page, and the game page shows that game.
+  var gApi = window.tttApi;
+  if (gApi) {
+    var fmt = function (n) { return Number(n).toLocaleString('en-US'); };
+    gApi('GET', '/api/games').then(function (res) {
+      var byLen = res.games.slice().sort(function (a, b) { return b.title.length - a.title.length; });
+      document.querySelectorAll('a[href="game.html"], a[href^="game.html#"]').forEach(function (a) {
+        var hash = a.getAttribute('href').slice(9), node = a, found = null;
+        for (var i = 0; i < 4 && node && !found; i++) {
+          var text = node.textContent, hits = byLen.filter(function (g) { return text.indexOf(g.title) !== -1; });
+          if (hits.length === 1 || (i === 0 && hits.length)) found = hits[0];
+          else if (hits.length > 1) break;
+          node = node.parentElement;
+        }
+        if (found) a.setAttribute('href', 'game.html?g=' + encodeURIComponent(found.slug) + hash);
+      });
+    }, function () {});
+
+    var gpop = document.querySelector('form[data-popup]');
+    var hero = document.querySelector('section[aria-label$="Hall of Fame"]');
+    if (gpop && hero) {
+      var slug = new URLSearchParams(location.search).get('g') || 'block-stack';
+      var gs = { game: null, playId: null, score: null, board: null, shown: 'Block Stack', me: null };
+      var col = hero.querySelector('h1').parentElement.parentElement;
+      var boardBox = Array.prototype.filter.call(hero.querySelectorAll('h2'), function (h) { return /ranking$/.test(h.textContent); })[0].parentElement.parentElement;
+      var mineRow = boardBox.lastElementChild;
+      var rowTpl = boardBox.children[2].cloneNode(true);
+      var regBtn2 = gpop.querySelector('[data-register]');
+      var msgInput = gpop.querySelector('input[maxlength="20"]');
+      var regErr = document.createElement('div');
+      regErr.className = 't-err'; regErr.setAttribute('role', 'alert');
+      regBtn2.parentElement.insertAdjacentElement('afterend', regErr);
+
+      // The page was drawn for one sample game; put this game's name everywhere that name appeared.
+      var retitle = function (title) {
+        var from = gs.shown;
+        if (from === title) return;
+        var swap = function (v) { return v.split(from).join(title); };
+        var walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) if (walk.currentNode.nodeValue.indexOf(from) !== -1) walk.currentNode.nodeValue = swap(walk.currentNode.nodeValue);
+        document.querySelectorAll('[aria-label]').forEach(function (e) { var v = e.getAttribute('aria-label'); if (v.indexOf(from) !== -1) e.setAttribute('aria-label', swap(v)); });
+        marks.forEach(function (m) { m.v = swap(m.v); });
+        labelled.forEach(function (m) { m.v = swap(m.v); });
+        document.title = title + ' on TagTheTop';
+        gs.shown = title;
+      };
+      var since = function (at) {
+        var s = Math.max(0, Math.floor(Date.now() / 1000) - at);
+        if (s < 3600) return Math.max(1, Math.floor(s / 60)) + 'm';
+        if (s < 86400) return Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm';
+        return Math.floor(s / 86400) + 'd';
+      };
+      var unit = function () { return (gs.game && gs.game.scoreUnit) || 'points'; };
+      var drawBoard = function (b) {
+        gs.board = b;
+        var top = b.records[0];
+        col.children[1].children[0].textContent = top ? top.initials : '---';
+        col.children[1].children[1].textContent = top ? (top.message || '') : 'The throne is empty';
+        col.children[2].children[0].textContent = top ? fmt(top.score) : '0';
+        col.children[2].children[1].textContent = unit();
+        col.children[3].textContent = fmt(gs.game.plays) + (gs.game.plays === 1 ? ' challenger' : ' challengers') + ' so far.' + (top ? ' On the throne for ' + since(top.at) + '.' : ' Set the first record.');
+        while (boardBox.children.length > 3) boardBox.removeChild(boardBox.children[2]);
+        var rest = b.records.slice(1);
+        rest.forEach(function (r) {
+          var row = rowTpl.cloneNode(true);
+          row.children[0].firstElementChild.textContent = '#' + r.rank;
+          row.children[1].textContent = r.initials;
+          row.children[2].textContent = fmt(r.score);
+          row.children[3].textContent = r.message || '';
+          boardBox.insertBefore(row, mineRow);
+        });
+        if (!rest.length) {
+          var empty = rowTpl.cloneNode(true);
+          empty.children[0].textContent = ''; empty.children[1].textContent = ''; empty.children[2].textContent = '';
+          empty.style.gridTemplateColumns = '1fr';
+          empty.children[3].style.paddingLeft = '0';
+          empty.children[3].textContent = top ? 'No other records yet.' : 'No records yet.';
+          boardBox.insertBefore(empty, mineRow);
+        }
+        mineRow.hidden = !b.mine;
+        mineRow.style.display = b.mine ? 'grid' : 'none';
+        if (b.mine) {
+          mineRow.children[0].firstElementChild.textContent = '#' + b.mine.rank;
+          mineRow.children[1].textContent = b.mine.initials;
+          mineRow.children[2].textContent = fmt(b.mine.score);
+          mineRow.children[3].textContent = b.mine.rank === 1 ? 'You hold the throne' : fmt(Math.abs(top.score - b.mine.score)) + ' ' + unit() + ' to the throne';
+        }
+      };
+      var loadBoard = function () {
+        return gApi('GET', '/api/games/' + encodeURIComponent(slug) + '/ranking?limit=10').then(drawBoard);
+      };
+      var newPlay = function () {
+        gs.playId = null;
+        return gApi('POST', '/api/games/' + encodeURIComponent(slug) + '/plays').then(function (res) { gs.playId = res.playId; }, function () {});
+      };
+      gApi('GET', '/api/games/' + encodeURIComponent(slug)).then(function (res) {
+        gs.game = res.game;
+        retitle(res.game.title);
+        newPlay();
+        return loadBoard();
+      }).catch(function (err) {
+        if (err.code === 'no_game') location.replace('index.html');
+      });
+
+      // The record popup, with this game's champion instead of the sample one.
+      var innerOver = window.tagTheTop.gameOver;
+      window.tagTheTop.gameOver = function (score) {
+        innerOver(score);
+        score = Math.max(0, Math.floor(Number(score) || 0));
+        gs.score = score;
+        regErr.textContent = '';
+        var top = gs.board && gs.board.records[0];
+        if (beatsEl) {
+          beatsEl.textContent = '';
+          if (!top) beatsEl.textContent = 'First record in this game';
+          else {
+            var b = document.createElement('b'); b.style.color = 'var(--ink)'; b.textContent = top.initials;
+            var low = gs.game && gs.game.rankOrder === 'low', wins = low ? score < top.score : score > top.score, gap = fmt(Math.abs(score - top.score));
+            if (wins) beatsEl.append('Beats ', b, "'s " + fmt(top.score) + ' by ' + gap);
+            else beatsEl.append(gap + ' ' + unit() + ' short of ', b, "'s " + fmt(top.score));
+          }
+        }
+        var s = fmt(score), title = gs.shown;
+        document.querySelectorAll('.t-auth [data-step="method"] [data-auth-record]').forEach(function (el) { el.textContent = 'Your ' + s + ' in ' + title + ' needs an account to go on the board.'; });
+        document.querySelectorAll('.t-auth [data-step="done"] [data-auth-record]').forEach(function (el) { el.textContent = 'Your ' + s + ' in ' + title + ' is being registered.'; });
+      };
+      document.addEventListener('tagthetop:tryagain', newPlay);
+      // Register: the server records the score against this play, once.
+      document.addEventListener('tagthetop:register', function () {
+        if (gs.score === null || regBtn2.disabled) return;
+        regErr.textContent = '';
+        if (!gs.playId) { regErr.textContent = 'This game session was not started. Reload the page and play again.'; return; }
+        regBtn2.disabled = true; regBtn2.textContent = 'Registering…';
+        gApi('POST', '/api/records', { playId: gs.playId, score: gs.score, message: msgInput ? msgInput.value : '' }).then(function (res) {
+          regBtn2.textContent = 'Registered';
+          var ini = gpop.querySelector('[data-record-initials]'); if (ini) ini.value = res.record.initials;
+          if (res.record.status === 'review') regErr.textContent = 'Registered. This score is being checked before it goes on the board.';
+          else if (!res.personalBest) regErr.textContent = 'Registered. Your earlier best stays on the board.';
+          else if (res.muted) regErr.textContent = 'Registered without the message.';
+          if (regErr.textContent) regErr.style.color = 'var(--muted)';
+          return loadBoard();
+        }, function (err) {
+          regErr.style.color = '';
+          regErr.textContent = err.code === 'too_fast' ? 'That was too quick to count. Wait a few seconds and press Register again.' : err.message;
+          var retry = err.code === 'too_fast' || !err.code;
+          regBtn2.disabled = !retry; regBtn2.textContent = 'Register';
+        });
+      });
+      // Admins can open the popup without a game: game.html?g=...#game-over=123456
+      var fromHash = function () {
+        if (!gs.me || gs.me.role !== 'admin' || location.hash.indexOf('#game-over') !== 0) return;
+        var v = location.hash.split('=')[1];
+        window.tagTheTop.gameOver(v ? v : 1000);
+      };
+      window.addEventListener('hashchange', fromHash);
+      document.addEventListener('tagthetop:account', function (e) {
+        var was = gs.me; gs.me = e.detail;
+        if (gs.game && (!!was !== !!gs.me)) loadBoard().catch(function () {});
+        if (!was && gs.me) fromHash();
+      });
+    }
   }
 })();

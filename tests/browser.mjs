@@ -22,7 +22,8 @@ try {
   check('guest sees Log in and Sign up', await page.locator('.t-guest').first().isVisible() && !(await page.locator('.t-user').first().isVisible()));
 
   await page.locator('[data-auth-open="signup"]').first().click();
-  check('Apple button hidden while not set up', !(await page.locator('.t-auth [data-auth-provider="Apple"]').isVisible()));
+  await page.locator('.t-auth [data-auth-provider="Apple"]').click();
+  check('Apple button is shown and says it is not open yet', /Apple sign-up is not open yet/.test(await page.locator('.t-auth [data-auth-email] .t-err').textContent()));
   await page.fill('.t-auth [data-step="method"] input[name="email"]', 'kim@example.test');
   await page.locator('.t-auth [data-auth-provider-email]').click();
   await page.locator('.t-auth [data-step="code"]').waitFor({ state: 'visible' });
@@ -85,6 +86,52 @@ try {
   await page.locator('.t-auth [data-step="find"] button[type="submit"]').click();
   await page.locator('.t-auth [data-step="sent"]').waitFor({ state: 'visible' });
   check('find account answers without the prototype note', !(await page.locator('.t-auth [data-auth-find-sim]').isVisible()));
+
+  // ---- games ----
+  await page.goto(BASE + '/');
+  await page.waitForTimeout(800);
+  const link = page.locator('a[href^="game.html?g=jump-runner"]').first();
+  check('home links point at each game', (await page.locator('a[href^="game.html?g="]').count()) >= 6 && (await link.count()) === 1);
+  await link.click();
+  await page.waitForFunction(() => document.title.startsWith('Jump Runner'), null, { timeout: 5000 }).catch(() => {});
+  check('game page shows the chosen game', (await page.title()) === 'Jump Runner on TagTheTop' && (await page.locator('h1').first().textContent()) === '#1 in Jump Runner' && /Jump Runner ranking/.test(await page.locator('section h2').first().textContent()));
+  check('empty board says so', /The throne is empty/.test(await page.locator('section[aria-label$="Hall of Fame"]').textContent()) && !/KJW|PHT/.test(await page.locator('section[aria-label$="Hall of Fame"]').textContent()));
+  // a signed-in player finishes a run and registers it
+  const signIn = async (email, ini) => {
+    await page.locator('[data-auth-open="login"]').first().click();
+    await page.fill('.t-auth [data-step="method"] input[name="email"]', email);
+    await page.locator('.t-auth [data-auth-provider-email]').click();
+    await page.locator('.t-auth [data-step="code"]').waitFor({ state: 'visible' });
+    const c = ((await page.locator('.t-auth [data-auth-resend-note]').textContent()).match(/\d{6}/) || [])[0];
+    await page.fill('.t-auth [data-step="code"] input[name="code"]', c);
+    await page.locator('.t-auth [data-step="code"] button[type="submit"]').click();
+    await page.waitForTimeout(500);
+    if (await page.locator('.t-auth [data-step="profile"]').isVisible()) {
+      await page.fill('.t-auth [data-step="profile"] input[name="initials"]', ini);
+      await page.locator('.t-auth [data-step="profile"] input[name="terms"]').check();
+      await page.locator('.t-auth [data-step="profile"] button[type="submit"]').click();
+    }
+    await page.locator('.t-auth [data-step="done"]').waitFor({ state: 'visible' });
+    await page.locator('.t-auth [data-auth-finish]').click();
+  };
+  await signIn('kim@example.test', 'KIM');
+  await page.waitForTimeout(3200); // the server wants a few seconds of play
+  await page.evaluate(() => window.tagTheTop.gameOver(4200));
+  check('popup compares with this game, not the sample', /First record in this game/.test(await page.locator('form[data-popup]').textContent()));
+  await page.fill('form[data-popup] input[maxlength="20"]', 'catch me');
+  await page.locator('form[data-popup] [data-register]').click();
+  await page.waitForFunction(() => document.querySelector('form[data-popup] [data-register]').textContent === 'Registered', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(700);
+  const heroText = await page.locator('section[aria-label$="Hall of Fame"]').textContent();
+  check('registered score takes the throne on the page', /K2M/.test(heroText) && /4,200/.test(heroText) && /catch me/.test(heroText) && /You hold the throne/.test(heroText), heroText.replace(/\s+/g, ' ').slice(0, 300));
+  await page.locator('form[data-popup] button[aria-label="Close"]').click();
+  await page.goto(BASE + '/game.html?g=brick-breaker');
+  await page.waitForFunction(() => document.title.startsWith('Brick Breaker'), null, { timeout: 5000 }).catch(() => {});
+  check('another game has its own board', (await page.locator('h1').first().textContent()) === '#1 in Brick Breaker' && /The throne is empty/.test(await page.locator('section[aria-label$="Hall of Fame"]').textContent()));
+  await page.goto(BASE + '/game.html?g=jump-runner#game-over=99');
+  await page.waitForTimeout(800);
+  check('score preview by address is for admins only', !(await page.locator('form[data-popup]').isVisible()));
+  check('draft game has no page', await page.goto(BASE + '/game.html?g=no-such-game').then(() => page.waitForURL(/index\.html|\/$/, { timeout: 4000 }).then(() => true, () => false)));
   check('no script errors', errors.length === 0, errors);
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }
