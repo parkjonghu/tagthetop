@@ -29,6 +29,39 @@
   var promo = document.querySelector('.t-promo');
   if (promo) {
     var radios = Array.prototype.slice.call(promo.querySelectorAll('input[name="promo"]'));
+    var hcfg = null; try { hcfg = JSON.parse(localStorage.getItem('ttt-admin-home')); } catch (e) {}
+    var today = new Date().toISOString().slice(0, 10);
+    var every = 6;
+    if (hcfg && hcfg.slides) {
+      every = hcfg.auto;
+      var slideEls = promo.querySelectorAll('.t-slide'), liveIdx = [];
+      hcfg.slides.forEach(function (sl, i) {
+        var el = slideEls[i]; if (!el) return;
+        if (!sl.on || (sl.from && today < sl.from) || (sl.until && today > sl.until)) return;
+        liveIdx.push(i);
+        var tag = el.querySelector('span[style*="border-radius: 999px"]'), h = el.querySelector('h1'), t = el.querySelector('p'), a = el.querySelector('a.t-btn');
+        if (tag) { tag.textContent = sl.tag; tag.hidden = !sl.tag; }
+        if (h) { h.textContent = ''; String(sl.head).split('\n').slice(0, 2).forEach(function (line, n) { if (n) h.appendChild(document.createElement('br')); h.appendChild(document.createTextNode(line)); }); }
+        if (t) t.textContent = sl.text;
+        if (a) { a.textContent = sl.btn; a.hidden = !sl.btn; a.setAttribute('href', sl.href || '#games'); }
+        if (sl.img) { el.style.backgroundImage = 'url(' + sl.img + ')'; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; el.firstElementChild.hidden = true; }
+      });
+      if (!liveIdx.length) liveIdx = [0];
+      radios.forEach(function (r, i) {
+        var live = liveIdx.indexOf(i) !== -1;
+        r.disabled = !live;
+        var dot = promo.querySelector('.t-dots label[for="' + r.id + '"]'); if (dot) dot.hidden = !live;
+      });
+      promo.querySelectorAll('.t-arrow').forEach(function (ar) {
+        var at = liveIdx.indexOf(Number(ar.getAttribute('data-on')) - 1);
+        if (at === -1 || liveIdx.length < 2) { ar.hidden = true; return; }
+        var to = liveIdx[(at + (ar.classList.contains('t-next') ? 1 : liveIdx.length - 1)) % liveIdx.length];
+        ar.setAttribute('for', radios[to].id);
+      });
+      var dots = promo.querySelector('.t-dots'); if (dots) dots.hidden = liveIdx.length < 2;
+      if (!radios.some(function (r) { return r.checked && !r.disabled; })) radios[liveIdx[0]].checked = true;
+      radios = radios.filter(function (r) { return !r.disabled; });
+    }
     var go = function (step) {
       var i = radios.findIndex(function (r) { return r.checked; });
       radios[(i + step + radios.length) % radios.length].checked = true;
@@ -37,7 +70,7 @@
     ['mouseenter', 'focusin'].forEach(function (ev) { promo.addEventListener(ev, function () { paused = true; }); });
     ['mouseleave', 'focusout'].forEach(function (ev) { promo.addEventListener(ev, function () { paused = false; }); });
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!calm) setInterval(function () { if (!paused && !document.hidden) go(1); }, 6000);
+    if (!calm && every > 0 && radios.length > 1) setInterval(function () { if (!paused && !document.hidden) go(1); }, every * 1000);
     var startX = null;
     promo.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
     promo.addEventListener('touchend', function (e) {
@@ -205,10 +238,10 @@
     };
     var thumbView = gform.querySelector('[data-thumbview]');
     var paintThumb = function () { thumbView.style.backgroundImage = g.thumb && g.thumb !== 'placeholder' ? 'url(' + g.thumb + ')' : STRIPES; };
-    var playOut = gform.querySelector('[data-testplay-out]'), scoreOut = gform.querySelector('[data-testscore-out]');
+    var playOut = gform.querySelector('[data-testplay-out]'), scoreOut = document.createElement('span');
     var paintTests = function () {
       playOut.style.color = scoreOut.style.color = '';
-      playOut.textContent = g.tested.build ? 'Loaded in 1.4 s, 6.2 MB' : 'Not tested yet';
+      playOut.textContent = g.tested.build ? 'Opens. Loaded in 1.4 s.' : 'Not checked yet';
       scoreOut.textContent = g.tested.score ? 'Received 12,345 from the game' : 'Not tested yet';
     };
     var slugTouched = !isNew;
@@ -236,7 +269,7 @@
     };
     var checks = function (o) {
       return {
-        title: !!(o.title && o.slug), genre: !!(o.genre && o.blurb), thumb: !!o.thumb, build: !!o.tested.build, score: !!o.tested.score,
+        title: !!(o.title && o.slug), genre: !!(o.genre && o.blurb), thumb: !!o.thumb, build: !!o.tested.build,
         controls: o.controls.some(function (r) { return r[0] && r[1]; }),
         max: Number(String(o.max).split(',').join('')) > 0,
         dev: !!(o.dev && o.email.indexOf('@') > 0 && o.email.indexOf('.') > 0)
@@ -310,12 +343,8 @@
     gform.querySelector('[data-testplay]').addEventListener('click', function () {
       var b = F('build').value.trim();
       if (b.indexOf('https://') !== 0 || b.length < 12) { playOut.textContent = 'Enter an https:// address first.'; playOut.style.color = '#b3134f'; return; }
-      playOut.style.color = ''; playOut.textContent = 'Loading the build…';
+      playOut.style.color = ''; playOut.textContent = 'Opening the link…';
       setTimeout(function () { g.tested.build = true; paintTests(); refresh(); }, 900);
-    });
-    gform.querySelector('[data-testscore]').addEventListener('click', function () {
-      if (!g.tested.build) { scoreOut.textContent = 'Run Test play first.'; scoreOut.style.color = '#b3134f'; return; }
-      g.tested.score = true; paintTests(); refresh();
     });
     var need = function () { say('Finish the checklist first.', true); };
     gform.querySelector('[data-savedraft]').addEventListener('click', function () {
@@ -344,6 +373,85 @@
     fill(); refresh();
   }
 
+  // Admin: home page settings
+  var hform = document.querySelector('[data-hform]');
+  var HKEY = 'ttt-admin-home';
+  var hLoad = function () { try { return JSON.parse(localStorage.getItem(HKEY)); } catch (e) { return null; } };
+  if (hform) {
+    var hst = document.querySelector('[data-hstatus]');
+    var hDirty = function () { hst.style.color = 'var(--muted)'; hst.textContent = 'Unsaved changes'; };
+    var imgs = { slides: {}, banners: {} };
+    var shrink = function (file, w, h, done, fail) {
+      if (['image/png', 'image/jpeg', 'image/webp'].indexOf(file.type) === -1) return fail('That file is not a JPG, PNG or WebP picture.');
+      if (file.size > 5 * 1024 * 1024) return fail('That picture is over 5 MB. Pick a smaller one.');
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var iw = im.naturalWidth, ih = im.naturalHeight, sw = iw, sh = iw * h / w;
+        if (sh > ih) { sh = ih; sw = ih * w / h; }
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, w, h);
+        URL.revokeObjectURL(url); done(c.toDataURL('image/jpeg', 0.8));
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); fail('That picture could not be opened. Try another file.'); };
+      im.src = url;
+    };
+    var slideCards = hform.querySelectorAll('[data-slide]'), bannerCards = hform.querySelectorAll('[data-banner]');
+    var defaults = { slideBg: [], fields: [] };
+    slideCards.forEach(function (card, i) {
+      var view = card.querySelector('[data-simg]'), clear = card.querySelector('[data-sclear]'), err = card.querySelector('[data-serr]');
+      defaults.slideBg[i] = view.style.background;
+      var show = function (data) { imgs.slides[i] = data || ''; view.style.backgroundImage = data ? 'url(' + data + ')' : ''; clear.hidden = !data; };
+      card.__show = show;
+      card.querySelector('[data-sfile]').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        shrink(f, 1920, 600, function (d) { err.textContent = ''; show(d); hDirty(); }, function (m) { err.textContent = m; });
+      });
+      clear.addEventListener('click', function () { show(''); hDirty(); });
+    });
+    bannerCards.forEach(function (card) {
+      var key = card.getAttribute('data-banner'), view = card.querySelector('[data-bimg]'), err = card.querySelector('[data-berr]'), type = card.querySelector('[data-f="type"]');
+      var show = function (data) { imgs.banners[key] = data || ''; if (data) { view.style.backgroundImage = 'url(' + data + ')'; view.style.backgroundSize = 'cover'; } else { view.style.backgroundImage = ''; view.style.backgroundSize = ''; } };
+      var mode = function () { card.querySelector('[data-b-network]').hidden = type.value !== 'network'; card.querySelector('[data-b-image]').hidden = type.value !== 'image'; };
+      card.__show = show; card.__mode = mode;
+      type.addEventListener('change', mode);
+      card.querySelector('[data-bfile]').addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
+        shrink(f, 600, 500, function (d) { err.textContent = ''; show(d); hDirty(); }, function (m) { err.textContent = m; });
+      });
+    });
+    var fieldsOf = function (card) { var o = {}; card.querySelectorAll('[data-f]').forEach(function (el) { o[el.getAttribute('data-f')] = el.type === 'checkbox' ? el.checked : el.value; }); return o; };
+    var setFields = function (card, o) { card.querySelectorAll('[data-f]').forEach(function (el) { var k = el.getAttribute('data-f'); if (!(k in o)) return; if (el.type === 'checkbox') el.checked = !!o[k]; else el.value = o[k] == null ? '' : o[k]; }); };
+    var readHome = function () {
+      var cfg = { slides: [], banners: {} };
+      slideCards.forEach(function (card, i) { var o = fieldsOf(card); o.img = imgs.slides[i] || ''; cfg.slides.push(o); });
+      bannerCards.forEach(function (card) { var k = card.getAttribute('data-banner'), o = fieldsOf(card); o.img = imgs.banners[k] || ''; cfg.banners[k] = o; });
+      cfg.auto = Math.max(0, Math.min(60, parseInt(hform.querySelector('[data-h="auto"]').value, 10) || 0));
+      cfg.perPage = parseInt(hform.querySelector('[data-h="perPage"]').value, 10) || 18;
+      cfg.sort = hform.querySelector('[data-h="sort"]').value;
+      return cfg;
+    };
+    var first = readHome();
+    var fillHome = function (cfg) {
+      slideCards.forEach(function (card, i) { if (cfg.slides[i]) { setFields(card, cfg.slides[i]); card.__show(cfg.slides[i].img); } });
+      bannerCards.forEach(function (card) { var o = cfg.banners[card.getAttribute('data-banner')]; if (o) { setFields(card, o); card.__show(o.img); } card.__mode(); });
+      hform.querySelector('[data-h="auto"]').value = cfg.auto; hform.querySelector('[data-h="perPage"]').value = cfg.perPage; hform.querySelector('[data-h="sort"]').value = cfg.sort;
+    };
+    var saved = hLoad(); if (saved && saved.slides) fillHome(saved); else bannerCards.forEach(function (c) { c.__mode(); });
+    hform.addEventListener('input', hDirty); hform.addEventListener('change', hDirty);
+    hform.querySelector('[data-hsave]').addEventListener('click', function () {
+      var cfg = readHome(), bad = '';
+      cfg.slides.forEach(function (sl, i) { if (sl.on && !String(sl.head).trim()) bad = 'Slide ' + (i + 1) + ' needs a heading, or turn it off.'; if (sl.from && sl.until && sl.from > sl.until) bad = 'Slide ' + (i + 1) + ' ends before it starts.'; });
+      if (!cfg.slides.some(function (sl) { return sl.on; })) bad = 'Keep at least one slide showing.';
+      Object.keys(cfg.banners).forEach(function (k) { var bn = cfg.banners[k]; if (bn.type === 'image' && !bn.img) bad = 'Upload a picture for the banner you set to "My own banner".'; if (bn.type === 'image' && bn.href && bn.href.indexOf('https://') !== 0) bad = 'A banner address has to start with https://'; });
+      if (bad) { hst.style.color = '#b3134f'; hst.textContent = 'Not saved. ' + bad; return; }
+      try { localStorage.setItem(HKEY, JSON.stringify(cfg)); hst.style.color = 'var(--ink)'; hst.textContent = 'Saved. The home page shows it now.'; }
+      catch (e) { hst.style.color = '#b3134f'; hst.textContent = 'Not saved. The pictures are too large for this prototype.'; }
+    });
+    hform.querySelector('[data-hreset]').addEventListener('click', function () {
+      try { localStorage.removeItem(HKEY); } catch (e) {}
+      fillHome(first); hst.style.color = 'var(--ink)'; hst.textContent = 'Back to the defaults.';
+    });
+  }
   // Admin: records to review
   var rec = document.querySelector('[data-queue]');
   if (rec) {
@@ -489,6 +597,43 @@
       if (g.thumb && g.thumb !== 'placeholder') { th.style.backgroundImage = 'url(' + g.thumb + ')'; th.style.backgroundSize = 'cover'; th.style.backgroundPosition = 'center'; th.textContent = ''; }
       model.parentNode.appendChild(c);
     });
+  }
+  // Site pages: game list layout and banners set in the admin
+  var hset = hLoad();
+  if (hset) {
+    var grid = document.querySelector('#games > div');
+    if (grid) {
+      var cardsNow = Array.prototype.filter.call(grid.querySelectorAll('a.t-game'), function (c) { return !c.hidden; });
+      var titleIn = function (c) { var t = c.querySelector('span[style*="font-size: 15px"]'); return t ? t.textContent.trim().toLowerCase() : ''; };
+      if (hset.sort === 'newest') cardsNow.reverse();
+      if (hset.sort === 'played') {
+        var plays = {}; aLoad().forEach(function (g) { plays[g.title.toLowerCase()] = Number(String(g.plays || '0').split(',').join('')) || 0; });
+        cardsNow.sort(function (a, b) { return (plays[titleIn(b)] || 0) - (plays[titleIn(a)] || 0); });
+      }
+      cardsNow.forEach(function (c) { grid.appendChild(c); });
+      var per = hset.perPage || 18, shownN = per;
+      var more = document.createElement('button');
+      more.type = 'button'; more.className = 't-btn t-btn-paper'; more.style.cssText = 'align-self: center; height: 40px; padding: 0 18px; font-size: 14px';
+      var page = function () {
+        cardsNow.forEach(function (c, i) { c.hidden = i >= shownN; });
+        var left = cardsNow.length - shownN; more.hidden = left <= 0; more.textContent = 'Show ' + Math.min(per, left) + ' more games';
+      };
+      more.addEventListener('click', function () { shownN += per; page(); });
+      grid.parentNode.insertBefore(more, grid.nextSibling);
+      page();
+    }
+    var slot = document.querySelector('[role="img"][aria-label^="Ad slot"]');
+    var where = location.pathname.split('/').pop();
+    var bkey = where === 'game.html' ? 'game' : where === 'hall-of-fame.html' ? 'hof' : (where === '' || where === 'index.html') ? 'home' : '';
+    var bn = bkey && hset.banners ? hset.banners[bkey] : null, day = new Date().toISOString().slice(0, 10);
+    if (slot && bn) {
+      if (bn.type === 'off') slot.hidden = true;
+      if (bn.type === 'image' && bn.img && !(bn.from && day < bn.from) && !(bn.until && day > bn.until)) {
+        slot.textContent = ''; slot.setAttribute('aria-label', 'Banner');
+        slot.style.backgroundImage = 'url(' + bn.img + ')'; slot.style.backgroundSize = 'cover'; slot.style.backgroundPosition = 'center'; slot.style.borderStyle = 'solid'; slot.style.borderColor = 'var(--ink)'; slot.style.position = 'relative'; slot.style.overflow = 'hidden';
+        if (bn.href && bn.href.indexOf('https://') === 0) { var ba = document.createElement('a'); ba.href = bn.href; ba.target = '_blank'; ba.rel = 'noopener sponsored'; ba.setAttribute('aria-label', 'Open the banner link'); ba.style.cssText = 'position: absolute; inset: 0'; slot.appendChild(ba); }
+      }
+    }
   }
   // Header: the account menu closes on a click elsewhere or Escape
   document.addEventListener('click', function (e) {

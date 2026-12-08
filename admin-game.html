@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="styles.css?v=62da2fe0ce">
 </head>
 <body>
-<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 2180px; display: flex; flex-direction: column">
+<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 2700px; display: flex; flex-direction: column">
   <header style="background: var(--ink); color: var(--paper)">
     <div style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px">
       <span class="t-display" style="font-size: 22px; line-height: 1">TagTheTop</span>
@@ -27,6 +27,7 @@
     <nav class="t-anav" aria-label="Admin menu" style="width: 220px; flex-shrink: 0; box-sizing: border-box; padding: 24px 16px; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px">
       <a href="admin.html" aria-current="page">All games</a>
       <a data-nav-add href="admin-game.html">Add a game</a>
+      <a href="admin-home.html">Home page</a>
       <a href="admin-records.html">Records</a>
       <a href="admin-members.html">Members</a>
       <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
@@ -79,16 +80,14 @@
           </section>
 
           <section class="t-acard" aria-labelledby="ge-build">
-            <h2 id="ge-build" class="t-display">Game build</h2>
-            <label class="t-field">Build address
+            <h2 id="ge-build" class="t-display">Game link</h2>
+            <label class="t-field">Game address
               <input class="t-input" name="build" value="https://games.bricksmith.example/block-stack/index.html" placeholder="https://…">
-              <span class="t-hint2">An HTML5 build that runs in a 16:9 area. Aim for under 20 MB and under 10 seconds to load.</span>
+              <span class="t-hint2">Put the finished game on a server first, then paste its address here. It should run in a 16:9 area.</span>
             </label>
             <div style="display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 14px; align-items: center">
-              <button type="button" class="t-btn t-btn-paper t-smallbtn" data-testplay>Test play</button>
-              <span class="t-result" data-testplay-out>Loaded in 1.4 s, 6.2 MB</span>
-              <button type="button" class="t-btn t-btn-paper t-smallbtn" data-testscore>Send a test score</button>
-              <span class="t-result" data-testscore-out>Received 12,345 from the game</span>
+              <button type="button" class="t-btn t-btn-paper t-smallbtn" data-testplay>Check the link</button>
+              <span class="t-result" data-testplay-out>Opens. Loaded in 1.4 s.</span>
             </div>
             <p class="t-hint2" style="font-size: 13px">At game over the game calls <code style="font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--page)">tagTheTop.gameOver(score)</code>. That opens the record popup.</p>
           </section>
@@ -120,16 +119,17 @@
           </section>
 
           <section class="t-acard" aria-labelledby="ge-rank">
-            <h2 id="ge-rank" class="t-display">Ranking</h2>
-            <div style="display: flex; gap: 20px; font-size: 14px">
-              <label class="t-check" style="font-size: 14px"><input type="radio" name="order" value="high" checked><span>Higher score wins</span></label>
-              <label class="t-check" style="font-size: 14px"><input type="radio" name="order" value="low"><span>Lower time wins</span></label>
+            <h2 id="ge-rank" class="t-display">Ranking method</h2>
+            <span style="font-size: 14px; font-weight: 700">Who ranks higher</span>
+            <div style="display: flex; gap: 20px; font-size: 14px; margin-top: -6px">
+              <label class="t-check" style="font-size: 14px"><input type="radio" name="order" value="high" checked><span>The higher score</span></label>
+              <label class="t-check" style="font-size: 14px"><input type="radio" name="order" value="low"><span>The shorter time</span></label>
             </div>
             <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: end">
-            <label class="t-field">Highest believable score
+            <label class="t-field">Hold for review above
               <input class="t-input" name="max" value="400,000" placeholder="e.g. 400,000"inputmode="numeric">
             </label>
-              <p class="t-hint2" style="font-size: 13px; padding-bottom: 12px">Records above this go to Records for review before they show.</p>
+              <p class="t-hint2" style="font-size: 13px; padding-bottom: 12px">A record above this number is not shown until you approve it in Records. It catches tampered scores.</p>
             </div>
           </section>
 
@@ -164,10 +164,9 @@
                 <li data-c="title" data-ok>Title and page address</li>
                 <li data-c="genre" data-ok>Genre and one-line description</li>
                 <li data-c="thumb" data-ok>Thumbnail</li>
-                <li data-c="build" data-ok>Game build loads</li>
-                <li data-c="score" data-ok>Score reaches TagTheTop</li>
+                <li data-c="build" data-ok>Game link opens</li>
                 <li data-c="controls" data-ok>At least one control</li>
-                <li data-c="max" data-ok>Highest believable score</li>
+                <li data-c="max" data-ok>Review limit</li>
                 <li data-c="dev" data-ok>Developer and contact</li>
               </ul>
               <div data-acts-draft hidden style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px">
@@ -282,6 +281,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=65d2a1374b"></script>
+<script src="site.js?v=f2434d6d6b"></script>
 </body>
 </html>
