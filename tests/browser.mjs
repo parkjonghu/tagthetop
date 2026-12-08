@@ -95,6 +95,7 @@ try {
   await link.click();
   await page.waitForFunction(() => document.title.startsWith('Jump Runner'), null, { timeout: 5000 }).catch(() => {});
   check('game page shows the chosen game', (await page.title()) === 'Jump Runner on TagTheTop' && (await page.locator('h1').first().textContent()) === '#1 in Jump Runner' && /Jump Runner ranking/.test(await page.locator('section h2').first().textContent()));
+  await page.waitForTimeout(500);
   check('empty board says so', /The throne is empty/.test(await page.locator('section[aria-label$="Hall of Fame"]').textContent()) && !/KJW|PHT/.test(await page.locator('section[aria-label$="Hall of Fame"]').textContent()));
   // a signed-in player finishes a run and registers it
   const signIn = async (email, ini) => {
@@ -157,6 +158,26 @@ try {
   check('account deleted and signed out', (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member === null && await page.locator('.t-guest').first().isVisible());
   const after = await page.evaluate(() => fetch('/api/games/jump-runner/ranking').then((r) => r.json()));
   check('deleted member left the board', after.total === 0, after);
+  // ---- admin address ----
+  await page.goto(BASE + '/admin');
+  await page.waitForURL(/#login$/, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(500);
+  check('a guest opening /admin is sent to log in', /#login$/.test(page.url()) && !/admin/.test(page.url()) && await page.locator('.t-auth [data-step="method"]').isVisible(), page.url());
+  await page.locator('.t-auth [data-step="method"] [data-auth-close]').click();
+  await signIn('nobody@example.test', 'NOB');
+  check('members get no Admin link', (await page.locator('[data-menu-admin]').count()) === 0);
+  await page.goto(BASE + '/admin');
+  await page.waitForURL(/#login$/, { timeout: 5000 }).catch(() => {});
+  check('a member opening /admin is sent away', !/\/admin/.test(page.url()), page.url());
+  await page.locator('details.t-menu summary').first().click();
+  await page.locator('[data-auth-logout]').first().click();
+  await page.waitForTimeout(300);
+  await signIn('admin@example.test', 'ADM');
+  await page.locator('details.t-menu summary').first().click();
+  check('admins get an Admin link in the menu', await page.locator('[data-menu-admin]').first().isVisible());
+  await page.locator('[data-menu-admin]').first().click();
+  await page.waitForTimeout(800);
+  check('the Admin link opens /admin for an admin', /\/admin$/.test(page.url()) && await page.locator('h1').first().isVisible(), page.url());
   check('no script errors', errors.length === 0, errors);
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }

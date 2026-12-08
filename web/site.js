@@ -1,5 +1,8 @@
-// TagTheTop prototype: sample data only. No scores are saved.
+// TagTheTop site script. Accounts, games and scores go through the server under /api/.
 (function () {
+  // Admin pages stay hidden until the server confirms an admin is signed in.
+  var adminPage = /^\/admin/.test(location.pathname);
+  if (adminPage) document.documentElement.style.visibility = 'hidden';
   // Hall of Fame: filter boards by genre
   var filter = document.querySelector('.t-tabs[data-filter]');
   if (filter) {
@@ -745,6 +748,13 @@
         document.querySelectorAll('[data-acct-pref]').forEach(function (el) { el.checked = !!a[el.getAttribute('data-acct-pref')]; });
         document.querySelectorAll('[data-acct-initials] input[name="initials"]').forEach(function (el) { el.value = a.initials; });
       }
+      document.querySelectorAll('.t-menu-pop').forEach(function (pop) {
+        var link = pop.querySelector('[data-menu-admin]');
+        if (on && a.role === 'admin' && !link) {
+          var first = pop.querySelector('a');
+          if (first) { link = first.cloneNode(false); link.setAttribute('href', 'admin'); link.setAttribute('data-menu-admin', ''); link.removeAttribute('aria-current'); link.textContent = 'Admin'; pop.insertBefore(link, first); }
+        } else if (link && !(on && a.role === 'admin')) link.remove();
+      });
       document.dispatchEvent(new CustomEvent('tagthetop:account', { detail: on ? a : null }));
     };
     var registered = function () {
@@ -1077,7 +1087,16 @@
     }
     paint();
     api('GET', '/api/auth/config').then(function (c) { cfg = c; setUpProviders(); }, function () { setUpProviders(); });
-    api('GET', '/api/me').then(function (res) { acct = fromMember(res.member); paint(); }, function () {});
+    api('GET', '/api/me').then(function (res) {
+      acct = fromMember(res.member);
+      if (adminPage) {
+        if (acct && acct.role === 'admin') document.documentElement.style.visibility = '';
+        else { location.replace('index.html#login'); return; }
+      }
+      paint();
+      // Sent here from an admin page: ask for the log-in straight away.
+      if (!acct && location.hash === '#login') open('login', false);
+    }, function () { if (adminPage) location.replace('index.html'); });
   }
   // Games: every link to a game opens that game's own page, and the game page shows that game.
   var gApi = window.tttApi;
