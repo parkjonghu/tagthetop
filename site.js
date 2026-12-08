@@ -59,7 +59,39 @@
   if (popup) {
     popup.addEventListener('submit', function (e) { e.preventDefault(); });
     var close = popup.querySelector('button[aria-label="Close"]');
-    if (close) close.addEventListener('click', function () { (popup.closest('.t-pop') || popup).hidden = true; });
+    var pop = popup.closest('.t-pop') || popup;
+    var stage = document.querySelector('[data-stage]');
+    var shareBox = document.getElementById('pop-share');
+    var playing = function () {
+      pop.hidden = true;
+      if (!stage) return;
+      stage.hidden = false;
+      stage.querySelector('[data-stage-play]').hidden = false;
+      stage.querySelector('[data-stage-ad]').hidden = true;
+      stage.querySelector('[data-stage-end]').focus();
+    };
+    if (close) close.addEventListener('click', playing);
+    if (stage) {
+      // game over: the result popup opens on the record form
+      stage.querySelector('[data-stage-end]').addEventListener('click', function () {
+        stage.hidden = true;
+        if (shareBox) shareBox.checked = false;
+        pop.hidden = false;
+        var first = popup.querySelector('input[type="text"]');
+        if (first) first.focus();
+      });
+      // Try again: the ad, then a new run
+      Array.prototype.forEach.call(popup.querySelectorAll('button'), function (b) {
+        if (b.textContent.indexOf('Try again') === -1) return;
+        b.addEventListener('click', function () {
+          pop.hidden = true;
+          stage.hidden = false;
+          stage.querySelector('[data-stage-play]').hidden = true;
+          stage.querySelector('[data-stage-ad]').hidden = false;
+          setTimeout(playing, 1800);
+        });
+      });
+    }
     // labels that act as buttons also answer to the keyboard
     document.querySelectorAll('label[role="button"]').forEach(function (l) {
       l.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); l.click(); } });
