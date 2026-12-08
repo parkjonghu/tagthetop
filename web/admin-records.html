@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1128">
+<title>Records: TagTheTop admin</title>
+<meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css?v=62da2fe0ce">
+</head>
+<body>
+<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 1280px; display: flex; flex-direction: column">
+  <header style="background: var(--ink); color: var(--paper)">
+    <div style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px">
+      <span class="t-display" style="font-size: 22px; line-height: 1">TagTheTop</span>
+      <span style="height: 22px; padding: 0 9px; display: inline-flex; align-items: center; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 12px; font-weight: 800">Admin</span>
+      <span style="flex-grow: 1"></span>
+      <a href="index.html" style="font-weight: 600; color: var(--paper); text-decoration: underline; text-underline-offset: 3px">View site</a>
+      <span style="font-weight: 600; color: #b9b5cc">Signed in as operator</span>
+    </div>
+  </header>
+  <div style="flex-grow: 1; display: flex; align-items: stretch">
+    <nav class="t-anav" aria-label="Admin menu" style="width: 220px; flex-shrink: 0; box-sizing: border-box; padding: 24px 16px; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px">
+      <a href="admin.html">All games</a>
+      <a data-nav-add href="admin-game.html">Add a game</a>
+      <a href="admin-home.html">Home page</a>
+      <a href="admin-records.html" aria-current="page">Records</a>
+      <a href="admin-members.html">Members</a>
+      <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
+      <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
+    </nav>
+    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+      <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
+        <div>
+          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Records</h1>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Check records that look wrong and messages players reported. A removed record can be restored for 30 days.</p>
+        </div>
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Needs review <span data-qcount style="font-family: var(--font-ui); font-size: 14px; color: var(--muted)">3</span></h2>
+          <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden" data-queue>
+            <div class="t-qgrid" style="height: 32px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)"><span>Game</span><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span>Message</span><span>Why</span><span></span></div>
+            <div class="t-qgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 700">Pixel Racer</span><span style="font-weight: 800">#1</span><span style="font-weight: 800; letter-spacing: 0.04em">ZZZ</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">9,999,999</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ez</span><span><span class="t-flag">Above the believable score (40,000)</span></span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-ok-row>Approve</button><button type="button" class="t-chipbtn" data-rm-row>Remove record</button></span>
+            </div>
+            <div class="t-qgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 700">Block Stack</span><span style="font-weight: 800">#3</span><span style="font-weight: 800; letter-spacing: 0.04em">YUN</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">198,400</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">내일 점심시간에 다시 도전한다</span><span><span class="t-flag">Reported by 3 players</span></span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-ok-row>Keep</button><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button></span>
+            </div>
+            <div class="t-qgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 700">Snake</span><span style="font-weight: 800">#2</span><span style="font-weight: 800; letter-spacing: 0.04em">DKN</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">4,790</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">[filtered word] 30점 차이</span><span><span class="t-flag">Caught by the word filter</span></span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-ok-row>Keep</button><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button></span>
+            </div>
+            <div data-qempty hidden style="padding: 22px 16px; border-top: 1px solid var(--line); text-align: center; font-weight: 700">Nothing to review.</div>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
+            <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Top 10</h2>
+            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Game
+              <select class="t-input" data-bgame style="height: 40px; font-size: 14px"><option>Brick Breaker</option><option selected>Block Stack</option><option>Number Merge</option><option>Bubble Shooter</option><option>Jump Runner</option><option>Minesweeper</option><option>Solitaire</option><option>Snake</option><option>Tile Match</option><option>Space Dodger</option><option>Word Hunt</option><option>Fruit Slice</option><option>Maze Escape</option><option>Pixel Racer</option><option>Sudoku</option><option>Memory Match</option><option>Pinball</option></select>
+            </label>
+          </div>
+          <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden">
+            <div class="t-rgrid" style="height: 32px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)"><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span>Message</span><span>Set</span><span></span></div>
+            <div data-board>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#1</span><span style="font-weight: 800; letter-spacing: 0.04em">PHT</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">212,300</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">선영아 사랑해</span><span style="color: var(--muted)">1 min ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#2</span><span style="font-weight: 800; letter-spacing: 0.04em">KJW</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">209,750</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 줄 차이로 졌다 곧 다시 온다</span><span style="color: var(--muted)">2 h ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#3</span><span style="font-weight: 800; letter-spacing: 0.04em">YUN</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">198,400</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">내일 점심시간에 다시 도전한다</span><span style="color: var(--muted)">5 h ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#4</span><span style="font-weight: 800; letter-spacing: 0.04em">AAA</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">191,120</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">4줄 지우기만 노리는 사람</span><span style="color: var(--muted)">Yesterday</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#5</span><span style="font-weight: 800; letter-spacing: 0.04em">SSH</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">186,060</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">레벨 12의 벽은 생각보다 높았다</span><span style="color: var(--muted)">Yesterday</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#6</span><span style="font-weight: 800; letter-spacing: 0.04em">LEE</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">181,480</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">회의 시작 5분 전에 세운 기록</span><span style="color: var(--muted)">2 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#7</span><span style="font-weight: 800; letter-spacing: 0.04em">MIN</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">176,200</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: var(--muted)">No message</span></span><span style="color: var(--muted)">3 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#8</span><span style="font-weight: 800; letter-spacing: 0.04em">OHS</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">171,900</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 판만 더</span><span style="color: var(--muted)">4 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#9</span><span style="font-weight: 800; letter-spacing: 0.04em">DKN</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">170,450</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: var(--muted)">No message</span></span><span style="color: var(--muted)">5 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 800">#10</span><span style="font-weight: 800; letter-spacing: 0.04em">JJH</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">169,800</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: var(--muted)">No message</span></span><span style="color: var(--muted)">6 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+            </div>
+            </div>
+          </div>
+          <p data-bnote hidden style="margin: 0; font-size: 12px; color: var(--muted)">Prototype: every game shows the Block Stack sample.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+<div class="t-auth" hidden>
+<section class="t-auth-box" hidden data-step="method" role="dialog" aria-modal="true" aria-labelledby="auth-h-method">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="t-note" data-auth-record>Your 215,800 is #1 in Block Stack. Top 10 records need an account.</div>
+  <h2 id="auth-h-method" class="t-display" data-auth-title>Create your account</h2>
+  <p data-auth-lead>Your records stay on the board for good, and we tell you when someone beats you.</p>
+  <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Google"><span data-auth-label>Continue with Google</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Apple"><span data-auth-label>Continue with Apple</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  <div class="t-or">or</div>
+  <form data-auth-email novalidate>
+    <label class="t-field">Email
+      <input class="t-input" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide" data-auth-provider-email><span>Continue with email</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  </form>
+  <p style="font-size: 13px"><span data-auth-switch-text>Already have an account?</span> <a href="#login" data-auth-switch>Log in</a></p>
+  <p style="font-size: 13px" data-auth-trouble hidden><a href="#find" data-auth-find>Can't log in? Find your account</a></p>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No real account is created.</p>
+</section>
+<section class="t-auth-box" hidden data-step="code" role="dialog" aria-modal="true" aria-labelledby="auth-h-code">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-code" class="t-display">Check your email</h2>
+  <p>We sent a 6-digit code to <b data-auth-email-show>you@example.com</b>. It works for 10 minutes.</p>
+  <form data-auth-code novalidate>
+    <label class="t-field">Code
+      <input class="t-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-weight: 800; letter-spacing: 0.3em">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Verify</button>
+  </form>
+  <p style="font-size: 13px">Didn't get it? <button type="button" class="t-textbtn" data-auth-resend style="text-decoration: underline; text-underline-offset: 3px">Send a new code</button> <span data-auth-resend-note role="status" style="color: var(--muted)"></span></p>
+  <p style="font-size: 13px"><a href="#signup" data-auth-back>Use a different email</a></p>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No email is sent, and any 6 digits work.</p>
+</section>
+<section class="t-auth-box" hidden data-step="profile" role="dialog" aria-modal="true" aria-labelledby="auth-h-profile">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="t-note" data-auth-new hidden>No account yet for this sign-in. Let's create one.</div>
+  <h2 id="auth-h-profile" class="t-display">Pick your initials</h2>
+  <p>These 3 characters are your name on every board. <span data-auth-with>Signing up with Google.</span></p>
+  <form data-auth-profile novalidate>
+    <label class="t-field">Initials
+      <input class="t-input" type="text" name="initials" maxlength="3" placeholder="AAA" autocomplete="off" style="width: 112px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase">
+      <span class="t-hint">3 letters or numbers. You can change them later.</span>
+    </label>
+    <label class="t-check"><input type="checkbox" name="terms"><span>I agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
+    <label class="t-check"><input type="checkbox" name="alerts"><span>Email me when someone beats my record.</span></label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Create account</button>
+  </form>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No real account is created.</p>
+</section>
+<section class="t-auth-box" hidden data-step="done" role="dialog" aria-modal="true" aria-labelledby="auth-h-done">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div><span class="t-display" style="display: inline-block; padding: 6px 14px 8px; background: var(--lime); border: 2px solid var(--ink); border-radius: 10px; font-size: 18px; line-height: 1; transform: rotate(-3deg)">You're in</span></div>
+  <h2 id="auth-h-done" class="t-display"><span data-auth-hello>Welcome</span>, <span data-auth-ini>HJK</span></h2>
+  <div class="t-note" data-auth-already hidden style="background: var(--sun)">You already had an account with this sign-in, so we logged you in.</div>
+  <div class="t-note" data-auth-record>215,800 is registered. You hold the Block Stack throne.</div>
+  <ul class="t-perks">
+    <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Your records stay on the board for good.</span></li>
+    <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>The top 10 and the Hall of Fame are open to you.</span></li>
+    <li data-alerts="on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We email you when someone beats your record.</span></li>
+    <li data-alerts="off" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Rank emails are off. You can turn them on in your account.</span></li>
+  </ul>
+  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to my record</button>
+</section>
+<section class="t-auth-box" hidden data-step="find" role="dialog" aria-modal="true" aria-labelledby="auth-h-find">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-find" class="t-display">Find your account</h2>
+  <p>Enter an email you may have used: the one you signed up with, or the one on your Google or Apple account. We send a message that says how you signed up, with a link that logs you in.</p>
+  <form data-auth-find-form novalidate>
+    <label class="t-field">Email
+      <input class="t-input" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Send the email</button>
+  </form>
+  <p style="font-size: 13px"><a href="#login" data-auth-to-login>Back to log in</a></p>
+</section>
+<section class="t-auth-box" hidden data-step="sent" role="dialog" aria-modal="true" aria-labelledby="auth-h-sent">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-sent" class="t-display">Check your email</h2>
+  <p>If an account uses <b data-auth-find-show>you@example.com</b>, a message is on its way. It says how you signed up and has a link that logs you in. The link works for 30 minutes.</p>
+  <p style="font-size: 13px; color: var(--muted)">Nothing after a few minutes? Look in spam, or try another email you may have used.</p>
+  <div style="padding: 10px 12px; border: 2px dashed var(--line); border-radius: 10px; font-size: 12px; color: var(--muted)">Prototype only, no email is sent. What the real service would do: <span data-auth-find-sim style="color: var(--ink); font-weight: 600">send nothing, because no account in this browser uses that email.</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px">
+    <button type="button" class="t-btn t-btn-ink" data-auth-to-login style="height: 40px; padding: 0 16px; font-size: 14px">Back to log in</button>
+    <button type="button" class="t-btn t-btn-paper" data-auth-find-again style="height: 40px; padding: 0 16px; font-size: 14px">Try another email</button>
+  </div>
+</section>
+</div>
+</div>
+<script src="site.js?v=f2434d6d6b"></script>
+</body>
+</html>

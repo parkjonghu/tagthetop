@@ -1,0 +1,32 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tagthetop",
+  "main": "server/src/index.js",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "web",
+    "binding": "ASSETS",
+    // Pages are plain files; only /api/* runs server code.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tagthetop",
+      // Filled in once the database exists in Cloudflare.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "database/migrations"
+    }
+  ],
+  "vars": {
+    // "log": codes are written to the server log only. "resend": sent through Resend.
+    "EMAIL_MODE": "log",
+    "EMAIL_FROM": "TagTheTop <no-reply@tagthetop.com>",
+    "GOOGLE_CLIENT_ID": "",
+    "APPLE_CLIENT_ID": ""
+  }
+  // Secrets, set in the Cloudflare dashboard (never in this file):
+  //   SESSION_SECRET   long random text, signs sign-up tickets and hashes
+  //   ADMIN_EMAILS     comma-separated addresses that become admins when they sign in
+  //   RESEND_API_KEY   only when EMAIL_MODE is "resend"
+}

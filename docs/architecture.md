@@ -1,0 +1,59 @@
+# 구조와 규칙
+
+## 한눈에
+- 화면은 `web/`의 정적 파일, 데이터는 전부 `/api/` 를 거칩니다. 브라우저는 DB에 직접 닿지 않습니다.
+- 서버는 Cloudflare Workers 하나, DB는 Cloudflare D1(SQLite) 하나입니다.
+- 서버 코드는 `server/src/routes/`(주소별 처리)와 `server/src/lib/`(공용)로 나뉩니다.
+
+## 나중에 바꾸기 어려워서 미리 정한 것
+1. **표의 id는 무작위 문자(UUID)**, 시간은 1970년 기준 초(UTC). 다른 DB로 옮겨도 그대로 쓸 수 있습니다.
+2. **지우지 않고 상태를 바꿉니다.** 기록은 `public / review / removed`, 회원은 `active / muted / suspended / deleted`. 탈퇴 시에만 개인 정보를 비웁니다.
+3. **로그인 수단은 회원과 분리**(`member_identities`). 구글, 애플, 이메일 외에 수단을 추가해도 표를 바꾸지 않습니다. 같은 인증된 이메일이면 같은 계정으로 묶입니다.
+4. **비밀번호를 저장하지 않습니다.** 이메일 코드와 로그인 토큰은 해시만 저장합니다.
+5. **점수는 서버만 기록합니다.** 게임을 열 때 서버가 `plays` 한 줄을 만들고, 점수는 그 play 하나에 한 번만 등록됩니다. 최소 플레이 시간, 시간당 등록 수, 검토 한도(`review_above`)를 서버가 확인합니다.
+6. **랭킹은 회원별 최고 기록 하나**(`records.is_best = 1`)만 보여 줍니다. 모든 기록은 보관합니다.
+7. **설정은 `settings` 표에 key별 JSON**으로 둡니다. 설정 항목이 늘어도 표를 바꾸지 않습니다.
+8. **관리자의 모든 변경은 `admin_log`** 에 남습니다.
+9. **DB 변경은 새 번호 파일로만** 합니다. 이미 적용된 `database/migrations/` 파일은 고치지 않습니다.
+10. **게임 주소는 `slug`** (`block-stack`)로 고정합니다. 제목을 바꿔도 주소는 유지됩니다.
+
+## 표
+| 표 | 내용 |
+|---|---|
+| `members` | 회원 (이니셜, 연락 이메일, 알림 설정, 역할, 상태) |
+| `member_identities` | 로그인 수단 (회원 1명에 여러 개) |
+| `member_photos` | 프로필 사진 (추후 파일 저장소로 이전) |
+| `sessions` | 로그인 유지 |
+| `email_codes` | 이메일 6자리 코드 |
+| `genres` | 장르 |
+| `developers` | 개발사와 분배 비율 |
+| `games` | 게임 (링크, 랭킹 방법, 검토 한도, 상태) |
+| `plays` | 게임 실행 한 번 |
+| `records` | 점수 기록 |
+| `reports` | 신고 |
+| `settings` | 홈 화면 설정 등 |
+| `admin_log` | 관리자 변경 기록 |
+
+## 비밀 값
+코드나 저장소에 넣지 않고 Cloudflare 설정 화면에 넣습니다.
+| 이름 | 용도 |
+|---|---|
+| `SESSION_SECRET` | 32자 이상 무작위 문자. 서명과 해시에 사용 |
+| `ADMIN_EMAILS` | 관리자 이메일(쉼표 구분). 이 주소로 로그인하면 관리자가 됩니다 |
+| `RESEND_API_KEY` | 메일 발송 서비스 키 (`EMAIL_MODE`가 `resend`일 때) |
+
+공개해도 되는 값은 `wrangler.jsonc`의 `vars`: `EMAIL_MODE`, `EMAIL_FROM`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID`.
+
+로컬용 `.dev.vars` 예:
+```
+SESSION_SECRET=아무-긴-문자열-32자-이상-로컬-전용-0123456789
+ADMIN_EMAILS=me@example.com
+DEV_SHOW_CODES=1
+```
+`DEV_SHOW_CODES`는 localhost에서만 동작합니다.
+
+## 아직 연결하지 않은 것
+- `web/`의 화면은 아직 브라우저 저장소를 쓰는 시안 그대로입니다. `/api/` 연결이 다음 작업입니다.
+- 구글·애플 로그인은 키를 넣어야 켜집니다. 메일은 `EMAIL_MODE=log`(발송 안 함) 상태입니다.
+- 사진과 썸네일은 파일 저장소(R2) 연결 전입니다. 지금은 주소(URL)를 입력받습니다.
+- 유료 템플릿 구매, 개발사 정산 표는 필요해질 때 새 번호 파일로 추가합니다.

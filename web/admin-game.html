@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1128">
+<title>Edit game: TagTheTop admin</title>
+<meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="styles.css?v=62da2fe0ce">
+</head>
+<body>
+<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 2700px; display: flex; flex-direction: column">
+  <header style="background: var(--ink); color: var(--paper)">
+    <div style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px">
+      <span class="t-display" style="font-size: 22px; line-height: 1">TagTheTop</span>
+      <span style="height: 22px; padding: 0 9px; display: inline-flex; align-items: center; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 12px; font-weight: 800">Admin</span>
+      <span style="flex-grow: 1"></span>
+      <a href="index.html" style="font-weight: 600; color: var(--paper); text-decoration: underline; text-underline-offset: 3px">View site</a>
+      <span style="font-weight: 600; color: #b9b5cc">Signed in as operator</span>
+    </div>
+  </header>
+  <div style="flex-grow: 1; display: flex; align-items: stretch">
+    <nav class="t-anav" aria-label="Admin menu" style="width: 220px; flex-shrink: 0; box-sizing: border-box; padding: 24px 16px; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px">
+      <a href="admin.html" aria-current="page">All games</a>
+      <a data-nav-add href="admin-game.html">Add a game</a>
+      <a href="admin-home.html">Home page</a>
+      <a href="admin-records.html">Records</a>
+      <a href="admin-members.html">Members</a>
+      <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
+      <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
+    </nav>
+    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+      <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600"><a href="admin.html" class="t-link">Games</a><span style="color: var(--muted)">/</span><span data-gcrumb>Block Stack</span></div>
+        <div style="display: flex; align-items: center; gap: 14px">
+          <h1 class="t-display" data-gtitle style="margin: 0; font-size: 34px; line-height: 1.05">Block Stack</h1>
+          <span class="t-pill" data-s="live" data-gpill>Live</span>
+        </div>
+        <form data-gform novalidate style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start">
+          <div style="display: flex; flex-direction: column; gap: 20px">
+          <section class="t-acard" aria-labelledby="ge-basic">
+            <h2 id="ge-basic" class="t-display">Basic info</h2>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px">
+            <label class="t-field">Title
+              <input class="t-input" name="title" value="Block Stack" placeholder="Game title">
+            </label>
+            <label class="t-field">Page address
+              <input class="t-input" name="slug" value="block-stack" placeholder="game-name">
+              <span class="t-hint2">tagthetop.com/play/<b data-slugview>block-stack</b></span>
+            </label>
+            </div>
+            <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px">
+            <label class="t-field">Genre
+              <select class="t-input" name="genre"><option>Arcade</option><option selected>Puzzle</option><option>Action</option><option>Card & Board</option></select>
+            </label>
+            <label class="t-field">One-line description
+              <input class="t-input" name="blurb" value="Stack falling blocks and clear lines" placeholder="Shown under the title"maxlength="60">
+              <span class="t-hint2">Up to 60 characters</span>
+            </label>
+            </div>
+            <label class="t-field">About the game
+              <textarea class="t-input" name="about" rows="3" style="height: auto; padding: 10px 14px; line-height: 1.5; resize: vertical">Rotate and move the falling blocks to stack them. Fill a horizontal line with no gaps and it clears for points. The next three blocks are shown in advance, and the game ends when the stack reaches the top.</textarea>
+            </label>
+          </section>
+
+          <section class="t-acard" aria-labelledby="ge-thumb">
+            <h2 id="ge-thumb" class="t-display">Thumbnail</h2>
+            <div style="display: flex; align-items: center; gap: 20px">
+              <span data-thumbview aria-hidden="true" style="flex-shrink: 0; width: 219px; height: 123px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 12px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span>
+              <div style="display: flex; flex-direction: column; gap: 10px">
+                <p class="t-hint2" style="font-size: 13px">16:9, at least 1280×720. JPG, PNG or WebP, up to 2 MB. Shown at 219×123 on the home page.</p>
+                <span><label class="t-btn t-btn-paper t-smallbtn"><input class="t-pr" type="file" accept="image/png,image/jpeg,image/webp" data-thumbfile>Upload thumbnail</label></span>
+                <span class="t-err" data-thumberr role="alert"></span>
+              </div>
+            </div>
+          </section>
+
+          <section class="t-acard" aria-labelledby="ge-build">
+            <h2 id="ge-build" class="t-display">Game link</h2>
+            <label class="t-field">Game address
+              <input class="t-input" name="build" value="https://games.bricksmith.example/block-stack/index.html" placeholder="https://…">
+              <span class="t-hint2">Put the finished game on a server first, then paste its address here. It should run in a 16:9 area.</span>
+            </label>
+            <div style="display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px 14px; align-items: center">
+              <button type="button" class="t-btn t-btn-paper t-smallbtn" data-testplay>Check the link</button>
+              <span class="t-result" data-testplay-out>Opens. Loaded in 1.4 s.</span>
+            </div>
+            <p class="t-hint2" style="font-size: 13px">At game over the game calls <code style="font-size: 12px; padding: 1px 5px; border-radius: 5px; background: var(--page)">tagTheTop.gameOver(score)</code>. That opens the record popup.</p>
+          </section>
+
+          <section class="t-acard" aria-labelledby="ge-how">
+            <h2 id="ge-how" class="t-display">How to play</h2>
+            <span style="font-size: 14px; font-weight: 700">Controls</span>
+            <div data-rows="controls" style="display: flex; flex-direction: column; gap: 8px">
+              <div class="t-row2" data-row><input class="t-input" data-a value="← →" placeholder="Key" aria-label="Key" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="Move block left or right" placeholder="What it does" aria-label="What it does" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="↓" placeholder="Key" aria-label="Key" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="Soft drop" placeholder="What it does" aria-label="What it does" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="↑ or X" placeholder="Key" aria-label="Key" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="Rotate clockwise" placeholder="What it does" aria-label="What it does" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="Z" placeholder="Key" aria-label="Key" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="Rotate counterclockwise" placeholder="What it does" aria-label="What it does" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="Space" placeholder="Key" aria-label="Key" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="Hard drop to the bottom" placeholder="What it does" aria-label="What it does" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="C" placeholder="Key" aria-label="Key" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="Hold block, or swap with the held block" placeholder="What it does" aria-label="What it does" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="P" placeholder="Key" aria-label="Key" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="Pause, press again to resume" placeholder="What it does" aria-label="What it does" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="F" placeholder="Key" aria-label="Key" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="Toggle fullscreen" placeholder="What it does" aria-label="What it does" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+            </div>
+            <span><button type="button" class="t-chipbtn" data-addrow="controls">Add a control</button></span>
+            <span style="margin-top: 6px; font-size: 14px; font-weight: 700">Scoring</span>
+            <div data-rows="scoring" style="display: flex; flex-direction: column; gap: 8px">
+              <div class="t-row2" data-row><input class="t-input" data-a value="Clear 1 line" placeholder="Event" aria-label="Event" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="100" placeholder="Points" aria-label="Points" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="Clear 2 lines at once" placeholder="Event" aria-label="Event" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="300" placeholder="Points" aria-label="Points" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="Clear 3 lines at once" placeholder="Event" aria-label="Event" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="500" placeholder="Points" aria-label="Points" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="Clear 4 lines at once" placeholder="Event" aria-label="Event" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="800" placeholder="Points" aria-label="Points" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="Each back-to-back clear" placeholder="Event" aria-label="Event" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="+50" placeholder="Points" aria-label="Points" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+              <div class="t-row2" data-row><input class="t-input" data-a value="Hard drop, per cell" placeholder="Event" aria-label="Event" style="height: 36px; font-size: 13px"><input class="t-input" data-b value="2" placeholder="Points" aria-label="Points" style="height: 36px; font-size: 13px"><button type="button" class="t-xbtn" data-xrow aria-label="Remove this row">×</button></div>
+            </div>
+            <span><button type="button" class="t-chipbtn" data-addrow="scoring">Add a scoring rule</button></span>
+          </section>
+
+          <section class="t-acard" aria-labelledby="ge-rank">
+            <h2 id="ge-rank" class="t-display">Ranking method</h2>
+            <span style="font-size: 14px; font-weight: 700">Who ranks higher</span>
+            <div style="display: flex; gap: 20px; font-size: 14px; margin-top: -6px">
+              <label class="t-check" style="font-size: 14px"><input type="radio" name="order" value="high" checked><span>The higher score</span></label>
+              <label class="t-check" style="font-size: 14px"><input type="radio" name="order" value="low"><span>The shorter time</span></label>
+            </div>
+            <div style="display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 14px; align-items: end">
+            <label class="t-field">Hold for review above
+              <input class="t-input" name="max" value="400,000" placeholder="e.g. 400,000"inputmode="numeric">
+            </label>
+              <p class="t-hint2" style="font-size: 13px; padding-bottom: 12px">A record above this number is not shown until you approve it in Records. It catches tampered scores.</p>
+            </div>
+          </section>
+
+          <section class="t-acard" aria-labelledby="ge-dev">
+            <h2 id="ge-dev" class="t-display">Developer and contract</h2>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px">
+            <label class="t-field">Developer
+              <input class="t-input" name="dev" value="Bricksmith" placeholder="Studio or person">
+            </label>
+            <label class="t-field">Contact email
+              <input class="t-input" name="email" value="hello@bricksmith.example" placeholder="name@studio.com"type="email">
+            </label>
+            </div>
+            <label class="t-check" style="font-size: 14px"><input type="checkbox" name="exclusive" checked><span>Exclusive to TagTheTop</span></label>
+            <p data-split style="padding: 10px 12px; border-radius: 10px; background: var(--page); font-size: 13px"><b>Exclusive split.</b> Rewarded video and in-game revenue: developer 70, TagTheTop 30. Banner revenue: all TagTheTop.</p>
+          </section>
+
+          <section class="t-acard" aria-labelledby="ge-pub">
+            <h2 id="ge-pub" class="t-display">On the site</h2>
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 14px">
+              <span>Show the New label for</span>
+              <input class="t-input" name="newdays" type="number" min="0" max="60" value="14" aria-label="Days with the New label" style="width: 80px; height: 36px">
+              <span>days after it goes live</span>
+            </div>
+          </section>
+          </div>
+
+          <aside style="position: sticky; top: 24px; display: flex; flex-direction: column; gap: 16px">
+            <div class="t-acard" style="gap: 12px">
+              <h2 class="t-display">Ready to go live</h2>
+              <ul class="t-checklist" data-checklist>
+                <li data-c="title" data-ok>Title and page address</li>
+                <li data-c="genre" data-ok>Genre and one-line description</li>
+                <li data-c="thumb" data-ok>Thumbnail</li>
+                <li data-c="build" data-ok>Game link opens</li>
+                <li data-c="controls" data-ok>At least one control</li>
+                <li data-c="max" data-ok>Review limit</li>
+                <li data-c="dev" data-ok>Developer and contact</li>
+              </ul>
+              <div data-acts-draft hidden style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px">
+                <button type="button" class="t-btn t-btn-ink" data-publish>Publish</button>
+                <button type="button" class="t-btn t-btn-paper" data-savedraft>Save draft</button>
+              </div>
+              <div data-acts-live style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px">
+                <button type="button" class="t-btn t-btn-ink" data-savelive>Save changes</button>
+                <button type="button" class="t-btn t-btn-paper" data-hidegame>Hide from the site</button>
+              </div>
+              <div data-acts-hidden hidden style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px">
+                <button type="button" class="t-btn t-btn-ink" data-showgame>Show on the site again</button>
+                <button type="button" class="t-btn t-btn-paper" data-savehidden>Save changes</button>
+              </div>
+              <span data-gmsg role="status" class="t-result"></span>
+            </div>
+            <p class="t-hint2" style="font-size: 12px; line-height: 1.5">Hiding takes the game off the home page and its page. Records stay, and come back when you show it again.</p>
+          </aside>
+        </form>
+      </div>
+    </main>
+  </div>
+<div class="t-auth" hidden>
+<section class="t-auth-box" hidden data-step="method" role="dialog" aria-modal="true" aria-labelledby="auth-h-method">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="t-note" data-auth-record>Your 215,800 is #1 in Block Stack. Top 10 records need an account.</div>
+  <h2 id="auth-h-method" class="t-display" data-auth-title>Create your account</h2>
+  <p data-auth-lead>Your records stay on the board for good, and we tell you when someone beats you.</p>
+  <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Google"><span data-auth-label>Continue with Google</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Apple"><span data-auth-label>Continue with Apple</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  <div class="t-or">or</div>
+  <form data-auth-email novalidate>
+    <label class="t-field">Email
+      <input class="t-input" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide" data-auth-provider-email><span>Continue with email</span><span class="t-last" data-auth-last hidden>Last used</span></button>
+  </form>
+  <p style="font-size: 13px"><span data-auth-switch-text>Already have an account?</span> <a href="#login" data-auth-switch>Log in</a></p>
+  <p style="font-size: 13px" data-auth-trouble hidden><a href="#find" data-auth-find>Can't log in? Find your account</a></p>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No real account is created.</p>
+</section>
+<section class="t-auth-box" hidden data-step="code" role="dialog" aria-modal="true" aria-labelledby="auth-h-code">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-code" class="t-display">Check your email</h2>
+  <p>We sent a 6-digit code to <b data-auth-email-show>you@example.com</b>. It works for 10 minutes.</p>
+  <form data-auth-code novalidate>
+    <label class="t-field">Code
+      <input class="t-input" type="text" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" style="font-weight: 800; letter-spacing: 0.3em">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Verify</button>
+  </form>
+  <p style="font-size: 13px">Didn't get it? <button type="button" class="t-textbtn" data-auth-resend style="text-decoration: underline; text-underline-offset: 3px">Send a new code</button> <span data-auth-resend-note role="status" style="color: var(--muted)"></span></p>
+  <p style="font-size: 13px"><a href="#signup" data-auth-back>Use a different email</a></p>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No email is sent, and any 6 digits work.</p>
+</section>
+<section class="t-auth-box" hidden data-step="profile" role="dialog" aria-modal="true" aria-labelledby="auth-h-profile">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="t-note" data-auth-new hidden>No account yet for this sign-in. Let's create one.</div>
+  <h2 id="auth-h-profile" class="t-display">Pick your initials</h2>
+  <p>These 3 characters are your name on every board. <span data-auth-with>Signing up with Google.</span></p>
+  <form data-auth-profile novalidate>
+    <label class="t-field">Initials
+      <input class="t-input" type="text" name="initials" maxlength="3" placeholder="AAA" autocomplete="off" style="width: 112px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase">
+      <span class="t-hint">3 letters or numbers. You can change them later.</span>
+    </label>
+    <label class="t-check"><input type="checkbox" name="terms"><span>I agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
+    <label class="t-check"><input type="checkbox" name="alerts"><span>Email me when someone beats my record.</span></label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Create account</button>
+  </form>
+  <p style="font-size: 12px; color: var(--muted)">This is a prototype. No real account is created.</p>
+</section>
+<section class="t-auth-box" hidden data-step="done" role="dialog" aria-modal="true" aria-labelledby="auth-h-done">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div><span class="t-display" style="display: inline-block; padding: 6px 14px 8px; background: var(--lime); border: 2px solid var(--ink); border-radius: 10px; font-size: 18px; line-height: 1; transform: rotate(-3deg)">You're in</span></div>
+  <h2 id="auth-h-done" class="t-display"><span data-auth-hello>Welcome</span>, <span data-auth-ini>HJK</span></h2>
+  <div class="t-note" data-auth-already hidden style="background: var(--sun)">You already had an account with this sign-in, so we logged you in.</div>
+  <div class="t-note" data-auth-record>215,800 is registered. You hold the Block Stack throne.</div>
+  <ul class="t-perks">
+    <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Your records stay on the board for good.</span></li>
+    <li><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>The top 10 and the Hall of Fame are open to you.</span></li>
+    <li data-alerts="on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We email you when someone beats your record.</span></li>
+    <li data-alerts="off" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Rank emails are off. You can turn them on in your account.</span></li>
+  </ul>
+  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to my record</button>
+</section>
+<section class="t-auth-box" hidden data-step="find" role="dialog" aria-modal="true" aria-labelledby="auth-h-find">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-find" class="t-display">Find your account</h2>
+  <p>Enter an email you may have used: the one you signed up with, or the one on your Google or Apple account. We send a message that says how you signed up, with a link that logs you in.</p>
+  <form data-auth-find-form novalidate>
+    <label class="t-field">Email
+      <input class="t-input" type="email" name="email" autocomplete="email" placeholder="you@example.com">
+    </label>
+    <div class="t-err" role="alert"></div>
+    <button type="submit" class="t-btn t-btn-ink t-wide">Send the email</button>
+  </form>
+  <p style="font-size: 13px"><a href="#login" data-auth-to-login>Back to log in</a></p>
+</section>
+<section class="t-auth-box" hidden data-step="sent" role="dialog" aria-modal="true" aria-labelledby="auth-h-sent">
+  <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="auth-h-sent" class="t-display">Check your email</h2>
+  <p>If an account uses <b data-auth-find-show>you@example.com</b>, a message is on its way. It says how you signed up and has a link that logs you in. The link works for 30 minutes.</p>
+  <p style="font-size: 13px; color: var(--muted)">Nothing after a few minutes? Look in spam, or try another email you may have used.</p>
+  <div style="padding: 10px 12px; border: 2px dashed var(--line); border-radius: 10px; font-size: 12px; color: var(--muted)">Prototype only, no email is sent. What the real service would do: <span data-auth-find-sim style="color: var(--ink); font-weight: 600">send nothing, because no account in this browser uses that email.</span></div>
+  <div style="display: flex; flex-wrap: wrap; gap: 12px">
+    <button type="button" class="t-btn t-btn-ink" data-auth-to-login style="height: 40px; padding: 0 16px; font-size: 14px">Back to log in</button>
+    <button type="button" class="t-btn t-btn-paper" data-auth-find-again style="height: 40px; padding: 0 16px; font-size: 14px">Try another email</button>
+  </div>
+</section>
+</div>
+</div>
+<script src="site.js?v=f2434d6d6b"></script>
+</body>
+</html>

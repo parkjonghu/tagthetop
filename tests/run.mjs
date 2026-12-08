@@ -1,0 +1,272 @@
+// End-to-end check against a local server with a fresh local database.
+//   npm test
+import { spawn, execSync } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { webcrypto as crypto } from 'node:crypto';
+import { verifyIdToken } from '../server/src/lib/oidc.js';
+
+const PORT = 8799;
+const BASE = `http://localhost:${PORT}`;
+let passed = 0, failed = 0;
+const check = (name, ok, detail) => {
+  if (ok) { passed++; console.log(`  ok   ${name}`); }
+  else { failed++; console.log(`  FAIL ${name}${detail !== undefined ? ' -> ' + JSON.stringify(detail) : ''}`); }
+};
+
+// A browser: keeps its own cookie.
+function browser() {
+  let cookie = '';
+  return async function call(method, path, body, headers = {}) {
+    const res = await fetch(BASE + path, {
+      method,
+      headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(cookie ? { cookie } : {}), origin: BASE, ...headers },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const set = res.headers.get('set-cookie');
+    if (set) cookie = set.split(';')[0].endsWith('=') ? '' : set.split(';')[0];
+    const type = res.headers.get('content-type') || '';
+    return { status: res.status, body: type.includes('json') ? await res.json() : await res.arrayBuffer() };
+  };
+}
+
+async function join(call, email, initials) {
+  const start = await call('POST', '/api/auth/email/start', { email });
+  const verify = await call('POST', '/api/auth/email/verify', { email, code: start.body.devCode });
+  if (verify.body.needsProfile) return call('POST', '/api/auth/signup', { signupTicket: verify.body.signupTicket, initials });
+  return verify;
+}
+
+async function main() {
+  // ---------- sign-up ----------
+  console.log('sign-up and log-in');
+  check('health', (await browser()('GET', '/api/health')).body.ok === true);
+  const page = await fetch(BASE + '/');
+  check('pages are served', page.status === 200 && (await page.text()).includes('TagTheTop'));
+
+  const ann = browser();
+  check('guest has no member', (await ann('GET', '/api/me')).body.member === null);
+  check('bad email refused', (await ann('POST', '/api/auth/email/start', { email: 'nope' })).status === 400);
+  const start = await ann('POST', '/api/auth/email/start', { email: 'Ann@Example.test' });
+  check('code requested', start.status === 200 && /^\d{6}$/.test(start.body.devCode), start.body);
+  check('second code too soon', (await ann('POST', '/api/auth/email/start', { email: 'ann@example.test' })).status === 429);
+  const wrong = await ann('POST', '/api/auth/email/verify', { email: 'ann@example.test', code: start.body.devCode === '000000' ? '000001' : '000000' });
+  check('wrong code counts down', wrong.status === 400 && wrong.body.error.triesLeft === 4, wrong.body);
+  const verify = await ann('POST', '/api/auth/email/verify', { email: 'ann@example.test', code: start.body.devCode });
+  check('new address needs a profile', verify.body.needsProfile === true && !!verify.body.signupTicket, verify.body);
+  check('code cannot be reused', (await ann('POST', '/api/auth/email/verify', { email: 'ann@example.test', code: start.body.devCode })).status === 400);
+  check('bad initials refused', (await ann('POST', '/api/auth/signup', { signupTicket: verify.body.signupTicket, initials: 'a!' })).status === 400);
+  check('forged ticket refused', (await ann('POST', '/api/auth/signup', { signupTicket: verify.body.signupTicket + 'x', initials: 'ANN' })).status === 400);
+  const signed = await ann('POST', '/api/auth/signup', { signupTicket: verify.body.signupTicket, initials: 'an1', newGames: true });
+  check('account created', signed.status === 201 && signed.body.member.initials === 'AN1' && signed.body.member.role === 'member', signed.body);
+  const meAnn = await ann('GET', '/api/me');
+  check('stays signed in', meAnn.body.member?.initials === 'AN1' && meAnn.body.member.methods[0] === 'email' && meAnn.body.member.newGames === true, meAnn.body);
+  check('ticket cannot make a second account', (await browser()('POST', '/api/auth/signup', { signupTicket: verify.body.signupTicket, initials: 'ZZZ' })).status === 409);
+
+  const bob = browser();
+  await join(bob, 'bob@example.test', 'BOB');
+  const boss = browser();
+  const bossJoin = await join(boss, 'admin@example.test', 'ADM');
+  check('listed address becomes admin', bossJoin.body.member.role === 'admin', bossJoin.body);
+
+  const other = browser();
+  const s2 = await other('POST', '/api/auth/email/start', { email: 'tries@example.test' });
+  let last;
+  for (let i = 0; i < 5; i++) last = await other('POST', '/api/auth/email/verify', { email: 'tries@example.test', code: s2.body.devCode === '111111' ? '222222' : '111111' });
+  check('five wrong tries lock the code', last.status === 429, last.body);
+  check('right code after lock refused', (await other('POST', '/api/auth/email/verify', { email: 'tries@example.test', code: s2.body.devCode })).status === 429);
+
+  check('request from another site refused', (await ann('PATCH', '/api/me', { initials: 'XXX' }, { origin: 'https://evil.example' })).status === 403);
+  check('unknown path is 404', (await ann('GET', '/api/nothing')).status === 404);
+
+  // ---------- admin: games ----------
+  console.log('admin');
+  check('guest cannot open admin', (await browser()('GET', '/api/admin/games')).status === 401);
+  check('member cannot open admin', (await ann('GET', '/api/admin/games')).status === 403);
+  const dev = await boss('POST', '/api/admin/developers', { name: 'Pixel Works', contactEmail: 'hi@pixel.test' });
+  check('developer added', dev.status === 201 && dev.body.developer.revenueSharePct === 60, dev.body);
+  const draft = await boss('POST', '/api/admin/games', { title: 'Block Stack' });
+  check('draft game added', draft.status === 201 && draft.body.game.slug === 'block-stack' && draft.body.game.status === 'draft', draft.body);
+  const gid = draft.body.game.id;
+  check('draft is not public', (await ann('GET', '/api/games/block-stack')).status === 404);
+  const early = await boss('PATCH', `/api/admin/games/${gid}`, { status: 'live' });
+  check('cannot open an unfinished game', early.status === 400 && early.body.error.missing.length === 6, early.body);
+  const open = await boss('PATCH', `/api/admin/games/${gid}`, {
+    genreId: 'arcade', developerId: dev.body.developer.id, thumbUrl: 'https://cdn.test/t.png', buildUrl: 'https://games.test/block/',
+    controls: 'Arrow keys', reviewAbove: 1000, minPlaySeconds: 0, status: 'live',
+  });
+  check('finished game opens', open.status === 200 && open.body.game.status === 'live' && open.body.game.publishedAt > 0, open.body);
+  const slow = await boss('POST', '/api/admin/games', {
+    title: 'Block Stack', genreId: 'puzzle', developerId: dev.body.developer.id, thumbUrl: '/t.png', buildUrl: 'https://games.test/b2/',
+    controls: 'Mouse', reviewAbove: 100, rankOrder: 'low', scoreUnit: 'sec', status: 'new',
+  });
+  check('same title gets its own address', slow.body.game.slug === 'block-stack-2', slow.body);
+  const list = await ann('GET', '/api/games');
+  check('public list shows open games', list.body.games.length === 2 && list.body.genres.length === 4, list.body);
+  check('filter by genre', (await ann('GET', '/api/games?genre=puzzle')).body.games.length === 1);
+  check('search by name', (await ann('GET', '/api/games?q=stack')).body.games.length === 2 && (await ann('GET', '/api/games?q=zzz')).body.games.length === 0);
+
+  const homePut = await boss('PUT', '/api/admin/home', { perPage: 12, sort: 'popular', slides: [{ title: 'Hello', on: true }, { title: 'Off', on: false }], banners: { home: { imageUrl: 'https://cdn.test/b.png', link: 'https://x.test' } } });
+  const homeGet = await ann('GET', '/api/home');
+  check('home settings saved and served', homePut.status === 200 && homeGet.body.perPage === 12 && homeGet.body.slides.length === 1 && homeGet.body.banners.home.link === 'https://x.test', homeGet.body);
+
+  // ---------- scores ----------
+  console.log('scores and rankings');
+  const guest = browser();
+  const play1 = await guest('POST', '/api/games/block-stack/plays');
+  check('guest can start a play', play1.status === 201 && !!play1.body.playId);
+  check('guest cannot register a score', (await guest('POST', '/api/records', { playId: play1.body.playId, score: 500 })).status === 401);
+  const r1 = await ann('POST', '/api/records', { playId: play1.body.playId, score: 500, message: '  beat   this\n if you can, it is long ' });
+  check('member registers after logging in', r1.status === 201 && r1.body.rank === 1 && r1.body.personalBest === true && r1.body.record.message === 'beat this if you can', r1.body);
+  check('one score per play', (await ann('POST', '/api/records', { playId: play1.body.playId, score: 900 })).status === 409);
+  check('made-up play refused', (await ann('POST', '/api/records', { playId: 'nope', score: 900 })).status === 400);
+  check('negative and fractional scores refused', (await ann('POST', '/api/records', { playId: 'x', score: -1 })).status === 400 && (await ann('POST', '/api/records', { playId: 'x', score: 1.5 })).status === 400);
+
+  const play2 = await bob('POST', '/api/games/block-stack/plays');
+  check("someone else's play refused", (await ann('POST', '/api/records', { playId: play2.body.playId, score: 999 })).status === 403);
+  const r2 = await bob('POST', '/api/records', { playId: play2.body.playId, score: 700, message: 'gg' });
+  check('higher score takes first place', r2.body.rank === 1, r2.body);
+  const play3 = await ann('POST', '/api/games/block-stack/plays');
+  const r3 = await ann('POST', '/api/records', { playId: play3.body.playId, score: 100 });
+  check('lower score is kept but is not the best', r3.status === 201 && r3.body.personalBest === false, r3.body);
+  let board = await ann('GET', '/api/games/block-stack/ranking');
+  check('board lists one best score per member', board.body.total === 2 && board.body.records.map((r) => r.score).join() === '700,500' && board.body.mine.rank === 2, board.body);
+
+  const play4 = await ann('POST', '/api/games/block-stack/plays');
+  const r4 = await ann('POST', '/api/records', { playId: play4.body.playId, score: 5000 });
+  check('score beyond the limit waits for review', r4.body.record.status === 'review' && r4.body.rank === null, r4.body);
+  check('held score is not on the board', (await ann('GET', '/api/games/block-stack/ranking')).body.records[0].score === 700);
+  const queue = await boss('GET', '/api/admin/records?status=review');
+  check('admin sees the review queue', queue.body.total === 1 && queue.body.records[0].score === 5000, queue.body);
+  await boss('PATCH', `/api/admin/records/${r4.body.record.id}`, { status: 'public' });
+  board = await ann('GET', '/api/games/block-stack/ranking');
+  check('approved score goes to the top', board.body.records[0].score === 5000 && board.body.total === 2 && board.body.mine.rank === 1, board.body);
+  await boss('PATCH', `/api/admin/records/${r4.body.record.id}`, { status: 'removed' });
+  board = await ann('GET', '/api/games/block-stack/ranking');
+  check('removed score falls back to the previous best', board.body.records.map((r) => r.score).join() === '700,500', board.body);
+
+  const playS = await ann('POST', '/api/games/block-stack-2/plays');
+  check('score sent too fast refused', (await ann('POST', '/api/records', { playId: playS.body.playId, score: 50 })).body.error?.code === 'too_fast');
+  await boss('PATCH', `/api/admin/games/${slow.body.game.id}`, { minPlaySeconds: 0 });
+  const l1 = await ann('POST', '/api/records', { playId: playS.body.playId, score: 150 });
+  const playT = await bob('POST', '/api/games/block-stack-2/plays');
+  const l2 = await bob('POST', '/api/records', { playId: playT.body.playId, score: 120 });
+  check('lower-is-better game ranks the other way', l1.body.rank === 1 && l2.body.rank === 1 && (await ann('GET', '/api/games/block-stack-2/ranking')).body.records[0].score === 120, [l1.body, l2.body]);
+  const playU = await bob('POST', '/api/games/block-stack-2/plays');
+  check('too-good time waits for review', (await bob('POST', '/api/records', { playId: playU.body.playId, score: 20 })).body.record.status === 'review');
+
+  const hof = await ann('GET', '/api/hall-of-fame');
+  check('hall of fame lists the top of each game', hof.body.games.length === 2 && hof.body.games.find((g) => g.slug === 'block-stack').top[0].score === 700, hof.body);
+  const mine = await ann('GET', '/api/me/records?sort=newest&limit=10');
+  check('my records', mine.body.total === 3 && mine.body.records.find((r) => r.score === 500).rank === 2 && mine.body.records.find((r) => r.score === 100).rank === null, mine.body);
+  check('my records search', (await ann('GET', '/api/me/records?q=zzz')).body.total === 0 && (await ann('GET', '/api/me/records?best=1')).body.total === 2);
+
+  // ---------- reports and member actions ----------
+  console.log('reports and member actions');
+  check('cannot report own record', (await bob('POST', `/api/records/${r2.body.record.id}/report`, { reason: 'message' })).status === 400);
+  check('report filed', (await ann('POST', `/api/records/${r2.body.record.id}/report`, { reason: 'message', note: 'rude' })).status === 201);
+  check('same report is not doubled', (await ann('POST', `/api/records/${r2.body.record.id}/report`, { reason: 'message' })).body.already === true);
+  const reports = await boss('GET', '/api/admin/reports');
+  check('admin sees the report', reports.body.reports.length === 1 && reports.body.reports[0].record.message === 'gg', reports.body);
+  await boss('PATCH', `/api/admin/records/${r2.body.record.id}`, { messageHidden: true });
+  board = await ann('GET', '/api/games/block-stack/ranking');
+  check('hidden message is not served', board.body.records[0].score === 700 && board.body.records[0].message === null, board.body);
+  check('report settled', (await boss('GET', '/api/admin/reports')).body.reports.length === 0 && (await boss('GET', '/api/admin/reports?status=actioned')).body.reports.length === 1);
+
+  const members = await boss('GET', '/api/admin/members?q=bob');
+  const bobId = members.body.members[0]?.id;
+  check('admin finds a member', members.body.total === 1 && members.body.members[0].records === 3 && members.body.members[0].methods[0] === 'email', members.body);
+  check('reason is required', (await boss('PATCH', `/api/admin/members/${bobId}`, { status: 'muted' })).status === 400);
+  await boss('PATCH', `/api/admin/members/${bobId}`, { status: 'muted', reason: 'Rude messages', days: 7 });
+  const playM = await bob('POST', '/api/games/block-stack/plays');
+  const rM = await bob('POST', '/api/records', { playId: playM.body.playId, score: 800, message: 'hello' });
+  check('muted member scores without a message', rM.status === 201 && rM.body.record.message === null && rM.body.muted === true, rM.body);
+  await boss('PATCH', `/api/admin/members/${bobId}`, { status: 'suspended', reason: 'Cheating' });
+  check('suspension signs the member out', (await bob('GET', '/api/me')).body.member === null);
+  const bobBack = await join(bob, 'bob@example.test', 'BOB');
+  check('suspended member can log in and sees why', bobBack.body.member?.status === 'suspended' && bobBack.body.member.statusReason === 'Cheating', bobBack.body);
+  const playX = await bob('POST', '/api/games/block-stack/plays');
+  check('suspended member cannot register a score', (await bob('POST', '/api/records', { playId: playX.body.playId, score: 10 })).status === 403);
+  await boss('PATCH', `/api/admin/members/${bobId}`, { status: 'active' });
+  check('lifted', (await bob('GET', '/api/me')).body.member.status === 'active');
+  const detail = await boss('GET', `/api/admin/members/${bobId}`);
+  check('member history is kept', detail.body.history.map((h) => h.action).join() === 'member.lift,member.suspend,member.mute', detail.body.history);
+  check('admin cannot restrict own account', (await boss('PATCH', `/api/admin/members/${bossJoin.body.member.id}`, { status: 'suspended', reason: 'x' })).status === 400);
+
+  // ---------- account ----------
+  console.log('account');
+  const upd = await ann('PATCH', '/api/me', { initials: 'ann', alerts: false });
+  check('account saved', upd.body.member.initials === 'ANN' && upd.body.member.alerts === false, upd.body);
+  check('bad initials not saved', (await ann('PATCH', '/api/me', { initials: 'toolong' })).status === 400);
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  const photo = await ann('PUT', '/api/me/photo', { dataUrl: png });
+  const served = await ann('GET', photo.body.photoUrl);
+  check('photo saved and served', photo.status === 200 && served.status === 200 && served.body.byteLength > 50, photo.body);
+  check('non-image refused', (await ann('PUT', '/api/me/photo', { dataUrl: 'data:text/html;base64,PGI+' })).status === 400);
+  await ann('POST', '/api/auth/logout');
+  check('logged out', (await ann('GET', '/api/me')).body.member === null);
+  const back = await join(ann, 'ann@example.test', 'ZZZ');
+  check('logging in again finds the same account', back.status === 200 && back.body.member.initials === 'ANN' && !back.body.created, back.body);
+  check('old record keeps its initials', (await ann('GET', '/api/games/block-stack/ranking')).body.records.find((r) => r.score === 500).initials === 'AN1');
+  check('account deleted', (await ann('DELETE', '/api/me')).status === 200 && (await ann('GET', '/api/me')).body.member === null);
+  board = await bob('GET', '/api/games/block-stack/ranking');
+  check('deleted account leaves the board', board.body.total === 1 && board.body.records[0].score === 800, board.body);
+  const again = await join(ann, 'ann@example.test', 'NEW');
+  check('deleted address can sign up fresh', again.status === 201 && again.body.created === true && again.body.member.initials === 'NEW', again.body);
+  const log = await boss('GET', '/api/admin/log?limit=200');
+  check('admin log has every change', log.body.log.length === 12 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
+  const ov = await boss('GET', '/api/admin/overview');
+  check('overview counts', ov.body.openGames === 2 && ov.body.inReview === 1 && ov.body.openReports === 0, ov.body);
+
+  // ---------- Google / Apple token check (no network: keys are made here) ----------
+  console.log('Google / Apple token check');
+  const pair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
+  const jwk = { ...(await crypto.subtle.exportKey('jwk', pair.publicKey)), kid: 'k1' };
+  const b64 = (v) => Buffer.from(typeof v === 'string' ? v : JSON.stringify(v)).toString('base64url');
+  const token = async (claims, kid = 'k1') => {
+    const head = `${b64({ alg: 'RS256', kid })}.${b64(claims)}`;
+    const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', pair.privateKey, new TextEncoder().encode(head));
+    return `${head}.${Buffer.from(sig).toString('base64url')}`;
+  };
+  const cfg = { issuers: ['https://accounts.google.com'], jwksUrl: 'x', audience: 'client-1' };
+  const jwks = async () => [jwk];
+  const t = Math.floor(Date.now() / 1000);
+  const good = { iss: 'https://accounts.google.com', aud: 'client-1', sub: 'u1', email: 'a@b.test', email_verified: true, exp: t + 600, iat: t };
+  const rejects = async (p) => { try { await p; return false; } catch { return true; } };
+  check('valid token accepted', (await verifyIdToken(await token(good), cfg, jwks)).sub === 'u1');
+  check('token for another app refused', await rejects(verifyIdToken(await token({ ...good, aud: 'other' }), cfg, jwks)));
+  check('token from another issuer refused', await rejects(verifyIdToken(await token({ ...good, iss: 'https://evil.test' }), cfg, jwks)));
+  check('expired token refused', await rejects(verifyIdToken(await token({ ...good, exp: t - 600 }), cfg, jwks)));
+  const [h, , s] = (await token(good)).split('.');
+  check('altered token refused', await rejects(verifyIdToken(`${h}.${b64({ ...good, sub: 'u2' })}.${s}`, cfg, jwks)));
+  check('unsigned token refused', await rejects(verifyIdToken(`${b64({ alg: 'none', kid: 'k1' })}.${b64(good)}.`, cfg, jwks)));
+  check('unknown key refused', await rejects(verifyIdToken(await token(good, 'k2'), cfg, jwks)));
+  check('not set up means refused', await rejects(verifyIdToken(await token(good), { ...cfg, audience: '' }, jwks)));
+  const unset = await browser()('POST', '/api/auth/oidc/google', { idToken: await token(good) });
+  check('server says Google is not set up yet', unset.status === 503, unset.body);
+}
+
+// ---------- start a clean local server, run, stop ----------
+rmSync('.wrangler/state', { recursive: true, force: true });
+execSync('npx wrangler d1 migrations apply tagthetop --local', { stdio: 'ignore' });
+const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--local'], { stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+let serverLog = '';
+server.stdout.on('data', (d) => { serverLog += d; });
+server.stderr.on('data', (d) => { serverLog += d; });
+const stop = () => { try { process.kill(-server.pid); } catch { /* already gone */ } };
+try {
+  let up = false;
+  for (let i = 0; i < 120 && !up; i++) {
+    await new Promise((r) => setTimeout(r, 500));
+    up = await fetch(BASE + '/api/health').then((r) => r.ok, () => false);
+  }
+  if (!up) throw new Error('server did not start\n' + serverLog.slice(-2000));
+  await main();
+} catch (err) {
+  failed++;
+  console.error(err);
+  console.error(serverLog.slice(-3000));
+} finally {
+  stop();
+}
+console.log(`\n${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

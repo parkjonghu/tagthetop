@@ -1,0 +1,374 @@
+// Admin: games, developers, home page settings, records, reports, members. Every change is logged.
+import { now, uid, json, readJson, fail, cleanText, cleanUrl, cleanEmail, intIn, logAdmin } from '../lib/core.js';
+import { requireAdmin, endAllSessions } from '../lib/session.js';
+import { HOME_DEFAULTS, readHome } from './games.js';
+import { recomputeBest } from './records.js';
+import { eraseMember } from './auth.js';
+
+const like = (q) => `%${q.replace(/[%_\\]/g, '\\$&')}%`;
+
+// ---- games ----------------------------------------------------------------
+
+const GAME_SELECT = `SELECT g.*, ge.name AS genre_name, d.name AS developer_name,
+  (SELECT COUNT(*) FROM records r WHERE r.game_id = g.id AND r.status = 'public') AS record_count
+  FROM games g LEFT JOIN genres ge ON ge.id = g.genre_id LEFT JOIN developers d ON d.id = g.developer_id`;
+
+function adminGame(g) {
+  return {
+    id: g.id, slug: g.slug, title: g.title, genreId: g.genre_id, genreName: g.genre_name,
+    developerId: g.developer_id, developerName: g.developer_name, description: g.description,
+    controls: g.controls, thumbUrl: g.thumb_url, buildUrl: g.build_url, exclusive: !!g.exclusive,
+    rankOrder: g.rank_order, scoreUnit: g.score_unit, reviewAbove: g.review_above,
+    minPlaySeconds: g.min_play_seconds, status: g.status, sortOrder: g.sort_order, plays: g.plays,
+    recordCount: g.record_count ?? 0, createdAt: g.created_at, updatedAt: g.updated_at, publishedAt: g.published_at,
+    missing: missingForPublish(g),
+  };
+}
+
+// What still has to be filled in before a game can open.
+function missingForPublish(g) {
+  const missing = [];
+  if (!g.title) missing.push('title');
+  if (!g.genre_id) missing.push('genre');
+  if (!g.thumb_url) missing.push('thumbnail');
+  if (!g.build_url) missing.push('game link');
+  if (!g.controls) missing.push('controls');
+  if (g.review_above == null) missing.push('review limit');
+  if (!g.developer_id) missing.push('developer');
+  return missing;
+}
+
+function slugify(title) {
+  return String(title).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'game';
+}
+
+async function freeSlug(env, wanted, exceptId) {
+  let slug = wanted, n = 1;
+  while (await env.DB.prepare('SELECT 1 FROM games WHERE slug = ? AND id != ?').bind(slug, exceptId || '').first()) slug = `${wanted}-${++n}`;
+  return slug;
+}
+
+async function gameFields(env, body, current) {
+  const g = { ...current };
+  if (body.title !== undefined) g.title = cleanText(body.title, 80, { required: true, name: 'title' });
+  if (body.genreId !== undefined) {
+    g.genre_id = body.genreId || null;
+    if (g.genre_id && !(await env.DB.prepare('SELECT 1 FROM genres WHERE id = ?').bind(g.genre_id).first())) fail(400, 'bad_genre', 'Choose a genre from the list.', { field: 'genre' });
+  }
+  if (body.developerId !== undefined) {
+    g.developer_id = body.developerId || null;
+    if (g.developer_id && !(await env.DB.prepare('SELECT 1 FROM developers WHERE id = ?').bind(g.developer_id).first())) fail(400, 'bad_developer', 'Choose a developer from the list.', { field: 'developer' });
+  }
+  if (body.description !== undefined) g.description = cleanText(body.description, 600, { name: 'description' });
+  if (body.controls !== undefined) g.controls = cleanText(body.controls, 300, { name: 'controls' });
+  if (body.thumbUrl !== undefined) g.thumb_url = cleanUrl(body.thumbUrl, 'thumbnail');
+  if (body.buildUrl !== undefined) g.build_url = cleanUrl(body.buildUrl, 'game link');
+  if (body.exclusive !== undefined) g.exclusive = body.exclusive ? 1 : 0;
+  if (body.rankOrder !== undefined) g.rank_order = body.rankOrder === 'low' ? 'low' : 'high';
+  if (body.scoreUnit !== undefined) g.score_unit = cleanText(body.scoreUnit, 12, { name: 'score unit' });
+  if (body.reviewAbove !== undefined) {
+    g.review_above = body.reviewAbove === null || body.reviewAbove === '' ? null : Number(body.reviewAbove);
+    if (g.review_above !== null && (!Number.isInteger(g.review_above) || g.review_above < 0)) fail(400, 'bad_limit', 'The review limit must be a whole number.', { field: 'review limit' });
+  }
+  if (body.minPlaySeconds !== undefined) g.min_play_seconds = intIn(body.minPlaySeconds, 0, 3600, 3);
+  if (body.sortOrder !== undefined) g.sort_order = intIn(body.sortOrder, -100000, 100000, 0);
+  if (body.slug !== undefined && body.slug) g.slug = slugify(body.slug);
+  if (body.status !== undefined) {
+    if (!['draft', 'new', 'live', 'hidden'].includes(body.status)) fail(400, 'bad_status', 'Unknown status.');
+    g.status = body.status;
+  }
+  return g;
+}
+
+export async function listGames({ env, request, url }) {
+  await requireAdmin(env, request);
+  const where = ['1=1'], binds = [];
+  const status = url.searchParams.get('status');
+  if (status) { where.push('g.status = ?'); binds.push(status); }
+  const q = (url.searchParams.get('q') || '').trim();
+  if (q) { where.push("g.title LIKE ? ESCAPE '\\'"); binds.push(like(q)); }
+  const rows = await env.DB.prepare(`${GAME_SELECT} WHERE ${where.join(' AND ')} ORDER BY g.sort_order, g.created_at DESC`).bind(...binds).all();
+  const genres = await env.DB.prepare('SELECT id, name, color FROM genres ORDER BY sort_order').all();
+  return json({ games: rows.results.map(adminGame), genres: genres.results });
+}
+
+export async function getGame({ env, request, params }) {
+  await requireAdmin(env, request);
+  const g = await env.DB.prepare(`${GAME_SELECT} WHERE g.id = ?`).bind(params.id).first();
+  if (!g) fail(404, 'not_found', 'That game was not found.');
+  return json({ game: adminGame(g) });
+}
+
+async function saveGame(env, admin, body, current) {
+  const t = now();
+  const creating = !current;
+  const g = await gameFields(env, body, current || {
+    id: uid(), status: 'draft', rank_order: 'high', min_play_seconds: 3, sort_order: 0, exclusive: 0, plays: 0, created_at: t,
+  });
+  if (!g.title) fail(400, 'missing', 'Enter the title.', { field: 'title' });
+  g.slug = await freeSlug(env, g.slug || slugify(g.title), g.id);
+  const opening = g.status === 'new' || g.status === 'live';
+  if (opening) {
+    const missing = missingForPublish(g);
+    if (missing.length) fail(400, 'not_ready', `Fill these in before opening the game: ${missing.join(', ')}.`, { missing });
+    if (!g.published_at) g.published_at = t;
+  }
+  g.updated_at = t;
+  await env.DB.prepare(
+    `INSERT INTO games (id, slug, title, genre_id, developer_id, description, controls, thumb_url, build_url, exclusive,
+       rank_order, score_unit, review_above, min_play_seconds, status, sort_order, plays, created_at, updated_at, published_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET slug=excluded.slug, title=excluded.title, genre_id=excluded.genre_id,
+       developer_id=excluded.developer_id, description=excluded.description, controls=excluded.controls,
+       thumb_url=excluded.thumb_url, build_url=excluded.build_url, exclusive=excluded.exclusive,
+       rank_order=excluded.rank_order, score_unit=excluded.score_unit, review_above=excluded.review_above,
+       min_play_seconds=excluded.min_play_seconds, status=excluded.status, sort_order=excluded.sort_order,
+       updated_at=excluded.updated_at, published_at=excluded.published_at`
+  ).bind(g.id, g.slug, g.title, g.genre_id ?? null, g.developer_id ?? null, g.description ?? null, g.controls ?? null,
+    g.thumb_url ?? null, g.build_url ?? null, g.exclusive, g.rank_order, g.score_unit ?? null, g.review_above ?? null,
+    g.min_play_seconds, g.status, g.sort_order, g.plays, g.created_at, g.updated_at, g.published_at ?? null).run();
+  await logAdmin(env, admin, creating ? 'game.create' : 'game.update', 'game', g.id, { title: g.title, status: g.status, changed: Object.keys(body) });
+  const row = await env.DB.prepare(`${GAME_SELECT} WHERE g.id = ?`).bind(g.id).first();
+  return json({ game: adminGame(row) }, creating ? 201 : 200);
+}
+
+export async function createGame({ env, request }) {
+  const admin = await requireAdmin(env, request);
+  return saveGame(env, admin, await readJson(request), null);
+}
+
+export async function updateGame({ env, request, params }) {
+  const admin = await requireAdmin(env, request);
+  const current = await env.DB.prepare('SELECT * FROM games WHERE id = ?').bind(params.id).first();
+  if (!current) fail(404, 'not_found', 'That game was not found.');
+  return saveGame(env, admin, await readJson(request), current);
+}
+
+// ---- developers -----------------------------------------------------------
+
+const devView = (d) => ({ id: d.id, name: d.name, contactEmail: d.contact_email, revenueSharePct: d.revenue_share_pct, note: d.note, status: d.status, games: d.games ?? 0 });
+
+export async function listDevelopers({ env, request }) {
+  await requireAdmin(env, request);
+  const rows = await env.DB.prepare('SELECT d.*, (SELECT COUNT(*) FROM games g WHERE g.developer_id = d.id) AS games FROM developers d ORDER BY d.name COLLATE NOCASE').all();
+  return json({ developers: rows.results.map(devView) });
+}
+
+export async function saveDeveloper({ env, request, params }) {
+  const admin = await requireAdmin(env, request);
+  const body = await readJson(request);
+  const t = now();
+  const current = params.id ? await env.DB.prepare('SELECT * FROM developers WHERE id = ?').bind(params.id).first() : null;
+  if (params.id && !current) fail(404, 'not_found', 'That developer was not found.');
+  const d = current || { id: uid(), revenue_share_pct: 60, status: 'active', created_at: t };
+  if (body.name !== undefined || !current) d.name = cleanText(body.name, 80, { required: true, name: 'name' });
+  if (body.contactEmail !== undefined) d.contact_email = body.contactEmail ? cleanEmail(body.contactEmail) : null;
+  if (body.revenueSharePct !== undefined) d.revenue_share_pct = intIn(body.revenueSharePct, 0, 100, 60);
+  if (body.note !== undefined) d.note = cleanText(body.note, 500, { name: 'note' });
+  if (body.status !== undefined) d.status = body.status === 'ended' ? 'ended' : 'active';
+  await env.DB.prepare(
+    `INSERT INTO developers (id, name, contact_email, revenue_share_pct, note, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET name=excluded.name, contact_email=excluded.contact_email,
+       revenue_share_pct=excluded.revenue_share_pct, note=excluded.note, status=excluded.status, updated_at=excluded.updated_at`
+  ).bind(d.id, d.name, d.contact_email ?? null, d.revenue_share_pct, d.note ?? null, d.status, d.created_at, t).run();
+  await logAdmin(env, admin, current ? 'developer.update' : 'developer.create', 'developer', d.id, { name: d.name });
+  return json({ developer: devView(d) }, current ? 200 : 201);
+}
+
+// ---- home page settings ---------------------------------------------------
+
+function cleanBanner(b) {
+  if (!b || typeof b !== 'object') return null;
+  const out = { imageUrl: cleanUrl(b.imageUrl, 'banner image'), link: cleanUrl(b.link, 'banner link'), code: cleanText(b.code, 4000, { name: 'banner code' }) };
+  return out.imageUrl || out.code ? out : null;
+}
+
+export async function getHome({ env, request }) {
+  await requireAdmin(env, request);
+  return json({ home: await readHome(env), defaults: HOME_DEFAULTS });
+}
+
+export async function putHome({ env, request }) {
+  const admin = await requireAdmin(env, request);
+  const body = await readJson(request);
+  const value = {
+    slides: (Array.isArray(body.slides) ? body.slides : []).slice(0, 10).map((s) => ({
+      on: s.on !== false,
+      title: cleanText(s.title, 80, { name: 'slide title' }),
+      text: cleanText(s.text, 200, { name: 'slide text' }),
+      button: cleanText(s.button, 30, { name: 'slide button' }),
+      link: cleanUrl(s.link, 'slide link'),
+      imageUrl: cleanUrl(s.imageUrl, 'slide image'),
+      from: s.from ? intIn(s.from, 0, 4102444800, null) : null,
+      to: s.to ? intIn(s.to, 0, 4102444800, null) : null,
+    })),
+    slideSeconds: intIn(body.slideSeconds, 2, 60, HOME_DEFAULTS.slideSeconds),
+    perPage: intIn(body.perPage, 3, 60, HOME_DEFAULTS.perPage),
+    sort: ['manual', 'newest', 'popular', 'az'].includes(body.sort) ? body.sort : HOME_DEFAULTS.sort,
+    banners: { home: cleanBanner(body.banners?.home), game: cleanBanner(body.banners?.game), hof: cleanBanner(body.banners?.hof) },
+  };
+  const t = now();
+  await env.DB.prepare(
+    `INSERT INTO settings (key, value, updated_at, updated_by) VALUES ('home', ?, ?, ?)
+     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by`
+  ).bind(JSON.stringify(value), t, admin.id).run();
+  await logAdmin(env, admin, 'home.update', 'settings', 'home', null);
+  return json({ home: value });
+}
+
+// ---- records and reports --------------------------------------------------
+
+export async function listRecords({ env, request, url }) {
+  await requireAdmin(env, request);
+  const where = ['1=1'], binds = [];
+  const status = url.searchParams.get('status');
+  if (status) { where.push('r.status = ?'); binds.push(status); }
+  const game = url.searchParams.get('game');
+  if (game) { where.push('g.slug = ?'); binds.push(game); }
+  const member = url.searchParams.get('member');
+  if (member) { where.push('r.member_id = ?'); binds.push(member); }
+  if (url.searchParams.get('reported') === '1') where.push("EXISTS (SELECT 1 FROM reports p WHERE p.record_id = r.id AND p.status = 'open')");
+  const limit = intIn(url.searchParams.get('limit'), 1, 100, 30);
+  const offset = intIn(url.searchParams.get('offset'), 0, 1_000_000, 0);
+  const rows = await env.DB.prepare(
+    `SELECT r.*, g.slug, g.title, g.review_above, m.email, m.status AS member_status,
+       (SELECT COUNT(*) FROM reports p WHERE p.record_id = r.id AND p.status = 'open') AS open_reports
+     FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
+     WHERE ${where.join(' AND ')} ORDER BY r.created_at DESC LIMIT ? OFFSET ?`
+  ).bind(...binds, limit, offset).all();
+  const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM records r JOIN games g ON g.id = r.game_id WHERE ${where.join(' AND ')}`).bind(...binds).first();
+  return json({
+    total: total.n,
+    records: rows.results.map((r) => ({
+      id: r.id, score: r.score, initials: r.initials, message: r.message, messageHidden: !!r.message_hidden,
+      status: r.status, best: !!r.is_best, at: r.created_at, openReports: r.open_reports,
+      game: { slug: r.slug, title: r.title, reviewAbove: r.review_above },
+      member: { id: r.member_id, email: r.email, status: r.member_status },
+    })),
+  });
+}
+
+// body: { status?: 'public' | 'removed', messageHidden?: boolean }
+export async function updateRecord({ env, request, params }) {
+  const admin = await requireAdmin(env, request);
+  const body = await readJson(request);
+  const r = await env.DB.prepare('SELECT * FROM records WHERE id = ?').bind(params.id).first();
+  if (!r) fail(404, 'not_found', 'That record was not found.');
+  const status = body.status === undefined ? r.status : (['public', 'removed'].includes(body.status) ? body.status : fail(400, 'bad_status', 'Unknown status.'));
+  const hidden = body.messageHidden === undefined ? r.message_hidden : (body.messageHidden ? 1 : 0);
+  const t = now();
+  await env.DB.batch([
+    env.DB.prepare('UPDATE records SET status = ?, message_hidden = ?, updated_at = ? WHERE id = ?').bind(status, hidden, t, r.id),
+    // Acting on a record settles the reports about it.
+    env.DB.prepare("UPDATE reports SET status = ?, resolved_by = ?, resolved_at = ? WHERE record_id = ? AND status = 'open'")
+      .bind(status === 'removed' || hidden ? 'actioned' : 'kept', admin.id, t, r.id),
+  ]);
+  await recomputeBest(env, r.game_id, r.member_id);
+  await logAdmin(env, admin, 'record.update', 'record', r.id, { from: { status: r.status, hidden: !!r.message_hidden }, to: { status, hidden: !!hidden } });
+  return json({ ok: true, status, messageHidden: !!hidden });
+}
+
+export async function listReports({ env, request, url }) {
+  await requireAdmin(env, request);
+  const status = url.searchParams.get('status') || 'open';
+  const rows = await env.DB.prepare(
+    `SELECT p.*, r.score, r.initials, r.message, r.message_hidden, r.status AS record_status, g.title, g.slug
+     FROM reports p JOIN records r ON r.id = p.record_id JOIN games g ON g.id = r.game_id
+     WHERE p.status = ? ORDER BY p.created_at DESC LIMIT 100`
+  ).bind(status).all();
+  return json({
+    reports: rows.results.map((p) => ({
+      id: p.id, reason: p.reason, note: p.note, status: p.status, at: p.created_at,
+      record: { id: p.record_id, score: p.score, initials: p.initials, message: p.message, messageHidden: !!p.message_hidden, status: p.record_status, game: { slug: p.slug, title: p.title } },
+    })),
+  });
+}
+
+// ---- members --------------------------------------------------------------
+
+const adminMember = (m) => ({
+  id: m.id, initials: m.initials, email: m.email, photoUrl: m.photo_url, role: m.role, status: m.status,
+  statusReason: m.status_reason, statusUntil: m.status_until, since: m.created_at, lastLoginAt: m.last_login_at,
+  country: m.country, records: m.records ?? undefined, methods: m.methods ? m.methods.split(',') : undefined,
+});
+
+const MEMBER_SELECT = `SELECT m.*,
+  (SELECT COUNT(*) FROM records r WHERE r.member_id = m.id AND r.status != 'removed') AS records,
+  (SELECT GROUP_CONCAT(provider) FROM member_identities i WHERE i.member_id = m.id) AS methods
+  FROM members m`;
+
+export async function listMembers({ env, request, url }) {
+  await requireAdmin(env, request);
+  const where = ['1=1'], binds = [];
+  const status = url.searchParams.get('status');
+  if (status) { where.push('m.status = ?'); binds.push(status); } else where.push("m.status != 'deleted'");
+  const q = (url.searchParams.get('q') || '').trim();
+  if (q) { where.push("(m.initials LIKE ?1 ESCAPE '\\' OR m.email LIKE ?1 ESCAPE '\\')".replaceAll('?1', `?${binds.length + 1}`)); binds.push(like(q)); }
+  const limit = intIn(url.searchParams.get('limit'), 1, 100, 30);
+  const offset = intIn(url.searchParams.get('offset'), 0, 1_000_000, 0);
+  const rows = await env.DB.prepare(`${MEMBER_SELECT} WHERE ${where.join(' AND ')} ORDER BY m.created_at DESC LIMIT ${limit} OFFSET ${offset}`).bind(...binds).all();
+  const total = await env.DB.prepare(`SELECT COUNT(*) AS n FROM members m WHERE ${where.join(' AND ')}`).bind(...binds).first();
+  return json({ total: total.n, members: rows.results.map(adminMember) });
+}
+
+export async function getMember({ env, request, params }) {
+  await requireAdmin(env, request);
+  const m = await env.DB.prepare(`${MEMBER_SELECT} WHERE m.id = ?`).bind(params.id).first();
+  if (!m) fail(404, 'not_found', 'That member was not found.');
+  const log = await env.DB.prepare("SELECT action, detail, created_at FROM admin_log WHERE target_type = 'member' AND target_id = ? ORDER BY created_at DESC, rowid DESC LIMIT 20").bind(m.id).all();
+  return json({ member: adminMember(m), history: log.results.map((l) => ({ action: l.action, detail: l.detail ? JSON.parse(l.detail) : null, at: l.created_at })) });
+}
+
+// body: { status: 'active' | 'muted' | 'suspended', reason?, days? }   days empty = until lifted
+export async function updateMember({ env, request, params }) {
+  const admin = await requireAdmin(env, request);
+  const body = await readJson(request);
+  const m = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(params.id).first();
+  if (!m || m.status === 'deleted') fail(404, 'not_found', 'That member was not found.');
+  if (!['active', 'muted', 'suspended'].includes(body.status)) fail(400, 'bad_status', 'Unknown status.');
+  if (m.id === admin.id && body.status !== 'active') fail(400, 'self', 'You cannot restrict your own account.');
+  const t = now();
+  const restricted = body.status !== 'active';
+  const reason = restricted ? cleanText(body.reason, 200, { required: true, name: 'reason' }) : null;
+  const days = restricted && body.days ? intIn(body.days, 1, 3650, null) : null;
+  const until = days ? t + days * 86400 : null;
+  await env.DB.prepare('UPDATE members SET status = ?, status_reason = ?, status_until = ?, updated_at = ? WHERE id = ?')
+    .bind(body.status, reason, until, t, m.id).run();
+  if (body.status === 'suspended') await endAllSessions(env, m.id);
+  await logAdmin(env, admin, `member.${body.status === 'active' ? 'lift' : body.status === 'muted' ? 'mute' : 'suspend'}`, 'member', m.id, { reason, days, from: m.status });
+  return json({ ok: true, status: body.status, statusReason: reason, statusUntil: until });
+}
+
+export async function deleteMember({ env, request, params }) {
+  const admin = await requireAdmin(env, request);
+  const m = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(params.id).first();
+  if (!m || m.status === 'deleted') fail(404, 'not_found', 'That member was not found.');
+  if (m.id === admin.id) fail(400, 'self', 'You cannot delete your own account here.');
+  await eraseMember(env, m.id);
+  await logAdmin(env, admin, 'member.delete', 'member', m.id, { initials: m.initials });
+  return json({ ok: true });
+}
+
+// ---- overview and log -----------------------------------------------------
+
+export async function overview({ env, request }) {
+  await requireAdmin(env, request);
+  const row = await env.DB.prepare(
+    `SELECT (SELECT COUNT(*) FROM games WHERE status IN ('live','new')) AS open_games,
+            (SELECT COUNT(*) FROM games WHERE status = 'draft') AS draft_games,
+            (SELECT COUNT(*) FROM members WHERE status != 'deleted') AS members,
+            (SELECT COUNT(*) FROM records WHERE status = 'review') AS in_review,
+            (SELECT COUNT(*) FROM reports WHERE status = 'open') AS open_reports,
+            (SELECT COUNT(*) FROM records WHERE created_at > ?) AS records_today`
+  ).bind(now() - 86400).first();
+  return json({ openGames: row.open_games, draftGames: row.draft_games, members: row.members, inReview: row.in_review, openReports: row.open_reports, recordsToday: row.records_today });
+}
+
+export async function listLog({ env, request, url }) {
+  await requireAdmin(env, request);
+  const limit = intIn(url.searchParams.get('limit'), 1, 200, 50);
+  const rows = await env.DB.prepare(
+    'SELECT l.*, m.initials, m.email FROM admin_log l LEFT JOIN members m ON m.id = l.admin_id ORDER BY l.created_at DESC, l.rowid DESC LIMIT ?'
+  ).bind(limit).all();
+  return json({ log: rows.results.map((l) => ({ action: l.action, targetType: l.target_type, targetId: l.target_id, detail: l.detail ? JSON.parse(l.detail) : null, at: l.created_at, admin: l.email || l.initials })) });
+}
