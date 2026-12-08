@@ -322,12 +322,14 @@
         var a = load(); if (a) { delete a.photo; save(a); } picErr.textContent = ''; paint();
       });
       var confirmBox = document.querySelector('[data-acct-confirm]');
+      if (confirmBox) {
       document.querySelector('[data-acct-delete]').addEventListener('click', function () { confirmBox.hidden = false; confirmBox.querySelector('[data-acct-delete-no]').focus(); });
       document.querySelector('[data-acct-delete-no]').addEventListener('click', function () { confirmBox.hidden = true; });
       document.querySelector('[data-acct-delete-yes]').addEventListener('click', function () {
         mem = null; try { localStorage.removeItem(KEY); } catch (e) {}
         confirmBox.hidden = true; paint();
       });
+      }
     }
     paint();
   }
