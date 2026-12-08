@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --infer-origin-from-routes=false",
     "db:local": "wrangler d1 migrations apply tagthetop --local",
     "db:remote": "wrangler d1 migrations apply tagthetop --remote",
     "deploy": "wrangler d1 migrations apply tagthetop --remote && wrangler deploy",

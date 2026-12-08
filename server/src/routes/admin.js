@@ -1,7 +1,7 @@
 // Admin: games, developers, home page settings, records, reports, members. Every change is logged.
-import { now, uid, json, readJson, fail, cleanText, cleanUrl, cleanEmail, intIn, logAdmin } from '../lib/core.js';
+import { now, uid, json, readJson, fail, cleanText, cleanUrl, cleanEmail, intIn, logAdmin, b64urlDecode } from '../lib/core.js';
 import { requireAdmin, endAllSessions } from '../lib/session.js';
-import { HOME_DEFAULTS, readHome } from './games.js';
+import { readHome } from './games.js';
 import { recomputeBest } from './records.js';
 import { eraseMember } from './auth.js';
 
@@ -175,45 +175,70 @@ export async function saveDeveloper({ env, request, params }) {
   return json({ developer: devView(d) }, current ? 200 : 201);
 }
 
-// ---- home page settings ---------------------------------------------------
+// ---- home page settings and pictures --------------------------------------
 
-function cleanBanner(b) {
-  if (!b || typeof b !== 'object') return null;
-  const out = { imageUrl: cleanUrl(b.imageUrl, 'banner image'), link: cleanUrl(b.link, 'banner link'), code: cleanText(b.code, 4000, { name: 'banner code' }) };
-  return out.imageUrl || out.code ? out : null;
+// Keeps plain values only: text, numbers, yes/no, lists and groups of those. Pictures are
+// uploaded separately and referenced by address, so embedded "data:" pictures are refused.
+function plain(value, depth = 0) {
+  if (value === null || typeof value === 'boolean') return value;
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (typeof value === 'string') {
+    if (value.startsWith('data:')) fail(400, 'embedded_picture', 'Upload the picture first.');
+    if (value.length > 4000) fail(400, 'too_long', 'One of the values is too long.');
+    return value;
+  }
+  if (depth > 4) fail(400, 'too_deep', 'Those settings could not be read.');
+  if (Array.isArray(value)) return value.slice(0, 20).map((v) => plain(v, depth + 1));
+  if (typeof value === 'object') {
+    const out = {};
+    for (const key of Object.keys(value).slice(0, 40)) out[key.slice(0, 40)] = plain(value[key], depth + 1);
+    return out;
+  }
+  return null;
 }
 
 export async function getHome({ env, request }) {
   await requireAdmin(env, request);
-  return json({ home: await readHome(env), defaults: HOME_DEFAULTS });
+  return json({ home: await readHome(env) });
 }
 
+// body: { home: {...} } to save, or { home: null } to go back to the defaults.
 export async function putHome({ env, request }) {
   const admin = await requireAdmin(env, request);
   const body = await readJson(request);
-  const value = {
-    slides: (Array.isArray(body.slides) ? body.slides : []).slice(0, 10).map((s) => ({
-      on: s.on !== false,
-      title: cleanText(s.title, 80, { name: 'slide title' }),
-      text: cleanText(s.text, 200, { name: 'slide text' }),
-      button: cleanText(s.button, 30, { name: 'slide button' }),
-      link: cleanUrl(s.link, 'slide link'),
-      imageUrl: cleanUrl(s.imageUrl, 'slide image'),
-      from: s.from ? intIn(s.from, 0, 4102444800, null) : null,
-      to: s.to ? intIn(s.to, 0, 4102444800, null) : null,
-    })),
-    slideSeconds: intIn(body.slideSeconds, 2, 60, HOME_DEFAULTS.slideSeconds),
-    perPage: intIn(body.perPage, 3, 60, HOME_DEFAULTS.perPage),
-    sort: ['manual', 'newest', 'popular', 'az'].includes(body.sort) ? body.sort : HOME_DEFAULTS.sort,
-    banners: { home: cleanBanner(body.banners?.home), game: cleanBanner(body.banners?.game), hof: cleanBanner(body.banners?.hof) },
-  };
+  if (body.home === null) {
+    await env.DB.prepare("DELETE FROM settings WHERE key = 'home'").run();
+    await logAdmin(env, admin, 'home.reset', 'settings', 'home', null);
+    return json({ home: null });
+  }
+  if (!body.home || typeof body.home !== 'object' || Array.isArray(body.home)) fail(400, 'bad_settings', 'Those settings could not be read.');
+  const value = plain(body.home);
+  if (!Array.isArray(value.slides) || !value.slides.some((s) => s && s.on)) fail(400, 'no_slide', 'Keep at least one slide showing.');
+  value.perPage = intIn(value.perPage, 3, 60, 18);
+  value.auto = intIn(value.auto, 0, 60, 6);
+  const text = JSON.stringify(value);
+  if (text.length > 60_000) fail(413, 'too_large', 'Those settings are too large.');
   const t = now();
   await env.DB.prepare(
     `INSERT INTO settings (key, value, updated_at, updated_by) VALUES ('home', ?, ?, ?)
      ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by`
-  ).bind(JSON.stringify(value), t, admin.id).run();
+  ).bind(text, t, admin.id).run();
   await logAdmin(env, admin, 'home.update', 'settings', 'home', null);
   return json({ home: value });
+}
+
+// body: { dataUrl, purpose }. Returns the address to use for the picture.
+export async function uploadImage({ env, request }) {
+  const admin = await requireAdmin(env, request);
+  const body = await readJson(request, 1_700_000);
+  const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.dataUrl || ''));
+  if (!match) fail(400, 'bad_picture', 'Use a PNG, JPG or WebP picture.');
+  const bytes = b64urlDecode(match[2].replace(/=+$/, ''));
+  if (bytes.length > 1_200_000) fail(413, 'picture_too_large', 'That picture is too large. Use one under 1 MB.');
+  const id = uid();
+  await env.DB.prepare('INSERT INTO images (id, mime, data, bytes, purpose, created_by, created_at) VALUES (?,?,?,?,?,?,?)')
+    .bind(id, match[1], bytes, bytes.length, cleanText(body.purpose, 20), admin.id, now()).run();
+  return json({ url: `/api/images/${id}` }, 201);
 }
 
 // ---- records and reports --------------------------------------------------

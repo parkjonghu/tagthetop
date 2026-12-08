@@ -29,6 +29,7 @@ const ROUTES = [
 
   // games and rankings
   ['GET', '/api/home', games.home],
+  ['GET', '/api/images/:id', games.getImage],
   ['GET', '/api/games', games.listGames],
   ['GET', '/api/games/:slug', games.getGame],
   ['POST', '/api/games/:slug/plays', games.startPlay],
@@ -48,6 +49,7 @@ const ROUTES = [
   ['PATCH', '/api/admin/developers/:id', admin.saveDeveloper],
   ['GET', '/api/admin/home', admin.getHome],
   ['PUT', '/api/admin/home', admin.putHome],
+  ['POST', '/api/admin/images', admin.uploadImage],
   ['GET', '/api/admin/records', admin.listRecords],
   ['PATCH', '/api/admin/records/:id', admin.updateRecord],
   ['GET', '/api/admin/reports', admin.listReports],

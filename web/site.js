@@ -3,6 +3,24 @@
   // Admin pages stay hidden until the server confirms an admin is signed in.
   var adminPage = /^\/admin/.test(location.pathname);
   if (adminPage) document.documentElement.style.visibility = 'hidden';
+  // Home page settings (slides, list layout, banners) come from the server. A copy is kept in this
+  // browser so pages draw at once; when the server's copy differs, the copy is replaced and the
+  // page is drawn again.
+  var HOME_KEY = 'ttt-admin-home';
+  if (!adminPage) {
+    var homeHad = null; try { homeHad = localStorage.getItem(HOME_KEY); } catch (e) {}
+    fetch('/api/home').then(function (r) { return r.ok ? r.json() : null; }).then(function (res) {
+      if (!res) return;
+      var fresh = res.home ? JSON.stringify(res.home) : null;
+      if (fresh === homeHad) return;
+      try {
+        if (fresh) localStorage.setItem(HOME_KEY, fresh); else localStorage.removeItem(HOME_KEY);
+        if (sessionStorage.getItem('ttt-home-fresh') === (fresh || '-')) return; // drawn again once already
+        sessionStorage.setItem('ttt-home-fresh', fresh || '-');
+      } catch (e) { return; }
+      location.reload();
+    }).catch(function () {});
+  }
   // Hall of Fame: filter boards by genre
   var filter = document.querySelector('.t-tabs[data-filter]');
   if (filter) {
@@ -430,7 +448,12 @@
       bannerCards.forEach(function (card) { var o = cfg.banners[card.getAttribute('data-banner')]; if (o) { setFields(card, o); card.__show(o.img); } card.__mode(); });
       hform.querySelector('[data-h="auto"]').value = cfg.auto; hform.querySelector('[data-h="perPage"]').value = cfg.perPage; hform.querySelector('[data-h="sort"]').value = cfg.sort;
     };
-    var saved = hLoad(); if (saved && saved.slides) fillHome(saved); else bannerCards.forEach(function (c) { c.__mode(); });
+    bannerCards.forEach(function (c) { c.__mode(); });
+    var hCache = function (cfg) { try { if (cfg) localStorage.setItem(HKEY, JSON.stringify(cfg)); else localStorage.removeItem(HKEY); } catch (e) {} };
+    // The saved settings come from the server, so every admin sees the same thing.
+    fetch('/api/admin/home', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (res) {
+      if (res && res.home && res.home.slides) { fillHome(res.home); hst.textContent = ''; }
+    }).catch(function () { hst.style.color = '#b3134f'; hst.textContent = 'The saved settings could not be loaded. Reload the page.'; });
     hform.addEventListener('input', hDirty); hform.addEventListener('change', hDirty);
     hform.querySelector('[data-hsave]').addEventListener('click', function () {
       var cfg = readHome(), bad = '';
@@ -438,12 +461,24 @@
       if (!cfg.slides.some(function (sl) { return sl.on; })) bad = 'Keep at least one slide showing.';
       Object.keys(cfg.banners).forEach(function (k) { var bn = cfg.banners[k]; if (bn.type === 'image' && !bn.img) bad = 'Upload a picture for the banner you set to "My own banner".'; if (bn.type === 'image' && bn.href && bn.href.indexOf('https://') !== 0) bad = 'A banner address has to start with https://'; });
       if (bad) { hst.style.color = '#b3134f'; hst.textContent = 'Not saved. ' + bad; return; }
-      try { localStorage.setItem(HKEY, JSON.stringify(cfg)); hst.style.color = 'var(--ink)'; hst.textContent = 'Saved. The home page shows it now.'; }
-      catch (e) { hst.style.color = '#b3134f'; hst.textContent = 'Not saved. The pictures are too large for this prototype.'; }
+      // Pictures chosen from this computer are uploaded first; the settings then point at them.
+      var saveBtn2 = this, sendPic = function (data, purpose) {
+        return /^data:/.test(data || '') ? window.tttApi('POST', '/api/admin/images', { dataUrl: data, purpose: purpose }).then(function (r) { return r.url; }) : Promise.resolve(data || '');
+      };
+      saveBtn2.disabled = true; hst.style.color = 'var(--muted)'; hst.textContent = 'Saving…';
+      var jobs = cfg.slides.map(function (sl, i) { return sendPic(sl.img, 'slide').then(function (u) { sl.img = u; slideCards[i].__show(u); }); });
+      bannerCards.forEach(function (card) { var k = card.getAttribute('data-banner'); jobs.push(sendPic(cfg.banners[k].img, 'banner').then(function (u) { cfg.banners[k].img = u; card.__show(u); })); });
+      Promise.all(jobs).then(function () { return window.tttApi('PUT', '/api/admin/home', { home: cfg }); }).then(function (res) {
+        hCache(res.home);
+        saveBtn2.disabled = false; hst.style.color = 'var(--ink)'; hst.textContent = 'Saved. The home page shows it now.';
+      }).catch(function (err) { saveBtn2.disabled = false; hst.style.color = '#b3134f'; hst.textContent = 'Not saved. ' + err.message; });
     });
     hform.querySelector('[data-hreset]').addEventListener('click', function () {
-      try { localStorage.removeItem(HKEY); } catch (e) {}
-      fillHome(first); hst.style.color = 'var(--ink)'; hst.textContent = 'Back to the defaults.';
+      hst.style.color = 'var(--muted)'; hst.textContent = 'Saving…';
+      window.tttApi('PUT', '/api/admin/home', { home: null }).then(function () {
+        hCache(null);
+        fillHome(first); hst.style.color = 'var(--ink)'; hst.textContent = 'Back to the defaults.';
+      }, function (err) { hst.style.color = '#b3134f'; hst.textContent = 'Not changed. ' + err.message; });
     });
   }
   // Admin: records to review
@@ -617,7 +652,8 @@
       page();
     }
     var slot = document.querySelector('[role="img"][aria-label^="Ad slot"]');
-    var where = location.pathname.split('/').pop();
+    var where = location.pathname.split('/').pop().replace(/\.html$/, '') + '.html';
+    if (where === '.html') where = 'index.html';
     var bkey = where === 'game.html' ? 'game' : where === 'hall-of-fame.html' ? 'hof' : (where === '' || where === 'index.html') ? 'home' : '';
     var bn = bkey && hset.banners ? hset.banners[bkey] : null, day = new Date().toISOString().slice(0, 10);
     if (slot && bn) {

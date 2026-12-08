@@ -20,11 +20,11 @@ export function json(data, status = 200, headers = {}) {
   });
 }
 
-export async function readJson(request) {
+export async function readJson(request, maxChars = 400_000) {
   const type = request.headers.get('content-type') || '';
   if (!type.includes('application/json')) fail(415, 'json_required', 'Send JSON.');
   const text = await request.text();
-  if (text.length > 400_000) fail(413, 'too_large', 'That is too large.');
+  if (text.length > maxChars) fail(413, 'too_large', 'That is too large.');
   try {
     const body = JSON.parse(text);
     if (!body || typeof body !== 'object' || Array.isArray(body)) throw 0;

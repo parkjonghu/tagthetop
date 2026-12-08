@@ -9,7 +9,7 @@ const check = (name, ok, detail) => { ok ? passed++ : failed++; console.log(`  $
 
 rmSync('.wrangler/state', { recursive: true, force: true });
 execSync('npx wrangler d1 migrations apply tagthetop --local', { stdio: 'ignore' });
-const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--local'], { stdio: 'ignore', detached: true });
+const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--local', '--infer-origin-from-routes=false'], { stdio: 'ignore', detached: true });
 try {
   for (let i = 0; i < 120; i++) { await new Promise((r) => setTimeout(r, 500)); if (await fetch(BASE + '/api/health').then((r) => r.ok, () => false)) break; }
   const browser = await chromium.launch();
@@ -178,6 +178,35 @@ try {
   await page.locator('[data-menu-admin]').first().click();
   await page.waitForTimeout(800);
   check('the Admin link opens /admin for an admin', /\/admin$/.test(page.url()) && await page.locator('h1').first().isVisible(), page.url());
+  // ---- home page settings: saved by an admin, seen by everyone ----
+  await page.goto(BASE + '/admin-home');
+  await page.waitForTimeout(800);
+  const slide1 = page.locator('[data-slide]').first();
+  await slide1.locator('[data-f="head"]').fill('Winter cup\nis open');
+  const big = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1920; c.height = 600; const x = c.getContext('2d'); x.fillStyle = '#123456'; x.fillRect(0, 0, 1920, 600); return c.toDataURL('image/png').split(',')[1]; });
+  await slide1.locator('[data-sfile]').setInputFiles({ name: 'top.png', mimeType: 'image/png', buffer: Buffer.from(big, 'base64') });
+  await page.waitForTimeout(600);
+  await page.locator('[data-hsave]').click();
+  await page.waitForFunction(() => /^Saved|^Not saved/.test(document.querySelector('[data-hstatus]').textContent), null, { timeout: 8000 }).catch(() => {});
+  check('admin saves the home page settings', /^Saved/.test(await page.locator('[data-hstatus]').textContent()), await page.locator('[data-hstatus]').textContent());
+  const served = await page.evaluate(() => fetch('/api/home').then((r) => r.json()));
+  check('the top picture is stored on the server', /^\/api\/images\//.test(served.home.slides[0].img) && served.home.slides[0].head === 'Winter cup\nis open', served.home.slides[0]);
+  const visitor = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const vpage = await visitor.newPage();
+  await vpage.goto(BASE + '/');
+  await vpage.waitForFunction(() => /Winter cup/.test(document.querySelector('.t-promo .t-slide h1').textContent), null, { timeout: 6000 }).catch(() => {});
+  const vSlide = await vpage.evaluate(() => { const el = document.querySelector('.t-promo .t-slide'); return { head: el.querySelector('h1').textContent, bg: el.style.backgroundImage }; });
+  check('a different visitor sees the new heading and picture', /Winter cup/.test(vSlide.head) && /api\/images/.test(vSlide.bg), vSlide);
+  await vpage.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home-top.png', clip: { x: 0, y: 0, width: 1280, height: 480 } });
+  await page.reload();
+  await page.waitForTimeout(900);
+  check('the admin page shows the saved settings after a reload', (await page.locator('[data-slide]').first().locator('[data-f="head"]').inputValue()) === 'Winter cup\nis open');
+  await page.locator('[data-hreset]').click();
+  await page.waitForFunction(() => /defaults|Not changed/.test(document.querySelector('[data-hstatus]').textContent), null, { timeout: 6000 }).catch(() => {});
+  await vpage.goto(BASE + '/');
+  await vpage.waitForFunction(() => !/Winter cup/.test(document.querySelector('.t-promo .t-slide h1').textContent), null, { timeout: 6000 }).catch(() => {});
+  check('back to defaults reaches visitors too', !/Winter cup/.test(await vpage.locator('.t-promo .t-slide h1').first().textContent()));
+  await visitor.close();
   check('no script errors', errors.length === 0, errors);
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }

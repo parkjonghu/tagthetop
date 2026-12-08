@@ -105,9 +105,22 @@ async function main() {
   check('filter by genre', (await ann('GET', '/api/games?genre=puzzle')).body.games.length === 1);
   check('search by name', (await ann('GET', '/api/games?q=stack')).body.games.length === 2 && (await ann('GET', '/api/games?q=zzz')).body.games.length === 0);
 
-  const homePut = await boss('PUT', '/api/admin/home', { perPage: 12, sort: 'popular', slides: [{ title: 'Hello', on: true }, { title: 'Off', on: false }], banners: { home: { imageUrl: 'https://cdn.test/b.png', link: 'https://x.test' } } });
+  const png1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+  check('home has no settings at first', (await ann('GET', '/api/home')).body.home === null);
+  check('members cannot upload pictures', (await ann('POST', '/api/admin/images', { dataUrl: png1 })).status === 403);
+  const pic = await boss('POST', '/api/admin/images', { dataUrl: png1, purpose: 'slide' });
+  const picGet = await ann('GET', pic.body.url);
+  check('admin uploads a picture and anyone can load it', pic.status === 201 && /^\/api\/images\//.test(pic.body.url) && picGet.status === 200 && picGet.body.byteLength > 50, pic.body);
+  const homeCfg = { slides: [{ on: true, head: 'Hello', img: pic.body.url }, { on: false, head: 'Off' }], auto: 8, perPage: 12, sort: 'played', banners: { home: { type: 'image', img: pic.body.url, href: 'https://x.test' } } };
+  check('embedded pictures are refused in settings', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [{ on: true, head: 'x', img: png1 }] } })).status === 400);
+  check('settings need a slide that shows', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [{ on: false }] } })).status === 400);
+  check('members cannot save settings', (await ann('PUT', '/api/admin/home', { home: homeCfg })).status === 403);
+  const homePut = await boss('PUT', '/api/admin/home', { home: homeCfg });
   const homeGet = await ann('GET', '/api/home');
-  check('home settings saved and served', homePut.status === 200 && homeGet.body.perPage === 12 && homeGet.body.slides.length === 1 && homeGet.body.banners.home.link === 'https://x.test', homeGet.body);
+  check('home settings saved and served to everyone', homePut.status === 200 && homeGet.body.home.perPage === 12 && homeGet.body.home.slides[0].img === pic.body.url && homeGet.body.home.banners.home.href === 'https://x.test', homeGet.body);
+  check('list follows the saved order', (await ann('GET', '/api/games')).body.sort === 'popular');
+  await boss('PUT', '/api/admin/home', { home: null });
+  check('back to defaults clears the settings', (await ann('GET', '/api/home')).body.home === null);
 
   // ---------- scores ----------
   console.log('scores and rankings');
@@ -216,7 +229,7 @@ async function main() {
   const again = await join(ann, 'ann@example.test', 'NEW');
   check('deleted address can sign up fresh', again.status === 201 && again.body.created === true && again.body.member.initials === 'NEW', again.body);
   const log = await boss('GET', '/api/admin/log?limit=200');
-  check('admin log has every change', log.body.log.length === 12 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
+  check('admin log has every change', log.body.log.length === 13 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
   const ov = await boss('GET', '/api/admin/overview');
   check('overview counts', ov.body.openGames === 2 && ov.body.inReview === 1 && ov.body.openReports === 0, ov.body);
 
@@ -253,7 +266,7 @@ rmSync('.wrangler/state', { recursive: true, force: true });
 execSync('npx wrangler d1 migrations apply tagthetop --local', { stdio: 'ignore' });
 // The API checks build their own games, so start from an empty catalogue.
 execSync('npx wrangler d1 execute tagthetop --local --command "DELETE FROM games; DELETE FROM developers;"', { stdio: 'ignore' });
-const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--local'], { stdio: ['ignore', 'pipe', 'pipe'], detached: true });
+const server = spawn('npx', ['wrangler', 'dev', '--port', String(PORT), '--local', '--infer-origin-from-routes=false'], { stdio: ['ignore', 'pipe', 'pipe'], detached: true });
 let serverLog = '';
 server.stdout.on('data', (d) => { serverLog += d; });
 server.stderr.on('data', (d) => { serverLog += d; });

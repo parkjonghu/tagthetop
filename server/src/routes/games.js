@@ -2,14 +2,6 @@
 import { now, uid, json, fail, keyedHash, clientIp } from '../lib/core.js';
 import { currentMember } from '../lib/session.js';
 
-export const HOME_DEFAULTS = {
-  slides: [],                // [{ on, title, text, button, link, imageUrl, from, to }]
-  slideSeconds: 6,
-  perPage: 9,
-  sort: 'manual',            // manual | newest | popular | az
-  banners: { home: null, game: null, hof: null }, // { imageUrl, link } or { code }
-};
-
 export function gameView(g) {
   return {
     id: g.id,
@@ -37,11 +29,11 @@ const SORTS = {
   az: "g.title COLLATE NOCASE",
 };
 
+// Home page settings as saved in the admin (slides, list layout, banners), or null when never saved.
 export async function readHome(env) {
   const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'home'").first();
-  let saved = {};
-  try { saved = row ? JSON.parse(row.value) : {}; } catch { /* keep defaults */ }
-  return { ...HOME_DEFAULTS, ...saved, banners: { ...HOME_DEFAULTS.banners, ...(saved.banners || {}) } };
+  if (!row) return null;
+  try { return JSON.parse(row.value); } catch { return null; }
 }
 
 export async function listGames({ env, url }) {
@@ -52,7 +44,7 @@ export async function listGames({ env, url }) {
   const q = (url.searchParams.get('q') || '').trim().slice(0, 60);
   if (q) { where.push("g.title LIKE ? ESCAPE '\\'"); binds.push(`%${q.replace(/[%_\\]/g, '\\$&')}%`); }
   let sort = url.searchParams.get('sort');
-  if (!SORTS[sort]) sort = (await readHome(env)).sort;
+  if (!SORTS[sort]) sort = { listed: 'manual', newest: 'newest', played: 'popular' }[(await readHome(env))?.sort] || 'manual';
   const rows = await env.DB.prepare(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${SORTS[sort] || SORTS.manual}`).bind(...binds).all();
   const genres = await env.DB.prepare('SELECT id, name, color FROM genres ORDER BY sort_order').all();
   return json({ games: rows.results.map(gameView), genres: genres.results, sort });
@@ -84,8 +76,13 @@ export async function startPlay({ env, request, params }) {
 }
 
 export async function home({ env }) {
-  const settings = await readHome(env);
-  const t = now();
-  const slides = settings.slides.filter((s) => s && s.on !== false && (!s.from || s.from <= t) && (!s.to || s.to >= t));
-  return json({ ...settings, slides });
+  return json({ home: await readHome(env) });
+}
+
+export async function getImage({ env, params }) {
+  const row = await env.DB.prepare('SELECT mime, data FROM images WHERE id = ?').bind(params.id).first();
+  if (!row) fail(404, 'not_found', 'No such picture.');
+  return new Response(new Uint8Array(row.data), {
+    headers: { 'content-type': row.mime, 'cache-control': 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff' },
+  });
 }
