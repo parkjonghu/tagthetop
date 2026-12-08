@@ -194,8 +194,8 @@ async function main() {
 
   // ---------- account ----------
   console.log('account');
-  const upd = await ann('PATCH', '/api/me', { initials: 'ann', alerts: false });
-  check('account saved', upd.body.member.initials === 'ANN' && upd.body.member.alerts === false, upd.body);
+  const upd = await ann('PATCH', '/api/me', { initials: 'ann', alerts: false, updatePastRecords: false });
+  check('account saved, earlier records kept when asked', upd.body.member.initials === 'ANN' && upd.body.member.alerts === false && upd.body.recordsUpdated === 0, upd.body);
   check('bad initials not saved', (await ann('PATCH', '/api/me', { initials: 'toolong' })).status === 400);
   const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
   const photo = await ann('PUT', '/api/me/photo', { dataUrl: png });
@@ -207,6 +207,9 @@ async function main() {
   const back = await join(ann, 'ann@example.test', 'ZZZ');
   check('logging in again finds the same account', back.status === 200 && back.body.member.initials === 'ANN' && !back.body.created, back.body);
   check('old record keeps its initials', (await ann('GET', '/api/games/block-stack/ranking')).body.records.find((r) => r.score === 500).initials === 'AN1');
+  const ren = await bob('PATCH', '/api/me', { initials: 'B0B' });
+  const renBoard = await bob('GET', '/api/games/block-stack/ranking');
+  check('new initials reach earlier records by default', ren.body.recordsUpdated === 4 && renBoard.body.records.find((r) => r.score === 800).initials === 'B0B', [ren.body, renBoard.body.records]);
   check('account deleted', (await ann('DELETE', '/api/me')).status === 200 && (await ann('GET', '/api/me')).body.member === null);
   board = await bob('GET', '/api/games/block-stack/ranking');
   check('deleted account leaves the board', board.body.total === 1 && board.body.records[0].score === 800, board.body);

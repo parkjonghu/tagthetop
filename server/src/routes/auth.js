@@ -173,15 +173,27 @@ export async function updateMe({ env, request }) {
   const member = await requireMember(env, request);
   const body = await readJson(request);
   const sets = [], binds = [];
-  if (body.initials !== undefined) { sets.push('initials = ?'); binds.push(cleanInitials(body.initials)); }
+  let renamed = null;
+  if (body.initials !== undefined) {
+    const initials = cleanInitials(body.initials);
+    sets.push('initials = ?'); binds.push(initials);
+    if (initials !== member.initials) renamed = initials;
+  }
   if (body.alerts !== undefined) { sets.push('alerts_rank = ?'); binds.push(body.alerts ? 1 : 0); }
   if (body.newGames !== undefined) { sets.push('alerts_new_games = ?'); binds.push(body.newGames ? 1 : 0); }
   if (sets.length) {
     sets.push('updated_at = ?'); binds.push(now(), member.id);
     await env.DB.prepare(`UPDATE members SET ${sets.join(', ')} WHERE id = ?`).bind(...binds).run();
   }
+  // The member chooses whether earlier records show the new initials too (default: yes).
+  let recordsUpdated = 0;
+  if (renamed && body.updatePastRecords !== false) {
+    const done = await env.DB.prepare('UPDATE records SET initials = ?, updated_at = ? WHERE member_id = ? AND initials != ?')
+      .bind(renamed, now(), member.id, renamed).run();
+    recordsUpdated = done.meta.changes;
+  }
   const fresh = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(member.id).first();
-  return json({ member: memberView(fresh) });
+  return json({ member: memberView(fresh), recordsUpdated });
 }
 
 export async function setPhoto({ env, request }) {
