@@ -37,6 +37,7 @@ export async function rankOf(env, game, score, createdAt) {
 export function recordView(r) {
   return {
     id: r.id,
+    code: r.code || null,   // its page: /r/<code>
     initials: r.initials,
     score: r.score,
     message: r.message_hidden ? null : r.message,
