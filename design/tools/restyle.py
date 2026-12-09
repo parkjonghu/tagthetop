@@ -1822,7 +1822,7 @@ def hslides(items):
                 <output data-scount aria-live="polite" style="min-width: 28px; text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">%d</output>
                 <button type="button" data-splus aria-label="Add a slide" style="%s">+</button>
               </span>
-              <span class="t-hint2">Starts at 3, at least 1. Plus adds a slide at the bottom, minus removes the last one. Delete removes that slide.</span>
+              <label style="margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Change slide every<input class="t-input" type="number" min="0" max="60" value="6" data-h="auto" style="width: 72px; height: 38px; font-size: 13px">seconds, 0 to stop</label>
             </div>
 %s          </div>
 """%(STEP,len(items),STEP,''.join(hslide1(k+1,*x) for k,x in enumerate(items)))
@@ -1852,7 +1852,6 @@ HOME_BODY='''        <div>
         <section style="display: flex; flex-direction: column; gap: 14px">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
             <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Top images</h2>
-            <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Change slide every<input class="t-input" type="number" min="0" max="60" value="6" data-h="auto" style="width: 72px; '''+SM+'''">seconds, 0 to stop</label>
           </div>
 '''+hslides(HSL)+'''        </section>
         <section style="display: flex; flex-direction: column; gap: 14px">
