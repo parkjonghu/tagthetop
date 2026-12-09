@@ -1423,6 +1423,7 @@ def ashell(active, title, body, h):
       '''+nav('home','AdminHome.dc.html','Home page')+'''
       '''+nav('records','AdminRecords.dc.html','Records')+'''
       '''+nav('members','AdminMembers.dc.html','Members')+'''
+      '''+nav('settings','AdminSettings.dc.html','Settings')+'''
       <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
       <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
     </nav>
@@ -1879,4 +1880,84 @@ HOME_BODY='''        <div>
         </div>
 '''
 open(os.path.join(P,'AdminHome.dc.html'),'w',encoding='utf-8').write(ashell('home','TagTheTop admin: home page',HOME_BODY,2340))
+# ---------- settings: record rules and sharing
+NUM='width: 96px; height: 38px; font-size: 13px; text-align: right'
+TRASH='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>'
+ICONBTN='width: 34px; height: 34px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); color: var(--ink); cursor: pointer'
+def setrow(label,hint,control,last=False):
+    return '''            <div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 56px; padding: 8px 0;%s">
+              <span style="min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; font-weight: 700">%s</span><span class="t-hint2">%s</span></span>
+              <span style="flex-shrink: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600">%s</span>
+            </div>
+'''%('' if last else ' border-bottom: 1px solid var(--line)',label,hint,control)
+def gamerow(title,sec,limit,last=False):
+    return '''            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 150px 190px; align-items: center; gap: 16px; min-height: 52px;%s font-size: 13px">
+              <span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span>
+              <span style="display: flex; align-items: center; gap: 8px"><input class="t-input" type="number" min="0" value="%s" aria-label="Shortest round for %s, in seconds" style="width: 80px; height: 36px; font-size: 13px; text-align: right">sec</span>
+              <span>%s</span>
+            </div>
+'''%('' if last else ' border-bottom: 1px solid var(--line);',title,sec,title,
+     ('<input class="t-input" value="%s" aria-label="Review limit for %s" style="width: 100%%; height: 36px; font-size: 13px; text-align: right">'%(limit,title)) if limit else ('<input class="t-input" placeholder="Not set" aria-label="Review limit for %s" style="width: 100%%; height: 36px; font-size: 13px; text-align: right; border-color: var(--pink)">'%title))
+def placerow(name,on,note,extra='',last=False):
+    return '''            <div style="display: grid; grid-template-columns: 150px 90px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 52px;%s font-size: 13px">
+              <span style="font-weight: 700">%s</span>
+              <label class="t-check" style="align-items: center"><input type="checkbox"%s><span>Show</span></label>
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--muted)">%s%s</span>
+            </div>
+'''%('' if last else ' border-bottom: 1px solid var(--line);',name,' checked' if on else '',note,extra)
+def firstsel(pick):
+    return '<select class="t-input" aria-label="First choice" style="width: 170px; height: 38px; font-size: 13px">'+''.join('<option%s>%s</option>'%(' selected' if x==pick else '',x) for x in ['WhatsApp','X','Facebook','Telegram','LINE','KakaoTalk'])+'</select>'
+def countryrow(codes,pick,last=False):
+    return '''            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 170px 34px; align-items: center; gap: 12px; min-height: 52px;%s">
+              <input class="t-input" value="%s" aria-label="Country codes" style="height: 38px; font-size: 13px; letter-spacing: 0.04em">
+              %s
+              <button type="button" aria-label="Delete this rule" style="%s">%s</button>
+            </div>
+'''%('' if last else ' border-bottom: 1px solid var(--line);',codes,firstsel(pick),ICONBTN,TRASH)
+H2=lambda t: '          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">%s</h2>\n'%t
+H3=lambda t,note='': '            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px"><h3 class="t-display" style="margin: 0; font-size: 17px; line-height: 1.1">%s</h3><span class="t-hint2">%s</span></div>\n'%(t,note)
+SETTINGS_BODY='''        <div>
+          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Settings</h1>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Rules for records and how sharing works. They apply to the whole site.</p>
+        </div>
+        <section style="display: flex; flex-direction: column; gap: 14px">
+'''+H2('Records and fair play')+'''          <div class="t-acard" style="gap: 6px">
+'''+H3('Limits')+setrow('Scores a member can register in an hour','More than this is refused until the hour passes.','<input class="t-input" type="number" min="1" max="500" value="30" aria-label="Scores per hour" style="'+NUM+'">an hour')+setrow('Game starts from one connection in a minute','Stops a script from starting rounds over and over.','<input class="t-input" type="number" min="1" max="500" value="30" aria-label="Game starts per minute" style="'+NUM+'">a minute')+setrow('Shortest round that counts, for new games','A score that arrives sooner is refused. Each game can have its own below.','<input class="t-input" type="number" min="0" max="600" value="3" aria-label="Shortest round in seconds" style="'+NUM+'">sec',True)+'''          </div>
+          <div class="t-acard" style="gap: 6px">
+'''+H3('Per game','A score beyond the review limit waits for you in Records')+'''            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 150px 190px; align-items: center; gap: 16px; height: 32px; margin-top: 6px; padding: 0 0 0; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--muted)"><span>Game</span><span>Shortest round</span><span>Review limit</span></div>
+'''+gamerow('2048','3','')+gamerow('Brick Breaker','3','300,000')+gamerow('Block Stack','5','250,000')+gamerow('Minesweeper','10','999',True)+'''            <p class="t-hint2" style="margin: 6px 0 0">1 game has no review limit. Until it has one, any score goes straight on its board.</p>
+          </div>
+          <div class="t-acard" style="gap: 12px">
+'''+H3('Message filter')+'''            <label class="t-check" style="align-items: center; font-size: 14px; font-weight: 700"><input type="checkbox" checked><span>Check messages and initials against the lists below</span></label>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px">
+              <label class="t-field" style="font-size: 13px">Blocked words, one per line<textarea class="t-input" rows="5" style="height: auto; padding: 8px 14px; font-size: 13px; line-height: 1.5; resize: vertical">badword
+anotherword
+스팸</textarea></label>
+              <label class="t-field" style="font-size: 13px">Blocked initials, one per line<textarea class="t-input" rows="5" style="height: auto; padding: 8px 14px; font-size: 13px; line-height: 1.5; letter-spacing: 0.08em; resize: vertical">XXX
+ADM</textarea></label>
+            </div>
+            <p class="t-hint2" style="margin: 0">A record with a blocked word is registered without its message. Blocked initials are refused at sign-up and in Account. Capital and small letters count as the same.</p>
+          </div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 14px">
+'''+H2('Sharing')+'''          <div class="t-acard" style="gap: 6px">
+'''+H3('Places to share','Shown in the Share to list')+placerow('X','1','Opens the post window with the text and the link')+placerow('Facebook','1','Opens the share window with the link')+placerow('WhatsApp','1','Opens the send window')+placerow('LINE','1','Opens the send window')+placerow('Telegram','1','Opens the send window')+placerow('KakaoTalk','','JavaScript key','<input class="t-input" placeholder="Paste the key from Kakao Developers" aria-label="Kakao JavaScript key" style="flex: 1 1 0; min-width: 0; height: 36px; font-size: 13px">')+placerow('Instagram','1','Saves the picture and copies the text')+placerow('TikTok','1','Saves the picture and copies the text',last=True)+'''          </div>
+          <div class="t-acard" style="gap: 6px">
+'''+H3('First choice by country','Every place stays in the list; this only sets the one on top')+setrow('Everywhere else','Used when no rule below matches.',firstsel('WhatsApp'))+'''            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 170px 34px; align-items: center; gap: 12px; height: 32px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--muted)"><span>Countries, two-letter codes with commas</span><span>First choice</span><span></span></div>
+'''+countryrow('KR','KakaoTalk')+countryrow('JP, TW, TH','LINE')+countryrow('RU, UA, BY, KZ, UZ, IR','Telegram')+countryrow('US, CA','X',True)+'''            <div style="display: flex; align-items: center; gap: 14px; margin-top: 8px"><button type="button" class="t-btn t-btn-paper t-smallbtn">Add a rule</button><span class="t-hint2">A place that is not shown falls back to the next one in the list.</span></div>
+          </div>
+          <div class="t-acard" style="gap: 12px">
+'''+H3('Words','{game} {rank} {score} {initials} are filled in')+'''            <label class="t-field" style="font-size: 13px">Card message when a record has none<input class="t-input" value="Beat this if you can" maxlength="20" style="'''+SM+'''"></label>
+            <label class="t-field" style="font-size: 13px">Share text for #1<input class="t-input" value="👑 #1 in {game}, {score}. Beat this if you can." style="'''+SM+'''"></label>
+            <label class="t-field" style="font-size: 13px">Share text for other ranks<input class="t-input" value="#{rank} in {game}, {score}. Beat this if you can." style="'''+SM+'''"></label>
+            <p class="t-hint2" style="margin: 0">The record link is added after the text.</p>
+          </div>
+        </section>
+        <div style="position: sticky; bottom: 0; z-index: 3; margin: 0 -8px; padding: 14px 8px; background: var(--page); border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
+          <button type="button" class="t-btn t-btn-ink">Save</button>
+          <button type="button" class="t-textbtn" style="font-size: 13px">Back to the defaults</button>
+          <span role="status" style="font-size: 13px; font-weight: 700"></span>
+        </div>
+'''
+open(os.path.join(P,'AdminSettings.dc.html'),'w',encoding='utf-8').write(ashell('settings','TagTheTop admin: settings',SETTINGS_BODY,2700))
 print('admin written')
