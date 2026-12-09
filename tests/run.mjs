@@ -95,6 +95,9 @@ async function main() {
     controls: 'Arrow keys', reviewAbove: 1000, minPlaySeconds: 0, status: 'live',
   });
   check('finished game opens', open.status === 200 && open.body.game.status === 'live' && open.body.game.publishedAt > 0, open.body);
+  const gap = await boss('PATCH', `/api/admin/games/${gid}`, { controls: '', status: 'live' });
+  check('an open game can be saved with a gap in the checklist', gap.status === 200 && gap.body.game.status === 'live' && !gap.body.game.controls, gap.body);
+  await boss('PATCH', `/api/admin/games/${gid}`, { controls: 'Arrow keys' });
   const slow = await boss('POST', '/api/admin/games', {
     title: 'Block Stack', genreId: 'puzzle', developerId: dev.body.developer.id, thumbUrl: '/t.png', buildUrl: 'https://games.test/b2/',
     controls: 'Mouse', reviewAbove: 100, rankOrder: 'low', scoreUnit: 'sec', status: 'new',
@@ -250,7 +253,7 @@ async function main() {
   const again = await join(ann, 'ann@example.test', 'NEW');
   check('deleted address can sign up fresh', again.status === 201 && again.body.created === true && again.body.member.initials === 'NEW', again.body);
   const log = await boss('GET', '/api/admin/log?limit=200');
-  check('admin log has every change', log.body.log.length === 14 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
+  check('admin log has every change', log.body.log.length === 16 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
   const ov = await boss('GET', '/api/admin/overview');
   check('overview counts', ov.body.openGames === 2 && ov.body.inReview === 1 && ov.body.openReports === 0, ov.body);
 

@@ -145,9 +145,12 @@ async function saveGame(env, admin, body, current) {
   if (!g.title) fail(400, 'missing', 'Enter the title.', { field: 'title' });
   g.slug = await freeSlug(env, g.slug || slugify(g.title), g.id);
   const opening = g.status === 'new' || g.status === 'live';
+  // The checklist gates opening a game. A game that is already open can be saved with gaps,
+  // so it can be filled in a step at a time.
+  const wasOpen = !!current && (current.status === 'new' || current.status === 'live');
   if (opening) {
     const missing = missingForPublish(g);
-    if (missing.length) fail(400, 'not_ready', `Fill these in before opening the game: ${missing.join(', ')}.`, { missing });
+    if (missing.length && !wasOpen) fail(400, 'not_ready', `Fill these in before opening the game: ${missing.join(', ')}.`, { missing });
     if (!g.published_at) g.published_at = t;
   }
   // "New" lasts for the number of days set in the form.

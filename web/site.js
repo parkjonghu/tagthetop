@@ -412,8 +412,12 @@
       store(o, o.newDays > 0 ? 'new' : 'live', 'Published "' + o.title + '". It is on the home page now.');
     });
     gform.querySelector('[data-savelive]').addEventListener('click', function () {
-      var o = read(); if (!refresh()) return need();
-      store(o, stat(g), 'Saved changes to "' + o.title + '".');
+      // An open game can be saved with gaps in the checklist; the note says what is still missing.
+      var o = read(), full = refresh();
+      if (!o.title) { say('Give the game a title first.', true); F('title').focus(); return; }
+      var gaps = [];
+      if (!full) gform.querySelectorAll('[data-checklist] li:not([data-ok])').forEach(function (li) { gaps.push(li.textContent.trim()); });
+      store(o, stat(g), 'Saved changes to "' + o.title + '".' + (gaps.length ? ' Still to fill in: ' + gaps.join(', ') + '.' : ''));
     });
     gform.querySelector('[data-hidegame]').addEventListener('click', function () {
       var o = read(); store(o, 'hidden', 'Hid "' + (o.title || g.title) + '" from the site. Its records are kept.');

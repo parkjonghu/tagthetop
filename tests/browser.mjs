@@ -480,6 +480,14 @@ try {
   await fr.evaluate(() => window.TagTheTop.gameOver(64, { maxTile: 8 }));
   await page.waitForTimeout(300);
   check('any game can open the popup with one SDK call', await page.locator('form[data-popup]').isVisible() && /\b64\b/.test(await page.locator('form[data-popup]').textContent()));
+  // ---- an open game with gaps in its checklist can still be saved ----
+  await page.goto(BASE + '/admin-game.html?id=g_number-merge');
+  await page.waitForFunction(() => document.querySelector('form[data-gform] [name="title"], [data-gform] [name="title"]')?.value === '2048', null, { timeout: 6000 }).catch(() => {});
+  await page.locator('[name="blurb"]').fill('Join the tiles, reach 2048');
+  await page.locator('[data-savelive]').click();
+  await page.waitForURL(/admin(\.html)?$/, { timeout: 8000 }).catch(() => {});
+  const g2048 = await page.evaluate(() => fetch('/api/games/number-merge').then((r) => r.json()));
+  check('Save changes works on an open game that has not finished its checklist', g2048.game.blurb === 'Join the tiles, reach 2048' && g2048.game.status === 'live' && g2048.game.buildUrl === '/games/2048/', { url: page.url(), game: g2048.game });
   check('no script errors', errors.length === 0, errors);
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }
