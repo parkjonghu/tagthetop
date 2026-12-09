@@ -1792,7 +1792,7 @@ def hslide1(i,tag,hd,tx,btn,href,bg):
     return """            <div data-slide="%d" style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line)">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
               <h3 class="t-display" style="margin: 0; font-size: 17px; line-height: 1.1">Slide %d</h3>
-              <label class="t-check" style="font-size: 13px"><input type="checkbox" data-f="on" checked><span>Show this slide</span></label>
+              <button type="button" data-sdel aria-label="Delete slide %d" style="height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Delete</button>
             </div>
             <div style="display: flex; align-items: center; gap: 16px">
               <span data-simg aria-hidden="true" style="flex-shrink: 0; width: 256px; height: 80px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: %s; background-size: cover; background-position: center"></span>
@@ -1807,14 +1807,12 @@ def hslide1(i,tag,hd,tx,btn,href,bg):
               <label class="t-field" style="font-size: 13px">Heading, up to 2 lines<textarea class="t-input" data-f="head" rows="2" style="height: auto; padding: 8px 14px; font-size: 13px; line-height: 1.4; resize: none">%s</textarea></label>
             </div>
             <label class="t-field" style="font-size: 13px">Text<input class="t-input" data-f="text" value="%s" style="%s"></label>
-            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 150px 150px; gap: 12px">
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
               <label class="t-field" style="font-size: 13px">Button<input class="t-input" data-f="btn" value="%s" style="%s"></label>
               <label class="t-field" style="font-size: 13px">Button goes to<input class="t-input" data-f="href" value="%s" style="%s"></label>
-              <label class="t-field" style="font-size: 13px">Show from<input class="t-input" type="date" data-f="from" style="%s"></label>
-              <label class="t-field" style="font-size: 13px">Until<input class="t-input" type="date" data-f="until" style="%s"></label>
             </div>
             </div>
-"""%(i,i,bg,tag,SM,hd,tx,SM,btn,SM,href.replace('HallOfFame.dc.html','hall-of-fame.html'),SM,SM,SM)
+"""%(i,i,i,bg,tag,SM,hd,tx,SM,btn,SM,href.replace('HallOfFame.dc.html','hall-of-fame.html'),SM)
 def hslides(items):
     return """          <div class="t-acard" data-slides style="gap: 16px">
             <div style="display: flex; align-items: center; gap: 14px">
@@ -1824,7 +1822,7 @@ def hslides(items):
                 <output data-scount aria-live="polite" style="min-width: 28px; text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">%d</output>
                 <button type="button" data-splus aria-label="Add a slide" style="%s">+</button>
               </span>
-              <span class="t-hint2">Starts at 3, at least 1. Plus adds a slide at the bottom, minus removes the last one.</span>
+              <span class="t-hint2">Starts at 3, at least 1. Plus adds a slide at the bottom, minus removes the last one. Delete removes that slide.</span>
             </div>
 %s          </div>
 """%(STEP,len(items),STEP,''.join(hslide1(k+1,*x) for k,x in enumerate(items)))
