@@ -1521,7 +1521,8 @@
         col.children[2].children[1].textContent = unit();
         col.children[3].textContent = fmt(gs.game.plays) + (gs.game.plays === 1 ? ' challenger' : ' challengers') + ' so far.' + (top ? ' On the throne for ' + since(top.at) + '.' : ' Set the first record.');
         while (boardBox.children.length > 3) boardBox.removeChild(boardBox.children[2]);
-        var rest = b.records.slice(1, 1 + boardRows);
+        // The board lists from #1, so the champion is on its top row as well as in the big card.
+        var rest = b.records.slice(0, boardRows);
         rest.forEach(function (r) {
           var row = rowTpl.cloneNode(true);
           row.children[0].firstElementChild.textContent = '#' + r.rank;
@@ -1535,12 +1536,14 @@
           empty.children[0].textContent = ''; empty.children[1].textContent = ''; empty.children[2].textContent = '';
           empty.style.gridTemplateColumns = '1fr';
           empty.children[3].style.paddingLeft = '0';
-          empty.children[3].textContent = top ? 'No other records yet.' : 'No records yet.';
+          empty.children[3].textContent = 'No records yet.';
           boardBox.insertBefore(empty, mineRow);
         }
-        mineRow.hidden = !b.mine;
-        mineRow.style.display = b.mine ? 'grid' : 'none';
-        if (b.mine) {
+        // Your own row is pinned at the bottom only when you are below the rows shown.
+        var pinMine = !!b.mine && b.mine.rank > rest.length;
+        mineRow.hidden = !pinMine;
+        mineRow.style.display = pinMine ? 'grid' : 'none';
+        if (pinMine) {
           mineRow.children[0].firstElementChild.textContent = '#' + b.mine.rank;
           mineRow.children[1].textContent = b.mine.initials;
           mineRow.children[2].textContent = fmt(b.mine.score);

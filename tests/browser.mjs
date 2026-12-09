@@ -124,7 +124,7 @@ try {
   await page.waitForFunction(() => document.querySelector('form[data-popup] [data-register]').textContent === 'Registered', null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(700);
   const heroText = await page.locator('section[aria-label$="Hall of Fame"]').textContent();
-  check('registered score takes the throne on the page', /K2M/.test(heroText) && /4,200/.test(heroText) && /catch me/.test(heroText) && /You hold the throne/.test(heroText), heroText.replace(/\s+/g, ' ').slice(0, 300));
+  check('registered score takes the throne on the page', /K2M/.test(heroText) && /4,200/.test(heroText) && /catch me/.test(heroText) && /#1\s*K2M\s*4,200\s*catch me/.test(heroText), heroText.replace(/\s+/g, ' ').slice(0, 300));
   await page.locator('form[data-popup] button[aria-label="Close"]').click();
   await page.goto(BASE + '/game.html?g=brick-breaker');
   await page.waitForFunction(() => document.title.startsWith('Brick Breaker'), null, { timeout: 5000 }).catch(() => {});
@@ -471,6 +471,8 @@ try {
   check('Register saves the score with the game version and biggest tile', !!newRec && newRec.score === gameScore && newRec.gameVersion === '1.0.0' && newRec.extra && newRec.extra.maxTile >= 8, newRec || await page.locator('form[data-popup]').textContent());
   const boardText = await page.evaluate(() => fetch('/api/games/number-merge/ranking').then((r) => r.json()));
   check('the score is on the 2048 board', boardText.records.some((r) => r.score === gameScore), boardText.records);
+  const boardDom = await page.evaluate(() => { const h = [...document.querySelectorAll('h2')].find((x) => /ranking$/.test(x.textContent)); return h.parentElement.parentElement.textContent.replace(/\s+/g, ' '); });
+  check('the ranking box shows the new record on its top row as #1', new RegExp('#1 ?ADM ?' + gameScore.toLocaleString('en-US')).test(boardDom), boardDom);
   await page.locator('form[data-popup] button', { hasText: 'Try again' }).first().click();
   await page.waitForTimeout(900);
   const round2 = await fr.evaluate(() => ({ score: document.querySelector('.score-container').firstChild.textContent, msg: getComputedStyle(document.querySelector('.game-message')).display }));
