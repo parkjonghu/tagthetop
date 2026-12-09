@@ -504,6 +504,20 @@ MAIN=head('TagTheTop Home')+ROOT_OPEN+'\n'+header('all')+'\n'+main_hero+'''
 ''')
 open(os.path.join(P,'Main.dc.html'),'w',encoding='utf-8').write(MAIN)
 
+# hero with a single slide: no arrows, no dots
+def _cut(s,a,b):
+    i=s.index(a); j=s.index(b,i); return s[:i]+s[j:]
+_h=main_hero
+_h=_h.replace('    <input class="t-pr" type="radio" name="promo" id="promo-2" aria-label="Show promotion 2 of 3">\n','').replace('    <input class="t-pr" type="radio" name="promo" id="promo-3" aria-label="Show promotion 3 of 3">\n','')
+_h=_h.replace('Show promotion 1 of 3','Show promotion 1 of 1').replace(SLIDES,SLIDES[:SLIDES.index('      <div class="t-slide" role="group" aria-label="Promotion 2 of 3"')].replace('Promotion 1 of 3','Promotion 1 of 1'))
+_h=_cut(_h,'    <div class="t-arrows">','  </section>')
+assert 'promo-2' not in _h and 't-dots' not in _h and _h.count('class="t-slide"')==1
+_m=MAIN.replace(main_hero,_h)
+_m=_cut(_m,'\n  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px;',TAIL)
+assert 'min-height: 1700px' in _m and '"height":1700' in _m
+_m=_m.replace('min-height: 1700px','min-height: 0').replace('"height":1700','"height":480')
+open(os.path.join(P,'MainTop1.dc.html'),'w',encoding='utf-8').write(_m)
+
 # ================= SHARE PARTS =================
 CARD='''          <div class="t-pslide"><div class="t-frame" role="img" aria-label="Rank card: Block Stack champion, HJK, 215,800 points, message 이 점수 넘으면 커피 삼">
             <div class="t-card-in">
@@ -1773,6 +1787,47 @@ def hslide(i,tag,hd,tx,btn,href,bg):
             </div>
           </div>
 '''%(i,i,bg,tag,SM,hd,tx,SM,btn,SM,href.replace('HallOfFame.dc.html','hall-of-fame.html'),SM,SM,SM)
+STEP='width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); cursor: pointer'
+def htab(i,on):
+    return '<button type="button" role="tab" aria-selected="%s" data-stab="%d" style="height: 34px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: %s; color: %s; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Slide %d</button>'%('true' if on else 'false',i,'var(--ink)' if on else 'var(--paper)','var(--paper)' if on else 'var(--ink)',i)
+def hslides(n,i,tag,hd,tx,btn,href,bg):
+    return '''          <div class="t-acard" data-slides style="gap: 16px">
+            <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line)">
+              <span id="hs-count" style="font-size: 13px; font-weight: 700">Number of slides</span>
+              <span role="group" aria-labelledby="hs-count" style="display: flex; align-items: center; gap: 8px">
+                <button type="button" data-sminus aria-label="Remove the last slide" style="%s">−</button>
+                <output data-scount aria-live="polite" style="min-width: 28px; text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">%d</output>
+                <button type="button" data-splus aria-label="Add a slide" style="%s">+</button>
+              </span>
+              <span class="t-hint2">At least 1. Minus removes the last slide. The home page shows this many.</span>
+            </div>
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+              <div role="tablist" aria-label="Slide to edit" style="display: flex; flex-wrap: wrap; gap: 8px">%s</div>
+              <label class="t-check" style="font-size: 13px"><input type="checkbox" data-f="on" checked><span>Show this slide</span></label>
+            </div>
+            <div data-slide="%d" style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 16px">
+              <span data-simg aria-hidden="true" style="flex-shrink: 0; width: 256px; height: 80px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: %s; background-size: cover; background-position: center"></span>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <span class="t-hint2">2560×800. Keep the middle 1200 clear on the left for the words and on the right for Live records. Without an image the slide keeps its plain color.</span>
+                <span style="display: flex; align-items: center; gap: 14px"><label class="t-btn t-btn-paper t-smallbtn"><input class="t-pr" type="file" accept="image/png,image/jpeg,image/webp" data-sfile>Upload image</label><button type="button" class="t-textbtn" data-sclear hidden style="font-size: 13px">Remove image</button></span>
+                <span class="t-err" data-serr role="alert"></span>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px">
+              <label class="t-field" style="font-size: 13px">Label<input class="t-input" data-f="tag" value="%s" style="%s"></label>
+              <label class="t-field" style="font-size: 13px">Heading, up to 2 lines<textarea class="t-input" data-f="head" rows="2" style="height: auto; padding: 8px 14px; font-size: 13px; line-height: 1.4; resize: none">%s</textarea></label>
+            </div>
+            <label class="t-field" style="font-size: 13px">Text<input class="t-input" data-f="text" value="%s" style="%s"></label>
+            <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 150px 150px; gap: 12px">
+              <label class="t-field" style="font-size: 13px">Button<input class="t-input" data-f="btn" value="%s" style="%s"></label>
+              <label class="t-field" style="font-size: 13px">Button goes to<input class="t-input" data-f="href" value="%s" style="%s"></label>
+              <label class="t-field" style="font-size: 13px">Show from<input class="t-input" type="date" data-f="from" style="%s"></label>
+              <label class="t-field" style="font-size: 13px">Until<input class="t-input" type="date" data-f="until" style="%s"></label>
+            </div>
+            </div>
+          </div>
+'''%(STEP,n,STEP,''.join(htab(k+1,k+1==i) for k in range(n)),i,bg,tag,SM,hd,tx,SM,btn,SM,href.replace('HallOfFame.dc.html','hall-of-fame.html'),SM,SM,SM)
 def hbanner(key,name):
     return '''          <div class="t-acard" data-banner="%s" style="gap: 12px">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
@@ -1801,7 +1856,7 @@ HOME_BODY='''        <div>
             <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Top images</h2>
             <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Change slide every<input class="t-input" type="number" min="0" max="60" value="6" data-h="auto" style="width: 72px; '''+SM+'''">seconds, 0 to stop</label>
           </div>
-'''+''.join(hslide(i+1,*x) for i,x in enumerate(HSL))+'''        </section>
+'''+hslides(len(HSL),1,*HSL[0])+'''        </section>
         <section style="display: flex; flex-direction: column; gap: 14px">
           <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Game list</h2>
           <div class="t-acard" style="gap: 12px">
@@ -1822,5 +1877,5 @@ HOME_BODY='''        <div>
         </div>
         </div>
 '''
-open(os.path.join(P,'AdminHome.dc.html'),'w',encoding='utf-8').write(ashell('home','TagTheTop admin: home page',HOME_BODY,2330))
+open(os.path.join(P,'AdminHome.dc.html'),'w',encoding='utf-8').write(ashell('home','TagTheTop admin: home page',HOME_BODY,1640))
 print('admin written')
