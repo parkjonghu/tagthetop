@@ -1550,14 +1550,50 @@
       var loadBoard = function () {
         return gApi('GET', '/api/games/' + encodeURIComponent(slug) + '/ranking?limit=10').then(drawBoard);
       };
-      var newPlay = function () {
-        gs.playId = null;
-        return gApi('POST', '/api/games/' + encodeURIComponent(slug) + '/plays').then(function (res) { gs.playId = res.playId; }, function () {});
+      var newPlay = function (said) {
+        gs.playId = null; gs.extra = null;
+        return gApi('POST', '/api/games/' + encodeURIComponent(slug) + '/plays', said || {}).then(function (res) { gs.playId = res.playId; }, function () {});
       };
+      // The game itself runs in a frame and only sends messages (see /sdk/v1/tagthetop.js). This page
+      // starts the play on the server, shows the record popup over the game, and registers the score.
+      // The frame is sandboxed: the game cannot read this page, its cookies, or call the server as the member.
+      var playBox = document.getElementById('play'), gframe = null;
+      var toGame = function (type) { if (gframe && gframe.contentWindow) gframe.contentWindow.postMessage({ source: 'tagthetop-site', type: type }, '*'); };
+      var mountGame = function (url) {
+        var okUrl = /^https:\/\//.test(url) || (/^\/[^/\\]/.test(url) && url.indexOf('//') === -1);
+        if (!playBox || gframe || !okUrl) return;
+        gframe = document.createElement('iframe');
+        gframe.setAttribute('sandbox', 'allow-scripts allow-pointer-lock');
+        gframe.setAttribute('title', gs.shown + ', the game');
+        gframe.setAttribute('allow', 'autoplay; fullscreen');
+        gframe.setAttribute('data-game-frame', '');
+        gframe.style.cssText = 'position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--paper)';
+        playBox.style.overflow = 'hidden'; playBox.style.background = 'var(--paper)';
+        playBox.insertBefore(gframe, playBox.firstChild);
+        var over = gpop.closest('.t-pop'); if (over) over.style.zIndex = '2';
+        gpop.style.boxShadow = '8px 8px 0 var(--ink), 0 0 0 2000px rgba(23, 20, 43, 0.55)';
+        gframe.src = url;
+      };
+      window.addEventListener('message', function (e) {
+        var m = e.data;
+        if (!gframe || e.source !== gframe.contentWindow || !m || m.source !== 'tagthetop-game') return;
+        var word = function (v) { return typeof v === 'string' ? v.slice(0, 20) : undefined; };
+        if (m.type === 'ready') { gframe.setAttribute('data-ready', ''); gframe.focus(); }
+        else if (m.type === 'start') {
+          var over = gpop.closest('.t-pop'); if (over) over.hidden = true;
+          newPlay({ version: word(m.version), mode: word(m.mode) });
+        } else if (m.type === 'gameover') {
+          window.tagTheTop.gameOver(m.score);
+          gs.extra = m.extra && typeof m.extra === 'object' ? m.extra : null;
+        }
+      });
+      document.addEventListener('visibilitychange', function () { toGame(document.hidden ? 'pause' : 'resume'); });
       gApi('GET', '/api/games/' + encodeURIComponent(slug)).then(function (res) {
         gs.game = res.game;
         retitle(res.game.title);
-        newPlay();
+        // A game in a frame says when each round starts. Without one (admin preview) the play starts with the page.
+        if (res.game.buildUrl) mountGame(res.game.buildUrl);
+        if (!res.game.buildUrl || location.hash.indexOf('#game-over') === 0) newPlay();
         return loadBoard();
       }).catch(function (err) {
         if (err.code === 'no_game') location.replace('index.html');
@@ -1585,14 +1621,14 @@
         document.querySelectorAll('.t-auth [data-step="method"] [data-auth-record]').forEach(function (el) { el.textContent = 'Your ' + s + ' in ' + title + ' needs an account to go on the board.'; });
         document.querySelectorAll('.t-auth [data-step="done"] [data-auth-record]').forEach(function (el) { el.textContent = 'Your ' + s + ' in ' + title + ' is being registered.'; });
       };
-      document.addEventListener('tagthetop:tryagain', newPlay);
+      document.addEventListener('tagthetop:tryagain', function () { if (gframe) { toGame('tryagain'); gframe.focus(); } else newPlay(); });
       // Register: the server records the score against this play, once.
       document.addEventListener('tagthetop:register', function () {
         if (gs.score === null || regBtn2.disabled) return;
         regErr.textContent = '';
         if (!gs.playId) { regErr.textContent = 'This game session was not started. Reload the page and play again.'; return; }
         regBtn2.disabled = true; regBtn2.textContent = 'Registering…';
-        gApi('POST', '/api/records', { playId: gs.playId, score: gs.score, message: msgInput ? msgInput.value : '' }).then(function (res) {
+        gApi('POST', '/api/records', { playId: gs.playId, score: gs.score, message: msgInput ? msgInput.value : '', extra: gs.extra || undefined }).then(function (res) {
           regBtn2.textContent = 'Registered';
           var ini = gpop.querySelector('[data-record-initials]'); if (ini) ini.value = res.record.initials;
           if (res.record.status === 'review') regErr.textContent = 'Registered. This score is being checked before it goes on the board.';
@@ -1611,7 +1647,9 @@
       var fromHash = function () {
         if (!gs.me || gs.me.role !== 'admin' || location.hash.indexOf('#game-over') !== 0) return;
         var v = location.hash.split('=')[1];
-        window.tagTheTop.gameOver(v ? v : 1000);
+        var show = function () { window.tagTheTop.gameOver(v ? v : 1000); };
+        // A game in a frame starts the play itself; the preview has no game, so it starts one here.
+        if (gs.playId) show(); else newPlay().then(show);
       };
       window.addEventListener('hashchange', fromHash);
       document.addEventListener('tagthetop:account', function (e) {

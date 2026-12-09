@@ -45,6 +45,19 @@ export function recordView(r) {
   };
 }
 
+// Extra facts a game sends with a score (stage, biggest tile ...): a small flat object, kept as JSON.
+function roundFacts(extra) {
+  if (!extra || typeof extra !== 'object' || Array.isArray(extra)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(extra).slice(0, 12)) {
+    if (!/^[A-Za-z][A-Za-z0-9_]{0,23}$/.test(k)) continue;
+    if (typeof v === 'number' && Number.isFinite(v)) out[k] = v;
+    else if (typeof v === 'boolean') out[k] = v;
+    else if (typeof v === 'string') out[k] = v.slice(0, 40);
+  }
+  return Object.keys(out).length ? JSON.stringify(out) : null;
+}
+
 export async function createRecord({ env, request }) {
   const member = await requireMember(env, request);
   if (member.status === 'suspended') {
@@ -77,9 +90,9 @@ export async function createRecord({ env, request }) {
   const claim = await env.DB.prepare('UPDATE plays SET record_id = ?, member_id = ? WHERE id = ? AND record_id IS NULL').bind(id, member.id, play.id).run();
   if (!claim.meta.changes) fail(409, 'play_used', 'A score was already registered for that game session.');
   await env.DB.prepare(
-    `INSERT INTO records (id, game_id, member_id, play_id, score, initials, message, status, country, created_at, updated_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?)`
-  ).bind(id, game.id, member.id, play.id, score, member.initials, message, status, request.cf?.country || null, t, t).run();
+    `INSERT INTO records (id, game_id, member_id, play_id, score, initials, message, status, country, created_at, updated_at, game_version, mode, extra)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+  ).bind(id, game.id, member.id, play.id, score, member.initials, message, status, request.cf?.country || null, t, t, play.game_version || null, play.mode || null, roundFacts(body.extra)).run();
 
   let rank = null, best = false;
   if (status === 'public') {

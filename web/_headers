@@ -1,0 +1,3 @@
+# Games run in a sandboxed frame, which counts as another site. Their fonts need this to load.
+/games/*
+  Access-Control-Allow-Origin: *

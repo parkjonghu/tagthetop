@@ -344,9 +344,8 @@ try {
   // an admin scores in it through the preview address
   await page.goto(BASE + '/game.html?g=sky-hopper');
   await page.waitForFunction(() => document.title.startsWith('Sky Hopper'), null, { timeout: 5000 }).catch(() => {});
-  await page.waitForTimeout(3300);
   await page.evaluate(() => { location.hash = '#game-over=777'; });
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(3600);
   await page.fill('form[data-popup] input[maxlength="20"]', 'first!');
   await page.locator('form[data-popup] [data-register]').click();
   await page.waitForFunction(() => document.querySelector('form[data-popup] [data-register]').textContent === 'Registered', null, { timeout: 5000 }).catch(() => {});
@@ -442,6 +441,43 @@ try {
   await page.waitForFunction(() => /^Deleted NOB/.test(document.querySelector('[data-md-msg]').textContent), null, { timeout: 5000 }).catch(() => {});
   mm = await page.evaluate(() => fetch('/api/admin/members').then((r) => r.json()));
   check('Delete account removes the member', mm.total === 1 && /^1 members/.test(await page.locator('[data-msummary]').textContent()), mm.total);
+  // ---- a real game in a frame: 2048 through the SDK ----
+  await page.goto(BASE + '/game?g=number-merge');
+  await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});
+  const fr = page.frames().find((f) => /\/games\/2048\//.test(f.url()));
+  const frameInfo = await page.evaluate(() => { const f = document.querySelector('iframe[data-game-frame]'); const b = f && f.getBoundingClientRect(), p = document.getElementById('play').getBoundingClientRect(); return f && { ready: f.hasAttribute('data-ready'), sandbox: f.getAttribute('sandbox'), fills: Math.abs(b.width - p.width) < 8 && Math.abs(b.height - p.height) < 8, ratio: +(b.width / b.height).toFixed(2), title: document.querySelector('h1').textContent }; });
+  check('the game page shows 2048 in a sandboxed frame that fills the 16:9 game area', !!fr && frameInfo && frameInfo.ready && frameInfo.sandbox === 'allow-scripts allow-pointer-lock' && frameInfo.fills && /2048/.test(frameInfo.title), frameInfo);
+  const inGame = await fr.evaluate(() => { const c = document.querySelector('.container').getBoundingClientRect(); let cookie = 'blocked'; try { cookie = document.cookie; } catch (e) {} let parent = 'blocked'; try { parent = window.parent.document.title; } catch (e) {} return { fits: c.bottom <= window.innerHeight + 1 && c.top >= 0, scroll: document.documentElement.scrollHeight <= window.innerHeight + 1, box: [Math.round(c.top), Math.round(c.bottom), window.innerHeight], tiles: document.querySelectorAll('.tile').length, official: /official version/.test(document.body.textContent), credit: /Gabriele Cirulli/.test(document.body.textContent), cookie, parent, font: document.fonts.check('bold 20px "Clear Sans"') }; });
+  check('the game fits its frame without scrolling, keeps its credit, and cannot reach the page or cookies', inGame.fits && inGame.scroll && inGame.tiles >= 2 && !inGame.official && inGame.credit && inGame.cookie === 'blocked' && inGame.parent === 'blocked' && inGame.font, inGame);
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/game-2048.png' });
+  const recsBefore = await page.evaluate(() => fetch('/api/admin/records?game=number-merge').then((r) => r.json()));
+  await page.locator('iframe[data-game-frame]').click({ position: { x: 40, y: 300 } });
+  const keys = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
+  let overShown = false;
+  for (let i = 0; i < 4000 && !overShown; i++) {
+    await page.keyboard.press(keys[i % 4]);
+    if (i % 25 === 24) overShown = await page.locator('form[data-popup]').isVisible();
+  }
+  await page.waitForTimeout(400);
+  const gameScore = Number(await fr.evaluate(() => document.querySelector('.score-container').firstChild.textContent));
+  const popText = (await page.locator('form[data-popup]').textContent()).replace(/\s+/g, ' ');
+  check('when the game ends, the record popup opens over it with the game\'s score', overShown && gameScore > 0 && popText.includes(gameScore.toLocaleString('en-US')), { overShown, gameScore, popText: popText.slice(0, 120) });
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/game-2048-over.png' });
+  await page.waitForTimeout(3500); // the test plays faster than the shortest round the server accepts
+  await page.locator('form[data-popup] [data-register]').click();
+  await page.waitForFunction(() => /Registered/.test(document.querySelector('form[data-popup] [data-register]').textContent), null, { timeout: 8000 }).catch(() => {});
+  const recsAfter = await page.evaluate(() => fetch('/api/admin/records?game=number-merge').then((r) => r.json()));
+  const newRec = recsAfter.records.find((r) => !recsBefore.records.some((b) => b.id === r.id));
+  check('Register saves the score with the game version and biggest tile', !!newRec && newRec.score === gameScore && newRec.gameVersion === '1.0.0' && newRec.extra && newRec.extra.maxTile >= 8, newRec || await page.locator('form[data-popup]').textContent());
+  const boardText = await page.evaluate(() => fetch('/api/games/number-merge/ranking').then((r) => r.json()));
+  check('the score is on the 2048 board', boardText.records.some((r) => r.score === gameScore), boardText.records);
+  await page.locator('form[data-popup] button', { hasText: 'Try again' }).first().click();
+  await page.waitForTimeout(900);
+  const round2 = await fr.evaluate(() => ({ score: document.querySelector('.score-container').firstChild.textContent, msg: getComputedStyle(document.querySelector('.game-message')).display }));
+  check('Try again starts a new round in the game and closes the popup', round2.score === '0' && round2.msg === 'none' && !(await page.locator('form[data-popup]').isVisible()), round2);
+  await fr.evaluate(() => window.TagTheTop.gameOver(64, { maxTile: 8 }));
+  await page.waitForTimeout(300);
+  check('any game can open the popup with one SDK call', await page.locator('form[data-popup]').isVisible() && /\b64\b/.test(await page.locator('form[data-popup]').textContent()));
   check('no script errors', errors.length === 0, errors);
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }

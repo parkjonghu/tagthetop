@@ -318,6 +318,7 @@ export async function listRecords({ env, request, url }) {
     records: rows.results.map((r) => ({
       id: r.id, score: r.score, initials: r.initials, message: r.message, messageHidden: !!r.message_hidden,
       status: r.status, best: !!r.is_best, at: r.created_at, openReports: r.open_reports,
+      gameVersion: r.game_version || null, mode: r.mode || null, extra: r.extra ? JSON.parse(r.extra) : null,
       game: { slug: r.slug, title: r.title, reviewAbove: r.review_above },
       member: { id: r.member_id, email: r.email, status: r.member_status },
     })),

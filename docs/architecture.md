@@ -71,3 +71,13 @@ DEV_SHOW_CODES=1
 
 - 1 to 6 slides, set in the admin Home page. Every saved slide is shown; a slide is taken off by deleting it. The server keeps only `tag, head, text, btn, href, img` per slide.
 - `index.html` ships with 3 slides. The script copies or removes slide elements to match the saved list and builds the arrows and dots (none when there is 1 slide).
+
+## Games and the SDK
+
+- A game is its own folder or its own site. It includes `/sdk/v1/tagthetop.js` and calls `ready()`, `start()`, `gameOver(score, extra)`. See `game-sdk/README.md`.
+- The game page (`game.html`) puts the game's address (`games.build_url`) in a sandboxed frame (`allow-scripts allow-pointer-lock`, no same-origin), so a game cannot read the page, the cookie, or call the API as the member.
+- Messages: game to page `ready`, `start {version, mode}`, `gameover {score, extra}`; page to game `tryagain`, `pause`, `resume`.
+- On `start` the page asks the server for a play (the server measures the time). On `gameover` the page opens the record popup over the frame. Register sends the play id, the score and the extra facts.
+- Stored with each play: `game_version`, `mode`. With each record: `game_version`, `mode`, `extra` (small flat JSON).
+- `web/games/2048/` is the first game: Gabriele Cirulli's 2048 (MIT, `LICENSE.txt` kept). Its own files are unchanged; `tagthetop-link.js` wraps two functions, and `index.html` adds two script tags and a few style lines.
+- `web/_headers` lets files under `/games/` load inside the sandboxed frame (fonts need it).

@@ -143,11 +143,14 @@ async function main() {
   // ---------- scores ----------
   console.log('scores and rankings');
   const guest = browser();
-  const play1 = await guest('POST', '/api/games/block-stack/plays');
+  const play1 = await guest('POST', '/api/games/block-stack/plays', { version: '1.0.0', mode: 'classic', other: 'ignored' });
   check('guest can start a play', play1.status === 201 && !!play1.body.playId);
   check('guest cannot register a score', (await guest('POST', '/api/records', { playId: play1.body.playId, score: 500 })).status === 401);
-  const r1 = await ann('POST', '/api/records', { playId: play1.body.playId, score: 500, message: '  beat   this\n if you can, it is long ' });
+  const r1 = await ann('POST', '/api/records', { playId: play1.body.playId, score: 500, message: '  beat   this\n if you can, it is long ', extra: { maxTile: 64, won: false, 'bad key': 1, nested: { a: 1 }, note: 'x'.repeat(80) } });
   check('member registers after logging in', r1.status === 201 && r1.body.rank === 1 && r1.body.personalBest === true && r1.body.record.message === 'beat this if you can', r1.body);
+  const kept = (await boss('GET', '/api/admin/records?game=block-stack')).body.records.find((r) => r.id === r1.body.record.id);
+  check('the game version, mode and round facts are kept with the record', !!kept && kept.gameVersion === '1.0.0' && kept.mode === 'classic' && kept.extra.maxTile === 64 && kept.extra.won === false && !('bad key' in kept.extra) && !('nested' in kept.extra) && kept.extra.note.length === 40, kept);
+  check('a play can still start without any game details', (await guest('POST', '/api/games/block-stack/plays')).status === 201);
   check('one score per play', (await ann('POST', '/api/records', { playId: play1.body.playId, score: 900 })).status === 409);
   check('made-up play refused', (await ann('POST', '/api/records', { playId: 'nope', score: 900 })).status === 400);
   check('negative and fractional scores refused', (await ann('POST', '/api/records', { playId: 'x', score: -1 })).status === 400 && (await ann('POST', '/api/records', { playId: 'x', score: 1.5 })).status === 400);

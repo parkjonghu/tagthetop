@@ -71,9 +71,14 @@ export async function startPlay({ env, request, params }) {
   const burst = await env.DB.prepare('SELECT COUNT(*) AS n FROM plays WHERE ip_hash = ? AND started_at > ?').bind(ipHash, t - 60).first();
   if (burst.n >= 30) fail(429, 'slow_down', 'Too many game starts. Wait a minute.');
   const member = await currentMember(env, request);
+  // What the game said about itself when the round began. Optional, and never trusted for ranking.
+  let said = {};
+  try { said = JSON.parse(await request.text()) || {}; } catch { said = {}; }
+  const label = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 20) : null);
   const id = uid();
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO plays (id, game_id, member_id, ip_hash, started_at) VALUES (?,?,?,?,?)').bind(id, g.id, member?.id || null, ipHash, t),
+    env.DB.prepare('INSERT INTO plays (id, game_id, member_id, ip_hash, started_at, game_version, mode) VALUES (?,?,?,?,?,?,?)')
+      .bind(id, g.id, member?.id || null, ipHash, t, label(said.version), label(said.mode)),
     env.DB.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').bind(g.id),
     // Plays that never produced a score are only needed for a short while.
     env.DB.prepare('DELETE FROM plays WHERE record_id IS NULL AND started_at < ?').bind(t - 60 * 60 * 24 * 2),
