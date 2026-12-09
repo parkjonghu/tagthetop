@@ -260,6 +260,7 @@ def header(active):
           <summary class="t-avatar" aria-label="Account menu, signed in as HJK"><span class="t-face t-face-sm" data-acct-photo hidden></span><span data-user-ini>HJK</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary>
           <div class="t-menu-pop">
             <a href="MyRecords.dc.html">My records</a>
+            <a href="MyItems.dc.html">My items</a>
             <a href="Account.dc.html">Account</a>
             <button type="button" data-auth-logout>Log out</button>
           </div>
@@ -995,12 +996,12 @@ for key,fname,label in [('method','SignUp1','Sign up: choose how'),('code','Sign
 HEAD_IN=header('').replace('<div class="t-guest" style','<div class="t-guest" hidden style').replace('<div class="t-user" hidden style','<div class="t-user" style')
 assert HEAD_IN.count(' hidden ')==1
 HEAD_IN=HEAD_IN.replace('<details class="t-menu">','<details class="t-menu" open>')
-open(os.path.join(P,'SignUp5.dc.html'),'w',encoding='utf-8').write(head('Header after sign up')+'<div class="ttt" data-theme="light" style="width: 1200px; background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-height: 220px">\n'+HEAD_IN+TAIL+script('''class Component extends DCLogic {
+open(os.path.join(P,'SignUp5.dc.html'),'w',encoding='utf-8').write(head('Header after sign up')+'<div class="ttt" data-theme="light" style="width: 1200px; background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-height: 264px">\n'+HEAD_IN+TAIL+script('''class Component extends DCLogic {
   renderVals() {
     return {};
   }
 }
-''',1200,220))
+''',1200,264))
 # ================= MY RECORDS + ACCOUNT =================
 GDOT={'Arcade':'#ffd23f','Puzzle':'#2ee6d6','Action':'#ff3d8b','Card & Board':'#7b5cff'}
 # game, genre, rank, score, message, now, last played, dropped lately
@@ -1217,8 +1218,6 @@ def gcard(skin):
     return '<span class="g-card" data-skin="%s"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">Block Stack champion</span><span><span class="g-ini">HJK</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>'%skin
 def gmini(skin,name):
     return '          <span class="g-prev" role="img" aria-label="%s skin preview" style="border-radius: 10px"><span class="g-card" data-skin="%s" style="padding: 8px 0 8px 8px"><span class="g-left"><span class="g-ini" style="font-size: 18px; line-height: 18px">HJK</span><span class="g-score" style="font-size: 9px">215,800</span></span><span class="g-msg" style="font-size: 9px; line-height: 11px; padding: 3px">Beat this</span></span></span>\n'%(name,skin)
-def gplate(style,icon=''):
-    return '<span class="g-stage"><span class="g-row"><span style="color: var(--muted)">#1</span><span class="g-plate" style="%s">%sHJK</span><span style="margin-left: auto; font-variant-numeric: tabular-nums">215,800</span></span></span>'%(style,icon)
 def gstamp(text,bg):
     return '<span class="g-stage"><span class="g-bubble">Beat this if you can<span class="g-stamp" style="background: %s">%s</span></span></span>'%(bg,text)
 def gitem(prev,name,kind,dot,price):
@@ -1250,9 +1249,6 @@ SKINS=[gitem(gcard('classic'),'Classic','Card skin','#ffd23f',None),
        gitem(gcard('sweet'),'Sweet','Card skin','#ffd23f','$0.99'),
        gitem(gcard('pixel'),'Pixel','Card skin','#ffd23f','$0.99'),
        gitem(gcard('comic'),'Comic','Card skin','#ffd23f','$0.99')]
-PLATES=[gitem(gplate('background: var(--sun)',crown(12)),'Crown plate','Name plate','#2ee6d6','$0.99'),
-        gitem(gplate('background: linear-gradient(90deg, #ffd23f, #ff3d8b)'),'Flame plate','Name plate','#2ee6d6','$0.99'),
-        gitem(gplate('background: #17142b; color: #2ee6d6; border-color: #2ee6d6'),'Night plate','Name plate','#2ee6d6','$0.99')]
 STAMPS=[gitem(gstamp('GG','var(--lime)'),'GG stamp','Stamp','#ff3d8b','$0.49'),
         gitem(gstamp('Rematch','var(--sun)'),'Rematch stamp','Stamp','#ff3d8b','$0.49'),
         gitem(gstamp('No. 1','var(--mint)'),'No. 1 stamp','Stamp','#ff3d8b','$0.49')]
@@ -1287,12 +1283,12 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
       <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
         <div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; gap: 8px">
-"""+gchip('All',12,True)+gchip('Card skins',6)+gchip('Name plates',3)+gchip('Message stamps',3)+"""        </div>
+"""+gchip('All',9,True)+gchip('Card skins',6)+gchip('Message stamps',3)+"""        </div>
         <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Sort<select class="t-input" style="width: 160px; height: 36px; padding: 0 10px; font-size: 13px"><option>Newest</option><option>Price, low to high</option><option>Most bought</option></select></label>
       </div>
       <div id="skins">
 """+gsection('Card skins','The look of your rank card',SKINS)+"""      </div>
-"""+gsection('Name plates','How your initials look on every board',PLATES)+gsection('Message stamps','A stamp on the message you leave',STAMPS)+"""
+"""+gsection('Message stamps','A stamp on the message you leave',STAMPS)+"""
       <section id="how" aria-label="How it works" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden">
         <div style="padding: 16px 18px; border-right: 2px solid var(--ink); display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 800">Pick</span><span style="font-size: 13px; color: var(--muted)">Every item is shown on a sample record.</span></div>
         <div style="padding: 16px 18px; border-right: 2px solid var(--ink); display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 800">Buy once</span><span style="font-size: 13px; color: var(--muted)">It stays on your account. No subscription.</span></div>
@@ -1301,15 +1297,6 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
     </main>
 
     <aside style="flex: 1 1 300px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-      <section class="t-card" style="padding: 18px 20px; gap: 12px">
-        <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Your items</h2>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px">
-          <span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span aria-hidden="true" style="width: 28px; height: 18px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 5px; background: var(--sun)"></span>Classic</span>
-          <span style="color: var(--muted)">Card skin, free</span>
-        </div>
-        <p style="margin: 0; font-size: 13px; color: var(--muted)">Log in to see what you own and choose what to use.</p>
-        <a href="#login" data-auth-open="login" class="t-btn t-btn-sm t-btn-ink" style="align-self: flex-start">Log in</a>
-      </section>
       """+AD%'width: 300px; max-width: 100%; height: 250px; '+"""
     </aside>
   </div>
@@ -1321,6 +1308,83 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
 }
 """)
 open(os.path.join(P,'GiftShop.dc.html'),'w',encoding='utf-8').write(SHOP)
+
+# ================= MY ITEMS =================
+def gown(prev,name,kind,dot,used):
+    foot='<span style="height: 26px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700">In use</span>' if used else '<span style="font-size: 13px; color: var(--muted)">Owned</span><span class="g-buy" role="button" tabindex="0" style="background: var(--paper)">Use</span>'
+    return """          <div class="g-item" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+            <span class="g-prev" role="img" aria-label="%s preview"%s>%s</span>
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: %s; border: 1.5px solid var(--ink); box-sizing: border-box"></span>%s</span>
+            </span>
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px">%s</span>
+          </div>
+"""%(name,' style="box-shadow: 4px 4px 0 var(--pink)"' if used else '',prev,name,dot,kind,foot)
+def gbuy(date,item,price,last=False):
+    return '          <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 70px; align-items: center; gap: 12px; min-height: 44px; padding: 0 18px;%s font-size: 13px"><span style="color: var(--muted)">%s</span><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span></div>\n'%('' if last else ' border-bottom: 1px solid var(--line);',date,item,price)
+OWNED_SKINS=[gown(gcard('classic'),'Classic','Card skin','#ffd23f',False),
+             gown(gcard('neon'),'Neon','Card skin','#ffd23f',True),
+             gown(gcard('gold'),'Gold','Card skin','#ffd23f',False),
+             gown(gcard('sweet'),'Sweet','Card skin','#ffd23f',False)]
+OWNED_STAMPS=[gown(gstamp('GG','var(--lime)'),'GG stamp','Stamp','#ff3d8b',True),
+              gown(gstamp('Rematch','var(--sun)'),'Rematch stamp','Stamp','#ff3d8b',False)]
+ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+OUT_BLOCK+"""
+  <section data-acct-in aria-label="My items" style="background: var(--sun)">
+    <div style="max-width: 1080px; margin: 0 auto; padding: 36px 24px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px">
+      <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+        <div style="display: flex; align-items: center; gap: 24px">
+          """+tile(112,34,24)+"""
+          <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+            <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.02">My items</h1>
+            <p style="margin: 0; font-size: 15px; font-weight: 600">Skins and stamps you own. Choose what your rank card uses.</p>
+          </div>
+        </div>
+        <div style="display: flex; align-self: flex-start; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); overflow: hidden; min-width: 360px">
+"""+stat(4,'card skins')+stat(2,'stamps',True)+"""        </div>
+      </div>
+      <div style="flex: 1 1 380px; max-width: 400px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Your card now</h2>
+          <span style="font-size: 13px; color: var(--muted)">Neon skin, GG stamp</span>
+        </div>
+        <span class="g-prev" role="img" aria-label="Your rank card with the Neon skin and the GG stamp" style="overflow: visible"><span class="g-card" data-skin="neon" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">Block Stack champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">HJK</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span><span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can<span class="g-stamp" style="background: var(--lime); color: var(--ink); text-shadow: none; right: 10px; top: -16px">GG</span></span></span></span>
+        <a href="Game.dc.html" class="t-btn t-btn-sm t-btn-ink" style="align-self: flex-start">Share my rank</a>
+      </div>
+    </div>
+  </section>
+
+  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+"""+gsection('Card skins','One skin is in use at a time',OWNED_SKINS)+gsection('Message stamps','Shown on the message you leave',OWNED_STAMPS)+"""
+      <section style="display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+          <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Purchases</h2>
+          <span style="font-size: 13px; color: var(--muted)">3 purchases, $2.97 in total</span>
+        </div>
+        <div style="border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden">
+          <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 70px; align-items: center; gap: 12px; height: 36px; padding: 0 18px; background: var(--page); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--muted)"><span>Date</span><span>Item</span><span style="text-align: right">Price</span></div>
+"""+gbuy('Dec 8, 2026','Rematch stamp','$0.49')+gbuy('Dec 5, 2026','GG stamp','$0.49')+gbuy('Dec 3, 2026','Launch pack: Neon, Gold and Sweet skins','$1.99',True)+"""        </div>
+      </section>
+    </main>
+
+    <aside style="flex: 1 1 300px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section class="t-card" style="padding: 18px 20px; gap: 12px">
+        <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Want more?</h2>
+        <p style="margin: 0; font-size: 13px; color: var(--muted)">New skins and stamps are in the Gift Shop.</p>
+        <a href="GiftShop.dc.html" class="t-btn t-btn-sm t-btn-ink" style="align-self: flex-start">Go to the Gift Shop</a>
+      </section>
+      """+AD%'width: 300px; max-width: 100%; height: 250px; '+"""
+    </aside>
+  </div>
+
+"""+FOOTER+TAIL+script("""class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+""")
+open(os.path.join(P,'MyItems.dc.html'),'w',encoding='utf-8').write(ITEMS)
 
 def ashell(active, title, body, h):
     nav=lambda key,href,label: '<a href="%s"%s>%s</a>'%(href,' aria-current="page"' if key==active else '',label)
