@@ -321,23 +321,23 @@ def hero_left(title, when, initials, msg, score, desc, buttons, tag='h1'):
 WHEN='''          <span style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 600; white-space: nowrap"><span aria-hidden="true" class="t-live" style="width: 8px; height: 8px; border-radius: 50%; background: var(--pink)"></span>1 min ago</span>
 '''
 PANEL_OPEN='      <div style="flex: 1 1 500px; max-width: 500px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column">\n'
-LG='50px 88px 40px 40px 60px minmax(0, 1fr)'
+LG='88px 40px 40px 60px minmax(0, 1fr) 50px'
 def live_panel(last):
     return PANEL_OPEN+'''        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 12px">
           <h2 class="t-display" style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; line-height: 1"><span aria-hidden="true" class="t-live" style="width: 10px; height: 10px; border-radius: 50%; background: var(--pink)"></span>Live records</h2>
           <span style="font-size: 12px; color: var(--muted)">Every game, as records come in</span>
         </div>
         <div style="display: grid; grid-template-columns: '''+LG+'''; column-gap: 8px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
-          <span>When</span><span>Game</span><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
+          <span>Game</span><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span><span style="text-align: right">When</span>
         </div>
         <sc-for list="{{live}}" as="c" hint-placeholder-count="5">
           <a href="Game.dc.html" class="t-row" style="display: grid; grid-template-columns: '''+LG+'''; column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
-            <span style="font-size: 12px; color: var(--muted)">{{c.ago}}</span>
             <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.game}}</span>
             <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: {{c.chipBg}}; border: 1.5px solid {{c.chipLine}}">{{c.rank}}</span></span>
             <span style="font-weight: 800; letter-spacing: 0.04em">{{c.champ}}</span>
             <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{c.score}}</span>
             <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.msg}}</span>
+            <span style="text-align: right; font-size: 12px; color: var(--muted)">{{c.ago}}</span>
           </a>
         </sc-for>
 '''+last+'''      </div>
