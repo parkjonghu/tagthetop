@@ -438,7 +438,7 @@
   var hLoad = function () { try { return JSON.parse(localStorage.getItem(HKEY)); } catch (e) { return null; } };
   if (hform) {
     var hst = document.querySelector('[data-hstatus]');
-    var hDirty = function () { hst.style.color = 'var(--muted)'; hst.textContent = 'Unsaved changes'; };
+    var hDirty = function () { hst.style.color = '#b3134f'; hst.textContent = 'Not saved yet. Press Save to show the changes on the home page.'; };
     var imgs = { slides: {}, banners: {} };
     var shrink = function (file, w, h, done, fail) {
       if (['image/png', 'image/jpeg', 'image/webp'].indexOf(file.type) === -1) return fail('That file is not a JPG, PNG or WebP picture.');
@@ -494,7 +494,7 @@
       return card;
     };
     var sSet = function (list) { sList.textContent = ''; list.slice(0, S_MAX).forEach(sAdd); sRenumber(); };
-    sPlus.addEventListener('click', function () { if (slideCards().length >= S_MAX) return; var card = sAdd({ href: '#games' }); sRenumber(); hDirty(); card.querySelector('[data-f="tag"]').focus(); });
+    sPlus.addEventListener('click', function () { if (slideCards().length >= S_MAX) return; var card = sAdd(S_START[slideCards().length % S_START.length]); sRenumber(); hDirty(); card.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     sMinus.addEventListener('click', function () { var cards = slideCards(); if (cards.length < 2) return; cards[cards.length - 1].remove(); sRenumber(); hDirty(); });
     sSet(S_START);
     bannerCards.forEach(function (card) {
@@ -532,9 +532,9 @@
     hform.addEventListener('input', hDirty); hform.addEventListener('change', hDirty);
     hform.querySelector('[data-hsave]').addEventListener('click', function () {
       var cfg = readHome(), bad = '';
-      cfg.slides.forEach(function (sl, i) { if (!String(sl.head).trim()) bad = 'Slide ' + (i + 1) + ' needs a heading.'; });
+      var badCard = null; cfg.slides.forEach(function (sl, i) { if (!bad && !String(sl.head).trim()) { bad = 'Slide ' + (i + 1) + ' needs a heading.'; badCard = slideCards()[i]; } });
       Object.keys(cfg.banners).forEach(function (k) { var bn = cfg.banners[k]; if (bn.type === 'image' && !bn.img) bad = 'Upload a picture for the banner you set to "My own banner".'; if (bn.type === 'image' && bn.href && bn.href.indexOf('https://') !== 0) bad = 'A banner address has to start with https://'; });
-      if (bad) { hst.style.color = '#b3134f'; hst.textContent = 'Not saved. ' + bad; return; }
+      if (bad) { hst.style.color = '#b3134f'; hst.textContent = 'Not saved. ' + bad; if (badCard) { var hf = badCard.querySelector('[data-f="head"]'); hf.scrollIntoView({ block: 'center' }); hf.focus(); } return; }
       // Pictures chosen from this computer are uploaded first; the settings then point at them.
       var saveBtn2 = this, sendPic = function (data, purpose) {
         return /^data:/.test(data || '') ? window.tttApi('POST', '/api/admin/images', { dataUrl: data, purpose: purpose }).then(function (r) { return r.url; }) : Promise.resolve(data || '');

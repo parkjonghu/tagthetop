@@ -212,6 +212,14 @@ try {
   const sCount = () => page.locator('[data-slist] [data-slide]').count();
   check('the admin page starts with 3 slides in one card', (await sCount()) === 3 && (await page.locator('[data-scount]').textContent()) === '3' && (await page.locator('[data-slist] [data-f="from"], [data-slist] [data-f="on"]').count()) === 0 && (await page.locator('[data-slist] [data-sdel]').count()) === 3);
   await page.locator('[data-splus]').click();
+  const saveBox = await page.locator('[data-hsave]').boundingBox();
+  check('a new slide comes filled in, and Save stays on screen with a not-saved note', (await page.locator('[data-slist] [data-slide]').nth(3).locator('[data-f="head"]').inputValue()) !== '' && saveBox && saveBox.y < 900 && /Not saved yet/.test(await page.locator('[data-hstatus]').textContent()), saveBox);
+  await page.locator('[data-hsave]').click();
+  await page.waitForFunction(() => /^Saved|^Not saved\./.test(document.querySelector('[data-hstatus]').textContent), null, { timeout: 8000 }).catch(() => {});
+  check('plus then Save works without typing anything', /^Saved/.test(await page.locator('[data-hstatus]').textContent()) && (await page.evaluate(() => fetch('/api/home').then((r) => r.json()))).home.slides.length === 4, await page.locator('[data-hstatus]').textContent());
+  await page.reload();
+  await page.waitForTimeout(900);
+  check('the added slide is still there after coming back', (await sCount()) === 4);
   await page.locator('[data-slist] [data-slide]').nth(3).locator('[data-f="head"]').fill('Fourth one');
   await page.locator('[data-slist] [data-slide]').nth(1).locator('[data-sdel]').click();
   await page.locator('[data-splus]').click();
