@@ -203,7 +203,8 @@
     };
   };
   var adminGet = function (path) { return fetch(path, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('load'); return r.json(); }); };
-  var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; };
+  // Safe inside text and inside quoted attributes.
+  var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   var stat = function (g) { return g.status === 'new' && g.newUntil && Date.now() > g.newUntil ? 'live' : g.status; };
   var slugify = function (t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
   var flash = function (m) { try { sessionStorage.setItem('ttt-admin-flash', m); } catch (e) {} };
@@ -1842,6 +1843,39 @@
     });
   }
 
+  // ---------- Where the visitor is and which language to use.
+  // country: from the server (two letters, or null). lang: the saved choice, else the first language
+  // the browser asks for that the site has. Only English exists so far; a new language is a new
+  // entry in TTT_LANGS and TTT_TEXT, and every string that goes through tttText() follows it.
+  var TTT_LANGS = ['en'];
+  var TTT_TEXT = { en: {} };
+  var tttLocale = { country: null, lang: 'en', languages: [], ready: null };
+  var localePick = function (wanted) {
+    for (var i = 0; i < wanted.length; i++) {
+      var w = String(wanted[i] || '').toLowerCase();
+      if (TTT_LANGS.indexOf(w) !== -1) return w;
+      if (TTT_LANGS.indexOf(w.split('-')[0]) !== -1) return w.split('-')[0];
+    }
+    return 'en';
+  };
+  var localeApply = function () {
+    var saved = null; try { saved = localStorage.getItem('ttt-lang'); } catch (e) {}
+    tttLocale.lang = localePick((saved ? [saved] : []).concat(tttLocale.languages, navigator.languages || [navigator.language]));
+    document.documentElement.setAttribute('lang', tttLocale.lang);
+    document.documentElement.setAttribute('data-country', tttLocale.country || '');
+  };
+  var tttText = function (key, fallback) { var t = TTT_TEXT[tttLocale.lang] || {}; return key in t ? t[key] : (key in TTT_TEXT.en ? TTT_TEXT.en[key] : fallback); };
+  try { var seenPlace = JSON.parse(sessionStorage.getItem('ttt-visitor') || 'null'); if (seenPlace) { tttLocale.country = seenPlace.country; tttLocale.languages = seenPlace.languages || []; } } catch (e) {}
+  localeApply();
+  tttLocale.ready = fetch('/api/visitor', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (v) {
+    if (!v) return;
+    tttLocale.country = v.country; tttLocale.languages = v.languages || [];
+    try { sessionStorage.setItem('ttt-visitor', JSON.stringify(v)); } catch (e) {}
+    localeApply();
+  }).catch(function () {});
+  tttLocale.setLang = function (lang) { try { localStorage.setItem('ttt-lang', lang); } catch (e) {} localeApply(); };
+  window.tttLocale = tttLocale; window.tttText = tttText;
+
   // ---------- Rank card picture and sharing. The card is drawn here, in the browser, from the record
   // and the member's skin and stamp; the record's owner sends the link-sized one to the server so
   // link previews can show it.
@@ -1969,12 +2003,35 @@
       return window.tttApi('PUT', '/api/records/' + encodeURIComponent(rec.id) + '/card', { dataUrl: data, look: rec.lookKey });
     }).then(function () { rec.cardLook = rec.lookKey; rec.hasCard = true; return true; }, function () { return false; });
   };
-  var SHARE_FORMAT = { x: 'link', facebook: 'link', instagram: 'square', tiktok: 'story' };
+  var SHARE_FORMAT = { x: 'link', facebook: 'link', whatsapp: 'link', line: 'link', telegram: 'link', instagram: 'square', tiktok: 'story' };
+  var SHARE_NAME = { x: 'X', facebook: 'Facebook', whatsapp: 'WhatsApp', line: 'LINE', telegram: 'Telegram', instagram: 'Instagram', tiktok: 'TikTok' };
+  // Which place comes first depends on where the visitor is. Everything is always offered.
+  var SHARE_ORDER = {
+    base: ['whatsapp', 'x', 'facebook', 'telegram', 'line', 'instagram', 'tiktok'],
+    line: ['line', 'x', 'facebook', 'whatsapp', 'telegram', 'instagram', 'tiktok'],
+    telegram: ['telegram', 'whatsapp', 'x', 'facebook', 'line', 'instagram', 'tiktok'],
+    x: ['x', 'facebook', 'whatsapp', 'telegram', 'line', 'instagram', 'tiktok']
+  };
+  var SHARE_BY_COUNTRY = { JP: 'line', TW: 'line', TH: 'line', RU: 'telegram', UA: 'telegram', BY: 'telegram', KZ: 'telegram', UZ: 'telegram', IR: 'telegram', KR: 'x', US: 'x', CA: 'x' };
+  var shareOrder = function (country) { return SHARE_ORDER[SHARE_BY_COUNTRY[country] || 'base']; };
   // Wires one set of share controls (the game popup and the record page use the same ones).
   var shareTools = function (box, rec) {
     var pick = box.querySelector('[data-sh-pick]'), img = box.querySelector('[data-sh-img]'), note = box.querySelector('[data-sh-note]');
     var say = function (t) { if (note) note.textContent = t; };
     box.__rec = rec;
+    // Fill the list of places once, in the order that suits the visitor's country.
+    if (!box.__listed) {
+      box.__listed = true;
+      var fill = function (country) {
+        var had = pick.value, order = shareOrder(country);
+        pick.textContent = '';
+        order.forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = SHARE_NAME[k]; pick.appendChild(o); });
+        pick.value = box.__picked && order.indexOf(had) !== -1 ? had : order[0];
+        pick.dispatchEvent(new Event('change'));
+      };
+      fill(tttLocale.country);
+      tttLocale.ready.then(function () { fill(tttLocale.country); });
+    }
     var canvasNow = function () { return drawCard(box.__rec, SHARE_FORMAT[pick.value] || 'link'); };
     var paint = function () {
       var r = box.__rec;
@@ -2002,6 +2059,7 @@
       }, 'image/png');
     };
     pick.addEventListener('change', paint);
+    pick.addEventListener('input', function () { box.__picked = true; });
     box.querySelector('[data-sh-save]').addEventListener('click', function () { save(); say('Saved the picture.'); });
     box.querySelector('[data-sh-link]').addEventListener('click', function () { copy(recLink(box.__rec), 'Link copied.'); });
     box.querySelector('[data-sh-text]').addEventListener('click', function () { copy(recText(box.__rec) + ' ' + recLink(box.__rec), 'Text and link copied.'); });
@@ -2009,6 +2067,9 @@
       var r = box.__rec, link = recLink(r), to = pick.value;
       if (to === 'x') window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(recText(r)) + '&url=' + encodeURIComponent(link), '_blank', 'noopener');
       else if (to === 'facebook') window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link), '_blank', 'noopener');
+      else if (to === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(recText(r) + ' ' + link), '_blank', 'noopener');
+      else if (to === 'line') window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(recText(r)), '_blank', 'noopener');
+      else if (to === 'telegram') window.open('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(recText(r)), '_blank', 'noopener');
       else {
         // No way to post to these from a web page: hand over the picture and the link.
         save();

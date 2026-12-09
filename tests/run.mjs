@@ -116,6 +116,16 @@ async function main() {
   check('admin uploads a picture and anyone can load it', pic.status === 201 && /^\/api\/images\//.test(pic.body.url) && picGet.status === 200 && picGet.body.byteLength > 50, pic.body);
   const homeCfg = { slides: [{ on: true, head: 'Hello', img: pic.body.url }, { on: false, head: 'Off' }], auto: 8, perPage: 12, sort: 'played', banners: { home: { type: 'image', img: pic.body.url, href: 'https://x.test' } } };
   check('embedded pictures are refused in settings', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [{ on: true, head: 'x', img: png1 }] } })).status === 400);
+  const badLink = await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [{ head: 'a', href: 'javascript:alert(1)' }, { head: 'b', href: 'hall-of-fame.html' }, { head: 'c', href: 'https://example.test/x' }, { head: 'd', href: 'vbscript:x' }] } });
+  check('a slide button cannot carry a script link', badLink.status === 200 && badLink.body.home.slides.map((sl) => sl.href).join() === '#games,hall-of-fame.html,https://example.test/x,#games', badLink.body.home && badLink.body.home.slides);
+  const vis = await browser()('GET', '/api/visitor', undefined, { 'accept-language': 'ko-KR,ko;q=0.9,en;q=0.8' });
+  check('the visitor endpoint gives the country and browser languages', vis.status === 200 && 'country' in vis.body && vis.body.languages.join() === 'ko-kr,ko,en', vis.body);
+  const crossSite = await fetch(BASE + '/api/auth/logout', { method: 'POST', headers: { 'sec-fetch-site': 'cross-site', 'content-type': 'application/json' }, body: '{}' });
+  check('a request marked as coming from another site is refused', crossSite.status === 403);
+  const pageHead = await fetch(BASE + '/');
+  const gameHead = await fetch(BASE + '/games/2048/');
+  check('pages forbid framing by other sites and MIME guessing', /frame-ancestors 'self'/.test(pageHead.headers.get('content-security-policy') || '') && pageHead.headers.get('x-content-type-options') === 'nosniff', [...pageHead.headers]);
+  check('game files are always sandboxed', /sandbox allow-scripts allow-pointer-lock/.test(gameHead.headers.get('content-security-policy') || ''), gameHead.headers.get('content-security-policy'));
   check('settings need at least one slide', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [] } })).status === 400);
   check('settings take 6 slides at most', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: Array.from({ length: 7 }, () => ({ head: 'x' })) } })).status === 400);
   check('members cannot save settings', (await ann('PUT', '/api/admin/home', { home: homeCfg })).status === 403);
@@ -276,7 +286,7 @@ async function main() {
   const again = await join(ann, 'ann@example.test', 'NEW');
   check('deleted address can sign up fresh', again.status === 201 && again.body.created === true && again.body.member.initials === 'NEW', again.body);
   const log = await boss('GET', '/api/admin/log?limit=200');
-  check('admin log has every change', log.body.log.length === 16 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
+  check('admin log has every change', log.body.log.length === 17 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
   const ov = await boss('GET', '/api/admin/overview');
   check('overview counts', ov.body.openGames === 2 && ov.body.inReview === 1 && ov.body.openReports === 0, ov.body);
 

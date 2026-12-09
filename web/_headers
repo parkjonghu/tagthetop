@@ -1,3 +1,12 @@
-# Games run in a sandboxed frame, which counts as another site. Their fonts need this to load.
+# Every page and file: no MIME guessing, no framing by other sites (clickjacking), short referrers.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self'
+
+# Games are always sandboxed, also when their address is opened directly, so a game can never
+# act as the signed-in member. A sandboxed page counts as another site, so its fonts need the
+# Access-Control header to load.
 /games/*
   Access-Control-Allow-Origin: *
+  Content-Security-Policy: sandbox allow-scripts allow-pointer-lock

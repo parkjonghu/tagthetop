@@ -90,6 +90,14 @@ export async function home({ env }) {
   return json({ home: await readHome(env) });
 }
 
+// Where the visitor is and which languages their browser asks for. Pages use it to order the
+// share buttons and, later, to pick a language. Nothing is stored.
+export async function visitor({ request }) {
+  const langs = (request.headers.get('accept-language') || '').split(',').map((x) => x.split(';')[0].trim().toLowerCase()).filter((x) => /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/.test(x)).slice(0, 5);
+  const country = request.cf && /^[A-Z]{2}$/.test(request.cf.country || '') ? request.cf.country : null;
+  return json({ country, languages: langs }, 200, { 'cache-control': 'private, max-age=600' });
+}
+
 export async function getImage({ env, params }) {
   const row = await env.DB.prepare('SELECT mime, data FROM images WHERE id = ?').bind(params.id).first();
   if (!row) fail(404, 'not_found', 'No such picture.');

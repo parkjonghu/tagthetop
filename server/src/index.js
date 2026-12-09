@@ -37,6 +37,7 @@ const ROUTES = [
 
   // games and rankings
   ['GET', '/api/home', games.home],
+  ['GET', '/api/visitor', games.visitor],
   ['GET', '/api/images/:id', games.getImage],
   ['GET', '/api/games', games.listGames],
   ['GET', '/api/games/:slug', games.getGame],
@@ -96,7 +97,15 @@ export default {
     const url = new URL(request.url);
     // A record's own page and its share picture are made here; every other page is a plain file.
     if (url.pathname.startsWith('/r/')) {
-      try { return await share.recordPage(request, env, url); } catch (err) { console.error('record page', err && err.stack ? err.stack : err); return new Response('Something went wrong. Try again.', { status: 500 }); }
+      try {
+        const page = await share.recordPage(request, env, url);
+        if (page.status >= 300 && page.status < 400) return page;
+        const safe = new Response(page.body, page);
+        safe.headers.set('x-content-type-options', 'nosniff');
+        safe.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+        safe.headers.set('content-security-policy', "frame-ancestors 'self'");
+        return safe;
+      } catch (err) { console.error('record page', err && err.stack ? err.stack : err); return new Response('Something went wrong. Try again.', { status: 500 }); }
     }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 
@@ -105,6 +114,9 @@ export default {
       if (request.method !== 'GET' && request.method !== 'HEAD') {
         const origin = request.headers.get('origin');
         if (origin && origin !== url.origin) throw new HttpError(403, 'wrong_origin', 'That request came from another site.');
+        // Browsers that leave Origin out still say where a request came from.
+        const site = request.headers.get('sec-fetch-site');
+        if (!origin && site && site !== 'same-origin' && site !== 'none') throw new HttpError(403, 'wrong_origin', 'That request came from another site.');
       }
       const found = match(request.method, url.pathname);
       if (!found.handler) {

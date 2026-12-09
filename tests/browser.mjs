@@ -510,6 +510,20 @@ try {
   await page.waitForTimeout(300);
   const clip2 = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   check('Copy text and link gives a ready-made line', clip2.includes('#1 in 2048') && clip2.includes('Beat this if you can.') && clip2.endsWith(shareInfo.link), clip2);
+  const places = await page.locator('.t-pop-share [data-sh-pick] option').allTextContents();
+  const hereIs = await page.evaluate(() => window.tttLocale.country);
+  const wantFirst = { JP: 'LINE', TW: 'LINE', TH: 'LINE', KR: 'X', US: 'X', CA: 'X' }[hereIs] || (['RU', 'UA', 'BY', 'KZ', 'UZ', 'IR'].includes(hereIs) ? 'Telegram' : 'WhatsApp');
+  check('the share list offers the messengers too, ordered for the visitor\'s country', places.slice().sort().join() === 'Facebook,Instagram,LINE,Telegram,TikTok,WhatsApp,X' && places[0] === wantFirst, { hereIs, places });
+  for (const [to, host, must] of [['whatsapp', 'wa.me', 'text='], ['line', 'social-plugins.line.me', 'lineit/share?url='], ['telegram', 't.me', 'share/url?url=']]) {
+    await page.context().route('https://' + host + '/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
+    await page.locator('.t-pop-share [data-sh-pick]').selectOption(to);
+    const w = page.waitForEvent('popup', { timeout: 6000 }).catch(() => null);
+    await page.locator('.t-pop-share [data-sh-go]').click();
+    const win = await w, u = win ? win.url() : '';
+    check('Share to ' + to + ' opens its send window with the link', u.includes(host) && u.includes(must) && decodeURIComponent(u).includes(shareInfo.link), u);
+    if (win) await win.close();
+  }
+  await page.locator('.t-pop-share [data-sh-pick]').selectOption('x');
   const popupWait = page.waitForEvent('popup', { timeout: 6000 }).catch(() => null);
   await page.route('https://twitter.com/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
   await page.context().route('https://twitter.com/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
@@ -523,12 +537,15 @@ try {
   check('the card picture was sent to the server for link previews', cardRes.type === 'image/jpeg' && cardRes.bytes > 15000 && /card\.jpg$/.test(cardRes.url), cardRes);
   const rv = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const rpage = await rv.newPage();
+  await rpage.route('**/api/visitor', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ country: 'JP', languages: ['ja', 'en'] }) }));
   const rErrors = []; rpage.on('pageerror', (e) => rErrors.push(String(e)));
   await rpage.goto(BASE + '/r/' + recCode);
   await rpage.waitForFunction(() => { const i = document.querySelector('[data-rec-tools] [data-sh-img]'); return i && i.naturalWidth > 0; }, null, { timeout: 8000 }).catch(() => {});
   const recInfo = await rpage.evaluate(() => ({ head: document.querySelector('[data-rec="head"]').textContent, score: document.querySelector('[data-rec="score"]').textContent, play: document.querySelector('[data-rec-play]').getAttribute('href'), playText: document.querySelector('[data-rec-play]').textContent, og: document.querySelector('meta[property="og:image"]').content, title: document.title, facts: document.querySelector('[data-rec="facts"]').textContent, views: document.querySelector('[data-rec-views]').hidden, skin: document.querySelector('[data-sh-skin]').hidden, css: getComputedStyle(document.querySelector('.t-display')).fontFamily }));
   check('a visitor who opens the link sees the record and a Beat this button', recInfo.head === 'ADM holds #1 in 2048' && recInfo.score === gameScore.toLocaleString('en-US') && recInfo.play === 'game.html?g=number-merge&from=' + recCode && recInfo.playText === 'Beat this' && /\/r\/[a-z0-9]+\/card\.jpg\?v=/.test(recInfo.og) && /holds #1 in 2048/.test(recInfo.title) && /^Registered on /.test(recInfo.facts) && recInfo.views && recInfo.skin && /Bagel/.test(recInfo.css) && rErrors.length === 0, { ...recInfo, rErrors });
   await rpage.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/record-page.png', fullPage: true });
+  const jp = await rpage.evaluate(() => ({ first: document.querySelector('[data-rec-tools] [data-sh-pick]').value, lang: document.documentElement.lang, country: document.documentElement.getAttribute('data-country'), loc: window.tttLocale.country + '/' + window.tttLocale.lang }));
+  check('a visitor from Japan gets LINE first; the page language stays English until Japanese exists', jp.first === 'line' && jp.lang === 'en' && jp.country === 'JP' && jp.loc === 'JP/en', jp);
   await rpage.locator('[data-rec-play]').click();
   await rpage.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});
   check('Beat this opens the game', /game\.html\?g=number-merge&from=/.test(rpage.url()) || /game\?g=number-merge&from=/.test(rpage.url()), rpage.url());

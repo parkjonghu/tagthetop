@@ -88,3 +88,17 @@ DEV_SHOW_CODES=1
 - The rank card is drawn in the browser (`drawCard` in `site.js`, three sizes: link 1200×630, square 1080, story 1080×1920) from the record and the member's skin and stamp. The record's owner sends the link-sized JPG to the server (`PUT /api/records/:id/card`); it is redrawn when the skin, stamp, initials or rank change (`records.card_look`). The free plan's CPU limit rules out drawing it on the server; the picture's address stays the same if that changes later.
 - Share controls (game popup after Register, and the record page): X and Facebook open their post window with the link; Instagram and TikTok save the picture and copy the text; Save image; Copy link; Copy text and link. Nothing is posted for the player.
 - Counted: `records.link_views` (people opening the page, link-preview robots left out) and `plays.ref_code` (plays started from a record page via `?from=<code>`).
+
+## Visitor country, language, and share order
+
+- `GET /api/visitor` gives the visitor's country (from Cloudflare) and the browser's languages. `site.js` keeps it in `tttLocale` (`country`, `lang`) and sets `<html lang>` and `data-country`.
+- Only English exists. To add a language: add its code to `TTT_LANGS`, its strings to `TTT_TEXT`, and read strings through `tttText(key, fallback)`. A saved choice (`tttLocale.setLang`) wins over the browser's languages.
+- The share list always offers every place; the country only decides which comes first (`SHARE_BY_COUNTRY`). WhatsApp, LINE and Telegram are plain links that open their own send window; KakaoTalk needs a Kakao app key and is not connected yet.
+
+## Security notes
+
+- Sessions: random token in an HttpOnly, SameSite=Lax, Secure cookie; only its hash is stored. No passwords.
+- Changes must come from our own pages: the Origin (or Sec-Fetch-Site) check in `index.js`, JSON-only bodies, SameSite cookies.
+- `web/_headers`: no framing by other sites, no MIME guessing, short referrers. Everything under `/games/` is served sandboxed, so a game never runs as the member even when opened directly. Third-party games should still live on their own address.
+- Text from members reaches pages through `textContent` or `esc()` (which also escapes quotes). Slide links accept only site pages, `#` anchors and https addresses.
+- Known limits: scores come from the browser, so they can be forged (the server checks play time, rate and the review limit); the share card picture is uploaded by its owner and not inspected; record page opens and play starts write to the database without sign-in.

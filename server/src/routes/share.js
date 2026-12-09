@@ -61,6 +61,9 @@ export async function putCard({ env, request, params }) {
   if (!r || r.status === 'removed') fail(404, 'no_record', 'That record was not found.');
   if (r.member_id !== member.id) fail(403, 'not_yours', 'That record belongs to someone else.');
   if (r.status !== 'public') fail(409, 'not_public', 'This record is being checked, so it has no card yet.');
+  // The card changes a few times at most (new skin, new rank); this cap stops it being used to fill the database.
+  const lately = await env.DB.prepare("SELECT COUNT(*) AS n FROM images WHERE created_by = ? AND purpose = 'card' AND created_at > ?").bind(member.id, now() - 3600).first();
+  if (lately.n >= 20) fail(429, 'slow_down', 'Too many card updates. Try again later.');
   const body = await readJson(request, 700_000);
   const match = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String(body.dataUrl || ''));
   if (!match) fail(400, 'bad_picture', 'The card has to be a JPG picture.');

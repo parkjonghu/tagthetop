@@ -264,7 +264,10 @@ export async function putHome({ env, request }) {
   if (value.slides.length > 6) fail(400, 'too_many_slides', 'Use 6 slides at most.');
   value.slides = value.slides.map((s) => {
     const o = s && typeof s === 'object' ? s : {};
-    return { on: true, tag: String(o.tag || ''), head: String(o.head || ''), text: String(o.text || ''), btn: String(o.btn || ''), href: String(o.href || ''), img: String(o.img || '') };
+    // A slide button may go to a page of this site, a place on the page, or an https address. Nothing else (no script links).
+    const href = String(o.href || '').trim();
+    const okHref = /^(#[\w-]*|https:\/\/[^\s"'<>]+|\/?[\w][\w./?=&%-]*)$/.test(href) && !/^[a-z][a-z0-9+.-]*:/i.test(href.replace(/^https:/i, ''));
+    return { on: true, tag: String(o.tag || ''), head: String(o.head || ''), text: String(o.text || ''), btn: String(o.btn || ''), href: okHref ? href : '#games', img: String(o.img || '') };
   });
   value.perPage = intIn(value.perPage, 3, 60, 18);
   value.auto = intIn(value.auto, 0, 60, 6);
