@@ -463,6 +463,17 @@ try {
   const popText = (await page.locator('form[data-popup]').textContent()).replace(/\s+/g, ' ');
   check('when the game ends, the record popup opens over it with the game\'s score', overShown && gameScore > 0 && popText.includes(gameScore.toLocaleString('en-US')), { overShown, gameScore, popText: popText.slice(0, 120) });
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/game-2048-over.png' });
+  const iniMember = await page.evaluate(() => { const m = document.querySelector('[data-ini-member]'), g = document.querySelector('[data-ini-guest]'); return { member: !!m.offsetParent, guest: !!g.offsetParent, text: m.querySelector('[data-acct-ini]').textContent, focus: document.activeElement.getAttribute('maxlength') }; });
+  check('a member sees their initials as fixed text and types only the message', iniMember.member && !iniMember.guest && iniMember.text === 'ADM' && iniMember.focus === '20', iniMember);
+  const gv = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const gpage = await gv.newPage();
+  await gpage.goto(BASE + '/game?g=number-merge');
+  await gpage.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});
+  await gpage.frames().find((f) => /\/games\/2048\//.test(f.url())).evaluate(() => window.TagTheTop.gameOver(40));
+  await gpage.waitForTimeout(400);
+  const iniGuest = await gpage.evaluate(() => ({ member: !!document.querySelector('[data-ini-member]').offsetParent, guest: !!document.querySelector('[data-ini-guest]').offsetParent, focus: document.activeElement.getAttribute('maxlength') }));
+  check('a guest still gets the initials box', !iniGuest.member && iniGuest.guest && iniGuest.focus === '3', iniGuest);
+  await gv.close();
   await page.locator('label[for="pop-share"]').first().click();
   check('Share my rank asks to register first', /Register first/.test(await page.locator('form[data-popup]').textContent()) && !(await page.locator('.t-pop-share').isVisible()));
   await page.waitForTimeout(3500); // the test plays faster than the shortest round the server accepts

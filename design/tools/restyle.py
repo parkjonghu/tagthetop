@@ -688,10 +688,14 @@ GAME=head('TagTheTop Play: Block Stack')+ROOT_OPEN.replace('class="ttt"','class=
             <span style="font-size: 14px; color: var(--muted); text-align: right">Beats <b style="color: var(--ink)">PHT</b>'s 212,300 by 3,500</span>
           </div>
           <div style="display: flex; gap: 14px; align-items: flex-start">
-            <label style="flex: 0 0 112px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700">Initials
+            <label data-ini-guest style="flex: 0 0 112px; display: none; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700">Initials
               <input class="t-input" data-record-initials type="text" maxlength="3" placeholder="AAA" aria-describedby="hint-initials" style="width: 100%; height: 40px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase">
               <span id="hint-initials" style="font-size: 12px; font-weight: 400; color: var(--muted)">3 letters or numbers</span>
             </label>
+            <div data-ini-member style="flex: 0 0 112px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700">Initials
+              <span class="t-display" data-acct-ini style="height: 40px; display: flex; align-items: center; font-size: 28px; line-height: 1; letter-spacing: 0.06em">HJK</span>
+              <a href="account.html" target="_blank" rel="noopener" class="t-link" style="align-self: flex-start; font-size: 12px; font-weight: 600">Change</a>
+            </div>
             <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700">Message
               <input class="t-input" type="text" maxlength="20" placeholder="Say something to the next challenger" aria-describedby="hint-message" style="width: 100%; height: 40px">
               <span id="hint-message" style="font-size: 12px; font-weight: 400; color: var(--muted)">Up to 20 characters. You can leave it empty.</span>

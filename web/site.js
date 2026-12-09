@@ -164,7 +164,7 @@
       var rb = popup.querySelector('[data-register]'); if (rb) { rb.disabled = false; rb.textContent = 'Register'; }
       if (shareBox) shareBox.checked = false;
       pop.hidden = false;
-      var first = popup.querySelector('input[type="text"]'); if (first) first.focus();
+      var first = Array.prototype.filter.call(popup.querySelectorAll('input[type="text"]'), function (el) { return el.offsetParent; })[0]; if (first) first.focus();
     };
     // Try again closes the popup; the game shows the ad and starts the next run
     Array.prototype.forEach.call(popup.querySelectorAll('button'), function (b) {
@@ -890,6 +890,9 @@
       var a = load(), on = !!(a && a.signedIn);
       document.querySelectorAll('.t-guest').forEach(function (el) { el.hidden = on; });
       document.querySelectorAll('.t-user').forEach(function (el) { el.hidden = !on; });
+      // Record popup: a member's initials are fixed text; only a guest types them (they go on to sign-up).
+      document.querySelectorAll('[data-ini-guest]').forEach(function (el) { el.style.display = on ? 'none' : 'flex'; });
+      document.querySelectorAll('[data-ini-member]').forEach(function (el) { el.style.display = on ? 'flex' : 'none'; });
       document.querySelectorAll('[data-user-ini]').forEach(function (el) {
         if (on) { el.textContent = a.initials; var sm = el.closest('summary'); if (sm) sm.setAttribute('aria-label', 'Account menu, signed in as ' + a.initials); }
       });
