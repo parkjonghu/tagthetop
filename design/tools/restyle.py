@@ -1953,7 +1953,7 @@ ADM</textarea></label>
             <p class="t-hint2" style="margin: 0">The record link is added after the text.</p>
           </div>
         </section>
-        <div style="position: sticky; bottom: 0; z-index: 3; margin: 0 -8px; padding: 14px 8px; background: var(--page); border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
+        <div style="position: sticky; bottom: 0; z-index: 3; margin: 0 -8px; padding: 14px 8px; background: var(--page); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
           <button type="button" class="t-btn t-btn-ink">Save</button>
           <button type="button" class="t-textbtn" style="font-size: 13px">Back to the defaults</button>
           <span role="status" style="font-size: 13px; font-weight: 700"></span>
