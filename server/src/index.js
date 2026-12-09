@@ -5,6 +5,7 @@ import * as games from './routes/games.js';
 import * as records from './routes/records.js';
 import * as admin from './routes/admin.js';
 import * as shop from './routes/shop.js';
+import * as share from './routes/share.js';
 
 // method, path pattern (":name" captures one segment), handler
 const ROUTES = [
@@ -45,6 +46,8 @@ const ROUTES = [
   ['GET', '/api/records/recent', records.recentRecords],
   ['POST', '/api/records', records.createRecord],
   ['POST', '/api/records/:id/report', records.reportRecord],
+  ['GET', '/api/records/code/:code', share.recordByCode],
+  ['PUT', '/api/records/:id/card', share.putCard],
 
   // admin
   ['GET', '/api/admin/overview', admin.overview],
@@ -91,6 +94,10 @@ function match(method, pathname) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // A record's own page and its share picture are made here; every other page is a plain file.
+    if (url.pathname.startsWith('/r/')) {
+      try { return await share.recordPage(request, env, url); } catch (err) { console.error('record page', err && err.stack ? err.stack : err); return new Response('Something went wrong. Try again.', { status: 500 }); }
+    }
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 
     try {

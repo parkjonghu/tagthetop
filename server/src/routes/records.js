@@ -1,4 +1,5 @@
 // Registering a score, rankings, a member's own records, reports.
+import { newCode } from './share.js';
 import { now, uid, json, readJson, fail, cleanMessage, cleanText, intIn } from '../lib/core.js';
 import { currentMember, requireMember } from '../lib/session.js';
 
@@ -84,15 +85,15 @@ export async function createRecord({ env, request }) {
   const beyond = game.review_above != null && (game.rank_order === 'low' ? score < game.review_above : score > game.review_above);
   const status = beyond ? 'review' : 'public';
   const message = member.status === 'muted' ? null : cleanMessage(body.message);
-  const id = uid();
+  const id = uid(), code = newCode();
 
   // The UPDATE only succeeds once per play, so two requests cannot both claim it.
   const claim = await env.DB.prepare('UPDATE plays SET record_id = ?, member_id = ? WHERE id = ? AND record_id IS NULL').bind(id, member.id, play.id).run();
   if (!claim.meta.changes) fail(409, 'play_used', 'A score was already registered for that game session.');
   await env.DB.prepare(
-    `INSERT INTO records (id, game_id, member_id, play_id, score, initials, message, status, country, created_at, updated_at, game_version, mode, extra)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
-  ).bind(id, game.id, member.id, play.id, score, member.initials, message, status, request.cf?.country || null, t, t, play.game_version || null, play.mode || null, roundFacts(body.extra)).run();
+    `INSERT INTO records (id, game_id, member_id, play_id, score, initials, message, status, country, created_at, updated_at, game_version, mode, extra, code)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+  ).bind(id, game.id, member.id, play.id, score, member.initials, message, status, request.cf?.country || null, t, t, play.game_version || null, play.mode || null, roundFacts(body.extra), code).run();
 
   let rank = null, best = false;
   if (status === 'public') {
@@ -100,9 +101,10 @@ export async function createRecord({ env, request }) {
     const row = await env.DB.prepare('SELECT is_best FROM records WHERE id = ?').bind(id).first();
     best = !!row.is_best;
     rank = await rankOf(env, game, score, t);
+    await env.DB.prepare('UPDATE records SET rank_at = ? WHERE id = ?').bind(rank, id).run();
   }
   return json({
-    record: { id, score, initials: member.initials, message, status, at: t },
+    record: { id, code, score, initials: member.initials, message, status, at: t },
     rank,               // where this score stands on the board (null while under review)
     personalBest: best, // false when the member already had a better score
     muted: member.status === 'muted',
@@ -207,7 +209,7 @@ export async function myRecords({ env, request, url }) {
     total: total.n,
     records: rows.results.map((r) => ({
       id: r.id, score: r.score, message: r.message, messageHidden: !!r.message_hidden, status: r.status,
-      best: !!r.is_best, rank: r.rank, at: r.created_at,
+      best: !!r.is_best, rank: r.rank, at: r.created_at, code: r.code, linkViews: r.link_views,
       game: { slug: r.slug, title: r.title, thumbUrl: r.thumb_url, genre: r.genre_id, scoreUnit: r.score_unit },
     })),
   });

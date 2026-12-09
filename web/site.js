@@ -1469,7 +1469,7 @@
               parts[1].children[1].children[0].textContent = fmt(best.score);
               parts[1].children[1].children[1].textContent = best.game.scoreUnit || 'points';
               parts[2].textContent = best.messageHidden ? '' : (best.message || '');
-              Array.prototype.forEach.call(parts[3].querySelectorAll('a'), function (a) { a.setAttribute('href', 'game.html?g=' + encodeURIComponent(best.game.slug)); });
+              Array.prototype.forEach.call(parts[3].querySelectorAll('a'), function (a) { a.setAttribute('href', /Share/.test(a.textContent) && best.code ? 'r/' + best.code : 'game.html?g=' + encodeURIComponent(best.game.slug)); });
             }
           }
         }).catch(function () {});
@@ -1557,9 +1557,11 @@
       var loadBoard = function () {
         return gApi('GET', '/api/games/' + encodeURIComponent(slug) + '/ranking?limit=10').then(drawBoard);
       };
+      var cameFrom = new URLSearchParams(location.search).get('from') || undefined;
       var newPlay = function (said) {
         gs.playId = null; gs.extra = null;
-        return gApi('POST', '/api/games/' + encodeURIComponent(slug) + '/plays', said || {}).then(function (res) { gs.playId = res.playId; }, function () {});
+        said = said || {}; said.from = cameFrom;
+        return gApi('POST', '/api/games/' + encodeURIComponent(slug) + '/plays', said).then(function (res) { gs.playId = res.playId; }, function () {});
       };
       // The game itself runs in a frame and only sends messages (see /sdk/v1/tagthetop.js). This page
       // starts the play on the server, shows the record popup over the game, and registers the score.
@@ -1595,6 +1597,18 @@
         }
       });
       document.addEventListener('visibilitychange', function () { toGame(document.hidden ? 'pause' : 'resume'); });
+      // Share my rank: the card links to a registered record, so it opens after Register.
+      var shareSwitch = document.getElementById('pop-share'), shareView = document.querySelector('.t-pop-share');
+      if (shareSwitch && shareView) shareSwitch.addEventListener('change', function () {
+        if (!shareSwitch.checked) return;
+        if (!gs.rec || gs.rec.status !== 'public') {
+          shareSwitch.checked = false;
+          regErr.style.color = '';
+          regErr.textContent = gs.rec ? 'This score is being checked. You can share it once it is on the board.' : 'Register first. The card links to your registered record.';
+          return;
+        }
+        window.tttShare.tools(shareView, gs.rec);
+      });
       gApi('GET', '/api/games/' + encodeURIComponent(slug)).then(function (res) {
         gs.game = res.game;
         retitle(res.game.title);
@@ -1611,7 +1625,7 @@
       window.tagTheTop.gameOver = function (score) {
         innerOver(score);
         score = Math.max(0, Math.floor(Number(score) || 0));
-        gs.score = score;
+        gs.score = score; gs.rec = null;
         regErr.textContent = '';
         var top = gs.board && gs.board.records[0];
         if (beatsEl) {
@@ -1638,6 +1652,8 @@
         gApi('POST', '/api/records', { playId: gs.playId, score: gs.score, message: msgInput ? msgInput.value : '', extra: gs.extra || undefined }).then(function (res) {
           regBtn2.textContent = 'Registered';
           var ini = gpop.querySelector('[data-record-initials]'); if (ini) ini.value = res.record.initials;
+          gs.rec = null;
+          gApi('GET', '/api/records/code/' + encodeURIComponent(res.record.code)).then(function (got) { gs.rec = got.record; window.tttShare.keep(gs.rec); }, function () {});
           if (res.record.status === 'review') regErr.textContent = 'Registered. This score is being checked before it goes on the board.';
           else if (!res.personalBest) regErr.textContent = 'Registered. Your earlier best stays on the board.';
           else if (res.muted) regErr.textContent = 'Registered without the message.';
@@ -1820,6 +1836,222 @@
       if (who === miWas) return;
       miWas = who;
       if (who) { gIni = who; miLoad(); }
+    });
+  }
+
+  // ---------- Rank card picture and sharing. The card is drawn here, in the browser, from the record
+  // and the member's skin and stamp; the record's owner sends the link-sized one to the server so
+  // link previews can show it.
+  var CARD_SIZE = { link: [1200, 630], square: [1080, 1080], story: [1080, 1920] };
+  var CARD_SKIN = {
+    classic: { bg: '#ffd23f', ink: '#17142b', brand: 'rgba(23,20,43,0.75)', ini: '#17142b', box: '#ff3d8b', boxInk: '#17142b' },
+    neon: { bg: '#17142b', ink: '#ffffff', brand: '#2ee6d6', ini: '#ff3d8b', iniGlow: 'rgba(255,61,139,0.8)', boxLine: '#2ee6d6', boxInk: '#2ee6d6', boxGlow: 'rgba(46,230,214,0.6)' },
+    gold: { grad: ['#fff6cf', '#ffd23f', '#d99a00'], ink: '#17142b', brand: 'rgba(23,20,43,0.75)', ini: '#17142b', box: '#17142b', boxInk: '#ffd23f', frame: true },
+    sweet: { bg: '#ffe1ee', ink: '#17142b', brand: '#c2185b', ini: '#c2185b', box: '#ffffff', boxLine: '#ff3d8b', boxInk: '#c2185b' },
+    pixel: { bg: '#b6f23a', ink: '#17142b', brand: 'rgba(23,20,43,0.75)', ini: '#17142b', box: '#17142b', boxInk: '#b6f23a', mono: true },
+    comic: { bg: '#ffffff', dots: '#d9d5ea', ink: '#17142b', brand: 'rgba(23,20,43,0.75)', ini: '#7b5cff', box: '#ffd23f', boxLine: '#17142b', boxInk: '#17142b' }
+  };
+  var CARD_VAR = { 'var(--lime)': '#b6f23a', 'var(--sun)': '#ffd23f', 'var(--mint)': '#2ee6d6', 'var(--pink)': '#ff3d8b', 'var(--violet)': '#7b5cff', 'var(--paper)': '#ffffff' };
+  var CARD_UI = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+  var CARD_FAT = "'Bagel Fat One', " + CARD_UI, CARD_MONO = "ui-monospace, 'Courier New', monospace";
+  var cardRankLine = function (rec) {
+    var rank = rec.rankNow || rec.rankAt;
+    return rank === 1 ? rec.game.title + ' champion' : rank ? '#' + rank + ' in ' + rec.game.title : rec.game.title;
+  };
+  var cardFonts = function (rec) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var words = rec.initials + ' ' + (rec.message || '') + ' ' + rec.game.title + ' Beat this if you can 0123456789';
+    return Promise.all([document.fonts.load("100px 'Bagel Fat One'", words), document.fonts.load("800 40px 'Pretendard Variable'", words)]).then(function () {}, function () {});
+  };
+  // Breaks text into lines no wider than max. Words too long for a line (and text without spaces) break by letter.
+  var cardWrap = function (ctx, text, max) {
+    var lines = [], line = '';
+    String(text).split(/\s+/).forEach(function (word) {
+      var tryLine = line ? line + ' ' + word : word;
+      if (ctx.measureText(tryLine).width <= max) { line = tryLine; return; }
+      if (line) { lines.push(line); line = ''; }
+      Array.from(word).forEach(function (ch) {
+        if (ctx.measureText(line + ch).width > max && line) { lines.push(line); line = ch; } else line += ch;
+      });
+    });
+    if (line) lines.push(line);
+    return lines;
+  };
+  var cardRound = function (ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+  };
+  var cardFit = function (ctx, text, font, size, max) {
+    do { ctx.font = font.replace('SIZE', size + 'px'); if (ctx.measureText(text).width <= max) break; size -= 2; } while (size > 12);
+    return size;
+  };
+  var drawCard = function (rec, format) {
+    var size = CARD_SIZE[format] || CARD_SIZE.link, W = size[0], H = size[1], wide = W / H > 1.3;
+    var skin = CARD_SKIN[rec.look && rec.look.skin] || CARD_SKIN.classic;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var ctx = c.getContext('2d');
+    // background
+    if (skin.grad) { var g = ctx.createLinearGradient(0, 0, W, H); g.addColorStop(0, skin.grad[0]); g.addColorStop(0.42, skin.grad[1]); g.addColorStop(1, skin.grad[2]); ctx.fillStyle = g; } else ctx.fillStyle = skin.bg;
+    ctx.fillRect(0, 0, W, H);
+    if (skin.dots) { ctx.fillStyle = skin.dots; for (var dy = 14; dy < H; dy += 28) for (var dx = 14; dx < W; dx += 28) { ctx.beginPath(); ctx.arc(dx, dy, 4.5, 0, 6.3); ctx.fill(); } }
+    if (skin.frame) { ctx.strokeStyle = '#17142b'; ctx.lineWidth = 5; ctx.strokeRect(22, 22, W - 44, H - 44); }
+    var pad = wide ? 70 : 84;
+    // message box: on the right for the wide card, across the bottom for the tall ones
+    var box = wide ? { x: Math.round(W * 0.56), y: pad, w: W - Math.round(W * 0.56), h: H - pad * 2 } : { x: pad, y: Math.round(H * 0.62), w: W - pad, h: Math.round(H * 0.38) - pad };
+    var textW = (wide ? box.x - pad : W - pad * 2) - 30;
+    // words on the left
+    ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+    ctx.fillStyle = skin.brand; ctx.font = '700 ' + (wide ? 28 : 34) + 'px ' + CARD_UI;
+    ctx.fillText('tagthetop.com', pad, pad + (wide ? 22 : 28));
+    var top = wide ? H * 0.40 : H * 0.20, line = cardRankLine(rec);
+    ctx.fillStyle = skin.ink;
+    cardFit(ctx, line, '800 SIZE ' + CARD_UI, wide ? 44 : 60, textW);
+    ctx.fillText(line, pad, top);
+    var iniSize = wide ? 170 : Math.round(W * 0.26);
+    var iniFont = (skin.mono ? '800 SIZE ' + CARD_MONO : 'SIZE ' + CARD_FAT);
+    iniSize = cardFit(ctx, rec.initials, iniFont, iniSize, textW);
+    var iniY = wide ? H * 0.745 : top + iniSize * 1.12;
+    if (skin.iniGlow) { ctx.shadowColor = skin.iniGlow; ctx.shadowBlur = 44; }
+    ctx.fillStyle = skin.ini; ctx.fillText(rec.initials, pad - 4, iniY);
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    ctx.fillStyle = skin.ink;
+    var scoreText = Number(rec.score).toLocaleString('en-US') + (rec.game.scoreUnit ? ' ' + rec.game.scoreUnit : '');
+    cardFit(ctx, scoreText, '800 SIZE ' + CARD_UI, wide ? 58 : 84, textW);
+    ctx.fillText(scoreText, pad, wide ? H - pad : iniY + (wide ? 0 : 110));
+    // the box
+    var radius = skin.mono ? 0 : 46;
+    if (skin.boxGlow) { ctx.shadowColor = skin.boxGlow; ctx.shadowBlur = 60; }
+    cardRound(ctx, box.x, box.y, box.w + 10, box.h, radius);
+    if (skin.box) { ctx.fillStyle = skin.box; ctx.fill(); }
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    if (skin.boxLine) { ctx.strokeStyle = skin.boxLine; ctx.lineWidth = skin.box === '#ffd23f' ? 10 : 8; ctx.stroke(); }
+    // the message
+    var msg = rec.message || 'Beat this if you can', msgFont = skin.mono ? '800 SIZE ' + CARD_MONO : 'SIZE ' + CARD_FAT;
+    var msgSize = wide ? 76 : 96, lines;
+    for (;;) {
+      ctx.font = msgFont.replace('SIZE', msgSize + 'px');
+      lines = cardWrap(ctx, msg, box.w - 90);
+      if ((lines.length <= 4 && lines.length * msgSize * 1.16 <= box.h - 70) || msgSize <= 26) break;
+      msgSize -= 4;
+    }
+    ctx.textAlign = 'center'; ctx.fillStyle = skin.boxInk;
+    if (skin.boxGlow) { ctx.shadowColor = skin.boxGlow; ctx.shadowBlur = 30; }
+    var lh = msgSize * 1.16, y0 = box.y + box.h / 2 - (lines.length * lh) / 2 + msgSize * 0.88;
+    lines.forEach(function (ln, i) { ctx.fillText(ln, box.x + box.w / 2, y0 + i * lh); });
+    ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    // the stamp, on the corner of the box
+    var stamp = rec.look && rec.look.stamp;
+    if (stamp && stamp.text) {
+      ctx.font = '800 ' + (wide ? 30 : 38) + 'px ' + CARD_UI;
+      var sh = wide ? 84 : 104, sw = Math.max(sh, ctx.measureText(stamp.text).width + 48), sx = box.x - 34, sy = box.y - sh * 0.45;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx, sy, sw, sh, sh / 2) : ctx.rect(sx, sy, sw, sh);
+      ctx.fillStyle = CARD_VAR[stamp.bg] || (/^#[0-9a-f]{3,8}$/i.test(stamp.bg || '') ? stamp.bg : '#ffd23f'); ctx.fill();
+      ctx.strokeStyle = '#17142b'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.fillStyle = '#17142b'; ctx.textBaseline = 'middle'; ctx.fillText(stamp.text, sx + sw / 2, sy + sh / 2 + 2);
+    }
+    return c;
+  };
+  window.tttCard = { draw: drawCard, fonts: cardFonts };
+
+  var recLink = function (rec) { return location.origin + '/r/' + rec.code; };
+  var recText = function (rec) {
+    var rank = rec.rankNow || rec.rankAt, score = Number(rec.score).toLocaleString('en-US') + (rec.game.scoreUnit ? ' ' + rec.game.scoreUnit : '');
+    return (rank === 1 ? '👑 #1 in ' + rec.game.title : rank ? '#' + rank + ' in ' + rec.game.title : rec.game.title) + ', ' + score + '. Beat this if you can.';
+  };
+  // The record's owner keeps the link picture on the server up to date (skin, stamp, initials or rank changed).
+  var cardKeep = function (rec) {
+    if (!rec || !rec.mine || rec.status !== 'public' || rec.cardLook === rec.lookKey || !window.tttApi) return Promise.resolve(false);
+    return cardFonts(rec).then(function () {
+      var data = drawCard(rec, 'link').toDataURL('image/jpeg', 0.86);
+      return window.tttApi('PUT', '/api/records/' + encodeURIComponent(rec.id) + '/card', { dataUrl: data, look: rec.lookKey });
+    }).then(function () { rec.cardLook = rec.lookKey; rec.hasCard = true; return true; }, function () { return false; });
+  };
+  var SHARE_FORMAT = { x: 'link', facebook: 'link', instagram: 'square', tiktok: 'story' };
+  // Wires one set of share controls (the game popup and the record page use the same ones).
+  var shareTools = function (box, rec) {
+    var pick = box.querySelector('[data-sh-pick]'), img = box.querySelector('[data-sh-img]'), note = box.querySelector('[data-sh-note]');
+    var say = function (t) { if (note) note.textContent = t; };
+    box.__rec = rec;
+    var canvasNow = function () { return drawCard(box.__rec, SHARE_FORMAT[pick.value] || 'link'); };
+    var paint = function () {
+      var r = box.__rec;
+      cardFonts(r).then(function () { if (img) img.src = canvasNow().toDataURL('image/jpeg', 0.9); });
+      var set = function (k, v) { var el = box.querySelector('[data-sh-row="' + k + '"]'); if (el) el.textContent = v; return el; };
+      set('game', cardRankLine(r)); set('who', r.initials + ', ' + Number(r.score).toLocaleString('en-US')); set('msg', r.message || 'Beat this if you can');
+      var a = set('link', recLink(r).replace(/^https?:\/\//, '')); if (a) a.setAttribute('href', recLink(r));
+      var skinNote = box.querySelector('[data-sh-skin]');
+      if (skinNote) { skinNote.hidden = !r.mine; skinNote.firstChild.nodeValue = 'Card skin: ' + (r.look.skin.charAt(0).toUpperCase() + r.look.skin.slice(1)) + (r.look.stamp ? ', ' + (r.look.stamp.name || r.look.stamp.text) : '') + '. Change it in '; }
+      say('');
+    };
+    paint();
+    if (box.__wired) return;
+    box.__wired = true;
+    var copy = function (text, done) {
+      var ok = function () { say(done); }, no = function () { say('Could not copy. Select the link below and copy it.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, no); else no();
+    };
+    var save = function () {
+      var r = box.__rec, fmtName = SHARE_FORMAT[pick.value] || 'link';
+      canvasNow().toBlob(function (blob) {
+        if (!blob) return;
+        var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'tagthetop-' + r.code + '-' + fmtName + '.png';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      }, 'image/png');
+    };
+    pick.addEventListener('change', paint);
+    box.querySelector('[data-sh-save]').addEventListener('click', function () { save(); say('Saved the picture.'); });
+    box.querySelector('[data-sh-link]').addEventListener('click', function () { copy(recLink(box.__rec), 'Link copied.'); });
+    box.querySelector('[data-sh-text]').addEventListener('click', function () { copy(recText(box.__rec) + ' ' + recLink(box.__rec), 'Text and link copied.'); });
+    box.querySelector('[data-sh-go]').addEventListener('click', function () {
+      var r = box.__rec, link = recLink(r), to = pick.value;
+      if (to === 'x') window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(recText(r)) + '&url=' + encodeURIComponent(link), '_blank', 'noopener');
+      else if (to === 'facebook') window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link), '_blank', 'noopener');
+      else {
+        // No way to post to these from a web page: hand over the picture and the link.
+        save();
+        copy(recText(r) + ' ' + link, 'Saved the picture and copied the text. Open ' + (to === 'tiktok' ? 'TikTok' : 'Instagram') + ' and post them.');
+      }
+    });
+  };
+  window.tttShare = { tools: shareTools, keep: cardKeep, link: recLink, text: recText };
+
+  // The record page: /r/<code>
+  var recPage = document.querySelector('[data-record-page]');
+  if (recPage) {
+    var recData = null; try { recData = JSON.parse(document.getElementById('record-data').textContent); } catch (e) {}
+    var recShow = function (rec) {
+      recPage.querySelector('[data-rec-missing]').hidden = !!rec;
+      recPage.querySelector('[data-rec-main]').hidden = !rec;
+      if (!rec) return;
+      var rank = rec.rankNow || rec.rankAt, put = function (k, v) { recPage.querySelectorAll('[data-rec="' + k + '"]').forEach(function (el) { el.textContent = v; }); };
+      put('head', rec.status !== 'public' ? rec.initials + ' in ' + rec.game.title : rec.rankNow === 1 ? rec.initials + ' holds #1 in ' + rec.game.title : rank ? rec.initials + ' is #' + rank + ' in ' + rec.game.title : rec.initials + ' in ' + rec.game.title);
+      put('score', Number(rec.score).toLocaleString('en-US')); put('unit', rec.game.scoreUnit || 'points');
+      var msg = recPage.querySelector('[data-rec="msg"]'); msg.textContent = rec.message || ''; msg.hidden = !rec.message;
+      var day = new Date(rec.at * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      var facts = 'Registered on ' + day + '.';
+      if (rec.status !== 'public') facts += ' This score is being checked before it goes on the board.';
+      else if (rec.rankAt && rec.rankNow && rec.rankAt !== rec.rankNow) facts += ' It was #' + rec.rankAt + ' when it was set and is #' + rec.rankNow + ' now.';
+      else if (rec.rankAt && !rec.rankNow) facts += ' It was #' + rec.rankAt + ' when it was set. ' + rec.initials + ' has a better score on the board now.';
+      put('facts', facts);
+      var play = 'game.html?g=' + encodeURIComponent(rec.game.slug) + '&from=' + encodeURIComponent(rec.code);
+      recPage.querySelectorAll('[data-rec-play]').forEach(function (a) { a.setAttribute('href', play); a.hidden = !rec.game.open; a.textContent = rec.mine ? 'Play again' : 'Beat this'; });
+      recPage.querySelectorAll('[data-rec-board]').forEach(function (a) { a.setAttribute('href', 'game.html?g=' + encodeURIComponent(rec.game.slug)); });
+      var views = recPage.querySelector('[data-rec-views]');
+      if (views) { views.hidden = !(rec.mine && rec.views !== undefined); views.textContent = rec.mine ? 'Your link was opened ' + rec.views + (rec.views === 1 ? ' time.' : ' times.') : ''; }
+      var tools = recPage.querySelector('[data-rec-tools]');
+      tools.hidden = rec.status !== 'public';
+      if (rec.status === 'public') shareTools(tools, rec);
+      cardKeep(rec);
+    };
+    recShow(recData);
+    // Once the account is known, ask again: the owner gets the skin note and keeps the picture fresh.
+    var recWho = null;
+    document.addEventListener('tagthetop:account', function (e) {
+      var who = e.detail ? e.detail.initials : '';
+      if (!recData || who === recWho) return;
+      recWho = who;
+      if (!who) return;
+      window.tttApi('GET', '/api/records/code/' + encodeURIComponent(recData.code)).then(function (res) { recData = res.record; recShow(recData); }, function () {});
     });
   }
 })();

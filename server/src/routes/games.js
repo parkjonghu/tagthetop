@@ -77,8 +77,8 @@ export async function startPlay({ env, request, params }) {
   const label = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 20) : null);
   const id = uid();
   await env.DB.batch([
-    env.DB.prepare('INSERT INTO plays (id, game_id, member_id, ip_hash, started_at, game_version, mode) VALUES (?,?,?,?,?,?,?)')
-      .bind(id, g.id, member?.id || null, ipHash, t, label(said.version), label(said.mode)),
+    env.DB.prepare('INSERT INTO plays (id, game_id, member_id, ip_hash, started_at, game_version, mode, ref_code) VALUES (?,?,?,?,?,?,?,?)')
+      .bind(id, g.id, member?.id || null, ipHash, t, label(said.version), label(said.mode), /^[a-z0-9]{6,16}$/.test(String(said.from || '')) ? said.from : null),
     env.DB.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').bind(g.id),
     // Plays that never produced a score are only needed for a short while.
     env.DB.prepare('DELETE FROM plays WHERE record_id IS NULL AND started_at < ?').bind(t - 60 * 60 * 24 * 2),
