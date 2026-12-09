@@ -1788,24 +1788,12 @@ def hslide(i,tag,hd,tx,btn,href,bg):
           </div>
 '''%(i,i,bg,tag,SM,hd,tx,SM,btn,SM,href.replace('HallOfFame.dc.html','hall-of-fame.html'),SM,SM,SM)
 STEP='width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); font: inherit; font-size: 18px; font-weight: 700; color: var(--ink); cursor: pointer'
-def htab(i,on):
-    return '<button type="button" role="tab" aria-selected="%s" data-stab="%d" style="height: 34px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: %s; color: %s; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">Slide %d</button>'%('true' if on else 'false',i,'var(--ink)' if on else 'var(--paper)','var(--paper)' if on else 'var(--ink)',i)
-def hslides(n,i,tag,hd,tx,btn,href,bg):
-    return '''          <div class="t-acard" data-slides style="gap: 16px">
-            <div style="display: flex; align-items: center; gap: 14px; padding-bottom: 16px; border-bottom: 1px solid var(--line)">
-              <span id="hs-count" style="font-size: 13px; font-weight: 700">Number of slides</span>
-              <span role="group" aria-labelledby="hs-count" style="display: flex; align-items: center; gap: 8px">
-                <button type="button" data-sminus aria-label="Remove the last slide" style="%s">−</button>
-                <output data-scount aria-live="polite" style="min-width: 28px; text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">%d</output>
-                <button type="button" data-splus aria-label="Add a slide" style="%s">+</button>
-              </span>
-              <span class="t-hint2">At least 1. Minus removes the last slide. The home page shows this many.</span>
-            </div>
+def hslide1(i,tag,hd,tx,btn,href,bg):
+    return """            <div data-slide="%d" style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line)">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-              <div role="tablist" aria-label="Slide to edit" style="display: flex; flex-wrap: wrap; gap: 8px">%s</div>
+              <h3 class="t-display" style="margin: 0; font-size: 17px; line-height: 1.1">Slide %d</h3>
               <label class="t-check" style="font-size: 13px"><input type="checkbox" data-f="on" checked><span>Show this slide</span></label>
             </div>
-            <div data-slide="%d" style="display: flex; flex-direction: column; gap: 12px">
             <div style="display: flex; align-items: center; gap: 16px">
               <span data-simg aria-hidden="true" style="flex-shrink: 0; width: 256px; height: 80px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: %s; background-size: cover; background-position: center"></span>
               <div style="display: flex; flex-direction: column; gap: 8px">
@@ -1826,8 +1814,20 @@ def hslides(n,i,tag,hd,tx,btn,href,bg):
               <label class="t-field" style="font-size: 13px">Until<input class="t-input" type="date" data-f="until" style="%s"></label>
             </div>
             </div>
-          </div>
-'''%(STEP,n,STEP,''.join(htab(k+1,k+1==i) for k in range(n)),i,bg,tag,SM,hd,tx,SM,btn,SM,href.replace('HallOfFame.dc.html','hall-of-fame.html'),SM,SM,SM)
+"""%(i,i,bg,tag,SM,hd,tx,SM,btn,SM,href.replace('HallOfFame.dc.html','hall-of-fame.html'),SM,SM,SM)
+def hslides(items):
+    return """          <div class="t-acard" data-slides style="gap: 16px">
+            <div style="display: flex; align-items: center; gap: 14px">
+              <span id="hs-count" style="font-size: 13px; font-weight: 700">Number of slides</span>
+              <span role="group" aria-labelledby="hs-count" style="display: flex; align-items: center; gap: 8px">
+                <button type="button" data-sminus aria-label="Remove the last slide" style="%s">−</button>
+                <output data-scount aria-live="polite" style="min-width: 28px; text-align: center; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">%d</output>
+                <button type="button" data-splus aria-label="Add a slide" style="%s">+</button>
+              </span>
+              <span class="t-hint2">Starts at 3, at least 1. Plus adds a slide at the bottom, minus removes the last one.</span>
+            </div>
+%s          </div>
+"""%(STEP,len(items),STEP,''.join(hslide1(k+1,*x) for k,x in enumerate(items)))
 def hbanner(key,name):
     return '''          <div class="t-acard" data-banner="%s" style="gap: 12px">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
@@ -1856,7 +1856,7 @@ HOME_BODY='''        <div>
             <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Top images</h2>
             <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Change slide every<input class="t-input" type="number" min="0" max="60" value="6" data-h="auto" style="width: 72px; '''+SM+'''">seconds, 0 to stop</label>
           </div>
-'''+hslides(len(HSL),1,*HSL[0])+'''        </section>
+'''+hslides(HSL)+'''        </section>
         <section style="display: flex; flex-direction: column; gap: 14px">
           <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Game list</h2>
           <div class="t-acard" style="gap: 12px">
@@ -1877,5 +1877,5 @@ HOME_BODY='''        <div>
         </div>
         </div>
 '''
-open(os.path.join(P,'AdminHome.dc.html'),'w',encoding='utf-8').write(ashell('home','TagTheTop admin: home page',HOME_BODY,1640))
+open(os.path.join(P,'AdminHome.dc.html'),'w',encoding='utf-8').write(ashell('home','TagTheTop admin: home page',HOME_BODY,2340))
 print('admin written')
