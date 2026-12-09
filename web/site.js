@@ -1886,7 +1886,7 @@
     return size;
   };
   var drawCard = function (rec, format) {
-    var size = CARD_SIZE[format] || CARD_SIZE.link, W = size[0], H = size[1], wide = W / H > 1.3;
+    var size = CARD_SIZE[format] || CARD_SIZE.link, W = size[0], H = size[1], wide = W / H > 1.3, sq = !wide && H / W < 1.4;
     var skin = CARD_SKIN[rec.look && rec.look.skin] || CARD_SKIN.classic;
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var ctx = c.getContext('2d');
@@ -1903,11 +1903,11 @@
     ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
     ctx.fillStyle = skin.brand; ctx.font = '700 ' + (wide ? 28 : 34) + 'px ' + CARD_UI;
     ctx.fillText('tagthetop.com', pad, pad + (wide ? 22 : 28));
-    var top = wide ? H * 0.40 : H * 0.20, line = cardRankLine(rec);
+    var top = wide ? H * 0.40 : sq ? H * 0.17 : H * 0.20, line = cardRankLine(rec);
     ctx.fillStyle = skin.ink;
     cardFit(ctx, line, '800 SIZE ' + CARD_UI, wide ? 44 : 60, textW);
     ctx.fillText(line, pad, top);
-    var iniSize = wide ? 170 : Math.round(W * 0.26);
+    var iniSize = wide ? 170 : Math.round(W * (sq ? 0.22 : 0.26));
     var iniFont = (skin.mono ? '800 SIZE ' + CARD_MONO : 'SIZE ' + CARD_FAT);
     iniSize = cardFit(ctx, rec.initials, iniFont, iniSize, textW);
     var iniY = wide ? H * 0.745 : top + iniSize * 1.12;
@@ -1916,8 +1916,8 @@
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     ctx.fillStyle = skin.ink;
     var scoreText = Number(rec.score).toLocaleString('en-US') + (rec.game.scoreUnit ? ' ' + rec.game.scoreUnit : '');
-    cardFit(ctx, scoreText, '800 SIZE ' + CARD_UI, wide ? 58 : 84, textW);
-    ctx.fillText(scoreText, pad, wide ? H - pad : iniY + (wide ? 0 : 110));
+    cardFit(ctx, scoreText, '800 SIZE ' + CARD_UI, wide ? 58 : sq ? 70 : 84, textW);
+    ctx.fillText(scoreText, pad, wide ? H - pad : iniY + (sq ? 92 : 110));
     // the box
     var radius = skin.mono ? 0 : 46;
     if (skin.boxGlow) { ctx.shadowColor = skin.boxGlow; ctx.shadowBlur = 60; }
