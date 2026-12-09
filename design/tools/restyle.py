@@ -209,6 +209,29 @@ body{margin:0}
 .ttt .t-flag{display:inline-block;padding:3px 8px;border-radius:6px;background:#ffe1ee;color:#b3134f;font-size:12px;font-weight:700;line-height:1.35}
 .ttt [data-removed] > *:not(:last-child){opacity:.4;text-decoration:line-through}
 @media (prefers-reduced-motion: reduce){.ttt .t-tpl-chip{transition:none}.ttt .t-ptrack,.ttt .t-frame{transition:none}.ttt .t-track{transition:none}.ttt .t-live{animation:none}.ttt .t-btn,.ttt .t-game .t-thumb{transition:none}}
+.ttt .g-prev{position:relative;display:block;aspect-ratio:16 / 9;box-sizing:border-box;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper);transition:transform .12s,box-shadow .12s}
+.ttt .g-item:hover .g-prev{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.ttt .g-card{position:absolute;inset:0;box-sizing:border-box;padding:11px 0 11px 12px;display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:8px;background:#ffd23f;color:#17142b}
+.ttt .g-left{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.ttt .g-brand{font-size:8px;line-height:10px;font-weight:700;opacity:.75;white-space:nowrap}
+.ttt .g-game{font-size:10px;line-height:12px;font-weight:800;white-space:nowrap}
+.ttt .g-ini{font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:26px;line-height:26px}
+.ttt .g-score{font-size:11px;line-height:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.ttt .g-msg{display:flex;align-items:center;justify-content:center;padding:6px;border-radius:10px 0 0 10px;background:#ff3d8b;color:#17142b;font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:13px;line-height:15px;text-align:center}
+.ttt .g-card[data-skin="neon"]{background:#17142b;color:#fff}.ttt .g-card[data-skin="neon"] .g-brand{color:#2ee6d6;opacity:1}.ttt .g-card[data-skin="neon"] .g-ini{color:#ff3d8b;text-shadow:0 0 8px rgba(255,61,139,.8)}.ttt .g-card[data-skin="neon"] .g-msg{background:transparent;color:#2ee6d6;box-shadow:inset 0 0 0 2px #2ee6d6,0 0 14px rgba(46,230,214,.55);text-shadow:0 0 8px rgba(46,230,214,.8)}
+.ttt .g-card[data-skin="gold"]{background:linear-gradient(135deg,#fff6cf 0%,#ffd23f 42%,#d99a00 100%)}.ttt .g-card[data-skin="gold"]::after{content:"";position:absolute;inset:5px;border:1.5px solid #17142b;pointer-events:none}.ttt .g-card[data-skin="gold"] .g-msg{background:#17142b;color:#ffd23f}
+.ttt .g-card[data-skin="sweet"]{background:#ffe1ee}.ttt .g-card[data-skin="sweet"] .g-brand,.ttt .g-card[data-skin="sweet"] .g-ini{color:#c2185b;opacity:1}.ttt .g-card[data-skin="sweet"] .g-msg{background:#fff;color:#c2185b;box-shadow:inset 0 0 0 2px #ff3d8b}
+.ttt .g-card[data-skin="pixel"]{background:#b6f23a;color:#17142b}.ttt .g-card[data-skin="pixel"] .g-ini,.ttt .g-card[data-skin="pixel"] .g-msg{font-family:ui-monospace,"Courier New",monospace;font-weight:800;letter-spacing:.04em}.ttt .g-card[data-skin="pixel"] .g-msg{background:#17142b;color:#b6f23a;border-radius:0;font-size:12px}
+.ttt .g-card[data-skin="comic"]{background:#fff radial-gradient(#d9d5ea 1.4px,transparent 1.5px) 0 0 / 9px 9px}.ttt .g-card[data-skin="comic"] .g-ini{color:#7b5cff}.ttt .g-card[data-skin="comic"] .g-msg{background:#ffd23f;border:2.5px solid #17142b;border-right:0}
+.ttt .g-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 14px;background:var(--page)}
+.ttt .g-row{width:100%;box-sizing:border-box;height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:12px;font-weight:800}
+.ttt .g-plate{height:26px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:7px;font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:14px;letter-spacing:.03em}
+.ttt .g-bubble{position:relative;margin-right:12px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--pink);font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:15px;line-height:18px}
+.ttt .g-stamp{position:absolute;right:-22px;top:-20px;min-width:34px;height:34px;padding:0 8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:999px;font-family:var(--font-ui);font-size:11px;font-weight:800}
+.ttt .g-price{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.ttt .g-buy{height:30px;padding:0 14px;display:inline-flex;align-items:center;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--sun);font-size:13px;font-weight:800;cursor:pointer}
+.ttt .g-buy:hover{background:var(--pink)}
+.ttt .g-free{height:24px;padding:0 10px;display:inline-flex;align-items:center;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:999px;background:var(--lime);font-size:12px;font-weight:700}
 </style>'''
 def header(active):
     cur=lambda k: ' aria-current="page"' if k==active else ''
@@ -222,6 +245,7 @@ def header(active):
         <a href="'''+home+'''"'''+cur('all')+'''>All Games</a>
         <a href="'''+home+'''">New Games</a>
         <a href="HallOfFame.dc.html"'''+cur('hof')+'''>Hall of Fame</a>
+        <a href="GiftShop.dc.html"'''+cur('shop')+'''>Gift Shop</a>
       </nav>
       <label style="display: flex; align-items: center; height: 36px; padding: 0 14px; gap: 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--page)">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
@@ -1187,6 +1211,116 @@ ACCOUNT=head('TagTheTop: account')+ROOT_OPEN+'\n'+MENU_CUR('Account',header(''))
 open(os.path.join(P,'Account.dc.html'),'w',encoding='utf-8').write(ACCOUNT)
 print('written')
 # appended to restyle.py: admin pages
+
+# ================= GIFT SHOP =================
+def gcard(skin):
+    return '<span class="g-card" data-skin="%s"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">Block Stack champion</span><span><span class="g-ini">HJK</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>'%skin
+def gmini(skin,name):
+    return '          <span class="g-prev" role="img" aria-label="%s skin preview" style="border-radius: 10px"><span class="g-card" data-skin="%s" style="padding: 8px 0 8px 8px"><span class="g-left"><span class="g-ini" style="font-size: 18px; line-height: 18px">HJK</span><span class="g-score" style="font-size: 9px">215,800</span></span><span class="g-msg" style="font-size: 9px; line-height: 11px; padding: 3px">Beat this</span></span></span>\n'%(name,skin)
+def gplate(style,icon=''):
+    return '<span class="g-stage"><span class="g-row"><span style="color: var(--muted)">#1</span><span class="g-plate" style="%s">%sHJK</span><span style="margin-left: auto; font-variant-numeric: tabular-nums">215,800</span></span></span>'%(style,icon)
+def gstamp(text,bg):
+    return '<span class="g-stage"><span class="g-bubble">Beat this if you can<span class="g-stamp" style="background: %s">%s</span></span></span>'%(bg,text)
+def gitem(prev,name,kind,dot,price):
+    foot='<span class="g-free">Free for everyone</span>' if price is None else '<span class="g-price">%s</span><span class="g-buy" role="button" tabindex="0">Buy</span>'%price
+    return """          <div class="g-item" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
+            <span class="g-prev" role="img" aria-label="%s preview">%s</span>
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+              <span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span>
+              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: %s; border: 1.5px solid var(--ink); box-sizing: border-box"></span>%s</span>
+            </span>
+            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px">%s</span>
+          </div>
+"""%(name,prev,name,dot,kind,foot)
+def gsection(title,note,items):
+    return """        <section style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+            <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">%s</h2>
+            <span style="font-size: 13px; color: var(--muted)">%s</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px">
+%s          </div>
+        </section>
+"""%(title,note,''.join(items))
+def gchip(label,n,on=False):
+    return '          <button type="button" class="t-chipbtn" aria-pressed="%s">%s<span>%d</span></button>\n'%('true' if on else 'false',label,n)
+SKINS=[gitem(gcard('classic'),'Classic','Card skin','#ffd23f',None),
+       gitem(gcard('neon'),'Neon','Card skin','#ffd23f','$0.99'),
+       gitem(gcard('gold'),'Gold','Card skin','#ffd23f','$0.99'),
+       gitem(gcard('sweet'),'Sweet','Card skin','#ffd23f','$0.99'),
+       gitem(gcard('pixel'),'Pixel','Card skin','#ffd23f','$0.99'),
+       gitem(gcard('comic'),'Comic','Card skin','#ffd23f','$0.99')]
+PLATES=[gitem(gplate('background: var(--sun)',crown(12)),'Crown plate','Name plate','#2ee6d6','$0.99'),
+        gitem(gplate('background: linear-gradient(90deg, #ffd23f, #ff3d8b)'),'Flame plate','Name plate','#2ee6d6','$0.99'),
+        gitem(gplate('background: #17142b; color: #2ee6d6; border-color: #2ee6d6'),'Night plate','Name plate','#2ee6d6','$0.99')]
+STAMPS=[gitem(gstamp('GG','var(--lime)'),'GG stamp','Stamp','#ff3d8b','$0.49'),
+        gitem(gstamp('Rematch','var(--sun)'),'Rematch stamp','Stamp','#ff3d8b','$0.49'),
+        gitem(gstamp('No. 1','var(--mint)'),'No. 1 stamp','Stamp','#ff3d8b','$0.49')]
+SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
+  <section aria-label="Gift Shop" style="background: var(--mint)">
+    <div style="max-width: 1080px; margin: 0 auto; padding: 40px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px">
+      <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
+        <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--sun); font-size: 13px; font-weight: 800">New</span>
+        <h1 class="t-display" style="margin: 0; font-size: 52px; line-height: 1.02">Gift Shop</h1>
+        <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.5; font-weight: 600">Skins and extras for the card you share when you take a rank. Buy once and keep it on your account.</p>
+        <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px">
+          <a href="#skins" class="t-btn t-btn-ink">See card skins</a>
+          <a href="#how" class="t-btn t-btn-paper">How it works</a>
+        </div>
+      </div>
+      <div style="flex: 1 1 400px; max-width: 420px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Launch pack</h2>
+          <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700">3 card skins</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+"""+gmini('neon','Neon')+gmini('gold','Gold')+gmini('sweet','Sweet')+"""        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+          <span style="display: flex; align-items: baseline; gap: 8px"><span class="t-display" style="font-size: 30px; line-height: 1">$1.99</span><span style="font-size: 13px; color: var(--muted); text-decoration: line-through">$2.97</span></span>
+          <span class="t-btn t-btn-sun" role="button" tabindex="0">Buy the pack</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+        <div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; gap: 8px">
+"""+gchip('All',12,True)+gchip('Card skins',6)+gchip('Name plates',3)+gchip('Message stamps',3)+"""        </div>
+        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Sort<select class="t-input" style="width: 160px; height: 36px; padding: 0 10px; font-size: 13px"><option>Newest</option><option>Price, low to high</option><option>Most bought</option></select></label>
+      </div>
+      <div id="skins">
+"""+gsection('Card skins','The look of your rank card',SKINS)+"""      </div>
+"""+gsection('Name plates','How your initials look on every board',PLATES)+gsection('Message stamps','A stamp on the message you leave',STAMPS)+"""
+      <section id="how" aria-label="How it works" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden">
+        <div style="padding: 16px 18px; border-right: 2px solid var(--ink); display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 800">Pick</span><span style="font-size: 13px; color: var(--muted)">Every item is shown on a sample record.</span></div>
+        <div style="padding: 16px 18px; border-right: 2px solid var(--ink); display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 800">Buy once</span><span style="font-size: 13px; color: var(--muted)">It stays on your account. No subscription.</span></div>
+        <div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 800">Use it</span><span style="font-size: 13px; color: var(--muted)">Choose it in Share your rank when you take a rank.</span></div>
+      </section>
+    </main>
+
+    <aside style="flex: 1 1 300px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <section class="t-card" style="padding: 18px 20px; gap: 12px">
+        <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Your items</h2>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px">
+          <span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span aria-hidden="true" style="width: 28px; height: 18px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 5px; background: var(--sun)"></span>Classic</span>
+          <span style="color: var(--muted)">Card skin, free</span>
+        </div>
+        <p style="margin: 0; font-size: 13px; color: var(--muted)">Log in to see what you own and choose what to use.</p>
+        <a href="#login" data-auth-open="login" class="t-btn t-btn-sm t-btn-ink" style="align-self: flex-start">Log in</a>
+      </section>
+      """+AD%'width: 300px; max-width: 100%; height: 250px; '+"""
+    </aside>
+  </div>
+
+"""+FOOTER+TAIL+script("""class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+""")
+open(os.path.join(P,'GiftShop.dc.html'),'w',encoding='utf-8').write(SHOP)
 
 def ashell(active, title, body, h):
     nav=lambda key,href,label: '<a href="%s"%s>%s</a>'%(href,' aria-current="page"' if key==active else '',label)
