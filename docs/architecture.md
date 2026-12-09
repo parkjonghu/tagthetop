@@ -59,3 +59,15 @@ DEV_SHOW_CODES=1
 - 구글·애플 로그인은 키를 넣어야 켜집니다. 메일은 `EMAIL_MODE=log`(발송 안 함) 상태입니다.
 - 사진과 썸네일은 파일 저장소(R2) 연결 전입니다. 지금은 주소(URL)를 입력받습니다.
 - 유료 템플릿 구매, 개발사 정산 표는 필요해질 때 새 번호 파일로 추가합니다.
+
+## Gift Shop and My items
+
+- Tables (migration `0005_shop.sql`): `items` (kind `skin`, `stamp` or `pack`; `slug` is the key the styles use), `orders` (one row per payment attempt, for when payments open), `member_items` (what a member owns; free items have no row), and `members.card_skin` / `members.card_stamp` (what the rank card uses now).
+- API: `GET /api/shop`, `POST /api/shop/orders` (answers `shop_closed` until a payment provider is connected), `GET /api/me/items`, `PUT /api/me/items`.
+- Pages: `gift-shop.html` and `my-items.html`. Both are drawn from the API, so a new item is a new row in `items` plus, for a skin, a `.g-card[data-skin=…]` style.
+- To open payments: create the order as `pending`, send the member to the provider, and on the provider's confirmation mark it `paid` and insert the `member_items` rows (every item of a pack).
+
+## Home page slides
+
+- 1 to 6 slides, set in the admin Home page. Every saved slide is shown; a slide is taken off by deleting it. The server keeps only `tag, head, text, btn, href, img` per slide.
+- `index.html` ships with 3 slides. The script copies or removes slide elements to match the saved list and builds the arrows and dots (none when there is 1 slide).

@@ -268,8 +268,10 @@ export async function eraseMember(env, memberId) {
     env.DB.prepare('DELETE FROM member_identities WHERE member_id = ?').bind(memberId),
     env.DB.prepare('DELETE FROM member_photos WHERE member_id = ?').bind(memberId),
     env.DB.prepare('DELETE FROM sessions WHERE member_id = ?').bind(memberId),
+    env.DB.prepare('DELETE FROM member_items WHERE member_id = ?').bind(memberId),
+    env.DB.prepare('UPDATE orders SET member_id = NULL WHERE member_id = ?').bind(memberId),
     env.DB.prepare(
-      `UPDATE members SET status = 'deleted', email = NULL, photo_url = NULL, role = 'member',
+      `UPDATE members SET status = 'deleted', email = NULL, photo_url = NULL, role = 'member', card_skin = NULL, card_stamp = NULL,
        status_reason = NULL, status_until = NULL, deleted_at = ?, updated_at = ? WHERE id = ?`
     ).bind(t, t, memberId),
   ]);

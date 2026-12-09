@@ -4,6 +4,7 @@ import * as auth from './routes/auth.js';
 import * as games from './routes/games.js';
 import * as records from './routes/records.js';
 import * as admin from './routes/admin.js';
+import * as shop from './routes/shop.js';
 
 // method, path pattern (":name" captures one segment), handler
 const ROUTES = [
@@ -25,7 +26,13 @@ const ROUTES = [
   ['PUT', '/api/me/photo', auth.setPhoto],
   ['DELETE', '/api/me/photo', auth.removePhoto],
   ['GET', '/api/me/records', records.myRecords],
+  ['GET', '/api/me/items', shop.myItems],
+  ['PUT', '/api/me/items', shop.useItems],
   ['GET', '/api/photos/:id', auth.getPhoto],
+
+  // gift shop
+  ['GET', '/api/shop', shop.listShop],
+  ['POST', '/api/shop/orders', shop.buy],
 
   // games and rankings
   ['GET', '/api/home', games.home],

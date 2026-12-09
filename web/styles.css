@@ -214,3 +214,33 @@ body{margin:0}
 .ttt [hidden]{display:none !important}
 .t-stage{min-height:100vh;box-sizing:border-box;padding:32px 16px;background:#f5f3fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow-x:auto;font-family:var(--font-ui)}
 .t-back{align-self:center;color:#17142b;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.ttt .t-promo[data-js] .t-arrow{display:flex;padding:0;font:inherit;color:inherit}
+.ttt .t-dots button{width:10px;height:10px;padding:0;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;background:none;cursor:pointer}
+.ttt .t-dots button[aria-current="true"]{background:var(--ink)}
+.ttt .t-dots button:focus-visible,.ttt .t-arrow:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.ttt .t-arrows[hidden],.ttt .t-dots[hidden]{display:none}
+.ttt .g-prev{position:relative;display:block;aspect-ratio:16 / 9;box-sizing:border-box;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper);transition:transform .12s,box-shadow .12s}
+.ttt .g-item:hover .g-prev{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.ttt .g-card{position:absolute;inset:0;box-sizing:border-box;padding:11px 0 11px 12px;display:grid;grid-template-columns:minmax(0,1fr) 44%;gap:8px;background:#ffd23f;color:#17142b}
+.ttt .g-left{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+.ttt .g-brand{font-size:8px;line-height:10px;font-weight:700;opacity:.75;white-space:nowrap}
+.ttt .g-game{font-size:10px;line-height:12px;font-weight:800;white-space:nowrap}
+.ttt .g-ini{font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:26px;line-height:26px}
+.ttt .g-score{font-size:11px;line-height:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.ttt .g-msg{display:flex;align-items:center;justify-content:center;padding:6px;border-radius:10px 0 0 10px;background:#ff3d8b;color:#17142b;font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:13px;line-height:15px;text-align:center}
+.ttt .g-card[data-skin="neon"]{background:#17142b;color:#fff}.ttt .g-card[data-skin="neon"] .g-brand{color:#2ee6d6;opacity:1}.ttt .g-card[data-skin="neon"] .g-ini{color:#ff3d8b;text-shadow:0 0 8px rgba(255,61,139,.8)}.ttt .g-card[data-skin="neon"] .g-msg{background:transparent;color:#2ee6d6;box-shadow:inset 0 0 0 2px #2ee6d6,0 0 14px rgba(46,230,214,.55);text-shadow:0 0 8px rgba(46,230,214,.8)}
+.ttt .g-card[data-skin="gold"]{background:linear-gradient(135deg,#fff6cf 0%,#ffd23f 42%,#d99a00 100%)}.ttt .g-card[data-skin="gold"]::after{content:"";position:absolute;inset:5px;border:1.5px solid #17142b;pointer-events:none}.ttt .g-card[data-skin="gold"] .g-msg{background:#17142b;color:#ffd23f}
+.ttt .g-card[data-skin="sweet"]{background:#ffe1ee}.ttt .g-card[data-skin="sweet"] .g-brand,.ttt .g-card[data-skin="sweet"] .g-ini{color:#c2185b;opacity:1}.ttt .g-card[data-skin="sweet"] .g-msg{background:#fff;color:#c2185b;box-shadow:inset 0 0 0 2px #ff3d8b}
+.ttt .g-card[data-skin="pixel"]{background:#b6f23a;color:#17142b}.ttt .g-card[data-skin="pixel"] .g-ini,.ttt .g-card[data-skin="pixel"] .g-msg{font-family:ui-monospace,"Courier New",monospace;font-weight:800;letter-spacing:.04em}.ttt .g-card[data-skin="pixel"] .g-msg{background:#17142b;color:#b6f23a;border-radius:0;font-size:12px}
+.ttt .g-card[data-skin="comic"]{background:#fff radial-gradient(#d9d5ea 1.4px,transparent 1.5px) 0 0 / 9px 9px}.ttt .g-card[data-skin="comic"] .g-ini{color:#7b5cff}.ttt .g-card[data-skin="comic"] .g-msg{background:#ffd23f;border:2.5px solid #17142b;border-right:0}
+.ttt .g-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 14px;background:var(--page)}
+.ttt .g-row{width:100%;box-sizing:border-box;height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:12px;font-weight:800}
+.ttt .g-bubble{position:relative;margin-right:12px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--pink);font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:15px;line-height:18px}
+.ttt .g-stamp{position:absolute;right:-22px;top:-20px;min-width:34px;height:34px;padding:0 8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:999px;font-family:var(--font-ui);font-size:11px;font-weight:800}
+.ttt .g-price{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.ttt .g-buy{height:30px;padding:0 14px;display:inline-flex;align-items:center;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--sun);font-size:13px;font-weight:800;cursor:pointer}
+.ttt .g-buy:hover{background:var(--pink)}
+.ttt .g-free{height:24px;padding:0 10px;display:inline-flex;align-items:center;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:999px;background:var(--lime);font-size:12px;font-weight:700}
+.ttt button.g-buy{font-family:inherit;color:var(--ink)}
+.ttt .g-buy[disabled]{opacity:.45;cursor:default;background:var(--paper)}
+.ttt .g-used{height:26px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12px;font-weight:700}

@@ -256,7 +256,13 @@ export async function putHome({ env, request }) {
   }
   if (!body.home || typeof body.home !== 'object' || Array.isArray(body.home)) fail(400, 'bad_settings', 'Those settings could not be read.');
   const value = plain(body.home);
-  if (!Array.isArray(value.slides) || !value.slides.some((s) => s && s.on)) fail(400, 'no_slide', 'Keep at least one slide showing.');
+  // 1 to 6 slides. Each one in the list is shown; a slide is taken off by deleting it.
+  if (!Array.isArray(value.slides) || value.slides.length < 1) fail(400, 'no_slide', 'Keep at least one slide.');
+  if (value.slides.length > 6) fail(400, 'too_many_slides', 'Use 6 slides at most.');
+  value.slides = value.slides.map((s) => {
+    const o = s && typeof s === 'object' ? s : {};
+    return { on: true, tag: String(o.tag || ''), head: String(o.head || ''), text: String(o.text || ''), btn: String(o.btn || ''), href: String(o.href || ''), img: String(o.img || '') };
+  });
   value.perPage = intIn(value.perPage, 3, 60, 18);
   value.auto = intIn(value.auto, 0, 60, 6);
   const text = JSON.stringify(value);

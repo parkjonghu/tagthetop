@@ -49,49 +49,71 @@
   // Home: promotions advance on their own, pause while the pointer or focus is on them, and can be swiped
   var promo = document.querySelector('.t-promo');
   if (promo) {
-    var radios = Array.prototype.slice.call(promo.querySelectorAll('input[name="promo"]'));
+    var track = promo.querySelector('.t-track');
     var hcfg = null; try { hcfg = JSON.parse(localStorage.getItem('ttt-admin-home')); } catch (e) {}
-    var today = new Date().toISOString().slice(0, 10);
     var every = 6;
+    var slideEls = Array.prototype.slice.call(track.querySelectorAll('.t-slide'));
     if (hcfg && hcfg.slides) {
       every = hcfg.auto;
-      var slideEls = promo.querySelectorAll('.t-slide'), liveIdx = [];
-      hcfg.slides.forEach(function (sl, i) {
-        var el = slideEls[i]; if (!el) return;
-        if (!sl.on || (sl.from && today < sl.from) || (sl.until && today > sl.until)) return;
-        liveIdx.push(i);
-        var tag = el.querySelector('span[style*="border-radius: 999px"]'), h = el.querySelector('h1'), t = el.querySelector('p'), a = el.querySelector('a.t-btn');
-        if (tag) { tag.textContent = sl.tag; tag.hidden = !sl.tag; }
-        if (h) { h.textContent = ''; String(sl.head).split('\n').slice(0, 2).forEach(function (line, n) { if (n) h.appendChild(document.createElement('br')); h.appendChild(document.createTextNode(line)); }); }
-        if (t) t.textContent = sl.text;
-        if (a) { a.textContent = sl.btn; a.hidden = !sl.btn; a.setAttribute('href', sl.href || '#games'); }
-        if (sl.img) { el.style.backgroundImage = 'url(' + sl.img + ')'; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; el.firstElementChild.hidden = true; }
-      });
-      if (!liveIdx.length) liveIdx = [0];
-      radios.forEach(function (r, i) {
-        var live = liveIdx.indexOf(i) !== -1;
-        r.disabled = !live;
-        var dot = promo.querySelector('.t-dots label[for="' + r.id + '"]'); if (dot) dot.hidden = !live;
-      });
-      promo.querySelectorAll('.t-arrow').forEach(function (ar) {
-        var at = liveIdx.indexOf(Number(ar.getAttribute('data-on')) - 1);
-        if (at === -1 || liveIdx.length < 2) { ar.hidden = true; return; }
-        var to = liveIdx[(at + (ar.classList.contains('t-next') ? 1 : liveIdx.length - 1)) % liveIdx.length];
-        ar.setAttribute('for', radios[to].id);
-      });
-      var dots = promo.querySelector('.t-dots'); if (dots) dots.hidden = liveIdx.length < 2;
-      if (!radios.some(function (r) { return r.checked && !r.disabled; })) radios[liveIdx[0]].checked = true;
-      radios = radios.filter(function (r) { return !r.disabled; });
+      var shown = hcfg.slides.filter(function (sl) { return sl && sl.on !== false; }).slice(0, 6);
+      if (shown.length) {
+        // The page ships with 3 slides. More are copies of those (their colors repeat), fewer are removed.
+        var basis = slideEls.slice();
+        slideEls = shown.map(function (sl, i) {
+          var el = basis[i] || track.appendChild(basis[i % basis.length].cloneNode(true));
+          var tag = el.querySelector('span[style*="border-radius: 999px"]'), h = el.querySelector('h1'), t = el.querySelector('p'), a = el.querySelector('a.t-btn');
+          if (tag) { tag.textContent = sl.tag; tag.hidden = !sl.tag; }
+          if (h) { h.textContent = ''; String(sl.head).split('\n').slice(0, 2).forEach(function (line, n) { if (n) h.appendChild(document.createElement('br')); h.appendChild(document.createTextNode(line)); }); }
+          if (t) t.textContent = sl.text;
+          if (a) { a.textContent = sl.btn; a.hidden = !sl.btn; a.setAttribute('href', sl.href || '#games'); }
+          if (sl.img) { el.style.backgroundImage = 'url(' + sl.img + ')'; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; el.firstElementChild.hidden = true; }
+          else { el.style.backgroundImage = ''; el.firstElementChild.hidden = false; }
+          return el;
+        });
+        basis.slice(shown.length).forEach(function (el) { el.remove(); });
+      }
     }
-    var go = function (step) {
-      var i = radios.findIndex(function (r) { return r.checked; });
-      radios[(i + step + radios.length) % radios.length].checked = true;
+    var total = slideEls.length, at = 0;
+    slideEls.forEach(function (el, i) { el.setAttribute('aria-label', 'Promotion ' + (i + 1) + ' of ' + total); });
+    // Arrows and dots are made here to match the number of slides. With one slide there are none.
+    promo.querySelectorAll('input[name="promo"]').forEach(function (r) { r.remove(); });
+    promo.setAttribute('data-js', '');
+    var arrowBox = promo.querySelector('.t-arrows'), dotBox = promo.querySelector('.t-dots');
+    var oldPrev = arrowBox && arrowBox.querySelector('.t-prev svg'), oldNext = arrowBox && arrowBox.querySelector('.t-next svg');
+    var prevIcon = oldPrev ? oldPrev.cloneNode(true) : null, nextIcon = oldNext ? oldNext.cloneNode(true) : null;
+    if (arrowBox) arrowBox.textContent = '';
+    if (dotBox) dotBox.textContent = '';
+    var dotEls = [];
+    var showSlide = function (i) {
+      at = (i + total) % total;
+      track.style.transform = 'translateX(' + (-100 * at) + '%)';
+      dotEls.forEach(function (d, n) { d.setAttribute('aria-current', n === at ? 'true' : 'false'); });
     };
+    var go = function (step) { if (total > 1) showSlide(at + step); };
+    if (total > 1) {
+      [['t-prev', 'Previous promotion', prevIcon, -1], ['t-next', 'Next promotion', nextIcon, 1]].forEach(function (x) {
+        if (!arrowBox) return;
+        var bt = document.createElement('button'); bt.type = 'button'; bt.className = 't-arrow ' + x[0]; bt.setAttribute('aria-label', x[1]);
+        if (x[2]) bt.appendChild(x[2]);
+        bt.addEventListener('click', function () { go(x[3]); });
+        arrowBox.appendChild(bt);
+      });
+      slideEls.forEach(function (el, i) {
+        if (!dotBox) return;
+        var d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', 'Promotion ' + (i + 1));
+        d.addEventListener('click', function () { showSlide(i); });
+        dotBox.appendChild(d); dotEls.push(d);
+      });
+    } else {
+      if (arrowBox) arrowBox.hidden = true;
+      if (dotBox) dotBox.hidden = true;
+    }
+    showSlide(0);
     var paused = false;
     ['mouseenter', 'focusin'].forEach(function (ev) { promo.addEventListener(ev, function () { paused = true; }); });
     ['mouseleave', 'focusout'].forEach(function (ev) { promo.addEventListener(ev, function () { paused = false; }); });
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!calm && every > 0 && radios.length > 1) setInterval(function () { if (!paused && !document.hidden) go(1); }, every * 1000);
+    if (!calm && every > 0 && total > 1) setInterval(function () { if (!paused && !document.hidden) go(1); }, every * 1000);
     var startX = null;
     promo.addEventListener('touchstart', function (e) { startX = e.touches[0].clientX; }, { passive: true });
     promo.addEventListener('touchend', function (e) {
@@ -432,19 +454,49 @@
       im.onerror = function () { URL.revokeObjectURL(url); fail('That picture could not be opened. Try another file.'); };
       im.src = url;
     };
-    var slideCards = hform.querySelectorAll('[data-slide]'), bannerCards = hform.querySelectorAll('[data-banner]');
-    var defaults = { slideBg: [], fields: [] };
-    slideCards.forEach(function (card, i) {
+    var bannerCards = hform.querySelectorAll('[data-banner]');
+    var fieldsOf = function (card) { var o = {}; card.querySelectorAll('[data-f]').forEach(function (el) { o[el.getAttribute('data-f')] = el.type === 'checkbox' ? el.checked : el.value; }); return o; };
+    var setFields = function (card, o) { card.querySelectorAll('[data-f]').forEach(function (el) { var k = el.getAttribute('data-f'); if (!(k in o)) return; if (el.type === 'checkbox') el.checked = !!o[k]; else el.value = o[k] == null ? '' : o[k]; }); };
+    // Slides: 1 to 6, listed top to bottom. The home page shows as many as are listed here.
+    var S_MAX = 6, S_BG = ['var(--sun)', 'var(--mint)', 'var(--pink)'];
+    var S_START = [
+      { tag: 'Launch week', head: 'Every throne\nis empty', text: 'Set the first record in any game and your name and message go on top.', btn: 'Pick a game', href: '#games', img: '' },
+      { tag: 'New games', head: '3 new games,\n0 champions', text: 'Sudoku, Memory Match and Pinball just arrived. The first record takes the top.', btn: 'Play the new games', href: '#games', img: '' },
+      { tag: 'Share your rank', head: 'Say it\nfrom the top', text: 'Take a rank, write your message, and send the card to your friends.', btn: 'See the Hall of Fame', href: 'hall-of-fame.html', img: '' }
+    ];
+    var sList = hform.querySelector('[data-slist]'), sTpl = hform.querySelector('[data-stpl]'), sCount = hform.querySelector('[data-scount]');
+    var sMinus = hform.querySelector('[data-sminus]'), sPlus = hform.querySelector('[data-splus]');
+    var slideCards = function () { return Array.prototype.slice.call(sList.querySelectorAll('[data-slide]')); };
+    var sDim = function (bt, off) { bt.disabled = off; bt.style.opacity = off ? '0.35' : ''; bt.style.cursor = off ? 'default' : 'pointer'; };
+    var sRenumber = function () {
+      var cards = slideCards();
+      cards.forEach(function (card, i) {
+        card.querySelector('[data-sname]').textContent = 'Slide ' + (i + 1);
+        var del = card.querySelector('[data-sdel]'); del.setAttribute('aria-label', 'Delete slide ' + (i + 1)); sDim(del, cards.length < 2);
+        card.querySelector('[data-simg]').style.backgroundColor = S_BG[i % S_BG.length];
+      });
+      sCount.textContent = cards.length;
+      sDim(sMinus, cards.length < 2); sDim(sPlus, cards.length >= S_MAX);
+    };
+    var sAdd = function (o) {
+      var card = sTpl.content.firstElementChild.cloneNode(true);
       var view = card.querySelector('[data-simg]'), clear = card.querySelector('[data-sclear]'), err = card.querySelector('[data-serr]');
-      defaults.slideBg[i] = view.style.background;
-      var show = function (data) { imgs.slides[i] = data || ''; view.style.backgroundImage = data ? 'url(' + data + ')' : ''; clear.hidden = !data; };
-      card.__show = show;
+      card.__img = '';
+      card.__show = function (data) { card.__img = data || ''; view.style.backgroundImage = data ? 'url(' + data + ')' : ''; clear.hidden = !data; };
       card.querySelector('[data-sfile]').addEventListener('change', function (e) {
         var f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
-        shrink(f, 1920, 600, function (d) { err.textContent = ''; show(d); hDirty(); }, function (m) { err.textContent = m; });
+        shrink(f, 1920, 600, function (d) { err.textContent = ''; card.__show(d); hDirty(); }, function (m) { err.textContent = m; });
       });
-      clear.addEventListener('click', function () { show(''); hDirty(); });
-    });
+      clear.addEventListener('click', function () { card.__show(''); hDirty(); });
+      card.querySelector('[data-sdel]').addEventListener('click', function () { if (slideCards().length < 2) return; card.remove(); sRenumber(); hDirty(); });
+      setFields(card, o || {}); card.__show(o && o.img);
+      sList.appendChild(card);
+      return card;
+    };
+    var sSet = function (list) { sList.textContent = ''; list.slice(0, S_MAX).forEach(sAdd); sRenumber(); };
+    sPlus.addEventListener('click', function () { if (slideCards().length >= S_MAX) return; var card = sAdd({ href: '#games' }); sRenumber(); hDirty(); card.querySelector('[data-f="tag"]').focus(); });
+    sMinus.addEventListener('click', function () { var cards = slideCards(); if (cards.length < 2) return; cards[cards.length - 1].remove(); sRenumber(); hDirty(); });
+    sSet(S_START);
     bannerCards.forEach(function (card) {
       var key = card.getAttribute('data-banner'), view = card.querySelector('[data-bimg]'), err = card.querySelector('[data-berr]'), type = card.querySelector('[data-f="type"]');
       var show = function (data) { imgs.banners[key] = data || ''; if (data) { view.style.backgroundImage = 'url(' + data + ')'; view.style.backgroundSize = 'cover'; } else { view.style.backgroundImage = ''; view.style.backgroundSize = ''; } };
@@ -456,11 +508,9 @@
         shrink(f, 600, 500, function (d) { err.textContent = ''; show(d); hDirty(); }, function (m) { err.textContent = m; });
       });
     });
-    var fieldsOf = function (card) { var o = {}; card.querySelectorAll('[data-f]').forEach(function (el) { o[el.getAttribute('data-f')] = el.type === 'checkbox' ? el.checked : el.value; }); return o; };
-    var setFields = function (card, o) { card.querySelectorAll('[data-f]').forEach(function (el) { var k = el.getAttribute('data-f'); if (!(k in o)) return; if (el.type === 'checkbox') el.checked = !!o[k]; else el.value = o[k] == null ? '' : o[k]; }); };
     var readHome = function () {
       var cfg = { slides: [], banners: {} };
-      slideCards.forEach(function (card, i) { var o = fieldsOf(card); o.img = imgs.slides[i] || ''; cfg.slides.push(o); });
+      slideCards().forEach(function (card) { var o = fieldsOf(card); o.on = true; o.img = card.__img || ''; cfg.slides.push(o); });
       bannerCards.forEach(function (card) { var k = card.getAttribute('data-banner'), o = fieldsOf(card); o.img = imgs.banners[k] || ''; cfg.banners[k] = o; });
       cfg.auto = Math.max(0, Math.min(60, parseInt(hform.querySelector('[data-h="auto"]').value, 10) || 0));
       cfg.perPage = parseInt(hform.querySelector('[data-h="perPage"]').value, 10) || 18;
@@ -469,7 +519,7 @@
     };
     var first = readHome();
     var fillHome = function (cfg) {
-      slideCards.forEach(function (card, i) { if (cfg.slides[i]) { setFields(card, cfg.slides[i]); card.__show(cfg.slides[i].img); } });
+      var keep = (cfg.slides || []).filter(function (sl) { return sl && sl.on !== false; }); sSet(keep.length ? keep : S_START);
       bannerCards.forEach(function (card) { var o = cfg.banners[card.getAttribute('data-banner')]; if (o) { setFields(card, o); card.__show(o.img); } card.__mode(); });
       hform.querySelector('[data-h="auto"]').value = cfg.auto; hform.querySelector('[data-h="perPage"]').value = cfg.perPage; hform.querySelector('[data-h="sort"]').value = cfg.sort;
     };
@@ -482,8 +532,7 @@
     hform.addEventListener('input', hDirty); hform.addEventListener('change', hDirty);
     hform.querySelector('[data-hsave]').addEventListener('click', function () {
       var cfg = readHome(), bad = '';
-      cfg.slides.forEach(function (sl, i) { if (sl.on && !String(sl.head).trim()) bad = 'Slide ' + (i + 1) + ' needs a heading, or turn it off.'; if (sl.from && sl.until && sl.from > sl.until) bad = 'Slide ' + (i + 1) + ' ends before it starts.'; });
-      if (!cfg.slides.some(function (sl) { return sl.on; })) bad = 'Keep at least one slide showing.';
+      cfg.slides.forEach(function (sl, i) { if (!String(sl.head).trim()) bad = 'Slide ' + (i + 1) + ' needs a heading.'; });
       Object.keys(cfg.banners).forEach(function (k) { var bn = cfg.banners[k]; if (bn.type === 'image' && !bn.img) bad = 'Upload a picture for the banner you set to "My own banner".'; if (bn.type === 'image' && bn.href && bn.href.indexOf('https://') !== 0) bad = 'A banner address has to start with https://'; });
       if (bad) { hst.style.color = '#b3134f'; hst.textContent = 'Not saved. ' + bad; return; }
       // Pictures chosen from this computer are uploaded first; the settings then point at them.
@@ -491,7 +540,7 @@
         return /^data:/.test(data || '') ? window.tttApi('POST', '/api/admin/images', { dataUrl: data, purpose: purpose }).then(function (r) { return r.url; }) : Promise.resolve(data || '');
       };
       saveBtn2.disabled = true; hst.style.color = 'var(--muted)'; hst.textContent = 'Saving…';
-      var jobs = cfg.slides.map(function (sl, i) { return sendPic(sl.img, 'slide').then(function (u) { sl.img = u; slideCards[i].__show(u); }); });
+      var cardsNow = slideCards(), jobs = cfg.slides.map(function (sl, i) { return sendPic(sl.img, 'slide').then(function (u) { sl.img = u; cardsNow[i].__show(u); }); });
       bannerCards.forEach(function (card) { var k = card.getAttribute('data-banner'); jobs.push(sendPic(cfg.banners[k].img, 'banner').then(function (u) { cfg.banners[k].img = u; card.__show(u); })); });
       Promise.all(jobs).then(function () { return window.tttApi('PUT', '/api/admin/home', { home: cfg }); }).then(function (res) {
         hCache(res.home);
@@ -1571,5 +1620,161 @@
         if (!was && gs.me) fromHash();
       });
     }
+  }
+
+  // ---------- Gift Shop and My items. Items, prices and what a member owns come from the server.
+  var gAttr = function (t) { return esc(t).replace(/"/g, '&quot;'); };
+  var gMoney = function (cents) { return '$' + (Number(cents || 0) / 100).toFixed(2); };
+  var gIni = 'YOU';
+  var gSkinCard = function (slug, ini) {
+    return '<span class="g-card" data-skin="' + gAttr(slug) + '"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">Block Stack champion</span><span><span class="g-ini">' + esc(ini) + '</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>';
+  };
+  var gStampMark = function (item, extra) {
+    var d = item.details || {};
+    return '<span class="g-stamp" style="background: ' + gAttr(/^(var\(--[a-z]+\)|#[0-9a-f]{3,8})$/i.test(d.bg || '') ? d.bg : 'var(--sun)') + (extra || '') + '">' + esc(d.text || item.name) + '</span>';
+  };
+  var gPreview = function (item, ini) {
+    return item.kind === 'stamp'
+      ? '<span class="g-stage"><span class="g-bubble">Beat this if you can' + gStampMark(item) + '</span></span>'
+      : gSkinCard(item.slug, ini);
+  };
+  var gItemHtml = function (item, foot, used) {
+    var skin = item.kind === 'skin';
+    return '<div class="g-item" data-item="' + gAttr(item.id) + '" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">' +
+      '<span class="g-prev" role="img" aria-label="' + gAttr(item.name) + ' preview"' + (used ? ' style="box-shadow: 4px 4px 0 var(--pink)"' : '') + '>' + gPreview(item, gIni) + '</span>' +
+      '<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">' +
+        '<span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(item.name) + '</span>' +
+        '<span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: ' + (skin ? '#ffd23f' : '#ff3d8b') + '; border: 1.5px solid var(--ink); box-sizing: border-box"></span>' + (skin ? 'Card skin' : 'Stamp') + '</span>' +
+      '</span>' +
+      '<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px">' + foot + '</span>' +
+    '</div>';
+  };
+
+  var shopMain = document.querySelector('[data-shop]');
+  if (shopMain) {
+    var shopItems = null, shopSigned = false, shopShow = 'all';
+    var shopStatus = shopMain.querySelector('[data-shop-status]'), shopSort = shopMain.querySelector('[data-shop-sort]');
+    var shopPack = document.querySelector('[data-shop-pack]');
+    var shopSay = function (text) { shopStatus.textContent = text; shopStatus.hidden = !text; };
+    var shopDraw = function () {
+      if (!shopItems) return;
+      var order = shopSort.value;
+      ['skin', 'stamp'].forEach(function (kind) {
+        var list = shopItems.filter(function (i) { return i.kind === kind; });
+        if (order !== 'shop') list = list.slice().sort(function (a, b) { return order === 'low' ? a.price - b.price : b.price - a.price; });
+        var sec = shopMain.querySelector('[data-shop-kind="' + kind + '"]');
+        sec.hidden = (shopShow !== 'all' && shopShow !== kind) || !list.length;
+        sec.querySelector('[data-shop-grid]').innerHTML = list.map(function (item) {
+          var foot = item.price === 0 ? '<span class="g-free">Free for everyone</span>'
+            : item.owned ? '<span class="g-price">' + gMoney(item.price) + '</span><a href="my-items.html" class="g-used">Owned</a>'
+            : '<span class="g-price">' + gMoney(item.price) + '</span><button type="button" class="g-buy" data-buy="' + gAttr(item.id) + '">Buy</button>';
+          return gItemHtml(item, foot, false);
+        }).join('');
+        var chip = shopMain.querySelector('[data-shop-chip="' + kind + '"] span'); if (chip) chip.textContent = list.length;
+      });
+      var all = shopMain.querySelector('[data-shop-chip="all"] span');
+      if (all) all.textContent = shopItems.filter(function (i) { return i.kind !== 'pack'; }).length;
+      var pack = shopItems.filter(function (i) { return i.kind === 'pack'; })[0];
+      if (shopPack) {
+        shopPack.hidden = !pack;
+        if (pack) {
+          shopPack.querySelector('[data-pack-price]').textContent = gMoney(pack.price);
+          var was = shopPack.querySelector('[data-pack-list]'); was.textContent = pack.listPrice ? gMoney(pack.listPrice) : ''; was.hidden = !pack.listPrice;
+          var pb = shopPack.querySelector('[data-buy]'); pb.setAttribute('data-buy', pack.id); pb.disabled = !!pack.owned; pb.textContent = pack.owned ? 'Owned' : 'Buy the pack';
+          shopPack.querySelectorAll('.g-ini').forEach(function (el) { el.textContent = gIni; });
+        }
+      }
+    };
+    var shopLoad = function () {
+      return fetch('/api/shop', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (res) {
+        if (!res) return;
+        shopItems = res.items; shopSigned = !!res.signedIn; shopDraw();
+      }).catch(function () {});
+    };
+    shopMain.querySelectorAll('[data-shop-chip]').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        shopShow = chip.getAttribute('data-shop-chip');
+        shopMain.querySelectorAll('[data-shop-chip]').forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+        shopDraw();
+      });
+    });
+    shopSort.addEventListener('change', shopDraw);
+    document.addEventListener('click', function (e) {
+      var bt = e.target.closest('[data-buy]');
+      if (!bt || bt.disabled) return;
+      if (!shopSigned) {
+        shopSay('Log in to buy. Your items stay on your account.');
+        var opener = document.querySelector('[data-auth-open="login"]'); if (opener) opener.click();
+        return;
+      }
+      bt.disabled = true;
+      window.tttApi('POST', '/api/shop/orders', { itemId: bt.getAttribute('data-buy') }).then(function () {
+        shopSay(''); shopLoad();
+      }, function (err) { bt.disabled = false; shopSay(err.message); shopStatus.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    });
+    var shopWas = null;
+    document.addEventListener('tagthetop:account', function (e) {
+      var who = e.detail ? e.detail.initials : '';
+      if (who === shopWas) return;
+      shopWas = who; gIni = who || 'YOU';
+      if (who) shopSay('');
+      shopLoad();
+    });
+    shopLoad();
+  }
+
+  var miBox = document.querySelector('[data-myitems]');
+  if (miBox) {
+    var miStatus = miBox.querySelector('[data-mi-status]');
+    var miSay = function (text) { miStatus.textContent = text; miStatus.hidden = !text; };
+    var miDraw = function (res) {
+      var using = res.using || {};
+      var byId = {}; res.items.forEach(function (i) { byId[i.id] = i; });
+      ['skin', 'stamp'].forEach(function (kind) {
+        var list = res.items.filter(function (i) { return i.kind === kind; });
+        miBox.querySelector('[data-mi-grid="' + kind + '"]').innerHTML = list.map(function (item) {
+          var used = using[kind] === item.id;
+          var foot = used
+            ? '<span class="g-used">In use</span>' + (kind === 'stamp' ? '<button type="button" class="t-textbtn" data-mi-off style="font-size: 13px">Take off</button>' : '')
+            : '<span style="font-size: 13px; color: var(--muted)">Owned</span><button type="button" class="g-buy" data-mi-use="' + gAttr(item.id) + '" data-mi-kind="' + kind + '" style="background: var(--paper)">Use</button>';
+          return gItemHtml(item, foot, used);
+        }).join('');
+        var none = miBox.querySelector('[data-mi-none="' + kind + '"]'); none.hidden = list.length > 0 || !none.textContent;
+        var n = document.querySelector('[data-mi-n' + kind + ']'); if (n) n.textContent = list.length;
+      });
+      var skin = byId[using.skin] || { slug: 'classic', name: 'Classic' }, stamp = byId[using.stamp] || null;
+      var now = document.querySelector('[data-mi-now]'); if (now) now.textContent = skin.name + ' skin, ' + (stamp ? stamp.name : 'no stamp');
+      var card = document.querySelector('[data-mi-card]');
+      if (card) {
+        card.innerHTML = '<span class="g-prev" role="img" aria-label="Your rank card with the ' + gAttr(skin.name) + ' skin' + (stamp ? ' and the ' + gAttr(stamp.name) : '') + '" style="overflow: visible">' +
+          '<span class="g-card" data-skin="' + gAttr(skin.slug) + '" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">Block Stack champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">' + esc(gIni) + '</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span>' +
+          '<span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can' + (stamp ? gStampMark(stamp, '; color: var(--ink); text-shadow: none; right: 10px; top: -16px') : '') + '</span></span></span>';
+      }
+      var buys = res.purchases || [];
+      miBox.querySelector('[data-mi-buys]').hidden = !buys.length; miBox.querySelector('[data-mi-nobuys]').hidden = buys.length > 0;
+      miBox.querySelector('[data-mi-total]').textContent = buys.length ? buys.length + (buys.length === 1 ? ' purchase, ' : ' purchases, ') + gMoney(buys.reduce(function (t, b) { return t + b.price; }, 0)) + ' in total' : '';
+      miBox.querySelector('[data-mi-buyrows]').innerHTML = buys.map(function (b, i) {
+        var day = new Date(b.paidAt * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+        return '<div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 70px; align-items: center; gap: 12px; min-height: 44px; padding: 0 18px;' + (i === buys.length - 1 ? '' : ' border-bottom: 1px solid var(--line);') + ' font-size: 13px"><span style="color: var(--muted)">' + esc(day) + '</span><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(b.name) + '</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">' + gMoney(b.price) + '</span></div>';
+      }).join('');
+    };
+    var miLoad = function () {
+      return window.tttApi('GET', '/api/me/items').then(function (res) { miSay(''); miDraw(res); }, function (err) { miSay(err.message); });
+    };
+    miBox.addEventListener('click', function (e) {
+      var use = e.target.closest('[data-mi-use]'), off = e.target.closest('[data-mi-off]');
+      if (!use && !off) return;
+      var change = {};
+      if (use) change[use.getAttribute('data-mi-kind')] = use.getAttribute('data-mi-use'); else change.stamp = null;
+      (use || off).disabled = true;
+      window.tttApi('PUT', '/api/me/items', change).then(miLoad, function (err) { (use || off).disabled = false; miSay(err.message); });
+    });
+    var miWas = null;
+    document.addEventListener('tagthetop:account', function (e) {
+      var who = e.detail ? e.detail.initials : '';
+      if (who === miWas) return;
+      miWas = who;
+      if (who) { gIni = who; miLoad(); }
+    });
   }
 })();

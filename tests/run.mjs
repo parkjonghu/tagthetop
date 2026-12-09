@@ -113,11 +113,29 @@ async function main() {
   check('admin uploads a picture and anyone can load it', pic.status === 201 && /^\/api\/images\//.test(pic.body.url) && picGet.status === 200 && picGet.body.byteLength > 50, pic.body);
   const homeCfg = { slides: [{ on: true, head: 'Hello', img: pic.body.url }, { on: false, head: 'Off' }], auto: 8, perPage: 12, sort: 'played', banners: { home: { type: 'image', img: pic.body.url, href: 'https://x.test' } } };
   check('embedded pictures are refused in settings', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [{ on: true, head: 'x', img: png1 }] } })).status === 400);
-  check('settings need a slide that shows', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [{ on: false }] } })).status === 400);
+  check('settings need at least one slide', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [] } })).status === 400);
+  check('settings take 6 slides at most', (await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: Array.from({ length: 7 }, () => ({ head: 'x' })) } })).status === 400);
   check('members cannot save settings', (await ann('PUT', '/api/admin/home', { home: homeCfg })).status === 403);
   const homePut = await boss('PUT', '/api/admin/home', { home: homeCfg });
   const homeGet = await ann('GET', '/api/home');
   check('home settings saved and served to everyone', homePut.status === 200 && homeGet.body.home.perPage === 12 && homeGet.body.home.slides[0].img === pic.body.url && homeGet.body.home.banners.home.href === 'https://x.test', homeGet.body);
+  check('every saved slide is shown and old date fields are dropped', homeGet.body.home.slides.length === 2 && homeGet.body.home.slides.every((sl) => sl.on === true && !('from' in sl)), homeGet.body.home.slides);
+  const one = await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [{ head: 'Only one', from: '2026-01-01' }] } });
+  check('a single slide can be saved', one.status === 200 && one.body.home.slides.length === 1 && one.body.home.slides[0].head === 'Only one', one.body);
+
+  // gift shop
+  const shopGuest = await browser()('GET', '/api/shop');
+  check('shop lists skins, stamps and the pack; no name plates', shopGuest.status === 200 && shopGuest.body.items.filter((i) => i.kind === 'skin').length === 6 && shopGuest.body.items.filter((i) => i.kind === 'stamp').length === 3 && shopGuest.body.items.filter((i) => i.kind === 'pack').length === 1 && shopGuest.body.signedIn === false, shopGuest.body);
+  check('only the free skin is owned at first', shopGuest.body.items.filter((i) => i.owned).map((i) => i.id).join() === 'skin_classic');
+  check('guests cannot buy or see items', (await browser()('POST', '/api/shop/orders', { itemId: 'skin_neon' })).status === 401 && (await browser()('GET', '/api/me/items')).status === 401);
+  const buyTry = await ann('POST', '/api/shop/orders', { itemId: 'skin_neon' });
+  check('buying says it is not open yet', buyTry.status === 503 && buyTry.body.error.code === 'shop_closed', buyTry.body);
+  check('unknown item cannot be bought', (await ann('POST', '/api/shop/orders', { itemId: 'nope' })).status === 404);
+  const mine0 = await ann('GET', '/api/me/items');
+  check('a member starts with the Classic skin in use', mine0.status === 200 && mine0.body.items.length === 1 && mine0.body.using.skin === 'skin_classic' && mine0.body.using.stamp === null && mine0.body.purchases.length === 0, mine0.body);
+  check('an item that is not owned cannot be used', (await ann('PUT', '/api/me/items', { skin: 'skin_neon' })).status === 403);
+  check('a stamp cannot be used as a skin', (await ann('PUT', '/api/me/items', { skin: 'stamp_gg' })).status === 400);
+  check('the free skin can be chosen and the stamp taken off', (await ann('PUT', '/api/me/items', { skin: 'skin_classic', stamp: null })).status === 200);
   check('list follows the saved order', (await ann('GET', '/api/games')).body.sort === 'popular');
   await boss('PUT', '/api/admin/home', { home: null });
   check('back to defaults clears the settings', (await ann('GET', '/api/home')).body.home === null);
@@ -229,7 +247,7 @@ async function main() {
   const again = await join(ann, 'ann@example.test', 'NEW');
   check('deleted address can sign up fresh', again.status === 201 && again.body.created === true && again.body.member.initials === 'NEW', again.body);
   const log = await boss('GET', '/api/admin/log?limit=200');
-  check('admin log has every change', log.body.log.length === 13 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
+  check('admin log has every change', log.body.log.length === 14 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
   const ov = await boss('GET', '/api/admin/overview');
   check('overview counts', ov.body.openGames === 2 && ov.body.inReview === 1 && ov.body.openReports === 0, ov.body);
 
