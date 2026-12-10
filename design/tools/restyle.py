@@ -827,7 +827,7 @@ open(os.path.join(P,'GameOver.dc.html'),'w',encoding='utf-8').write(GAMEOVER)
 
 # ================= HALL OF FAME =================
 old=open(os.path.join(P,'HallOfFame.dc.html'),encoding='utf-8').read()
-a=old.index('    const r = (rank, champ'); b=old.index("    const genres = [")
+a=old.index('    const r = (rank, champ'); b=old.index("    const genres = [") if "    const genres = [" in old else old.index("    // countries:")
 GAMES_JS=old[a:b]
 assert GAMES_JS.count("game: '")==17
 GAMES_JS=GAMES_JS.replace("weight: rank === 1 ? '700' : '400'","chipBg: rank === 1 ? '#ffd23f' : 'transparent', chipLine: rank === 1 ? '#17142b' : 'transparent'")
@@ -837,7 +837,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 
     <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
       <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
-        <h1 class="t-display" style="margin: 0; font-size: 28px; line-height: 1.1">{{heading}}</h1>
+        <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}"><h1 class="t-display" style="margin: 0; font-size: 28px; line-height: 1.1">Rankings by game</h1></sc-if>
         <span style="font-size: 13px; color: var(--muted)">{{subline}}</span>
       </div>
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
@@ -972,7 +972,6 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       tab: tab,
       setTab: (i) => this.setState({ tab: i }),
       byGame: tab === 0, byCountry: tab === 1,
-      heading: tab === 0 ? 'Rankings by game' : 'Rankings by country',
       subline: tab === 0 ? 'Top 5 of every game. Each game is ranked on its own.' : 'Countries ranked by the thrones their players hold.',
       q: this.state.q,
       setQ: (e) => this.setState({ q: e && e.target ? e.target.value : '' }),
