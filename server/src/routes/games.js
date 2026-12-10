@@ -1,5 +1,5 @@
 // Public game list, one game, starting a play, home page data.
-import { now, uid, json, fail, keyedHash, clientIp } from '../lib/core.js';
+import { now, uid, json, fail, keyedHash, clientIp, shownCountry } from '../lib/core.js';
 import { currentMember } from '../lib/session.js';
 
 export function gameView(g) {
@@ -14,7 +14,7 @@ export function gameView(g) {
     buildUrl: g.build_url,
     status: g.status === 'new' && g.new_until && g.new_until < Math.floor(Date.now() / 1000) ? 'live' : g.status,
     blurb: g.blurb,
-    champion: g.champ ? { initials: g.champ, score: g.champ_score, message: g.champ_message || null } : null,
+    champion: g.champ ? { initials: g.champ, score: g.champ_score, message: g.champ_message || null, country: shownCountry(g.champ_country, false), at: g.champ_at || null } : null,
     rankOrder: g.rank_order,
     scoreUnit: g.score_unit,
     plays: g.plays,
@@ -26,7 +26,9 @@ const TOP = `FROM records r WHERE r.game_id = g.id AND r.is_best = 1 AND r.statu
     ORDER BY CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at LIMIT 1`;
 const SELECT = `SELECT g.*, ge.name AS genre_name, ge.color AS genre_color,
   (SELECT r.initials ${TOP}) AS champ, (SELECT r.score ${TOP}) AS champ_score,
-  (SELECT CASE WHEN r.message_hidden = 1 THEN NULL ELSE r.message END ${TOP}) AS champ_message
+  (SELECT CASE WHEN r.message_hidden = 1 THEN NULL ELSE r.message END ${TOP}) AS champ_message,
+  (SELECT r.created_at ${TOP}) AS champ_at,
+  (SELECT CASE WHEN (SELECT hide_country FROM members WHERE id = r.member_id) = 1 THEN NULL ELSE r.country END ${TOP}) AS champ_country
   FROM games g LEFT JOIN genres ge ON ge.id = g.genre_id`;
 const SORTS = {
   manual: "g.sort_order, g.published_at DESC",

@@ -210,6 +210,7 @@ export async function updateMe({ env, request }) {
   }
   if (body.alerts !== undefined) { sets.push('alerts_rank = ?'); binds.push(body.alerts ? 1 : 0); }
   if (body.newGames !== undefined) { sets.push('alerts_new_games = ?'); binds.push(body.newGames ? 1 : 0); }
+  if (body.hideCountry !== undefined) { sets.push('hide_country = ?'); binds.push(body.hideCountry ? 1 : 0); }
   if (sets.length) {
     sets.push('updated_at = ?'); binds.push(now(), member.id);
     await env.DB.prepare(`UPDATE members SET ${sets.join(', ')} WHERE id = ?`).bind(...binds).run();

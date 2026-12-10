@@ -597,7 +597,7 @@
           var review = r.status === 'review', row = (review ? reviewTpl : reportTpl).cloneNode(true), c = row.children;
           row.__rec = r;
           c[0].textContent = r.game.title; c[1].textContent = review ? '' : (r.best ? 'Best' : '');
-          c[2].textContent = r.initials; c[3].textContent = nfmt(r.score); msgCell(c[4], r);
+          putName(c[2], r.initials, r.country, r.countryHidden ? 't-nat-dim' : ''); c[3].textContent = nfmt(r.score); msgCell(c[4], r);
           c[5].firstElementChild.textContent = review ? 'Beyond the review limit (' + (r.game.reviewAbove == null ? 'none' : nfmt(r.game.reviewAbove)) + ')' : 'Reported by ' + r.openReports + (r.openReports === 1 ? ' player' : ' players');
           rec.insertBefore(row, qempty);
         });
@@ -613,7 +613,7 @@
           var row = boardTplRow.cloneNode(true), c = row.children, gone = r.status === 'removed';
           row.__rec = r;
           if (!gone) place += 1;
-          c[0].textContent = gone ? '' : '#' + place; c[1].textContent = r.initials; c[2].textContent = nfmt(r.score); msgCell(c[3], r); c[4].textContent = agoText(r.at);
+          c[0].textContent = gone ? '' : '#' + place; putName(c[1], r.initials, r.country, r.countryHidden ? 't-nat-dim' : ''); c[2].textContent = nfmt(r.score); msgCell(c[3], r); c[4].textContent = agoText(r.at);
           if (gone) row.setAttribute('data-removed', '');
           c[5].querySelector('[data-rm-row]').textContent = gone ? 'Restore' : 'Remove';
           c[5].querySelector('[data-hide-msg]').textContent = r.messageHidden ? 'Show message' : 'Hide message';
@@ -675,7 +675,7 @@
       return {
         key: m.id, id: m.id, ini: m.initials, email: m.email || 'No email', how: (m.methods || []).map(function (k) { return mHow[k] || k; }).join(', ') || 'None',
         joined: mDay(m.since), seen: mDay(m.lastLoginAt), recs: m.records || 0, thrones: m.thrones || 0, reports: m.reports || 0,
-        status: m.status, held: m.status === 'active' ? '' : (m.statusReason || 'No reason given') + '|' + len, list: [], role: m.role
+        status: m.status, held: m.status === 'active' ? '' : (m.statusReason || 'No reason given') + '|' + len, list: [], role: m.role, cc: m.country || null, ccHidden: !!m.hideCountry
       };
     };
     var loadRoster = function (keepMsg) {
@@ -726,7 +726,7 @@
       mlist.innerHTML = hit.map(function (m) {
         var id = m.key;
         return '<div class="t-mgrid t-row t-mrow" data-mrow="' + esc(id) + '" role="button" tabindex="0" aria-selected="' + (id === mst.sel) + '" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">' +
-          '<span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">' + esc(m.ini) + '</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(m.email) + '</span></span>' +
+          '<span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">' + esc(m.ini) + '</span><img class="t-nat' + (m.ccHidden ? ' t-nat-dim' : '') + '" style="flex-shrink: 0; margin-right: 0" alt="' + esc(/^[A-Z]{2}$/.test(m.cc || '') ? countryName(m.cc) + (m.ccHidden ? ', hidden on the site' : '') : 'Country unknown') + '" title="' + esc(/^[A-Z]{2}$/.test(m.cc || '') ? countryName(m.cc) + (m.ccHidden ? ', hidden on the site' : '') : 'Country unknown') + '" src="/flags/' + flagCode(m.cc) + '.svg"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(m.email) + '</span></span>' +
           '<span style="color: var(--muted)">' + esc(m.joined) + '</span><span style="color: var(--muted)">' + esc(m.seen) + '</span><span style="text-align: right; font-weight: 700">' + m.recs + '</span>' +
           '<span style="text-align: right">' + (m.reports ? '<span class="t-flag">' + m.reports + '</span>' : '<span style="color: var(--muted)">0</span>') + '</span>' +
           '<span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="' + m.status + '">' + ML[m.status] + '</span></span></div>';
@@ -869,7 +869,7 @@
       if (!m) return null;
       var label = method ? LABEL[method] || method : (m.methods && m.methods.length ? LABEL[m.methods[0]] || m.methods[0] : '');
       return {
-        id: m.id, initials: m.initials, email: m.email || '', method: label, alerts: !!m.alerts, newGames: !!m.newGames,
+        id: m.id, initials: m.initials, email: m.email || '', method: label, alerts: !!m.alerts, newGames: !!m.newGames, hideCountry: !!m.hideCountry,
         photo: m.photoUrl || '', role: m.role, status: m.status, statusReason: m.statusReason, signedIn: true,
         since: new Date(m.since * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
       };
@@ -902,6 +902,17 @@
       document.querySelectorAll('[data-acct-out]').forEach(function (el) { el.hidden = on; });
       if (on) {
         document.querySelectorAll('[data-acct-ini]').forEach(function (el) { el.textContent = a.initials; });
+        // Record popup and Account: the flag a new record would get (where this visitor is now), or the hidden one.
+        var showMine = function () {
+          var L = window.tttLocale, cc = a.hideCountry ? null : (L && L.country) || null, known = a.hideCountry || !!cc;
+          document.querySelectorAll('[data-ini-member] [data-acct-ini]').forEach(function (el) { if (known) putName(el, a.initials, cc, 't-nat-pop'); });
+          document.querySelectorAll('[data-acct-country]').forEach(function (el) {
+            var now = (L && L.country) || null;
+            el.textContent = '';
+            if (now) { el.appendChild(flagEl(now)); el.appendChild(document.createTextNode(countryName(now))); } else el.textContent = 'Not known yet';
+          });
+        };
+        setTimeout(function () { showMine(); var L = window.tttLocale; if (L && L.ready) L.ready.then(showMine, function () {}); }, 0);
         document.querySelectorAll('[data-acct-since]').forEach(function (el) { el.textContent = a.since || 'today'; });
         document.querySelectorAll('[data-acct-method]').forEach(function (el) { el.textContent = a.method === 'Email' ? 'Email, ' + a.email : a.method; });
         document.querySelectorAll('[data-acct-photo]').forEach(function (el) {
@@ -1329,7 +1340,7 @@
           var th = c.querySelector('.t-thumb');
           if (g.thumbUrl) { th.style.backgroundImage = 'url(' + g.thumbUrl + ')'; th.style.backgroundSize = 'cover'; th.style.backgroundPosition = 'center'; th.textContent = ''; }
           if (g.champion) {
-            c.querySelector('span[style*="letter-spacing: 0.04em"]').textContent = g.champion.initials;
+            putName(c.querySelector('span[style*="letter-spacing: 0.04em"]'), g.champion.initials, g.champion.country);
             c.querySelector('span[style*="tabular-nums"]').textContent = fmt(g.champion.score);
           }
           homeGrid.appendChild(c);
@@ -1357,7 +1368,7 @@
             var box = lead.parentElement.parentElement, champ = res.records.filter(function (r) { return r.rank === 1; })[0];
             lead.textContent = champ ? 'New #1 in ' + champ.game.title : 'No champion yet';
             lead.nextElementSibling.lastChild.nodeValue = champ ? ago(champ.at) + ' ago' : '';
-            box.children[1].children[0].textContent = champ ? champ.initials : '---';
+            if (champ) putName(box.children[1].children[0], champ.initials, champ.country, 't-nat-hero'); else box.children[1].children[0].textContent = '---';
             box.children[1].children[1].textContent = champ ? (champ.message || '') : 'The throne is empty';
             box.children[2].children[0].textContent = champ ? fmt(champ.score) : '0';
             box.children[3].textContent = champ ? 'Holds the ' + champ.game.title + ' throne.' : 'Set the first record in any game.';
@@ -1370,7 +1381,7 @@
               row.setAttribute('href', 'game.html?g=' + encodeURIComponent(rec.game.slug));
               row.children[0].textContent = ago(rec.at); row.children[1].textContent = rec.game.title;
               row.children[2].firstElementChild.textContent = '#' + rec.rank;
-              row.children[3].textContent = rec.initials; row.children[4].textContent = fmt(rec.score); row.children[5].textContent = rec.message || '';
+              putName(row.children[3], rec.initials, rec.country); row.children[4].textContent = fmt(rec.score); row.children[5].textContent = rec.message || '';
             } else {
               // keep the panel its designed height
               row.removeAttribute('href'); row.style.pointerEvents = 'none';
@@ -1400,7 +1411,7 @@
           var rws = Array.prototype.filter.call(b.querySelectorAll('div'), function (d) { return d.children.length === 4 && d.querySelectorAll('div').length === 0; });
           rws.forEach(function (rw, i) {
             var r = g.top[i];
-            rw.children[1].textContent = r ? r.initials : '';
+            putName(rw.children[1], r ? r.initials : '', r && r.country);
             rw.children[2].textContent = r ? fmt(r.score) : '';
             rw.children[3].textContent = r ? (r.message || '') : (i === 0 ? 'No records yet' : '');
             if (!r) { rw.children[0].style.opacity = '0.35'; rw.children[3].style.color = 'var(--muted)'; }
@@ -1443,7 +1454,7 @@
             row.setAttribute('data-game', r.game.title.toLowerCase()); row.setAttribute('data-rank', r.rank); row.setAttribute('data-order', i); row.removeAttribute('data-dropped');
             var cell = row.children[0], names = cell.children[1];
             cell.children[0].style.background = genreColor[r.game.genre] || 'var(--paper)';
-            names.children[0].textContent = r.game.title; if (names.children[1]) names.children[1].textContent = dayText(r.at);
+            names.children[0].textContent = r.game.title; if (names.children[1]) { names.children[1].textContent = dayText(r.at); names.children[1].insertBefore(flagEl(r.country, 't-nat-sm'), names.children[1].firstChild); }
             var pill = row.children[1].firstElementChild;
             while (row.children[1].children.length > 1) row.children[1].removeChild(row.children[1].lastElementChild);
             pill.textContent = '#' + r.rank;
@@ -1520,10 +1531,14 @@
         return Math.floor(s / 86400) + 'd';
       };
       var unit = function () { return (gs.game && gs.game.scoreUnit) || 'points'; };
+      var boardWhen = function (at) {
+        var s = Math.max(0, Math.floor(Date.now() / 1000) - at);
+        return s < 3600 ? Math.max(1, Math.floor(s / 60)) + ' min' : s < 86400 ? Math.floor(s / 3600) + ' h' : Math.floor(s / 86400) + ' d';
+      };
       var drawBoard = function (b) {
         gs.board = b;
         var top = b.records[0];
-        col.children[1].children[0].textContent = top ? top.initials : '---';
+        if (top) putName(col.children[1].children[0], top.initials, top.country, 't-nat-hero'); else col.children[1].children[0].textContent = '---';
         col.children[1].children[1].textContent = top ? (top.message || '') : 'The throne is empty';
         col.children[2].children[0].textContent = top ? fmt(top.score) : '0';
         col.children[2].children[1].textContent = unit();
@@ -1534,14 +1549,15 @@
         rest.forEach(function (r) {
           var row = rowTpl.cloneNode(true);
           row.children[0].firstElementChild.textContent = '#' + r.rank;
-          row.children[1].textContent = r.initials;
+          putName(row.children[1], r.initials, r.country);
           row.children[2].textContent = fmt(r.score);
           row.children[3].textContent = r.message || '';
+          if (row.children[4]) row.children[4].textContent = boardWhen(r.at);
           boardBox.insertBefore(row, mineRow);
         });
         if (!rest.length) {
           var empty = rowTpl.cloneNode(true);
-          empty.children[0].textContent = ''; empty.children[1].textContent = ''; empty.children[2].textContent = '';
+          empty.children[0].textContent = ''; empty.children[1].textContent = ''; empty.children[2].textContent = ''; if (empty.children[4]) empty.children[4].textContent = '';
           empty.style.gridTemplateColumns = '1fr';
           empty.children[3].style.paddingLeft = '0';
           empty.children[3].textContent = 'No records yet.';
@@ -1553,7 +1569,8 @@
         mineRow.style.display = pinMine ? 'grid' : 'none';
         if (pinMine) {
           mineRow.children[0].firstElementChild.textContent = '#' + b.mine.rank;
-          mineRow.children[1].textContent = b.mine.initials;
+          putName(mineRow.children[1], b.mine.initials, b.mine.country);
+          if (mineRow.children[4]) mineRow.children[4].textContent = boardWhen(b.mine.at);
           mineRow.children[2].textContent = fmt(b.mine.score);
           mineRow.children[3].textContent = b.mine.rank === 1 ? 'You hold the throne' : fmt(Math.abs(top.score - b.mine.score)) + ' ' + unit() + ' to the throne';
         }
@@ -1849,6 +1866,29 @@
   // entry in TTT_LANGS and TTT_TEXT, and every string that goes through tttText() follows it.
   var TTT_LANGS = ['en'];
   var TTT_TEXT = { en: {} };
+  // Country flags. A record carries the country it was registered from; the server sends null when
+  // the member hides it or it is unknown, and the question-mark flag is shown then.
+  function flagCode(cc) { return /^[A-Z]{2}$/.test(cc || '') ? cc.toLowerCase() : 'zz'; }
+  function countryName(cc) { try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; } }
+  function flagEl(cc, cls) {
+    var code = flagCode(cc), im = document.createElement('img');
+    im.className = 't-nat' + (cls ? ' ' + cls : '');
+    im.alt = code === 'zz' ? 'Country not shown' : countryName(cc); im.title = im.alt;
+    im.setAttribute('data-cc', code);
+    im.onerror = function () { if (im.getAttribute('data-cc') !== 'zz') { im.setAttribute('data-cc', 'zz'); im.src = '/flags/zz.svg'; } };
+    im.src = '/flags/' + code + '.svg';
+    return im;
+  }
+  // Fills a name cell: the flag, then the initials.
+  function putName(el, initials, cc, cls) {
+    if (!el) return;
+    el.textContent = '';
+    if (!initials) return;
+    el.style.whiteSpace = 'nowrap';
+    el.appendChild(flagEl(cc, cls)); el.appendChild(document.createTextNode(initials));
+  }
+  window.tttFlag = { el: flagEl, put: putName, name: countryName };
+
   var tttLocale = { country: null, lang: 'en', languages: [], ready: null };
   var localePick = function (wanted) {
     for (var i = 0; i < wanted.length; i++) {
@@ -1895,7 +1935,7 @@
     var rank = rec.rankNow || rec.rankAt;
     return rank === 1 ? rec.game.title + ' champion' : rank ? '#' + rank + ' in ' + rec.game.title : rec.game.title;
   };
-  var cardFonts = function (rec) {
+  var cardFonts0 = function (rec) {
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     var words = rec.initials + ' ' + (rec.message || '') + ' ' + rec.game.title + ' Beat this if you can 0123456789';
     return Promise.all([document.fonts.load("100px 'Bagel Fat One'", words), document.fonts.load("800 40px 'Pretendard Variable'", words)]).then(function () {}, function () {});
@@ -1918,6 +1958,25 @@
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x + r, y + h);
     ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
   };
+  // Flag pictures for the card. The SVG is given a size and loaded as a data address, so every browser can
+  // draw it on a canvas; a flag that would stop the canvas being saved is left off.
+  var flagPics = {};
+  var loadFlag = function (cc) {
+    var code = flagCode(cc);
+    if (flagPics[code] !== undefined) return Promise.resolve(flagPics[code]);
+    return fetch('/flags/' + code + '.svg').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (text) {
+      return new Promise(function (res) {
+        var im = new Image();
+        im.onload = function () {
+          try { var t = document.createElement('canvas'); t.width = 4; t.height = 3; t.getContext('2d').drawImage(im, 0, 0, 4, 3); t.toDataURL(); flagPics[code] = im; } catch (e) { flagPics[code] = null; }
+          res(flagPics[code]);
+        };
+        im.onerror = function () { flagPics[code] = null; res(null); };
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text.replace('<svg ', '<svg width="640" height="480" '));
+      });
+    }).catch(function () { flagPics[code] = null; return null; });
+  };
+  var cardFonts = function (rec) { return Promise.all([cardFonts0(rec), loadFlag(rec.country)]).then(function () {}); };
   var cardFit = function (ctx, text, font, size, max) {
     do { ctx.font = font.replace('SIZE', size + 'px'); if (ctx.measureText(text).width <= max) break; size -= 2; } while (size > 12);
     return size;
@@ -1947,10 +2006,23 @@
     var iniSize = wide ? 170 : Math.round(W * (sq ? 0.22 : 0.26));
     var iniFont = (skin.mono ? '800 SIZE ' + CARD_MONO : 'SIZE ' + CARD_FAT);
     iniSize = cardFit(ctx, rec.initials, iniFont, iniSize, textW);
+    // the flag goes before the initials; both must fit the same width
+    var flagPic = flagPics[flagCode(rec.country)] || null, flagW = 0, flagH = 0, flagGap = 0;
+    if (flagPic) {
+      while (iniSize > 40 && ctx.measureText(rec.initials).width + iniSize * 0.86 > textW) { iniSize -= 4; ctx.font = iniFont.replace('SIZE', iniSize + 'px'); }
+      flagH = Math.round(iniSize * 0.54); flagW = Math.round(flagH * 4 / 3); flagGap = Math.round(iniSize * 0.14);
+    }
     var iniY = wide ? H * 0.745 : top + iniSize * 1.12;
     if (skin.iniGlow) { ctx.shadowColor = skin.iniGlow; ctx.shadowBlur = 44; }
-    ctx.fillStyle = skin.ini; ctx.fillText(rec.initials, pad - 4, iniY);
+    ctx.fillStyle = skin.ini; ctx.fillText(rec.initials, pad - 4 + (flagPic ? flagW + flagGap + 4 : 0), iniY);
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
+    if (flagPic) {
+      var fy = Math.round(iniY - iniSize * 0.36 - flagH / 2), fr = Math.max(4, Math.round(flagH * 0.08));
+      ctx.save(); ctx.beginPath();
+      ctx.moveTo(pad + fr, fy); ctx.arcTo(pad + flagW, fy, pad + flagW, fy + flagH, fr); ctx.arcTo(pad + flagW, fy + flagH, pad, fy + flagH, fr); ctx.arcTo(pad, fy + flagH, pad, fy, fr); ctx.arcTo(pad, fy, pad + flagW, fy, fr); ctx.closePath();
+      ctx.clip(); ctx.drawImage(flagPic, pad, fy, flagW, flagH); ctx.restore();
+      ctx.strokeStyle = 'rgba(23,20,43,.35)'; ctx.lineWidth = 2; ctx.strokeRect(pad + 1, fy + 1, flagW - 2, flagH - 2);
+    }
     ctx.fillStyle = skin.ink;
     var scoreText = Number(rec.score).toLocaleString('en-US') + (rec.game.scoreUnit ? ' ' + rec.game.scoreUnit : '');
     cardFit(ctx, scoreText, '800 SIZE ' + CARD_UI, wide ? 58 : sq ? 70 : 84, textW);
@@ -2089,6 +2161,7 @@
       if (!rec) return;
       var rank = rec.rankNow || rec.rankAt, put = function (k, v) { recPage.querySelectorAll('[data-rec="' + k + '"]').forEach(function (el) { el.textContent = v; }); };
       put('head', rec.status !== 'public' ? rec.initials + ' in ' + rec.game.title : rec.rankNow === 1 ? rec.initials + ' holds #1 in ' + rec.game.title : rank ? rec.initials + ' is #' + rank + ' in ' + rec.game.title : rec.initials + ' in ' + rec.game.title);
+      recPage.querySelectorAll('[data-rec="head"]').forEach(function (el) { el.insertBefore(flagEl(rec.country, 't-nat-head'), el.firstChild); });
       put('score', Number(rec.score).toLocaleString('en-US')); put('unit', rec.game.scoreUnit || 'points');
       var msg = recPage.querySelector('[data-rec="msg"]'); msg.textContent = rec.message || ''; msg.hidden = !rec.message;
       var day = new Date(rec.at * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

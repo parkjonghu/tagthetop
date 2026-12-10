@@ -1,6 +1,6 @@
 // Registering a score, rankings, a member's own records, reports.
 import { newCode } from './share.js';
-import { now, uid, json, readJson, fail, cleanMessage, cleanText, intIn } from '../lib/core.js';
+import { now, uid, json, readJson, fail, cleanMessage, cleanText, intIn, shownCountry } from '../lib/core.js';
 import { currentMember, requireMember } from '../lib/session.js';
 
 const RECORDS_PER_HOUR = 30;
@@ -34,6 +34,7 @@ export async function rankOf(env, game, score, createdAt) {
   return row.ahead + 1;
 }
 
+// r.hide_country comes from the record owner's member row: every query that feeds this joins it in.
 export function recordView(r) {
   return {
     id: r.id,
@@ -42,7 +43,7 @@ export function recordView(r) {
     score: r.score,
     message: r.message_hidden ? null : r.message,
     photoUrl: r.photo_url || null,
-    country: r.country || null,
+    country: shownCountry(r.country, r.hide_country),
     at: r.created_at,
   };
 }
@@ -105,7 +106,7 @@ export async function createRecord({ env, request }) {
     await env.DB.prepare('UPDATE records SET rank_at = ? WHERE id = ?').bind(rank, id).run();
   }
   return json({
-    record: { id, code, score, initials: member.initials, message, status, at: t },
+    record: { id, code, score, initials: member.initials, message, status, at: t, country: shownCountry(request.cf?.country, member.hide_country) },
     rank,               // where this score stands on the board (null while under review)
     personalBest: best, // false when the member already had a better score
     muted: member.status === 'muted',
@@ -118,7 +119,7 @@ export async function ranking({ env, request, url, params }) {
   const limit = intIn(url.searchParams.get('limit'), 1, 100, 20);
   const offset = intIn(url.searchParams.get('offset'), 0, 1_000_000, 0);
   const rows = await env.DB.prepare(
-    `SELECT r.*, m.photo_url FROM records r JOIN members m ON m.id = r.member_id
+    `SELECT r.*, m.photo_url, m.hide_country FROM records r JOIN members m ON m.id = r.member_id
      WHERE r.game_id = ? AND r.is_best = 1 AND r.status = 'public'
      ORDER BY r.score ${better(game.rank_order)}, r.created_at ASC LIMIT ? OFFSET ?`
   ).bind(game.id, limit, offset).all();
@@ -128,7 +129,7 @@ export async function ranking({ env, request, url, params }) {
   const member = await currentMember(env, request);
   if (member) {
     const best = await env.DB.prepare("SELECT * FROM records WHERE game_id = ? AND member_id = ? AND is_best = 1 AND status = 'public'").bind(game.id, member.id).first();
-    if (best) mine = { ...recordView(best), rank: await rankOf(env, game, best.score, best.created_at) };
+    if (best) mine = { ...recordView({ ...best, hide_country: member.hide_country }), rank: await rankOf(env, game, best.score, best.created_at) };
   }
   return json({
     game: { slug: game.slug, title: game.title, rankOrder: game.rank_order, scoreUnit: game.score_unit },
@@ -147,7 +148,7 @@ export async function hallOfFame({ env }) {
   ).all();
   const rows = await env.DB.prepare(
     `SELECT * FROM (
-       SELECT r.*, m.photo_url,
+       SELECT r.*, m.photo_url, m.hide_country,
               ROW_NUMBER() OVER (PARTITION BY r.game_id
                 ORDER BY CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at) AS place
        FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
@@ -172,11 +173,11 @@ export async function hallOfFame({ env }) {
 export async function recentRecords({ env, url }) {
   const limit = intIn(url.searchParams.get('limit'), 1, 20, 5);
   const rows = await env.DB.prepare(
-    `SELECT r.*, g.slug, g.title,
+    `SELECT r.*, g.slug, g.title, m.hide_country,
        1 + (SELECT COUNT(*) FROM records o WHERE o.game_id = r.game_id AND o.is_best = 1 AND o.status = 'public'
             AND (CASE WHEN g.rank_order = 'low' THEN o.score < r.score ELSE o.score > r.score END
                  OR (o.score = r.score AND o.created_at < r.created_at))) AS rank
-     FROM records r JOIN games g ON g.id = r.game_id
+     FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
      WHERE r.is_best = 1 AND r.status = 'public' AND g.status IN ('live','new')
      ORDER BY r.created_at DESC, r.rowid DESC LIMIT ?`
   ).bind(limit).all();
@@ -211,6 +212,7 @@ export async function myRecords({ env, request, url }) {
     records: rows.results.map((r) => ({
       id: r.id, score: r.score, message: r.message, messageHidden: !!r.message_hidden, status: r.status,
       best: !!r.is_best, rank: r.rank, at: r.created_at, code: r.code, linkViews: r.link_views,
+      country: shownCountry(r.country, member.hide_country),
       game: { slug: r.slug, title: r.title, thumbUrl: r.thumb_url, genre: r.genre_id, scoreUnit: r.score_unit },
     })),
   });

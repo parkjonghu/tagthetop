@@ -20,6 +20,9 @@ export function json(data, status = 200, headers = {}) {
   });
 }
 
+// A record's country as pages may show it: two capital letters, or null (unknown, or hidden by the member).
+export const shownCountry = (code, hidden) => (!hidden && /^[A-Z]{2}$/.test(code || '') && code !== 'XX' ? code : null);
+
 export async function readJson(request, maxChars = 400_000) {
   const type = request.headers.get('content-type') || '';
   if (!type.includes('application/json')) fail(415, 'json_required', 'Send JSON.');

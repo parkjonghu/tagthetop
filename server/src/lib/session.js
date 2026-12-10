@@ -84,6 +84,7 @@ export function memberView(m) {
     photoUrl: m.photo_url,
     alerts: !!m.alerts_rank,
     newGames: !!m.alerts_new_games,
+    hideCountry: !!m.hide_country,
     role: m.role,
     status: m.status,
     statusReason: m.status_reason,

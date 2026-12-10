@@ -1,5 +1,5 @@
 // A record's own page (/r/<code>), its share picture, and the numbers behind sharing.
-import { now, uid, json, fail, readJson, b64urlDecode } from '../lib/core.js';
+import { now, uid, json, fail, readJson, b64urlDecode, shownCountry } from '../lib/core.js';
 import { currentMember, requireMember } from '../lib/session.js';
 import { rankOf } from './records.js';
 
@@ -15,7 +15,7 @@ async function findRecord(env, code) {
   if (!CODE.test(String(code || ''))) return null;
   return env.DB.prepare(
     `SELECT r.*, g.slug, g.title, g.rank_order, g.score_unit, g.status AS game_status,
-       m.card_skin, m.card_stamp, m.status AS member_status
+       m.card_skin, m.card_stamp, m.status AS member_status, m.hide_country
      FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
      WHERE r.code = ?`
   ).bind(code).first();
@@ -34,13 +34,14 @@ async function publicRecord(env, r, viewer) {
       if (it.kind === 'stamp') { try { look.stamp = { ...JSON.parse(it.details || '{}'), name: it.name }; } catch { look.stamp = null; } }
     }
   }
+  const country = shownCountry(r.country, r.hide_country);
   return {
-    id: r.id, code: r.code, status: r.status,
+    id: r.id, code: r.code, status: r.status, country,
     game: { slug: r.slug, title: r.title, rankOrder: r.rank_order, scoreUnit: r.score_unit, open: r.game_status === 'live' || r.game_status === 'new' },
     initials: r.initials, score: r.score,
     message: open && !r.message_hidden ? r.message : null,
     at: r.created_at, rankAt: r.rank_at, rankNow, best: !!r.is_best,
-    look, lookKey: `${look.skin}|${look.stamp ? look.stamp.text : ''}|${r.initials}|${rankNow ?? ''}`,
+    look, lookKey: `${look.skin}|${look.stamp ? look.stamp.text : ''}|${r.initials}|${rankNow ?? ''}|${country || ''}`,
     hasCard: !!r.card_image, cardLook: r.card_look,
     mine: !!viewer && viewer.id === r.member_id,
     views: viewer && viewer.id === r.member_id ? r.link_views : undefined,

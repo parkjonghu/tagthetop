@@ -313,7 +313,7 @@ export async function listRecords({ env, request, url }) {
   const limit = intIn(url.searchParams.get('limit'), 1, 100, 30);
   const offset = intIn(url.searchParams.get('offset'), 0, 1_000_000, 0);
   const rows = await env.DB.prepare(
-    `SELECT r.*, g.slug, g.title, g.review_above, m.email, m.status AS member_status,
+    `SELECT r.*, g.slug, g.title, g.review_above, m.email, m.status AS member_status, m.hide_country,
        (SELECT COUNT(*) FROM reports p WHERE p.record_id = r.id AND p.status = 'open') AS open_reports
      FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
      WHERE ${where.join(' AND ')} ORDER BY ${board ? "CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at" : 'r.created_at DESC'} LIMIT ? OFFSET ?`
@@ -324,6 +324,7 @@ export async function listRecords({ env, request, url }) {
     records: rows.results.map((r) => ({
       id: r.id, score: r.score, initials: r.initials, message: r.message, messageHidden: !!r.message_hidden,
       status: r.status, best: !!r.is_best, at: r.created_at, openReports: r.open_reports,
+      country: r.country || null, countryHidden: !!r.hide_country,   // the admin sees the real country
       gameVersion: r.game_version || null, mode: r.mode || null, extra: r.extra ? JSON.parse(r.extra) : null,
       game: { slug: r.slug, title: r.title, reviewAbove: r.review_above },
       member: { id: r.member_id, email: r.email, status: r.member_status },
@@ -372,7 +373,7 @@ export async function listReports({ env, request, url }) {
 const adminMember = (m) => ({
   id: m.id, initials: m.initials, email: m.email, photoUrl: m.photo_url, role: m.role, status: m.status,
   statusReason: m.status_reason, statusUntil: m.status_until, since: m.created_at, lastLoginAt: m.last_login_at,
-  country: m.country, records: m.records ?? undefined, methods: m.methods ? m.methods.split(',') : undefined,
+  country: m.country, hideCountry: !!m.hide_country, records: m.records ?? undefined, methods: m.methods ? m.methods.split(',') : undefined,
   reports: m.reports ?? 0, thrones: m.thrones ?? 0,
 });
 

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=3b8f910845">
+<link rel="stylesheet" href="styles.css?v=1bb122c2cb">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -89,6 +89,16 @@
         <p style="color: var(--muted)">Your name on every board and rank card. 3 letters or numbers.</p>
         <input id="acct-initials" class="t-input" type="text" name="initials" maxlength="3" value="HJK" autocomplete="off" style="width: 112px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase">
         <span class="t-err" role="alert"></span>
+      </div>
+
+      <div class="t-card">
+        <h2 class="t-display">Country</h2>
+        <p style="color: var(--muted)">Your flag goes before your initials on every board, record page and rank card. Each record keeps the country you were in when you registered it. You can't pick it.</p>
+        <div>
+          <div class="t-kv" style="border-top-color: var(--ink)"><span>Right now</span><span data-acct-country style="font-weight: 600">Not known yet</span></div>
+          <div class="t-kv"><span>If hidden</span><span style="color: var(--muted)"><img class="t-nat" src="/flags/zz.svg" alt="Country not shown">shown in place of your flag</span></div>
+        </div>
+        <label class="t-check" style="align-items: flex-start; font-size: 14px"><input type="checkbox" data-acct-pref="hideCountry"><span><span style="font-weight: 700">Hide my country</span><br><span style="font-size: 13px; color: var(--muted)">Shows the question-mark flag everywhere, on your past records too. Turn it off to show your flags again.</span></span></label>
       </div>
 
       <div class="t-card">
@@ -237,6 +247,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=a5fe3d194e"></script>
+<script src="site.js?v=12b2b82931"></script>
 </body>
 </html>

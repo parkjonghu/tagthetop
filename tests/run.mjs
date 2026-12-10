@@ -186,6 +186,25 @@ async function main() {
   check('page opens are counted for the owner, and the card look is remembered', seen.views === 1 && seen.cardLook === 'classic||AN1|1' && seen.hasCard === true, seen);
   await fetch(BASE + `/r/${code1}`, { headers: { 'user-agent': 'facebookexternalhit/1.1' } });
   check('link-preview robots are not counted', (await ann('GET', `/api/records/code/${code1}`)).body.record.views === 1);
+  // country flags: kept on the record, hidden everywhere when the member asks, still visible to the admin
+  const here = vis.body.country;
+  const flagsOf = async () => ({
+    board: (await guest('GET', '/api/games/block-stack/ranking')).body.records[0].country,
+    recent: (await guest('GET', '/api/records/recent')).body.records.find((x) => x.id === r1.body.record.id).country,
+    hall: (await guest('GET', '/api/hall-of-fame')).body.games.find((x) => x.slug === 'block-stack').top[0].country,
+    champ: (await guest('GET', '/api/games/block-stack')).body.game.champion.country,
+    page: (await guest('GET', `/api/records/code/${code1}`)).body.record.country,
+    mine: (await ann('GET', '/api/me/records')).body.records.find((x) => x.id === r1.body.record.id).country,
+  });
+  const shown = await flagsOf();
+  check('a record carries the country it was registered from', here && Object.values(shown).every((x) => x === here) && r1.body.record.country === here, shown);
+  const hid = await ann('PATCH', '/api/me', { hideCountry: true });
+  const hidden = await flagsOf();
+  check('a member can hide the country on every board and page', hid.body.member.hideCountry === true && Object.values(hidden).every((x) => x === null), hidden);
+  const adminSees = (await boss('GET', '/api/admin/records?game=block-stack')).body.records.find((x) => x.id === r1.body.record.id);
+  check('the admin still sees the real country, marked hidden', adminSees.country === here && adminSees.countryHidden === true, adminSees);
+  await ann('PATCH', '/api/me', { hideCountry: false });
+  check('showing it again brings the flags back', Object.values(await flagsOf()).every((x) => x === here));
   check('a play can say which record link it came from', (await guest('POST', '/api/games/block-stack/plays', { from: code1 })).status === 201);
   check('one score per play', (await ann('POST', '/api/records', { playId: play1.body.playId, score: 900 })).status === 409);
   check('made-up play refused', (await ann('POST', '/api/records', { playId: 'nope', score: 900 })).status === 400);

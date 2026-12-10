@@ -358,6 +358,13 @@ try {
   check('home lists only open games from the database', card && card.cards === 18, card && card.cards);
   const live = await hp.evaluate(() => [...document.querySelectorAll('.t-promo a.t-row')].filter((r) => r.children.length === 6).map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
   check('Live records shows the real record', live.length === 5 && /Sky Hopper #1 ADM 777 first!/.test(live[0]) && !/KJW|SSH/.test(live.join(' ')), live);
+  const liveLook = await hp.evaluate(() => {
+    const row = [...document.querySelectorAll('.t-promo a.t-row')].filter((r) => r.children.length === 6)[0], c = row.children, x = (el) => Math.round(el.getBoundingClientRect().left);
+    const flag = c[3].querySelector('img.t-nat');
+    return { order: [x(c[1]), x(c[2]), x(c[3]), x(c[5]), x(c[4]), x(c[0])], flag: flag && flag.getAttribute('data-cc'), flagFirst: !!flag && c[3].firstChild === flag, loaded: !!flag && flag.complete && flag.naturalWidth > 0, here: window.tttLocale.country };
+  });
+  check('Live records reads Game, Rank, flag and Name, Message, Score, When', liveLook.order.every((v, i, a) => i === 0 || v > a[i - 1]), liveLook.order);
+  check('the flag of the record\'s country comes before the name', liveLook.flagFirst && liveLook.loaded && liveLook.flag === String(liveLook.here || 'zz').toLowerCase(), liveLook);
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
   await hp.fill('input[placeholder="Search games"]', 'sky');
   check('search narrows the list', (await hp.locator('a.t-game:visible').count()) === 1);
@@ -486,6 +493,15 @@ try {
   check('the score is on the 2048 board', boardText.records.some((r) => r.score === gameScore), boardText.records);
   const boardDom = await page.evaluate(() => { const h = [...document.querySelectorAll('h2')].find((x) => /ranking$/.test(x.textContent)); return h.parentElement.parentElement.textContent.replace(/\s+/g, ' '); });
   check('the ranking box shows the new record on its top row as #1', new RegExp('#1 ?ADM ?' + gameScore.toLocaleString('en-US')).test(boardDom), boardDom);
+  const boxLook = await page.evaluate(() => {
+    const h = [...document.querySelectorAll('h2')].find((x) => /ranking$/.test(x.textContent)), box = h.parentElement.parentElement;
+    const row = [...box.children].find((d) => d.children.length === 5 && /^#1/.test(d.textContent.trim())), c = row.children, x = (el) => Math.round(el.getBoundingClientRect().left);
+    const big = document.querySelector('h1').parentElement.parentElement.querySelector('img.t-nat-hero');
+    return { head: box.children[1].textContent.replace(/\s+/g, ' ').trim(), order: [x(c[0]), x(c[1]), x(c[3]), x(c[2]), x(c[4])], when: c[4].textContent.trim(), flag: !!c[1].querySelector('img.t-nat'), big: !!big };
+  });
+  check('the ranking box has a When column and reads Rank, Name, Message, Score, When', /Rank ?Name ?Score ?Message ?When/.test(boxLook.head) && boxLook.order.every((v, i, a) => i === 0 || v > a[i - 1]) && /^\d+ (min|h|d)$/.test(boxLook.when), boxLook);
+  check('flags stand before the name in the ranking box and the big #1', boxLook.flag && boxLook.big, boxLook);
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/flag-game.png', clip: { x: 0, y: 0, width: 1280, height: 520 } });
   // ---- share view and the record page ----
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
   await page.waitForTimeout(1200);
@@ -510,6 +526,8 @@ try {
   await page.waitForTimeout(300);
   const clip2 = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   check('Copy text and link gives a ready-made line', clip2.includes('#1 in 2048') && clip2.includes('Beat this if you can.') && clip2.endsWith(shareInfo.link), clip2);
+  const cardShot = await page.evaluate(() => document.querySelector('.t-pop-share img') && document.querySelector('.t-pop-share img').src);
+  if (cardShot && cardShot.startsWith('data:image')) (await import('node:fs')).writeFileSync('/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/flag-card.jpg', Buffer.from(cardShot.split(',')[1], 'base64'));
   const places = await page.locator('.t-pop-share [data-sh-pick] option').allTextContents();
   const hereIs = await page.evaluate(() => window.tttLocale.country);
   const wantFirst = { JP: 'LINE', TW: 'LINE', TH: 'LINE', KR: 'X', US: 'X', CA: 'X' }[hereIs] || (['RU', 'UA', 'BY', 'KZ', 'UZ', 'IR'].includes(hereIs) ? 'Telegram' : 'WhatsApp');
@@ -578,6 +596,15 @@ try {
   const g2048 = await page.evaluate(() => fetch('/api/games/number-merge').then((r) => r.json()));
   check('Save changes works on an open game that has not finished its checklist', g2048.game.blurb === 'Join the tiles, reach 2048' && g2048.game.status === 'live' && g2048.game.buildUrl === '/games/2048/', { url: page.url(), game: g2048.game });
   check('no script errors', errors.length === 0, errors);
+  // ---- country: Account shows it and can hide it ----
+  await page.goto(BASE + '/account.html'); await page.waitForTimeout(1200);
+  const nowText = (await page.locator('[data-acct-country]').textContent()).trim();
+  await page.locator('[data-acct-pref="hideCountry"]').check(); await page.locator('[data-acct-save]').click(); await page.waitForTimeout(900);
+  await page.goto(BASE + '/game.html?g=number-merge'); await page.waitForTimeout(1500);
+  const hiddenLook = await page.evaluate(() => { const h = [...document.querySelectorAll('h2')].find((x) => /ranking$/.test(x.textContent)); const row = [...h.parentElement.parentElement.children].find((d) => d.children.length === 5 && /^#1/.test(d.textContent.trim())); const f = row.children[1].querySelector('img.t-nat'); return { cc: f && f.getAttribute('data-cc'), alt: f && f.alt, me: null }; });
+  hiddenLook.me = (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.hideCountry;
+  check('Account shows the country and Hide my country turns the flag into the question mark', nowText.length > 1 && nowText !== 'Not known yet' && hiddenLook.me === true && hiddenLook.cc === 'zz' && hiddenLook.alt === 'Country not shown', { nowText, hiddenLook });
+  await page.evaluate(() => fetch('/api/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hideCountry: false }) }));
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }
 console.log(`\n${passed} passed, ${failed} failed`);

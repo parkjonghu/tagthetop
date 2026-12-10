@@ -95,6 +95,14 @@ DEV_SHOW_CODES=1
 - Only English exists. To add a language: add its code to `TTT_LANGS`, its strings to `TTT_TEXT`, and read strings through `tttText(key, fallback)`. A saved choice (`tttLocale.setLang`) wins over the browser's languages.
 - The share list always offers every place; the country only decides which comes first (`SHARE_BY_COUNTRY`). WhatsApp, LINE and Telegram are plain links that open their own send window; KakaoTalk needs a Kakao app key and is not connected yet.
 
+## Country flags
+- Every record keeps the country it was registered from (`records.country`, from Cloudflare's `cf.country`). It is never taken from the browser and a member cannot pick it.
+- `members.hide_country` (migration 0008) hides it: the server then sends `country: null` for all of that member's records, past ones too. Pages show the question-mark flag (`/flags/zz.svg`) for null, which also covers records with no known country.
+- Every public answer goes through `shownCountry()` in `lib/core.js` (ranking, recent records, hall of fame, a game's champion, the record page, my records). Admin lists send the real country plus `countryHidden`.
+- Flag pictures: `web/flags/<iso code>.svg` from flag-icons 7.8.0 (MIT, `web/flags/LICENSE.txt`). `flagEl()` and `putName()` in `site.js` put the flag before the initials. The rank card draws it on the canvas, and the card's look key includes the country so the link picture is redrawn when it changes.
+- Column order: Live records is Game, Rank, flag and Name, Message, Score, When. A game's ranking box is Rank, flag and Name, Message, Score, When. The cells keep their old order in the HTML (the script fills them by position); CSS `order` places Score and When.
+- Not built: rankings by country. The data for it is stored from now on.
+
 ## Security notes
 
 - Sessions: random token in an HttpOnly, SameSite=Lax, Secure cookie; only its hash is stored. No passwords.

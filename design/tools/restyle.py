@@ -352,23 +352,23 @@ def hero_left(title, when, initials, msg, score, desc, buttons, tag='h1'):
 WHEN='''          <span style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 600; white-space: nowrap"><span aria-hidden="true" class="t-live" style="width: 8px; height: 8px; border-radius: 50%; background: var(--pink)"></span>1 min ago</span>
 '''
 PANEL_OPEN='      <div style="flex: 1 1 500px; max-width: 500px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column">\n'
-LG='88px 58px 40px 20px 38px minmax(0, 1fr) 50px'
+LG='88px 40px 20px 38px minmax(0, 1fr) 58px 50px'
 def live_panel(last):
     return PANEL_OPEN+'''        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 12px">
           <h2 class="t-display" style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; line-height: 1"><span aria-hidden="true" class="t-live" style="width: 10px; height: 10px; border-radius: 50%; background: var(--pink)"></span>Live records</h2>
           <span style="font-size: 12px; color: var(--muted)">Every game, as records come in</span>
         </div>
         <div style="display: grid; grid-template-columns: '''+LG+'''; column-gap: 8px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
-          <span>Game</span><span style="text-align: right">Score</span><span>Rank</span><span style="grid-column: span 2">Name</span><span style="padding-left: 6px">Message</span><span style="text-align: right">When</span>
+          <span>Game</span><span>Rank</span><span style="grid-column: span 2">Name</span><span style="padding-left: 6px">Message</span><span style="text-align: right">Score</span><span style="text-align: right">When</span>
         </div>
         <sc-for list="{{live}}" as="c" hint-placeholder-count="5">
           <a href="Game.dc.html" class="t-row" style="display: grid; grid-template-columns: '''+LG+'''; column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
             <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.game}}</span>
-            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{c.score}}</span>
             <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: {{c.chipBg}}; border: 1.5px solid {{c.chipLine}}">{{c.rank}}</span></span>
             '''+NAT_T('c.champ')+'''
             <span style="font-weight: 800; letter-spacing: 0.04em">{{c.champ}}</span>
             <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.msg}}</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{c.score}}</span>
             <span style="text-align: right; font-size: 12px; color: var(--muted)">{{c.ago}}</span>
           </a>
         </sc-for>
@@ -674,29 +674,31 @@ BUYS=''.join(buy_dialog(i,n) for i,n in ((2,'Neon'),(3,'Gold'),(4,'Sweet')))
 def share_panel(display,shadow,close):
     return '<div class="t-pop-share" style="display: %s; %s%s">\n%s\n'%(display,PANEL_STYLE,shadow,close)+TPL_INPUTS+SHARE_INNER+BUYS+'</div>\n'
 # ================= GAME =================
-RG='44px 20px 40px 72px minmax(0, 1fr)'
+RG='44px 20px 40px minmax(0, 1fr) 68px 40px'
 rank_panel=PANEL_OPEN+'''        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 12px">
           <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1">Block Stack ranking</h2>
           <span style="font-size: 12px; color: var(--muted)">This game's records only</span>
         </div>
         <div style="display: grid; grid-template-columns: '''+RG+'''; column-gap: 8px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
-          <span>Rank</span><span style="grid-column: span 2">Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
+          <span>Rank</span><span style="grid-column: span 2">Name</span><span style="padding-left: 6px">Message</span><span style="text-align: right">Score</span><span style="text-align: right">When</span>
         </div>
         <sc-for list="{{top}}" as="r" hint-placeholder-count="5">
           <div style="display: grid; grid-template-columns: '''+RG+'''; column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
             <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--page); border: 1.5px solid var(--line)">#{{r.rank}}</span></span>
             '''+NAT_T('r.champ')+'''
             <span style="font-weight: 800; letter-spacing: 0.04em">{{r.champ}}</span>
-            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.score}}</span>
             <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.msg}}</span>
+            <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.score}}</span>
+            <span style="text-align: right; font-size: 12px; color: var(--muted)">{{r.ago}}</span>
           </div>
         </sc-for>
         <div style="display: grid; grid-template-columns: '''+RG+'''; column-gap: 8px; align-items: center; min-height: 44px; padding: 0 16px; background: var(--mint); font-size: 13px; font-weight: 700">
           <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-size: 12px; background: var(--paper); border: 1.5px solid var(--ink)">#12</span></span>
           '''+nat('YOU')+'''
           <span style="font-weight: 800; letter-spacing: 0.04em">YOU</span>
+          <span style="padding-left: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">43,400 points to the throne</span>
           <span style="text-align: right; font-variant-numeric: tabular-nums">168,900</span>
-          <span style="padding-left: 6px">43,400 points to the throne</span>
+          <span style="text-align: right; font-size: 12px; font-weight: 400">4 d</span>
         </div>
       </div>
 '''
@@ -790,12 +792,12 @@ GAME=head('TagTheTop Play: Block Stack')+ROOT_OPEN.replace('class="ttt"','class=
   renderVals() {
     const dots = '''+DOTS+''';
     const ranks = [
-      { rank: 1, champ: 'PHT', msg: '선영아 사랑해', score: '212,300' },
-      { rank: 2, champ: 'KJW', msg: '한 줄 차이로 졌다 곧 다시 온다', score: '209,750' },
-      { rank: 3, champ: 'YUN', msg: '내일 점심시간에 다시 도전한다', score: '198,400' },
-      { rank: 4, champ: 'AAA', msg: '4줄 지우기만 노리는 사람', score: '191,120' },
-      { rank: 5, champ: 'SSH', msg: '레벨 12의 벽은 생각보다 높았다', score: '186,060' },
-      { rank: 6, champ: 'LEE', msg: '회의 시작 5분 전에 세운 기록', score: '181,480' }
+      { rank: 1, champ: 'PHT', ago: '2 h', msg: '선영아 사랑해', score: '212,300' },
+      { rank: 2, champ: 'KJW', ago: '3 min', msg: '한 줄 차이로 졌다 곧 다시 온다', score: '209,750' },
+      { rank: 3, champ: 'YUN', ago: '5 h', msg: '내일 점심시간에 다시 도전한다', score: '198,400' },
+      { rank: 4, champ: 'AAA', ago: '1 d', msg: '4줄 지우기만 노리는 사람', score: '191,120' },
+      { rank: 5, champ: 'SSH', ago: '1 d', msg: '레벨 12의 벽은 생각보다 높았다', score: '186,060' },
+      { rank: 6, champ: 'LEE', ago: '2 d', msg: '회의 시작 5분 전에 세운 기록', score: '181,480' }
     ];
     const similar = [
       { game: 'Number Merge', genre: 'Puzzle', champ: 'YUN', score: '65,536' },

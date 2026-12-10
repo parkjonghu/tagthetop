@@ -26,6 +26,12 @@ body{margin:0}
 .ttt .t-link{font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .ttt .t-link:hover{color:var(--violet)}
 .ttt .t-row:hover{background:#fff8dc}
+.ttt .t-nat{display:inline-block;width:20px;height:15px;margin-right:6px;border-radius:2px;vertical-align:-2px;object-fit:cover;background:#dedbea;box-shadow:0 0 0 1px rgba(23,20,43,.28)}
+.ttt .t-nat-sm{width:16px;height:12px;margin-right:5px;vertical-align:-1px}
+.ttt .t-nat-dim{opacity:.4}
+.ttt .t-nat-hero{width:.75em;height:.5625em;margin-right:.18em;border-radius:.06em;vertical-align:.05em}
+.ttt .t-nat-pop{width:26px;height:19.5px;margin-right:8px;border-radius:3px;vertical-align:1px}
+.ttt .t-nat-head{width:.9em;height:.675em;margin-right:.22em;border-radius:.05em;vertical-align:-.01em}
 .ttt .t-game .t-thumb{transition:transform .12s,box-shadow .12s}
 .ttt .t-game:hover .t-thumb{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
 .ttt .t-input{height:44px;box-sizing:border-box;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font:inherit;font-size:16px;color:var(--ink)}
@@ -188,7 +194,7 @@ body{margin:0}
 .ttt .t-mrow[aria-selected="true"]{background:#fff8dc}
 .ttt .t-agrid{display:grid;grid-template-columns:minmax(0,2.2fr) 84px 92px 86px minmax(0,1.1fr) minmax(0,1.2fr) 64px 92px;column-gap:14px;align-items:center;padding:0 16px}
 .ttt .t-rgrid{display:grid;grid-template-columns:44px 70px 92px minmax(0,1.6fr) minmax(0,1.3fr) 190px;column-gap:14px;align-items:center;padding:0 16px}
-.ttt .t-qgrid{display:grid;grid-template-columns:minmax(0,1fr) 52px 56px 92px minmax(0,1.3fr) minmax(0,1.2fr) 236px;column-gap:14px;align-items:center;padding:0 16px}
+.ttt .t-qgrid{display:grid;grid-template-columns:minmax(0,1fr) 52px 70px 92px minmax(0,1.3fr) minmax(0,1.2fr) 236px;column-gap:14px;align-items:center;padding:0 16px}
 .ttt .t-acard{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
 .ttt .t-acard h2{margin:0;font-size:19px;line-height:1.1}
 .ttt .t-acard p{margin:0}
