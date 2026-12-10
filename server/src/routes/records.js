@@ -169,6 +169,35 @@ export async function hallOfFame({ env }) {
   });
 }
 
+// Countries ranked by thrones (games where one of their players holds #1), then by top 5 spots.
+// ?cc=KR also returns that country's best record in each game with its world rank.
+// Members who hide their country, and records with no known country, are left out of the counts;
+// world ranks still count everyone.
+export async function countryRankings({ env, url }) {
+  const placed = `SELECT r.*, g.slug, g.title, m.hide_country,
+      ROW_NUMBER() OVER (PARTITION BY r.game_id
+        ORDER BY CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at) AS place
+    FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
+    WHERE r.is_best = 1 AND r.status = 'public' AND g.status IN ('live','new')`;
+  const shown = "hide_country = 0 AND country GLOB '[A-Z][A-Z]' AND country != 'XX'";
+  const rows = await env.DB.prepare(
+    `SELECT country, SUM(place = 1) AS thrones, SUM(place <= 5) AS spots, COUNT(DISTINCT member_id) AS players
+     FROM (${placed}) WHERE ${shown}
+     GROUP BY country ORDER BY thrones DESC, spots DESC, players DESC, country LIMIT 250`
+  ).all();
+  const countries = rows.results.map((c, i) => ({ place: i + 1, country: c.country, thrones: c.thrones, spots: c.spots, players: c.players }));
+  let best = null;
+  const want = String(url.searchParams.get('cc') || '').toUpperCase();
+  if (/^[A-Z]{2}$/.test(want)) {
+    const b = await env.DB.prepare(
+      `SELECT * FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY game_id ORDER BY place) AS n FROM (${placed}) WHERE ${shown} AND country = ?)
+       WHERE n = 1 ORDER BY place, title LIMIT 200`
+    ).bind(want).all();
+    best = { country: want, records: b.results.map((r) => ({ ...recordView(r), rank: r.place, game: { slug: r.slug, title: r.title } })) };
+  }
+  return json({ countries, best });
+}
+
 // The latest records across every open game, for the home page.
 export async function recentRecords({ env, url }) {
   const limit = intIn(url.searchParams.get('limit'), 1, 20, 5);

@@ -376,6 +376,23 @@ try {
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/hof.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
   const hofAll = await hp.evaluate(() => document.querySelector('main') ? document.body.textContent.replace(/\s+/g, ' ') : '');
   check('Hall of Fame shows real records only', /ADM 777 first!/.test(hof.sky) && /1 player/.test(hof.sky) && /New #1 in Sky Hopper/.test(hofAll) && !/KJW|HJS|DKN|2,311/.test(hofAll), hof.sky.slice(0, 160));
+  check('Hall of Fame has no genre tabs and opens on By game', await hp.evaluate(() => !document.querySelector('[data-genre="Arcade"][role="tab"]') && document.querySelector('[data-view="game"]').getAttribute('aria-selected') === 'true' && !document.querySelector('[data-view-box="game"]').hidden && document.querySelector('[data-view-box="country"]').hidden));
+  await hp.fill('[data-game-find] input', 'sky');
+  check('Find a game narrows the boards', (await hp.locator('section[data-board]:visible').count()) === 1);
+  await hp.fill('[data-game-find] input', 'zzzz');
+  check('a search with no match says so', await hp.locator('[data-game-none]').isVisible() && (await hp.locator('section[data-board]:visible').count()) === 0);
+  await hp.fill('[data-game-find] input', '');
+  await hp.locator('[data-view="country"]').click();
+  await hp.waitForFunction(() => document.querySelectorAll('[data-country-rows] button').length > 0 && !document.querySelector('[data-country-best]').hidden, null, { timeout: 6000 }).catch(() => {});
+  const byC = await hp.evaluate(() => {
+    const rows = [...document.querySelectorAll('[data-country-rows] button')];
+    return { rows: rows.map((r) => r.textContent.replace(/\s+/g, ' ').trim()), picked: rows.filter((r) => r.getAttribute('aria-pressed') === 'true').length, flag: !!(rows[0] && rows[0].querySelector('img.t-nat')),
+      best: document.querySelector('[data-best-rows]').textContent.replace(/\s+/g, ' '), title: document.querySelector('[data-best-title]').textContent, gameHidden: document.querySelector('[data-view-box="game"]').hidden, findHidden: getComputedStyle(document.querySelector('[data-game-find]')).visibility === 'hidden', hash: location.hash };
+  });
+  check('By country lists countries with flags and opens one country\'s best records', byC.rows.length >= 1 && byC.flag && byC.picked === 1 && /Sky Hopper ?#1 ?ADM ?777/.test(byC.best) && /best in each game/.test(byC.title) && byC.gameHidden && byC.findHidden && byC.hash === '#by-country', byC);
+  await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/hof-country.png', fullPage: true });
+  await hp.goto(BASE + '/hall-of-fame.html#by-country'); await hp.waitForTimeout(1200);
+  check('a link to #by-country opens the country view', await hp.evaluate(() => document.querySelector('[data-view="country"]').getAttribute('aria-selected') === 'true'));
   await v2.close();
   await page.goto(BASE + '/my-records.html');
   await page.waitForFunction(() => document.querySelectorAll('[data-rec]').length === 1 && /Sky Hopper/.test(document.querySelector('[data-rec]').textContent), null, { timeout: 6000 }).catch(() => {});

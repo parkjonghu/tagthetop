@@ -204,6 +204,15 @@ async function main() {
   const adminSees = (await boss('GET', '/api/admin/records?game=block-stack')).body.records.find((x) => x.id === r1.body.record.id);
   check('the admin still sees the real country, marked hidden', adminSees.country === here && adminSees.countryHidden === true, adminSees);
   await ann('PATCH', '/api/me', { hideCountry: false });
+  const cr = (await guest('GET', `/api/rankings/countries?cc=${here}`)).body;
+  const mineC = cr.countries.find((c) => c.country === here);
+  check('country rankings count thrones, top 5 spots and players', !!mineC && mineC.place >= 1 && mineC.thrones >= 1 && mineC.spots >= 1 && mineC.players >= 1, cr);
+  check('a country lists its best record in each game with the world rank', cr.best && cr.best.country === here && cr.best.records.length >= 1 && cr.best.records.every((r) => r.rank >= 1 && r.country === here && r.game.slug), cr.best);
+  await ann('PATCH', '/api/me', { hideCountry: true });
+  const crHidden = (await guest('GET', `/api/rankings/countries?cc=${here}`)).body;
+  const annGone = !crHidden.best.records.some((r) => r.id === r1.body.record.id);
+  await ann('PATCH', '/api/me', { hideCountry: false });
+  check('a member who hides the country is left out of the country rankings', annGone, crHidden);
   check('showing it again brings the flags back', Object.values(await flagsOf()).every((x) => x === here));
   check('a play can say which record link it came from', (await guest('POST', '/api/games/block-stack/plays', { from: code1 })).status === 201);
   check('one score per play', (await ann('POST', '/api/records', { playId: play1.body.playId, score: 900 })).status === 409);

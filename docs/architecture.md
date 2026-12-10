@@ -101,7 +101,7 @@ DEV_SHOW_CODES=1
 - Every public answer goes through `shownCountry()` in `lib/core.js` (ranking, recent records, hall of fame, a game's champion, the record page, my records). Admin lists send the real country plus `countryHidden`.
 - Flag pictures: `web/flags/<iso code>.svg` from flag-icons 7.8.0 (MIT, `web/flags/LICENSE.txt`). `flagEl()` and `putName()` in `site.js` put the flag before the initials. The rank card draws it on the canvas, and the card's look key includes the country so the link picture is redrawn when it changes.
 - Column order: Live records is Game, Rank, flag and Name, Message, Score, When. A game's ranking box is Rank, flag and Name, Message, Score, When. The cells keep their old order in the HTML (the script fills them by position); CSS `order` places Score and When.
-- Not built: rankings by country. The data for it is stored from now on.
+- Hall of Fame has two views on one page: By game (each game's top 5, with a game search) and By country (`GET /api/rankings/countries`). Countries are ranked by thrones (games where one of their players holds #1), then top 5 spots, then players. `?cc=KR` adds that country's best record in each game with its world rank. Hidden and unknown countries are left out of the counts; world ranks still count everyone. `#by-country` opens that view.
 
 ## Security notes
 

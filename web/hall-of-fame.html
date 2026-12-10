@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=1bb122c2cb">
+<link rel="stylesheet" href="styles.css?v=b56b6f2529">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -138,15 +138,17 @@
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
 
     <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
-        <h1 class="t-display" style="margin: 0; font-size: 28px; line-height: 1.1">Rankings by game</h1>
-        <span style="font-size: 13px; color: var(--muted)">Top 5 of every game. Each game is ranked on its own.</span>
+      <h1 class="t-sr">Hall of Fame rankings</h1>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
+        <div class="t-tabs" role="tablist" aria-label="Sort the rankings" data-views><button type="button" role="tab" aria-selected="true" data-view="game">By game<span class="t-count" data-view-count="game"></span></button><button type="button" role="tab" aria-selected="false" data-view="country">By country<span class="t-count" data-view-count="country"></span></button></div>
+        <label data-game-find style="display: flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" aria-label="Find a game" placeholder="Find a game" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink)">
+        </label>
       </div>
-      <div style="overflow-x: auto; border-bottom: 2px solid var(--ink)">
-        <div class="t-tabs" role="tablist" data-filter><button type="button" role="tab" aria-selected="true" data-genre="All">All<span class="t-count">17</span></button><button type="button" role="tab" aria-selected="false" data-genre="Arcade">Arcade<span class="t-count">4</span></button><button type="button" role="tab" aria-selected="false" data-genre="Puzzle">Puzzle<span class="t-count">7</span></button><button type="button" role="tab" aria-selected="false" data-genre="Action">Action<span class="t-count">4</span></button><button type="button" role="tab" aria-selected="false" data-genre="Card &amp; Board">Card &amp; Board<span class="t-count">2</span></button></div>
-      </div>
+      <p data-game-none hidden style="margin: 0; padding: 12px 0; font-size: 14px; color: var(--muted)"></p>
 
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px">
+      <div data-view-box="game" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px">
         <div role="img" aria-label="Ad slot 300×250" style="grid-column: 3; grid-row: 1; min-height: 250px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 700">Advertisement</span><span>300×250</span></div>
         
           <section data-board data-genre="Arcade" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
@@ -921,6 +923,30 @@
           </section>
         
       </div>
+      <div data-view-box="country" hidden style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px; align-items: start">
+        <div role="img" aria-label="Ad slot 300×250" style="grid-column: 3; grid-row: 1; min-height: 250px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 700">Advertisement</span><span>300×250</span></div>
+        <section aria-label="Countries" style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+          <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) 76px 92px 70px; column-gap: 12px; align-items: center; height: 34px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
+            <span>#</span><span>Country</span><span style="text-align: right">Thrones</span><span style="text-align: right">Top 5 spots</span><span style="text-align: right">Players</span>
+          </div>
+          <div data-country-rows data-grid="36px minmax(0, 1fr) 76px 92px 70px"></div>
+          <p data-country-empty hidden style="margin: 0; padding: 20px 16px 0; font-size: 14px; color: var(--muted)">No countries on the board yet. Set a record and your flag goes up first.</p>
+          <p data-country-few hidden style="margin: 0; padding: 12px 16px 0; font-size: 13px; color: var(--muted)">Only a few countries so far. Records are still coming in.</p>
+          <p style="margin: 0; padding: 12px 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">A throne is a game where a player from that country holds #1. Ties go to more top 5 spots. Players who hide their country are left out.</p>
+        </section>
+        <section data-country-best hidden style="grid-column: 1 / 3; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 2px solid var(--ink)">
+            <span data-best-flag style="display: flex"></span>
+            <h2 class="t-display" data-best-title style="margin: 0; flex-grow: 1; font-size: 20px; line-height: 1.1"></h2>
+            <span data-best-count style="font-size: 12px; color: var(--muted)"></span>
+          </div>
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 62px 66px 84px minmax(0, 1.2fr); column-gap: 8px; align-items: center; height: 30px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
+            <span>Game</span><span>World</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
+          </div>
+          <div data-best-rows data-grid="minmax(0, 1fr) 62px 66px 84px minmax(0, 1.2fr)"></div>
+          <p style="margin: 0; padding: 12px 16px; font-size: 12px; color: var(--muted)">Pick another country above to see its best players.</p>
+        </section>
+      </div>
     </main>
 
   </div>
@@ -1025,6 +1051,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=e2e27f5301"></script>
+<script src="site.js?v=d796c84e03"></script>
 </body>
 </html>

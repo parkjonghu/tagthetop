@@ -44,6 +44,7 @@ const ROUTES = [
   ['POST', '/api/games/:slug/plays', games.startPlay],
   ['GET', '/api/games/:slug/ranking', records.ranking],
   ['GET', '/api/hall-of-fame', records.hallOfFame],
+  ['GET', '/api/rankings/countries', records.countryRankings],
   ['GET', '/api/records/recent', records.recentRecords],
   ['POST', '/api/records', records.createRecord],
   ['POST', '/api/records/:id/report', records.reportRecord],

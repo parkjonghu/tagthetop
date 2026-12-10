@@ -21,23 +21,8 @@
       location.reload();
     }).catch(function () {});
   }
-  // Hall of Fame: filter boards by genre
-  var filter = document.querySelector('.t-tabs[data-filter]');
-  if (filter) {
-    filter.addEventListener('click', function (e) {
-      var tab = e.target.closest('button[role="tab"]');
-      if (!tab) return;
-      filter.querySelectorAll('button[role="tab"]').forEach(function (b) {
-        b.setAttribute('aria-selected', b === tab ? 'true' : 'false');
-      });
-      var genre = tab.getAttribute('data-genre');
-      document.querySelectorAll('[data-board]').forEach(function (board) {
-        board.hidden = genre !== 'All' && board.getAttribute('data-genre') !== genre;
-      });
-    });
-  }
   // Share screen: card format tabs (visual only)
-  document.querySelectorAll('.t-tabs:not([data-filter])').forEach(function (tabs) {
+  document.querySelectorAll('.t-tabs:not([data-views])').forEach(function (tabs) {
     tabs.addEventListener('click', function (e) {
       var tab = e.target.closest('button[role="tab"]');
       if (!tab) return;
@@ -1415,11 +1400,9 @@
     if (boardTpl) {
       var boardsBox = boardTpl.parentNode, oldBoards = Array.prototype.slice.call(boardsBox.querySelectorAll('section[data-board]'));
       gApi('GET', '/api/hall-of-fame').then(function (res) {
-        var activeTab = document.querySelector('.t-tabs[data-filter] button[aria-selected="true"]'), want = activeTab ? activeTab.getAttribute('data-genre') : 'All';
         res.games.forEach(function (g) {
           var b = boardTpl.cloneNode(true), head = b.querySelector('a'), genre = g.genre ? g.genre.name : '';
-          b.setAttribute('data-genre', genre);
-          b.hidden = want !== 'All' && want !== genre;
+          b.setAttribute('data-genre', genre); b.setAttribute('data-title', g.title.toLowerCase());
           head.setAttribute('href', 'game.html?g=' + encodeURIComponent(g.slug));
           var th = head.children[0];
           if (g.thumbUrl) { th.style.backgroundImage = 'url(' + g.thumbUrl + ')'; th.style.backgroundSize = 'cover'; th.style.backgroundPosition = 'center'; th.textContent = ''; }
@@ -1440,11 +1423,103 @@
           boardsBox.appendChild(b);
         });
         oldBoards.forEach(function (b) { b.remove(); });
-        document.querySelectorAll('.t-tabs[data-filter] button[role="tab"]').forEach(function (tab) {
-          var ge = tab.getAttribute('data-genre'), n = res.games.filter(function (g) { return ge === 'All' || (g.genre && g.genre.name === ge); }).length;
-          var num = tab.querySelector('span'); if (num) num.textContent = n;
-        });
+        var gc = document.querySelector('[data-view-count="game"]'); if (gc) gc.textContent = res.games.length;
+        findGames();
       }, function () {});
+    }
+
+    // Hall of Fame: By game / By country. One page; the tab only changes how the rankings are sorted.
+    var viewTabs = document.querySelector('.t-tabs[data-views]');
+    var findBox = document.querySelector('[data-game-find]'), findIn = findBox && findBox.querySelector('input'), findNone = document.querySelector('[data-game-none]');
+    function findGames() {
+      if (!findIn) return;
+      var q = findIn.value.trim().toLowerCase(), shown = 0;
+      document.querySelectorAll('section[data-board]').forEach(function (b) {
+        var ok = !q || (b.getAttribute('data-title') || '').indexOf(q) !== -1;
+        b.hidden = !ok; if (ok) shown += 1;
+      });
+      if (findNone) { findNone.hidden = !q || shown > 0; findNone.textContent = 'No game matches \u201c' + findIn.value.trim() + '\u201d.'; }
+    }
+    if (findIn) findIn.addEventListener('input', findGames);
+    if (viewTabs) {
+      var cRows = document.querySelector('[data-country-rows]'), bestBox = document.querySelector('[data-country-best]');
+      var cData = null, cPick = null, cLoading = null;
+      var here = function () { var L = window.tttLocale; return L && L.country ? L.country : null; };
+      var cell = function (text, style) { var sp = document.createElement('span'); if (style) sp.setAttribute('style', style); if (text != null) sp.textContent = text; return sp; };
+      var chip = function (text, gold, size) {
+        var c = cell(text, 'display: inline-flex; align-items: center; justify-content: center; min-width: ' + size + 'px; height: ' + Math.min(size, 24) + 'px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 800; font-size: 12px; background: ' + (gold ? '#ffd23f' : 'var(--page)') + '; border: 1.5px solid ' + (gold ? 'var(--ink)' : 'var(--line)'));
+        var w = cell(); w.appendChild(c); return w;
+      };
+      var drawBest = function (b) {
+        if (!bestBox) return;
+        bestBox.hidden = !b;
+        if (!b) return;
+        var name = countryName(b.country), flagBox = bestBox.querySelector('[data-best-flag]'), rows = bestBox.querySelector('[data-best-rows]');
+        flagBox.textContent = ''; flagBox.appendChild(flagEl(b.country, 't-nat-best'));
+        bestBox.querySelector('[data-best-title]').textContent = name + '\u2019s best in each game';
+        bestBox.querySelector('[data-best-count]').textContent = b.records.length + (b.records.length === 1 ? ' game' : ' games');
+        bestBox.setAttribute('aria-label', name + ', best in each game');
+        rows.textContent = '';
+        b.records.forEach(function (r) {
+          var a = document.createElement('a');
+          a.className = 't-row'; a.href = 'game.html?g=' + encodeURIComponent(r.game.slug);
+          a.setAttribute('style', 'display: grid; grid-template-columns: ' + rows.getAttribute('data-grid') + '; column-gap: 8px; align-items: center; min-height: 40px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink)');
+          a.appendChild(cell(r.game.title, 'font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap'));
+          a.appendChild(chip('#' + r.rank, r.rank === 1, 30));
+          var nm = cell(null, 'font-weight: 800; letter-spacing: 0.04em'); putName(nm, r.initials, r.country); a.appendChild(nm);
+          a.appendChild(cell(fmt(r.score), 'text-align: right; font-weight: 600; font-variant-numeric: tabular-nums'));
+          a.appendChild(cell(r.message || '', 'padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap'));
+          rows.appendChild(a);
+        });
+      };
+      var pickCountry = function (cc) {
+        cPick = cc;
+        cRows.querySelectorAll('button.t-crow').forEach(function (btn) { btn.setAttribute('aria-pressed', btn.getAttribute('data-cc') === cc ? 'true' : 'false'); });
+        if (!cc) { drawBest(null); return; }
+        gApi('GET', '/api/rankings/countries?cc=' + encodeURIComponent(cc)).then(function (res) { if (cPick === cc) drawBest(res.best); }, function () {});
+      };
+      var drawCountries = function (res) {
+        cData = res;
+        var list = res.countries, me = here();
+        var cc = document.querySelector('[data-view-count="country"]'); if (cc) cc.textContent = list.length;
+        cRows.textContent = '';
+        document.querySelector('[data-country-empty]').hidden = list.length > 0;
+        document.querySelector('[data-country-few]').hidden = !(list.length > 0 && list.length < 3);
+        list.forEach(function (c) {
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.className = 't-row t-crow'; btn.setAttribute('data-cc', c.country); btn.setAttribute('aria-pressed', 'false');
+          btn.setAttribute('style', 'display: grid; grid-template-columns: ' + cRows.getAttribute('data-grid') + '; column-gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; font-size: 14px');
+          btn.appendChild(chip(c.place, c.place === 1, 24));
+          var nm = cell(null, 'display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700');
+          nm.appendChild(flagEl(c.country, 't-nat-row'));
+          nm.appendChild(cell(countryName(c.country), 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap'));
+          if (me && c.country === me) nm.appendChild(cell('You\u2019re here', 'flex-shrink: 0; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700'));
+          btn.appendChild(nm);
+          btn.appendChild(cell(c.thrones, 'text-align: right; font-weight: 800; font-variant-numeric: tabular-nums'));
+          btn.appendChild(cell(c.spots, 'text-align: right; font-weight: 600; font-variant-numeric: tabular-nums'));
+          btn.appendChild(cell(fmt(c.players), 'text-align: right; color: var(--muted); font-variant-numeric: tabular-nums'));
+          btn.addEventListener('click', function () { pickCountry(c.country); });
+          cRows.appendChild(btn);
+        });
+        var start = list.filter(function (c) { return c.country === cPick; })[0] || list.filter(function (c) { return c.country === me; })[0] || list[0];
+        pickCountry(start ? start.country : null);
+      };
+      var loadCountries = function () {
+        if (!cLoading) cLoading = gApi('GET', '/api/rankings/countries').then(drawCountries, function () { cLoading = null; });
+        return cLoading;
+      };
+      var showView = function (view) {
+        viewTabs.querySelectorAll('button[role="tab"]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === view ? 'true' : 'false'); });
+        document.querySelectorAll('[data-view-box]').forEach(function (box) { box.hidden = box.getAttribute('data-view-box') !== view; });
+        if (findBox) findBox.style.visibility = view === 'game' ? 'visible' : 'hidden';
+        if (findNone && view !== 'game') findNone.hidden = true; else findGames();
+        if (view === 'country') loadCountries();
+        try { if (history.replaceState) history.replaceState(null, '', view === 'country' ? '#by-country' : location.pathname + location.search); } catch (e) {}
+      };
+      viewTabs.addEventListener('click', function (e) { var t = e.target.closest('button[role="tab"]'); if (t) showView(t.getAttribute('data-view')); });
+      showView(location.hash === '#by-country' ? 'country' : 'game');
+      // the tab count shows before the view is opened
+      gApi('GET', '/api/rankings/countries').then(function (res) { var cc = document.querySelector('[data-view-count="country"]'); if (cc) cc.textContent = res.countries.length; }, function () {});
     }
 
     // My records: the member's best record in each game, from the server.
