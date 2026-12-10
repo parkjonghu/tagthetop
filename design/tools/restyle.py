@@ -837,13 +837,20 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 
     <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
       <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
-        <h1 class="t-display" style="margin: 0; font-size: 28px; line-height: 1.1">Rankings by game</h1>
-        <span style="font-size: 13px; color: var(--muted)">Top 5 of every game. Each game is ranked on its own.</span>
+        <h1 class="t-display" style="margin: 0; font-size: 28px; line-height: 1.1">{{heading}}</h1>
+        <span style="font-size: 13px; color: var(--muted)">{{subline}}</span>
       </div>
-      <div style="overflow-x: auto; border-bottom: 2px solid var(--ink)">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
         <x-import component-from-global-scope="AlfredImageworksDesignSystem_a98d82.Tabs" items="{{tabs}}" active="{{tab}}" on-change="{{setTab}}"></x-import>
+        <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}">
+          <label style="display: flex; align-items: center; gap: 8px; width: 260px; height: 38px; margin-bottom: 8px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" aria-label="Find a game" placeholder="Find a game" value="{{q}}" on-input="{{setQ}}" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink)">
+          </label>
+        </sc-if>
       </div>
 
+      <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}">
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px">
         '''+AD%'grid-column: 3; grid-row: 1; min-height: 250px; '+'''
         <sc-for list="{{boards}}" as="b" hint-placeholder-count="8">
@@ -876,7 +883,54 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
             </a>
           </section>
         </sc-for>
+        <sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}">
+          <p style="grid-column: 1 / 3; margin: 0; padding: 24px 0; font-size: 14px; color: var(--muted)">No game matches “{{q}}”.</p>
+        </sc-if>
       </div>
+      </sc-if>
+
+      <sc-if value="{{byCountry}}" hint-placeholder-val="{{false}}">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px; align-items: start">
+        '''+AD%'grid-column: 3; grid-row: 1; min-height: 250px; '+'''
+        <section aria-label="Countries" style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+          <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) 70px 70px 70px; column-gap: 12px; align-items: center; height: 34px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
+            <span>#</span><span>Country</span><span style="text-align: right">Thrones</span><span style="text-align: right">Top 5 spots</span><span style="text-align: right">Players</span>
+          </div>
+          <sc-for list="{{countries}}" as="c" hint-placeholder-count="6">
+            <button type="button" class="t-row" aria-pressed="{{c.picked}}" on-click="{{c.pick}}" style="width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr) 70px 70px 70px; column-gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); background: {{c.bg}}; font: inherit; font-size: 14px; color: var(--ink); text-align: left; cursor: pointer">
+              <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; box-sizing: border-box; border-radius: 999px; font-weight: 800; font-size: 12px; background: {{c.chipBg}}; border: 1.5px solid {{c.chipLine}}">{{c.place}}</span></span>
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700"><span class="t-nat" aria-hidden="true" style="width: 26px; height: 18px; border-radius: 3px; background-image: var(--f-{{c.cc}})"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span><sc-if value="{{c.mine}}" hint-placeholder-val="{{false}}"><span style="flex-shrink: 0; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">You're here</span></sc-if></span>
+              <span style="text-align: right; font-weight: 800; font-variant-numeric: tabular-nums">{{c.thrones}}</span>
+              <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{c.spots}}</span>
+              <span style="text-align: right; color: var(--muted); font-variant-numeric: tabular-nums">{{c.players}}</span>
+            </button>
+          </sc-for>
+          <p style="margin: 0; padding: 12px 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">A throne is a game where a player from that country holds #1. Ties go to more top 5 spots. Players who hide their country are left out.</p>
+        </section>
+
+        <section aria-label="{{sel.name}}, best in each game" style="grid-column: 1 / 3; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 2px solid var(--ink)">
+            <span class="t-nat" aria-hidden="true" style="width: 34px; height: 24px; border-radius: 3px; background-image: var(--f-{{sel.cc}})"></span>
+            <h2 class="t-display" style="margin: 0; flex-grow: 1; font-size: 20px; line-height: 1.1">{{sel.name}}'s best in each game</h2>
+            <span style="font-size: 12px; color: var(--muted)">{{sel.games}}</span>
+          </div>
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 62px 20px 40px 84px minmax(0, 1.2fr); column-gap: 8px; align-items: center; height: 30px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
+            <span>Game</span><span>World</span><span style="grid-column: span 2">Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
+          </div>
+          <sc-for list="{{sel.best}}" as="r" hint-placeholder-count="5">
+            <a href="Game.dc.html" class="t-row" style="display: grid; grid-template-columns: minmax(0, 1fr) 62px 20px 40px 84px minmax(0, 1.2fr); column-gap: 8px; align-items: center; height: 40px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
+              <span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.game}}</span>
+              <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: {{r.chipBg}}; border: 1.5px solid {{r.chipLine}}">#{{r.rank}}</span></span>
+              <span class="t-nat" aria-hidden="true" style="background-image: var(--f-{{sel.cc}})"></span>
+              <span style="font-weight: 800; letter-spacing: 0.04em">{{r.champ}}</span>
+              <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.score}}</span>
+              <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.msg}}</span>
+            </a>
+          </sc-for>
+          <p style="margin: 0; padding: 12px 16px; font-size: 12px; color: var(--muted)">Pick another country above to see its best players.</p>
+        </section>
+      </div>
+      </sc-if>
     </main>
 
   </div>
@@ -884,25 +938,55 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 '''+FOOTER+TAIL+script('''class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: 0 };
+    this.state = { tab: START_TAB, q: '', sel: 'kr' };
   }
   renderVals() {
     const dots = '''+DOTS+''';
-'''+GAMES_JS+'''    const genres = ['Arcade', 'Puzzle', 'Action', 'Card & Board'];
-    const count = (g) => games.filter((x) => x.genre === g).length;
+'''+GAMES_JS+'''    // countries: who holds which places. Hidden players are left out.
+    const cc = '''+json.dumps({k:('' if k in HIDE else v) for k,v in CC.items()})+''';
+    const names = '''+json.dumps(CNAME)+''';
+    const here = 'kr';
+    const byCc = {};
+    games.forEach((g) => g.top.forEach((r) => {
+      const c = cc[r.champ]; if (!c) return;
+      const o = byCc[c] || (byCc[c] = { cc: c, name: names[c], thrones: 0, spots: 0, who: {}, best: {} });
+      if (r.rank === 1) o.thrones += 1;
+      o.spots += 1; o.who[r.champ] = 1;
+      if (!o.best[g.game] || o.best[g.game].rank > r.rank) o.best[g.game] = Object.assign({ game: g.game }, r, { chipBg: r.rank === 1 ? '#ffd23f' : 'var(--page)', chipLine: r.rank === 1 ? '#17142b' : 'var(--line)' });
+    }));
+    const ranked = Object.values(byCc).sort((a, b) => b.thrones - a.thrones || b.spots - a.spots);
+    const sel = byCc[this.state.sel] || ranked[0];
+    const countries = ranked.map((o, i) => ({
+      cc: o.cc, name: o.name, thrones: o.thrones, spots: o.spots, players: Object.keys(o.who).length * 37 + 11,
+      place: i + 1, chipBg: i === 0 ? '#ffd23f' : 'transparent', chipLine: i === 0 ? '#17142b' : 'transparent',
+      mine: o.cc === here, picked: o.cc === sel.cc ? 'true' : 'false',
+      bg: o.cc === sel.cc ? 'var(--mint)' : 'var(--paper)',
+      pick: () => this.setState({ sel: o.cc })
+    }));
+    const best = Object.values(sel.best).sort((a, b) => a.rank - b.rank);
+    const q = this.state.q.trim().toLowerCase();
+    const list = q ? games.filter((x) => x.game.toLowerCase().indexOf(q) !== -1) : games;
     const tab = this.state.tab;
-    const list = tab === 0 ? games : games.filter((x) => x.genre === genres[tab - 1]);
 '''+LIVE_JS+'''    return {
-      tabs: [{ label: 'All', count: games.length }].concat(genres.map((g) => ({ label: g, count: count(g) }))),
+      tabs: [{ label: 'By game', count: games.length }, { label: 'By country', count: ranked.length }],
       tab: tab,
       setTab: (i) => this.setState({ tab: i }),
+      byGame: tab === 0, byCountry: tab === 1,
+      heading: tab === 0 ? 'Rankings by game' : 'Rankings by country',
+      subline: tab === 0 ? 'Top 5 of every game. Each game is ranked on its own.' : 'Countries ranked by the thrones their players hold.',
+      q: this.state.q,
+      setQ: (e) => this.setState({ q: e && e.target ? e.target.value : '' }),
+      noMatch: !!q && !list.length,
       boards: list.map((x) => Object.assign({}, x, { dot: dots[x.genre], open: !!x.open, claimed: !x.open })),
+      countries: countries,
+      sel: { cc: sel.cc, name: sel.name, games: best.length + (best.length === 1 ? ' game' : ' games'), best: best },
       live: live
     };
   }
 }
 ''')
-open(os.path.join(P,'HallOfFame.dc.html'),'w',encoding='utf-8').write(HOF)
+open(os.path.join(P,'HallOfFame.dc.html'),'w',encoding='utf-8').write(HOF.replace('START_TAB','0'))
+open(os.path.join(P,'HallOfFameCountry.dc.html'),'w',encoding='utf-8').write(HOF.replace('START_TAB','1').replace('<title>TagTheTop Hall of Fame</title>','<title>TagTheTop Hall of Fame: by country</title>'))
 
 # ================= SHARE BOARDS =================
 SHARE=head('Share your rank')+'<div class="ttt t-share" data-theme="light" style="width: 760px; font-family: var(--font-ui)">\n'+share_panel('flex','','  <span aria-hidden="true" style="position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center">'+XICON+'</span>')+TAIL+script('''class Component extends DCLogic {
