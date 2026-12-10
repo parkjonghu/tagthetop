@@ -836,10 +836,6 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
 
     <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
-      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
-        <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}"><h1 class="t-display" style="margin: 0; font-size: 28px; line-height: 1.1">Rankings by game</h1></sc-if>
-        <span style="font-size: 13px; color: var(--muted)">{{subline}}</span>
-      </div>
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
         <x-import component-from-global-scope="AlfredImageworksDesignSystem_a98d82.Tabs" items="{{tabs}}" active="{{tab}}" on-change="{{setTab}}"></x-import>
         <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}">
@@ -972,7 +968,6 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       tab: tab,
       setTab: (i) => this.setState({ tab: i }),
       byGame: tab === 0, byCountry: tab === 1,
-      subline: tab === 0 ? 'Top 5 of every game. Each game is ranked on its own.' : 'Countries ranked by the thrones their players hold.',
       q: this.state.q,
       setQ: (e) => this.setState({ q: e && e.target ? e.target.value : '' }),
       noMatch: !!q && !list.length,
