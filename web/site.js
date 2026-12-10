@@ -846,6 +846,22 @@
   var auth = document.querySelector('.t-auth:not([data-leave])');
   if (auth) {
     var acct = null, cfg = { google: null, apple: null, email: true };
+    // A note in this browser that someone was signed in last time, so pages draw the signed-in view at once
+    // instead of flashing the signed-out one while the server is asked. It holds no email and grants nothing:
+    // the server still checks the session cookie for everything, and its answer replaces this.
+    var HINT = 'ttt-signed-in';
+    var hintSave = function (a) {
+      try {
+        if (a && a.signedIn) localStorage.setItem(HINT, JSON.stringify({ initials: a.initials, photo: a.photo && a.photo.length < 400 ? a.photo : '', role: a.role, since: a.since, method: a.method === 'Email' ? '' : a.method, alerts: a.alerts, newGames: a.newGames, hideCountry: a.hideCountry }));
+        else localStorage.removeItem(HINT);
+      } catch (e) {}
+    };
+    if (!adminPage) {
+      try {
+        var hint = JSON.parse(localStorage.getItem(HINT) || 'null');
+        if (hint && /^[A-Z0-9]{3}$/.test(hint.initials || '')) acct = { id: '', initials: hint.initials, email: '', method: hint.method || '', alerts: !!hint.alerts, newGames: !!hint.newGames, hideCountry: !!hint.hideCountry, photo: typeof hint.photo === 'string' && /^\/api\//.test(hint.photo) ? hint.photo : '', role: hint.role === 'admin' ? 'admin' : 'member', status: 'active', signedIn: true, since: String(hint.since || '').slice(0, 20), fromHint: true };
+      } catch (e) { acct = null; }
+    }
     var api = function (method, path, body) {
       return fetch(path, {
         method: method, credentials: 'same-origin',
@@ -889,6 +905,7 @@
     };
     var paint = function () {
       var a = load(), on = !!(a && a.signedIn);
+      if (!(a && a.fromHint)) hintSave(a);
       document.querySelectorAll('.t-guest').forEach(function (el) { el.hidden = on; });
       document.querySelectorAll('.t-user').forEach(function (el) { el.hidden = !on; });
       // Record popup: a member's initials are fixed text; only a guest types them (they go on to sign-up).

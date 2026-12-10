@@ -605,6 +605,19 @@ try {
   hiddenLook.me = (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.hideCountry;
   check('Account shows the country and Hide my country turns the flag into the question mark', nowText.length > 1 && nowText !== 'Not known yet' && hiddenLook.me === true && hiddenLook.cc === 'zz' && hiddenLook.alt === 'Country not shown', { nowText, hiddenLook });
   await page.evaluate(() => fetch('/api/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hideCountry: false }) }));
+  // ---- signed-in pages draw at once, without flashing the signed-out view ----
+  await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
+  await page.route('**/api/me', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); r.continue(); });
+  await page.goto(BASE + '/my-records'); await page.waitForTimeout(400);
+  const early = await page.evaluate(() => ({ out: document.querySelector('[data-acct-out]').hidden, inn: !document.querySelector('[data-acct-in]').hidden, user: [...document.querySelectorAll('.t-user')].some((e) => !e.hidden), guest: [...document.querySelectorAll('.t-guest')].some((e) => !e.hidden) }));
+  check('My records shows the signed-in view before the server answers', early.out && early.inn && early.user && !early.guest, early);
+  await page.unroute('**/api/me');
+  await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }));
+  await page.goto(BASE + '/my-records'); await page.waitForTimeout(1200);
+  const stale = await page.evaluate(() => ({ out: !document.querySelector('[data-acct-out]').hidden, note: localStorage.getItem('ttt-signed-in') }));
+  check('a stale note is corrected by the server and removed', stale.out && stale.note === null, stale);
+  await page.goto(BASE + '/my-records'); await page.waitForTimeout(300);
+  check('after that the signed-out view comes first', await page.evaluate(() => !document.querySelector('[data-acct-out]').hidden));
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }
 console.log(`\n${passed} passed, ${failed} failed`);
