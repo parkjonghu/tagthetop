@@ -191,7 +191,7 @@ body{margin:0}
 .ttt .t-mrow[aria-selected="true"]{background:#fff8dc}
 .ttt .t-agrid{display:grid;grid-template-columns:minmax(0,2.2fr) 84px 92px 86px minmax(0,1.1fr) minmax(0,1.2fr) 64px 92px;column-gap:14px;align-items:center;padding:0 16px}
 .ttt .t-rgrid{display:grid;grid-template-columns:44px 70px 92px minmax(0,1.6fr) minmax(0,1.3fr) 190px;column-gap:14px;align-items:center;padding:0 16px}
-.ttt .t-qgrid{display:grid;grid-template-columns:minmax(0,1fr) 52px 56px 92px minmax(0,1.3fr) minmax(0,1.2fr) 236px;column-gap:14px;align-items:center;padding:0 16px}
+.ttt .t-qgrid{display:grid;grid-template-columns:minmax(0,1fr) 52px 66px 92px minmax(0,1.3fr) minmax(0,1.2fr) 236px;column-gap:14px;align-items:center;padding:0 16px}
 .ttt .t-acard{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
 .ttt .t-acard h2{margin:0;font-size:19px;line-height:1.1}
 .ttt .t-acard p{margin:0}
@@ -233,6 +233,37 @@ body{margin:0}
 .ttt .g-buy:hover{background:var(--pink)}
 .ttt .g-free{height:24px;padding:0 10px;display:inline-flex;align-items:center;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:999px;background:var(--lime);font-size:12px;font-weight:700}
 </style>'''
+# country flags: before the name everywhere; a member who hides it shows the "?" flag
+CC={'KJW':'kr','SSH':'kr','PHT':'kr','HJK':'kr','LEE':'kr','JJH':'kr','OHS':'kr','YOU':'kr','YUN':'jp','AAA':'us','ZZZ':'us','DKN':'de','MIN':'vn','HJS':'br'}
+HIDE={'SSH'}
+CNAME={'kr':'South Korea','jp':'Japan','us':'United States','de':'Germany','vn':'Vietnam','br':'Brazil'}
+def _svg(body):
+    return 'url("data:image/svg+xml,'+("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 14' preserveAspectRatio='none'>"+body+"</svg>").replace('#','%23').replace('<','%3C').replace('>','%3E')+'")'
+FLAGS={
+ 'kr':"<rect width='20' height='14' fill='#fff'/><g transform='rotate(-34 10 7)'><path d='M6.6 7a3.4 3.4 0 0 1 6.8 0z' fill='#cd2e3a'/><path d='M6.6 7a3.4 3.4 0 0 0 6.8 0z' fill='#0047a0'/><circle cx='8.3' cy='7' r='1.7' fill='#cd2e3a'/><circle cx='11.7' cy='7' r='1.7' fill='#0047a0'/></g><path d='M2.6 4l2.2-2.6M3.4 4.6l2.2-2.6M4.2 5.2l2.2-2.6M13.6 11.4l2.2-2.6M14.4 12l2.2-2.6M15.2 12.6l2.2-2.6M13.6 2.6l2.2 2.6M14.4 2l2.2 2.6M15.2 1.4l2.2 2.6M2.6 10l2.2 2.6M3.4 9.4l2.2 2.6M4.2 8.8l2.2 2.6' stroke='#17142b' stroke-width='.6'/>",
+ 'jp':"<rect width='20' height='14' fill='#fff'/><circle cx='10' cy='7' r='4.1' fill='#bc002d'/>",
+ 'us':"<rect width='20' height='14' fill='#b22234'/><path d='M0 3h20M0 7h20M0 11h20' stroke='#fff' stroke-width='2'/><rect width='9' height='8' fill='#3c3b6e'/><path d='M1.5 2h6M1.5 4h6M1.5 6h6' stroke='#fff' stroke-width='.7' stroke-dasharray='.7 1.1'/>",
+ 'de':"<rect width='20' height='14' fill='#ffce00'/><rect width='20' height='9.4' fill='#dd0000'/><rect width='20' height='4.7' fill='#000'/>",
+ 'vn':"<rect width='20' height='14' fill='#da251d'/><path d='M10 2.6l1.06 3.26h3.43l-2.77 2.02 1.06 3.26L10 9.12l-2.78 2.02 1.06-3.26-2.77-2.02h3.43z' fill='#ff0'/>",
+ 'br':"<rect width='20' height='14' fill='#009c3b'/><path d='M10 1.6l7.6 5.4-7.6 5.4-7.6-5.4z' fill='#ffdf00'/><circle cx='10' cy='7' r='3' fill='#002776'/>",
+ 'zz':"<rect width='20' height='14' fill='#dedbea'/><text x='10' y='11.2' text-anchor='middle' font-family='Arial,sans-serif' font-size='11' font-weight='700' fill='#17142b'>?</text>",
+}
+def _all_names():
+    t=open(__file__,encoding='utf-8').read()
+    try: t+=open(os.path.join(P,'HallOfFame.dc.html'),encoding='utf-8').read()
+    except Exception: pass
+    return sorted(set(re.findall(r"'([A-Z0-9]{3})'",t)))
+_REAL=['kr','jp','us','de','vn','br']
+for _n in _all_names():
+    CC.setdefault(_n,_REAL[sum(map(ord,_n))%len(_REAL)])
+NATCSS='.ttt{'+''.join('--f-%s:%s;'%(k,_svg(v)) for k,v in FLAGS.items())+''.join('--flag-%s:var(--f-%s);'%(k,'zz' if k in HIDE else v) for k,v in sorted(CC.items()))+'}\n.ttt .t-nat{display:inline-block;flex-shrink:0;width:20px;height:14px;border-radius:2px;background:#dedbea center/100% 100% no-repeat;box-shadow:0 0 0 1px rgba(23,20,43,.28);vertical-align:-2px}\n'
+STYLE=STYLE.replace('</style>',NATCSS+'</style>')
+def nat(ini,extra='',admin=False):
+    cc=CC[ini]; hid=ini in HIDE
+    if admin:
+        return '<span class="t-nat" role="img" aria-label="%s%s" title="%s%s" style="background-image: var(--f-%s);%s%s"></span>'%(CNAME[cc],', hidden on the site' if hid else '',CNAME[cc],', hidden on the site' if hid else '',cc,' opacity: 0.4;' if hid else '',extra)
+    return '<span class="t-nat" role="img" aria-label="%s" style="background-image: var(--flag-%s);%s"></span>'%('Country hidden' if hid else CNAME[cc],ini,extra)
+NAT_T=lambda field,extra='': '<span class="t-nat" aria-hidden="true" style="background-image: var(--flag-{{%s}});%s"></span>'%(field,extra)
 def header(active):
     cur=lambda k: ' aria-current="page"' if k==active else ''
     home='#games' if active=='all' else 'Main.dc.html'
@@ -304,8 +335,8 @@ def hero_left(title, when, initials, msg, score, desc, buttons, tag='h1'):
           <'''+tag+''' class="t-display" style="margin: 0; flex-grow: 1; font-size: 30px; line-height: 1.1">'''+title+'''</'''+tag+'''>
 '''+when+'''        </div>
 
-        <div style="display: flex; align-items: center; gap: 28px">
-          <span class="t-display" style="font-size: 72px; line-height: 1; letter-spacing: 0.03em">'''+initials+'''</span>
+        <div style="display: flex; align-items: center; gap: 24px">
+          <span style="display: flex; align-items: center; gap: 14px; flex-shrink: 0">'''+nat(initials,' width: 54px; height: 38px; border-radius: 5px')+'''<span class="t-display" style="font-size: 72px; line-height: 1; letter-spacing: 0.03em">'''+initials+'''</span></span>
           <span class="t-display" style="flex: 1 1 0; min-width: 0; height: 136px; box-sizing: border-box; padding: 10px 18px 12px; background: var(--pink); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 30px; line-height: 1.25; text-align: center; word-break: keep-all">'''+msg+'''</span>
         </div>
 
@@ -321,21 +352,22 @@ def hero_left(title, when, initials, msg, score, desc, buttons, tag='h1'):
 WHEN='''          <span style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 12px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 600; white-space: nowrap"><span aria-hidden="true" class="t-live" style="width: 8px; height: 8px; border-radius: 50%; background: var(--pink)"></span>1 min ago</span>
 '''
 PANEL_OPEN='      <div style="flex: 1 1 500px; max-width: 500px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column">\n'
-LG='88px 40px 40px 60px minmax(0, 1fr) 50px'
+LG='88px 58px 40px 20px 38px minmax(0, 1fr) 50px'
 def live_panel(last):
     return PANEL_OPEN+'''        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 12px">
           <h2 class="t-display" style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; line-height: 1"><span aria-hidden="true" class="t-live" style="width: 10px; height: 10px; border-radius: 50%; background: var(--pink)"></span>Live records</h2>
           <span style="font-size: 12px; color: var(--muted)">Every game, as records come in</span>
         </div>
         <div style="display: grid; grid-template-columns: '''+LG+'''; column-gap: 8px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
-          <span>Game</span><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span><span style="text-align: right">When</span>
+          <span>Game</span><span style="text-align: right">Score</span><span>Rank</span><span style="grid-column: span 2">Name</span><span style="padding-left: 6px">Message</span><span style="text-align: right">When</span>
         </div>
         <sc-for list="{{live}}" as="c" hint-placeholder-count="5">
           <a href="Game.dc.html" class="t-row" style="display: grid; grid-template-columns: '''+LG+'''; column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
             <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.game}}</span>
-            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: {{c.chipBg}}; border: 1.5px solid {{c.chipLine}}">{{c.rank}}</span></span>
-            <span style="font-weight: 800; letter-spacing: 0.04em">{{c.champ}}</span>
             <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{c.score}}</span>
+            <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: {{c.chipBg}}; border: 1.5px solid {{c.chipLine}}">{{c.rank}}</span></span>
+            '''+NAT_T('c.champ')+'''
+            <span style="font-weight: 800; letter-spacing: 0.04em">{{c.champ}}</span>
             <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.msg}}</span>
             <span style="text-align: right; font-size: 12px; color: var(--muted)">{{c.ago}}</span>
           </a>
@@ -373,6 +405,7 @@ def game_card(dotspan=True):
               <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 13px">
                 <span style="display: flex; align-items: center; gap: 6px">
                   '''+crown(14)+'''
+                  '''+NAT_T('g.champ')+'''
                   <span style="font-weight: 800; letter-spacing: 0.04em">{{g.champ}}</span>
                 </span>
                 <span style="font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums">{{g.score}}</span>
@@ -519,12 +552,13 @@ _m=_m.replace('min-height: 1700px','min-height: 0').replace('"height":1700','"he
 open(os.path.join(P,'MainTop1.dc.html'),'w',encoding='utf-8').write(_m)
 
 # ================= SHARE PARTS =================
+EM=' width: .8em; height: .56em; margin-right: .14em; border-radius: .05em; vertical-align: .08em'
 CARD='''          <div class="t-pslide"><div class="t-frame" role="img" aria-label="Rank card: Block Stack champion, HJK, 215,800 points, message 이 점수 넘으면 커피 삼">
             <div class="t-card-in">
               <div class="c-left">
                 <span class="c-brand">tagthetop.com, rank verified</span>
                 <span class="c-game">Block Stack champion</span>
-                <span class="c-id"><span class="c-ini">HJK</span><span class="c-score">215,800</span></span>
+                <span class="c-id"><span class="c-ini" style="white-space: nowrap">'''+nat('HJK',EM)+'''HJK</span><span class="c-score">215,800</span></span>
               </div>
               <span class="c-msg">이 점수 넘으면 커피 삼</span>
             </div>
@@ -640,17 +674,18 @@ BUYS=''.join(buy_dialog(i,n) for i,n in ((2,'Neon'),(3,'Gold'),(4,'Sweet')))
 def share_panel(display,shadow,close):
     return '<div class="t-pop-share" style="display: %s; %s%s">\n%s\n'%(display,PANEL_STYLE,shadow,close)+TPL_INPUTS+SHARE_INNER+BUYS+'</div>\n'
 # ================= GAME =================
-RG='44px 48px 72px minmax(0, 1fr)'
+RG='44px 20px 40px 72px minmax(0, 1fr)'
 rank_panel=PANEL_OPEN+'''        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 16px 12px">
           <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1">Block Stack ranking</h2>
           <span style="font-size: 12px; color: var(--muted)">This game's records only</span>
         </div>
         <div style="display: grid; grid-template-columns: '''+RG+'''; column-gap: 8px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
-          <span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
+          <span>Rank</span><span style="grid-column: span 2">Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
         </div>
         <sc-for list="{{top}}" as="r" hint-placeholder-count="5">
           <div style="display: grid; grid-template-columns: '''+RG+'''; column-gap: 8px; align-items: center; height: 38px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px">
             <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--page); border: 1.5px solid var(--line)">#{{r.rank}}</span></span>
+            '''+NAT_T('r.champ')+'''
             <span style="font-weight: 800; letter-spacing: 0.04em">{{r.champ}}</span>
             <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.score}}</span>
             <span style="padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.msg}}</span>
@@ -658,6 +693,7 @@ rank_panel=PANEL_OPEN+'''        <div style="display: flex; align-items: center;
         </sc-for>
         <div style="display: grid; grid-template-columns: '''+RG+'''; column-gap: 8px; align-items: center; min-height: 44px; padding: 0 16px; background: var(--mint); font-size: 13px; font-weight: 700">
           <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-size: 12px; background: var(--paper); border: 1.5px solid var(--ink)">#12</span></span>
+          '''+nat('YOU')+'''
           <span style="font-weight: 800; letter-spacing: 0.04em">YOU</span>
           <span style="text-align: right; font-variant-numeric: tabular-nums">168,900</span>
           <span style="padding-left: 6px">43,400 points to the throne</span>
@@ -693,7 +729,7 @@ GAME=head('TagTheTop Play: Block Stack')+ROOT_OPEN.replace('class="ttt"','class=
               <span id="hint-initials" style="font-size: 12px; font-weight: 400; color: var(--muted)">3 letters or numbers</span>
             </label>
             <div data-ini-member style="flex: 0 0 112px; display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700">Initials
-              <span class="t-display" data-acct-ini style="height: 40px; display: flex; align-items: center; font-size: 28px; line-height: 1; letter-spacing: 0.06em">HJK</span>
+              <span style="height: 40px; display: flex; align-items: center; gap: 8px">'''+nat('HJK',' width: 26px; height: 18px; border-radius: 3px')+'''<span class="t-display" data-acct-ini style="font-size: 28px; line-height: 1; letter-spacing: 0.06em">HJK</span></span>
               <a href="account.html" target="_blank" rel="noopener" class="t-link" style="align-self: flex-start; font-size: 12px; font-weight: 600">Change</a>
             </div>
             <label style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 5px; font-size: 14px; font-weight: 700">Message
@@ -793,7 +829,7 @@ a=old.index('    const r = (rank, champ'); b=old.index("    const genres = [")
 GAMES_JS=old[a:b]
 assert GAMES_JS.count("game: '")==17
 GAMES_JS=GAMES_JS.replace("weight: rank === 1 ? '700' : '400'","chipBg: rank === 1 ? '#ffd23f' : 'transparent', chipLine: rank === 1 ? '#17142b' : 'transparent'")
-BG='34px 40px 64px minmax(0, 1fr)'
+BG='34px 20px 38px 60px minmax(0, 1fr)'
 HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'+hero('Live records', LIVE_LEFT(BTN('t-btn-ink','Game.dc.html','Take the throne')).replace('<h1 ','<h2 ').replace('</h1>','</h2>'), live_panel(NEWROW('Main.dc.html'))).replace(' id="hall"','')+'''
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
 
@@ -825,6 +861,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
               <sc-for list="{{b.top}}" as="r" hint-placeholder-count="5">
                 <div style="display: grid; grid-template-columns: '''+BG+'''; column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
                   <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 700; font-size: 12px; background: {{r.chipBg}}; border: 1.5px solid {{r.chipLine}}">{{r.rank}}</span></span>
+                  '''+NAT_T('r.champ')+'''
                   <span style="font-weight: 800; letter-spacing: 0.04em">{{r.champ}}</span>
                   <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{r.score}}</span>
                   <span style="padding-left: 4px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.msg}}</span>
@@ -1045,14 +1082,14 @@ def rec_row(i,g,genre,rank,score,msg,now,when,dropped):
     else: chip='background: transparent; border: 1.5px solid transparent; color: var(--muted)'
     m='<span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span>'%msg if msg else '<span style="color: var(--muted)">No message</span>'
     return '''          <div class="t-rec t-row" data-rec data-game="%s" data-rank="%d" data-order="%d"%s%s style="min-height: 60px; border-top: 1px solid var(--line); font-size: 13px">
-            <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span aria-hidden="true" style="flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%%; background: %s; border: 1.5px solid var(--ink)"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span style="font-size: 12px; color: var(--muted)">%s</span></span></span>
+            <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span aria-hidden="true" style="flex-shrink: 0; width: 10px; height: 10px; border-radius: 50%%; background: %s; border: 1.5px solid var(--ink)"></span><span style="min-width: 0; display: flex; flex-direction: column"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)">%s%s</span></span></span>
             <span style="display: flex; align-items: center; gap: 4px"><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 24px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 800; font-size: 12px; %s">#%d</span>%s</span>
             <span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span>
             %s
             <span style="padding: 8px 0; color: var(--muted); line-height: 1.4">%s</span>
             <a href="Game.dc.html" class="t-link" style="text-align: right; white-space: nowrap">Play again</a>
           </div>
-'''%(g.lower(),rank,i,' data-dropped' if dropped else '',' hidden' if i>=PAGE_N else '',GDOT[genre],g,when,chip,rank,DOWN if dropped else '',score,m,now)
+'''%(g.lower(),rank,i,' data-dropped' if dropped else '',' hidden' if i>=PAGE_N else '',GDOT[genre],g,nat('YUN' if g=='Word Hunt' else 'HJK',' width: 16px; height: 11px'),when,chip,rank,DOWN if dropped else '',score,m,now)
 N_ALL=len(RECS); N_TOP=sum(1 for r in RECS if r[2]<=10); N_THR=sum(1 for r in RECS if r[2]==1); N_DROP=sum(1 for r in RECS if r[7])
 def chipb(key,label,n,on=False):
     return '          <button type="button" class="t-chipbtn" data-rec-filter="%s" aria-pressed="%s">%s<span>%d</span></button>\n'%(key,'true' if on else 'false',label,n)
@@ -1080,7 +1117,7 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
           '''+tile(112,42,24)+'''
           <div style="min-width: 0">
             <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">My records</h1>
-            <p style="margin: 8px 0 0; font-size: 15px; font-weight: 600">Playing as <span data-acct-ini>HJK</span> since <span data-acct-since>Dec 8, 2026</span></p>
+            <p style="margin: 8px 0 0; font-size: 15px; font-weight: 600">Playing as '''+nat('HJK',' margin-right: 2px')+''' <span data-acct-ini>HJK</span> since <span data-acct-since>Dec 8, 2026</span></p>
           </div>
         </div>
         <div style="display: flex; max-width: 520px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; overflow: hidden">
@@ -1167,7 +1204,7 @@ ACCOUNT=head('TagTheTop: account')+ROOT_OPEN+'\n'+MENU_CUR('Account',header(''))
     <div style="max-width: 1080px; margin: 0 auto; padding: 28px 24px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 24px">
       <div style="flex: 1 1 240px; min-width: 0">
         <h1 class="t-display" style="margin: 0; font-size: 36px; line-height: 1.05">Account</h1>
-        <p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">Playing as <span data-acct-ini>HJK</span> since <span data-acct-since>Dec 8, 2026</span></p>
+        <p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">Playing as '''+nat('HJK',' margin-right: 2px')+''' <span data-acct-ini>HJK</span> since <span data-acct-since>Dec 8, 2026</span></p>
       </div>
     </div>
   </section>
@@ -1194,6 +1231,16 @@ ACCOUNT=head('TagTheTop: account')+ROOT_OPEN+'\n'+MENU_CUR('Account',header(''))
         <p style="color: var(--muted)">Your name on every board and rank card. 3 letters or numbers.</p>
         <input id="acct-initials" class="t-input" type="text" name="initials" maxlength="3" value="HJK" autocomplete="off" style="width: 112px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase">
         <span class="t-err" role="alert"></span>
+      </div>
+
+      <div data-acct-country class="t-card">
+        <h2 class="t-display">Country</h2>
+        <p style="color: var(--muted)">Your flag goes before your initials on every board, record page and rank card. Each record keeps the country you were in when you registered it. You can't pick it.</p>
+        <div>
+          <div class="t-kv" style="border-top-color: var(--ink)"><span>Right now</span><span style="display: flex; align-items: center; gap: 8px; font-weight: 600">'''+nat('HJK')+'''South Korea</span></div>
+          <div class="t-kv"><span>If hidden</span><span style="display: flex; align-items: center; gap: 8px; color: var(--muted)"><span class="t-nat" role="img" aria-label="Country hidden" style="background-image: var(--f-zz)"></span>shown in place of your flag</span></div>
+        </div>
+        '''+CHECK%('data-acct-pref="hideCountry"','Hide my country','Shows the question-mark flag everywhere, on your past records too. Turn it off to show your flags again.')+'''
       </div>
 
       <div class="t-card">
@@ -1233,7 +1280,7 @@ print('written')
 
 # ================= GIFT SHOP =================
 def gcard(skin):
-    return '<span class="g-card" data-skin="%s"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">Block Stack champion</span><span><span class="g-ini">HJK</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>'%skin
+    return '<span class="g-card" data-skin="%s"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">Block Stack champion</span><span><span class="g-ini">%sHJK</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>'%(skin,nat('HJK',EM))
 def gmini(skin,name):
     return '          <span class="g-prev" role="img" aria-label="%s skin preview" style="border-radius: 10px"><span class="g-card" data-skin="%s" style="padding: 8px 0 8px 8px"><span class="g-left"><span class="g-ini" style="font-size: 18px; line-height: 18px">HJK</span><span class="g-score" style="font-size: 9px">215,800</span></span><span class="g-msg" style="font-size: 9px; line-height: 11px; padding: 3px">Beat this</span></span></span>\n'%(name,skin)
 def gstamp(text,bg):
@@ -1366,7 +1413,7 @@ ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+
           <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Your card now</h2>
           <span style="font-size: 13px; color: var(--muted)">Neon skin, GG stamp</span>
         </div>
-        <span class="g-prev" role="img" aria-label="Your rank card with the Neon skin and the GG stamp" style="overflow: visible"><span class="g-card" data-skin="neon" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">Block Stack champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">HJK</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span><span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can<span class="g-stamp" style="background: var(--lime); color: var(--ink); text-shadow: none; right: 10px; top: -16px">GG</span></span></span></span>
+        <span class="g-prev" role="img" aria-label="Your rank card with the Neon skin and the GG stamp" style="overflow: visible"><span class="g-card" data-skin="neon" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">Block Stack champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">'''+nat('HJK',EM)+'''HJK</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span><span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can<span class="g-stamp" style="background: var(--lime); color: var(--ink); text-shadow: none; right: 10px; top: -16px">GG</span></span></span></span>
         <a href="Game.dc.html" class="t-btn t-btn-sm t-btn-ink" style="align-self: flex-start">Share my rank</a>
       </div>
     </div>
@@ -1628,15 +1675,15 @@ def qrow(g,rk,ini,sc,msg,why,kind):
     acts=('<button type="button" class="t-chipbtn" data-ok-row>Approve</button><button type="button" class="t-chipbtn" data-rm-row>Remove record</button>' if kind=='score'
           else '<button type="button" class="t-chipbtn" data-ok-row>Keep</button><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button>')
     return '''            <div class="t-qgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
-              <span style="font-weight: 700">%s</span><span style="font-weight: 800">#%d</span><span style="font-weight: 800; letter-spacing: 0.04em">%s</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span><span class="t-flag">%s</span></span><span style="display: flex; justify-content: flex-end; gap: 8px">%s</span>
+              <span style="font-weight: 700">%s</span><span style="font-weight: 800">#%d</span><span style="display: flex; align-items: center; gap: 6px; font-weight: 800; letter-spacing: 0.04em">%s%s</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span><span class="t-flag">%s</span></span><span style="display: flex; justify-content: flex-end; gap: 8px">%s</span>
             </div>
-'''%(g,rk,ini,sc,msg,why,acts)
+'''%(g,rk,nat(ini,admin=True),ini,sc,msg,why,acts)
 def brow(rk,ini,sc,msg):
     m=msg or '<span style="color: var(--muted)">No message</span>'
     return '''            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
-              <span style="font-weight: 800">#%d</span><span style="font-weight: 800; letter-spacing: 0.04em">%s</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span style="color: var(--muted)">%s</span><span style="display: flex; justify-content: flex-end; gap: 8px">%s<button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
+              <span style="font-weight: 800">#%d</span><span style="display: flex; align-items: center; gap: 6px; font-weight: 800; letter-spacing: 0.04em">%s%s</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span style="color: var(--muted)">%s</span><span style="display: flex; justify-content: flex-end; gap: 8px">%s<button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-'''%(rk,ini,sc,m,['1 min ago','2 h ago','5 h ago','Yesterday','Yesterday','2 days ago','3 days ago','4 days ago','5 days ago','6 days ago'][rk-1],'<button type="button" class="t-chipbtn" data-hide-msg>Hide message</button>' if msg else '')
+'''%(rk,nat(ini,admin=True),ini,sc,m,['1 min ago','2 h ago','5 h ago','Yesterday','Yesterday','2 days ago','3 days ago','4 days ago','5 days ago','6 days ago'][rk-1],'<button type="button" class="t-chipbtn" data-hide-msg>Hide message</button>' if msg else '')
 REC_BODY='''        <div>
           <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Records</h1>
           <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Check records that look wrong and messages players reported. A removed record can be restored for 30 days.</p>
@@ -1684,10 +1731,10 @@ def mcount(st): return sum(1 for m in MEM if m[7]==st)
 def mrow(i,m):
     ini,email,how,joined,seen,recs,thr,st,rep_,_=m
     return '''            <div class="t-mgrid t-row t-mrow" data-mrow="%s" role="button" tabindex="0" aria-selected="%s" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
-              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">%s</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span></span>
+              <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">%s</span>%s<span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span></span>
               <span style="color: var(--muted)">%s</span><span style="color: var(--muted)">%s</span><span style="text-align: right; font-weight: 700">%d</span><span style="text-align: right">%s</span><span style="display: flex; justify-content: flex-end">%s</span>
             </div>
-'''%(ini,'true' if i==2 else 'false',ini,email,joined,seen,recs,('<span class="t-flag">%d</span>'%rep_) if rep_ else '<span style="color: var(--muted)">0</span>','<span class="t-pill" data-s="%s">%s</span>'%(st,'Muted' if st=='muted' else MLABEL[st]))
+'''%(ini,'true' if i==2 else 'false',ini,nat(ini,admin=True),email,joined,seen,recs,('<span class="t-flag">%d</span>'%rep_) if rep_ else '<span style="color: var(--muted)">0</span>','<span class="t-pill" data-s="%s">%s</span>'%(st,'Muted' if st=='muted' else MLABEL[st]))
 def mchip(key,label,n,on=False):
     return '          <button type="button" class="t-chipbtn" data-mfilter="%s" aria-pressed="%s">%s<span>%d</span></button>\n'%(key,'true' if on else 'false',label,n)
 _y=MEM[2]
