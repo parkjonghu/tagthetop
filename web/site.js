@@ -1371,7 +1371,7 @@
       // "N games have no champion yet", wherever a page shows it
       Array.prototype.forEach.call(document.querySelectorAll('span'), function (strip) {
         if (strip.children.length || !/no champion yet$/.test(strip.textContent)) return;
-        var open = res.games.filter(function (g) { return !g.champion; });
+        var open = res.games.filter(function (g) { return !g.champion && !g.slot; });
         strip.textContent = open.length ? open.length + (open.length === 1 ? ' game has' : ' games have') + ' no champion yet' : 'Every game has a champion';
         var link = strip.closest('a'); if (link && open.length) link.setAttribute('href', 'game.html?g=' + encodeURIComponent(open[0].slug));
       });
@@ -1395,7 +1395,7 @@
       var searchBox = document.querySelector('input[placeholder="Search games"]');
       var pageCards = function () {
         var q = searchBox ? searchBox.value.trim().toLowerCase() : '';
-        var hits = cardsNow.filter(function (c) { return !q || c.getAttribute('data-title').indexOf(q) !== -1; });
+        var hits = cardsNow.filter(function (c) { return !q || (!c.hasAttribute('data-slot') && c.getAttribute('data-title').indexOf(q) !== -1); });
         cardsNow.forEach(function (c) { c.hidden = true; });
         hits.forEach(function (c, i) { c.hidden = !q && i >= shownCount; });
         var left = q ? 0 : hits.length - shownCount;
@@ -1409,6 +1409,19 @@
       gApi('GET', '/api/games' + (newOnly ? '?new=1' : '')).then(function (res) {
         cardsAll.forEach(function (c) { c.remove(); });
         cardsNow = res.games.map(function (g) {
+          // A slot (an open game with no game link yet) is an empty card that cannot be opened.
+          if (g.slot) {
+            var sc = emptyTpl.cloneNode(true);
+            sc.hidden = false; sc.removeAttribute('href'); sc.classList.add('t-slot'); sc.setAttribute('data-slot', ''); sc.setAttribute('data-title', '');
+            sc.setAttribute('aria-label', 'Coming soon, a new game is on its way');
+            sc.querySelector('span[style*="font-size: 15px"]').textContent = 'Coming soon';
+            var sg = sc.querySelector('span[style*="flex-shrink: 0; font-size: 12px"]'); if (sg) sg.remove();
+            var st = sc.querySelector('.t-thumb'); st.textContent = '';
+            var low = sc.lastElementChild;
+            if (low) { low.textContent = ''; var note = document.createElement('span'); note.style.color = 'var(--muted)'; note.textContent = 'A new game is on its way'; low.append(note); }
+            homeGrid.appendChild(sc);
+            return sc;
+          }
           var c = (g.champion ? champTpl : emptyTpl).cloneNode(true);
           c.hidden = false; c.setAttribute('href', 'game.html?g=' + encodeURIComponent(g.slug)); c.setAttribute('data-title', g.title.toLowerCase());
           c.querySelector('span[style*="font-size: 15px"]').textContent = g.title;

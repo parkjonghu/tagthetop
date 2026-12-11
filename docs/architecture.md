@@ -128,3 +128,8 @@ DEV_SHOW_CODES=1
 - `tagthetop.css` restyles the DOM menus (white panels, ink borders and shadows, Bagel Fat One titles) with `!important`, which beats each game's own `setMenuTheme`.
 - Colors changed in the game files themselves: Bobble Pop bubbles, Brickout bricks and background, Skyhop sky, walls and platforms (and its help text), Astroblast background and enemy shots, Free Throw background, rim and aim marker. Each change is a palette swap marked in the file.
 - Not taken: the arcade's clones of trademarked games (Tetrix, Maze Munch, Floppy Bird, Wordly, Dr. Pill, Geometry Jump).
+
+## Coming soon slots
+- An open game with no game link is a slot (`slot: true` in the game list). The sample games from the starting catalogue became slots named "Coming soon" with addresses `coming-soon-1`…`14`, no genre, developer or text (migration 0013). Made-up developers that no game uses were removed.
+- The home page draws a slot as an empty card that cannot be opened, after the real games; search skips slots; the Hall of Fame, the game page, game starts and rankings treat a slot as not found. "N games have no champion yet" leaves slots out.
+- To fill a slot, edit it in the admin: give it a title, game link and the rest, and it becomes a real game.

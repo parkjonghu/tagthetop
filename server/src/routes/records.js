@@ -114,7 +114,7 @@ export async function createRecord({ env, request }) {
 }
 
 export async function ranking({ env, request, url, params }) {
-  const game = await env.DB.prepare("SELECT * FROM games WHERE slug = ? AND status IN ('live','new')").bind(params.slug).first();
+  const game = await env.DB.prepare("SELECT * FROM games WHERE slug = ? AND status IN ('live','new') AND build_url IS NOT NULL").bind(params.slug).first();
   if (!game) fail(404, 'no_game', 'That game was not found.');
   const limit = intIn(url.searchParams.get('limit'), 1, 100, 20);
   const offset = intIn(url.searchParams.get('offset'), 0, 1_000_000, 0);
@@ -144,7 +144,7 @@ export async function hallOfFame({ env }) {
   const games = await env.DB.prepare(
     `SELECT g.id, g.slug, g.title, g.thumb_url, g.score_unit, ge.id AS genre_id, ge.name AS genre_name, ge.color AS genre_color,
        (SELECT COUNT(*) FROM records r WHERE r.game_id = g.id AND r.is_best = 1 AND r.status = 'public') AS players
-     FROM games g LEFT JOIN genres ge ON ge.id = g.genre_id WHERE g.status IN ('live','new') ORDER BY g.sort_order, g.title`
+     FROM games g LEFT JOIN genres ge ON ge.id = g.genre_id WHERE g.status IN ('live','new') AND g.build_url IS NOT NULL ORDER BY g.sort_order, g.title`
   ).all();
   const rows = await env.DB.prepare(
     `SELECT * FROM (

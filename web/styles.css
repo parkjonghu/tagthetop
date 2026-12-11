@@ -283,3 +283,5 @@ body{margin:0}
 .ttt .t-tbar-d{font-size:11px;color:var(--muted);white-space:nowrap}
 .ttt .t-tbars[data-dense] .t-tbar-n{display:none}
 .ttt .t-tbars[data-dense] .t-tbar-d{overflow:visible}
+.ttt .t-game.t-slot{pointer-events:none;cursor:default}
+.ttt .t-game.t-slot .t-thumb{opacity:.7}

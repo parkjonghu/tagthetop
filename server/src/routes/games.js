@@ -13,6 +13,8 @@ export function gameView(g) {
     controls: g.controls,
     thumbUrl: g.thumb_url,
     buildUrl: g.build_url,
+    // an open game with no game link yet: shown as an empty "Coming soon" card, never played
+    slot: !g.build_url,
     status: g.status === 'new' && g.new_until && g.new_until < Math.floor(Date.now() / 1000) ? 'live' : g.status,
     blurb: g.blurb,
     champion: g.champ ? { initials: g.champ, score: g.champ_score, message: g.champ_message || null, country: shownCountry(g.champ_country, false), at: g.champ_at || null } : null,
@@ -54,13 +56,13 @@ export async function listGames({ env, url }) {
   if (q) { where.push("g.title LIKE ? ESCAPE '\\'"); binds.push(`%${q.replace(/[%_\\]/g, '\\$&')}%`); }
   let sort = url.searchParams.get('sort');
   if (!SORTS[sort]) sort = { listed: 'manual', newest: 'newest', played: 'popular' }[(await readHome(env))?.sort] || 'manual';
-  const rows = await env.DB.prepare(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY ${SORTS[sort] || SORTS.manual}`).bind(...binds).all();
+  const rows = await env.DB.prepare(`${SELECT} WHERE ${where.join(' AND ')} ORDER BY (g.build_url IS NULL), ${SORTS[sort] || SORTS.manual}`).bind(...binds).all();
   const genres = await env.DB.prepare('SELECT id, name, color FROM genres ORDER BY sort_order').all();
   return json({ games: rows.results.map(gameView), genres: genres.results, sort });
 }
 
 export async function getGame({ env, params }) {
-  const g = await env.DB.prepare(`${SELECT} WHERE g.slug = ? AND g.status IN ('live','new')`).bind(params.slug).first();
+  const g = await env.DB.prepare(`${SELECT} WHERE g.slug = ? AND g.status IN ('live','new') AND g.build_url IS NOT NULL`).bind(params.slug).first();
   if (!g) fail(404, 'no_game', 'That game was not found.');
   // The control and scoring rows from the admin form, for the game page.
   let d = {};
@@ -71,7 +73,7 @@ export async function getGame({ env, params }) {
 
 // Called when the game page opens. The returned id is needed to register a score.
 export async function startPlay({ env, request, params }) {
-  const g = await env.DB.prepare("SELECT id FROM games WHERE slug = ? AND status IN ('live','new')").bind(params.slug).first();
+  const g = await env.DB.prepare("SELECT id FROM games WHERE slug = ? AND status IN ('live','new') AND build_url IS NOT NULL").bind(params.slug).first();
   if (!g) fail(404, 'no_game', 'That game was not found.');
   const t = now();
   const ipHash = await keyedHash(env, 'ip:' + clientIp(request));
