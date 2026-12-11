@@ -834,7 +834,10 @@ GAMES_JS=GAMES_JS.replace("weight: rank === 1 ? '700' : '400'","chipBg: rank ===
 BG='34px 20px 38px 60px minmax(0, 1fr)'
 # ---- world map for Hall of Fame, By country ----
 _WM=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'world-map.json'),encoding='utf-8'))
-MAP_CC=sorted(set(v for v in CC.values()))
+MAP_DEMO=['np','ch','qa']  # Nepal (not a rectangle), Switzerland (square), Qatar (11:28): examples of flags in the same 4:3 frame
+MAP_CC=sorted(set(v for v in CC.values()))+MAP_DEMO
+import base64 as _b64
+MAP_IMG={c:'url("data:image/svg+xml;base64,%s")'%_b64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','web','flags',c+'.svg'),'rb').read()).decode() for c in MAP_CC}
 MAP_PINS={c:_WM['pins'][c.upper()] for c in MAP_CC if c.upper() in _WM['pins']}
 def _map_svg():
     land=''.join(_WM['shapes'].values())+_WM['other']
@@ -852,7 +855,7 @@ MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-r
               <sc-if value="{{p.show}}" hint-placeholder-val="{{true}}">
               <button type="button" aria-label="{{p.label}}" aria-expanded="{{p.open}}" on-click="{{p.pick}}" style="position: absolute; left: {{p.left}}; top: {{p.top}}; z-index: {{p.z}}; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: left .35s cubic-bezier(.3,.7,.2,1), top .35s cubic-bezier(.3,.7,.2,1)">
                 <span style="position: relative; display: block">
-                  <span class="t-nat" style="display: block; width: 26px; height: 18px; border-radius: 2px; background-image: var(--f-{{p.cc}}); box-shadow: 0 0 0 {{p.lineW}} {{p.line}}"></span>
+                  <span class="t-nat" style="display: block; width: 24px; height: 18px; border-radius: 2px; background: #fff {{p.img}} center / 100% 100% no-repeat; box-shadow: 0 0 0 {{p.lineW}} {{p.line}}"></span>
                   <sc-if value="{{p.badge}}" hint-placeholder-val="{{true}}"><span style="position: absolute; top: -9px; right: -12px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 15px; text-align: center">{{p.thrones}}</span></sc-if>
                 </span>
                 <svg aria-hidden="true" width="10" height="6" viewBox="0 0 10 6" style="display: block; margin-top: {{p.tipGap}}"><path d="M0 0h10L5 6z" style="fill: {{p.line}}"/></svg>
@@ -862,7 +865,7 @@ MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-r
             <sc-if value="{{pop.on}}" hint-placeholder-val="{{true}}">
             <div role="dialog" aria-label="{{pop.name}}, best in each game" style="position: absolute; left: {{pop.left}}; top: {{pop.top}}; z-index: 1000; transform: {{pop.tf}}; width: 400px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--paper); box-shadow: 4px 4px 0 var(--ink); cursor: default">
               <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line)">
-                <span class="t-nat" aria-hidden="true" style="background-image: var(--f-{{pop.cc}})"></span>
+                <span class="t-nat" aria-hidden="true" style="width: 20px; height: 15px; background: #fff {{pop.img}} center / 100% 100% no-repeat"></span>
                 <span style="font-size: 14px; font-weight: 800">{{pop.name}}</span>
                 <span style="flex-grow: 1; font-size: 12px; color: var(--muted)">{{pop.thrones}}</span>
                 <button type="button" aria-label="Close" on-click="{{pop.close}}" style="width: 28px; height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="#17142b" stroke-width="2.2" stroke-linecap="round"/></svg></button>
@@ -957,7 +960,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
           <sc-for list="{{countries}}" as="c" hint-placeholder-count="6">
             <button type="button" class="t-row" aria-label="{{c.name}} on the map" on-click="{{c.pick}}" style="width: 100%; display: grid; grid-template-columns: 36px minmax(0, 1fr) 70px 70px 70px; column-gap: 12px; align-items: center; height: 38px; padding: 0 16px; border: 0; border-bottom: 1px solid var(--line); background: var(--paper); font: inherit; font-size: 13px; color: var(--ink); text-align: left; cursor: pointer">
               <span><span style="display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; box-sizing: border-box; border-radius: 999px; font-weight: 800; font-size: 12px; background: {{c.chipBg}}; border: 1.5px solid {{c.chipLine}}">{{c.place}}</span></span>
-              <span style="display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700"><span class="t-nat" aria-hidden="true" style="background-image: var(--f-{{c.cc}})"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span><sc-if value="{{c.mine}}" hint-placeholder-val="{{false}}"><span style="flex-shrink: 0; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">You're here</span></sc-if></span>
+              <span style="display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700"><span class="t-nat" aria-hidden="true" style="width: 20px; height: 15px; background: #fff {{c.img}} center / 100% 100% no-repeat"></span><span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{c.name}}</span><sc-if value="{{c.mine}}" hint-placeholder-val="{{false}}"><span style="flex-shrink: 0; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">You're here</span></sc-if></span>
               <span style="text-align: right; font-weight: 800; font-variant-numeric: tabular-nums">{{c.thrones}}</span>
               <span style="text-align: right; font-weight: 600; font-variant-numeric: tabular-nums">{{c.spots}}</span>
               <span style="text-align: right; color: var(--muted); font-variant-numeric: tabular-nums">{{c.players}}</span>
@@ -975,7 +978,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 '''+FOOTER+TAIL+script('''class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: START_TAB, q: '', sel: 'kr', pop: 'kr', mk: 2, mcx: 535.7, mcy: 198.7 };
+    this.state = { tab: START_TAB, q: '', sel: 'kr', pop: 'np', mk: 1, mcx: 500, mcy: 250 };
   }
   renderVals() {
     const dots = '''+DOTS+''';
@@ -991,10 +994,15 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       o.spots += 1; o.who[r.champ] = 1;
       if (!o.best[g.game] || o.best[g.game].rank > r.rank) o.best[g.game] = Object.assign({ game: g.game }, r, { chipBg: r.rank === 1 ? '#ffd23f' : 'var(--page)', chipLine: r.rank === 1 ? '#17142b' : 'var(--line)' });
     }));
+    // three more countries, only to show flags of other shapes and ratios on the map
+    const IMG = '''+json.dumps(MAP_IMG)+''';
+    [['np', 'Nepal', 'Snake', 'RAM', '4,610', 'next time'], ['ch', 'Switzerland', 'Tile Match', 'LUC', '36,200', 'pas mal'], ['qa', 'Qatar', 'Jump Runner', 'ALI', '17,900', 'yalla']].forEach((d) => {
+      byCc[d[0]] = { cc: d[0], name: d[1], thrones: 0, spots: 1, who: { [d[3]]: 1 }, best: { [d[2]]: { game: d[2], rank: 2, champ: d[3], score: d[4], msg: d[5], chipBg: 'var(--page)', chipLine: 'var(--line)' } } };
+    });
     const ranked = Object.values(byCc).sort((a, b) => b.thrones - a.thrones || b.spots - a.spots);
     const sel = byCc[this.state.sel] || ranked[0];
     const countries = ranked.map((o, i) => ({
-      cc: o.cc, name: o.name, thrones: o.thrones, spots: o.spots, players: Object.keys(o.who).length * 37 + 11,
+      cc: o.cc, img: IMG[o.cc], name: o.name, thrones: o.thrones, spots: o.spots, players: Object.keys(o.who).length * 37 + 11,
       place: i + 1, chipBg: i === 0 ? '#ffd23f' : 'transparent', chipLine: i === 0 ? '#17142b' : 'transparent',
       mine: o.cc === here, picked: o.cc === sel.cc ? 'true' : 'false',
       bg: o.cc === sel.cc ? 'var(--mint)' : 'var(--paper)',
@@ -1014,7 +1022,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       return { cc: o.cc, thrones: o.thrones, badge: o.thrones > 0, label: o.name + ', ' + o.thrones + (o.thrones === 1 ? ' throne' : ' thrones'),
         left: (sx * 100).toFixed(2) + '%', top: (sy * 100).toFixed(2) + '%', show: sx > 0 && sx < 1 && sy > 0.06 && sy < 1,
         z: o.cc === this.state.pop ? 999 : Math.round(sy * 500), open: o.cc === this.state.pop ? 'true' : 'false',
-        line: o.cc === this.state.pop ? 'var(--violet)' : 'var(--ink)',
+        line: o.cc === this.state.pop ? '#b100ff' : 'var(--ink)', img: IMG[o.cc],
         lineW: o.cc === this.state.pop ? '3px' : '1.5px', tipGap: o.cc === this.state.pop ? '3px' : '1px',
         pick: () => this.setState(this.state.pop === o.cc ? { pop: null } : Object.assign({ pop: o.cc }, roomAt(sx) ? {} : focusOn(PINS[o.cc]))) };
     });
@@ -1028,7 +1036,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       L = cl(L, 8, VW - PW - 8); T = cl(T, 8, Math.max(8, VH - ph - 8));
       const lay = { left: (L / VW * 100).toFixed(2) + '%', top: (T / VH * 100).toFixed(2) + '%', rowsMax: rowsMax + 'px' };
       if (sx > 0 && sx < 1 && sy > 0 && sy < 1) pop = {
-        on: true, cc: po.cc, name: po.name, thrones: po.thrones + (po.thrones === 1 ? ' throne' : ' thrones'),
+        on: true, cc: po.cc, img: IMG[po.cc], name: po.name, thrones: po.thrones + (po.thrones === 1 ? ' throne' : ' thrones'),
         left: lay.left, top: lay.top, tf: 'none', rowsMax: lay.rowsMax,
         best: Object.values(po.best).sort((a, b) => a.rank - b.rank),
         close: () => this.setState({ pop: null }) };
