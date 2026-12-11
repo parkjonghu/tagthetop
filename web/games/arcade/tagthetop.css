@@ -1,0 +1,47 @@
+/* TagTheTop look for the LittleJS Arcade menus. !important beats the colors each game sets with
+   setMenuTheme(), which writes inline styles. */
+#littlejs-menus {
+  --menu-bg: #ffffff !important;
+  --menu-fg: #17142b !important;
+  --menu-accent: #ff3d8b !important;
+  --menu-border-color: #17142b !important;
+  --menu-border-width: 3px !important;
+  --menu-radius: 20px !important;
+  --menu-font: 'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif !important;
+  --menu-item-bg: #ffffff !important;
+  --menu-item-hover-bg: #ffd23f !important;
+  --menu-backdrop: rgba(23, 20, 43, 0.5) !important;
+  --menu-disabled: #a9a5bb !important;
+  --menu-subtitle-color: #66627a !important;
+  --toolbar-bg: transparent !important;
+}
+#littlejs-menus .ljs-menu-panel { box-shadow: 8px 8px 0 #17142b; }
+#littlejs-menus .ljs-menu-title,
+#littlejs-menus .ljs-menu-title * {
+  font-family: 'Bagel Fat One', 'Pretendard Variable', sans-serif !important;
+  font-weight: 400 !important; letter-spacing: 0.01em !important;
+  color: #17142b !important; -webkit-text-fill-color: #17142b !important;
+  background: none !important; text-shadow: none !important; filter: none !important; -webkit-text-stroke: 0 !important; animation: none !important; transform: none !important;
+}
+#littlejs-menus .ljs-menu-title { font-size: 2em !important; line-height: 1.05; }
+#littlejs-menus .ljs-fx-spark { display: none !important; }
+#littlejs-menus .ljs-menu-subtitle { letter-spacing: 0.02em; opacity: 1; font-weight: 600; }
+#littlejs-menus button.ljs-menu-item {
+  border: 2px solid #17142b !important; border-radius: 12px !important;
+  box-shadow: 3px 3px 0 #17142b; font-weight: 800; letter-spacing: 0.02em; color: #17142b;
+}
+#littlejs-menus button.ljs-menu-item[data-item-id="play"],
+#littlejs-menus .ljs-menu-panel[data-menu-id="title"] button.ljs-menu-item:first-of-type {
+  background: #17142b !important; color: #ffffff !important; box-shadow: 3px 3px 0 #ff3d8b;
+}
+#littlejs-menus button.ljs-menu-item:hover { background: #ffd23f !important; color: #17142b !important; }
+#littlejs-menus .ljs-menu-item.ljs-selected { outline: 3px solid #7b5cff !important; outline-offset: 2px; }
+#littlejs-menus .ljs-menu-toolbar button,
+#littlejs-menus .ljs-menu-toolbar .ljs-menu-item {
+  background: #ffffff !important; border: 2px solid #17142b !important; border-radius: 50% !important;
+  box-shadow: 2px 2px 0 #17142b; color: #17142b !important;
+}
+#littlejs-menus .ljs-toast { background: #ffffff !important; color: #17142b !important; border: 2px solid #17142b !important; border-radius: 14px !important; box-shadow: 4px 4px 0 #17142b; }
+#littlejs-menus .ljs-toast-title { font-family: 'Bagel Fat One', sans-serif; font-weight: 400; }
+.ttt-credit { position: fixed; left: 10px; bottom: 6px; z-index: 5; margin: 0; font: 11px/1.4 'Pretendard Variable', Arial, sans-serif; color: rgba(255, 255, 255, 0.55); pointer-events: auto; }
+.ttt-credit a { color: rgba(255, 255, 255, 0.8); }

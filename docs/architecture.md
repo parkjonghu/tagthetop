@@ -121,3 +121,10 @@ DEV_SHOW_CODES=1
 - Not counted: bots (by browser name), signed-in admins, more than 300 hits from one browser in a day. Days run on Korea time (UTC+9).
 - `GET /api/admin/traffic?days=1|7|30|90` feeds `admin-traffic.html`. Records and new members come from their own tables, without admins.
 - The privacy policy must say the site keeps cookie-free daily visit counts.
+
+## LittleJS Arcade games
+- `web/games/arcade/`: eight games from LittleJS Arcade by Frank Force (github.com/KilledByAPixel/LittleJSArcade, MIT, `LICENSE.txt`): Bobble Pop, Brickout, Skyhop, Jetdash, Missile Defense, Moon Lander, Astroblast, Free Throw. With them: the engine build they load (`dist/littlejs.release.js`) and the four shared helpers (`templates/`). Game addresses have no `.html` (`/games/arcade/games/bobblePop`), as the static host drops it.
+- Each game page gets two style links (site fonts, `tagthetop.css`) and two script tags after `templates/menus.js` (the SDK, `tagthetop-link.js`). The link file wraps the shared helpers: `setPlaying(true)` or the title's PLAY starts a round; `showGameOverDialog` and a `gameover` menu end it, and are not shown, so the site's record popup takes their place; Try again reloads with `?play=1` and presses PLAY. Title menus lose their best-score line and MEDALS button. HUD text uses the display face, "best" HUD lines are skipped, and the clear color is TagTheTop ink.
+- `tagthetop.css` restyles the DOM menus (white panels, ink borders and shadows, Bagel Fat One titles) with `!important`, which beats each game's own `setMenuTheme`.
+- Colors changed in the game files themselves: Bobble Pop bubbles, Brickout bricks and background, Skyhop sky, walls and platforms (and its help text), Astroblast background and enemy shots, Free Throw background, rim and aim marker. Each change is a palette swap marked in the file.
+- Not taken: the arcade's clones of trademarked games (Tetrix, Maze Munch, Floppy Bird, Wordly, Dr. Pill, Geometry Jump).

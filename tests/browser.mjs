@@ -316,7 +316,7 @@ try {
   await page.route('https://games.example.test/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
   await page.goto(BASE + '/admin');
   await page.waitForFunction(() => /^\d+ games/.test(document.querySelector('[data-gsummary]').textContent), null, { timeout: 6000 }).catch(() => {});
-  check('admin list shows the games in the database', /^21 games/.test(await page.locator('[data-gsummary]').textContent()), await page.locator('[data-gsummary]').textContent());
+  check('admin list shows the games in the database', /^29 games/.test(await page.locator('[data-gsummary]').textContent()), await page.locator('[data-gsummary]').textContent());
   await page.locator('[data-gadd]').click();
   await page.waitForTimeout(600);
   const gf = page.locator('[data-gform]');
@@ -336,7 +336,7 @@ try {
   await page.waitForURL(/\/admin(\.html)?$/, { timeout: 8000 }).catch(() => {});
   await page.waitForFunction(() => /^\d+ games/.test(document.querySelector('[data-gsummary]')?.textContent || ''), null, { timeout: 6000 }).catch(() => {});
   const adminText = await page.locator('body').textContent();
-  check('published game is saved and listed', /^22 games/.test(await page.locator('[data-gsummary]').textContent()) && /Sky Hopper/.test(adminText) && /Published "Sky Hopper"/.test(adminText), (await page.locator('[data-gmsg]').count()) ? await page.locator('[data-gmsg]').textContent() : page.url());
+  check('published game is saved and listed', /^30 games/.test(await page.locator('[data-gsummary]').textContent()) && /Sky Hopper/.test(adminText) && /Published "Sky Hopper"/.test(adminText), (await page.locator('[data-gmsg]').count()) ? await page.locator('[data-gmsg]').textContent() : page.url());
   const saved = await page.evaluate(() => fetch('/api/games/sky-hopper').then((r) => r.json()));
   check('the server has the new game with its picture', saved.game && saved.game.status === 'new' && /^\/api\/images\//.test(saved.game.thumbUrl || '') && saved.game.blurb === 'Hop between clouds', saved);
   await page.locator('a[href^="admin-game.html?id="]').last().click().catch(() => {});
@@ -355,7 +355,7 @@ try {
   await hp.waitForFunction(() => !!document.querySelector('a.t-game[href="game.html?g=sky-hopper"]'), null, { timeout: 6000 }).catch(() => {});
   const card = await hp.evaluate(() => { const c = document.querySelector('a.t-game[href="game.html?g=sky-hopper"]'); return c ? { text: c.textContent.replace(/\s+/g, ' '), bg: c.querySelector('.t-thumb').style.backgroundImage, cards: document.querySelectorAll('a.t-game').length } : null; });
   check('visitors see the new game on the home page with its champion', card && /Sky Hopper/.test(card.text) && /ADM/.test(card.text) && /777/.test(card.text) && /api\/images/.test(card.bg), card);
-  check('home lists only open games from the database', card && card.cards === 20, card && card.cards);
+  check('home lists only open games from the database', card && card.cards === 28, card && card.cards);
   const live = await hp.evaluate(() => [...document.querySelectorAll('.t-promo a.t-row')].filter((r) => r.children.length === 6).map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
   check('Live records shows the real record', live.length === 5 && /Sky Hopper #1 ADM 777 first!/.test(live[0]) && !/KJW|SSH/.test(live.join(' ')), live);
   const liveLook = await hp.evaluate(() => {
@@ -366,18 +366,18 @@ try {
   check('Live records reads Game, Rank, flag and Name, Message, Score, When', liveLook.order.every((v, i, a) => i === 0 || v > a[i - 1]), liveLook.order);
   check('the flag of the record\'s country comes before the name', liveLook.flagFirst && liveLook.loaded && liveLook.flag === String(liveLook.here || 'zz').toLowerCase(), liveLook);
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
-  await hp.fill('input[placeholder="Search games"]', 'sky');
+  await hp.fill('input[placeholder="Search games"]', 'hopper');
   check('search narrows the list', (await hp.locator('a.t-game:visible').count()) === 1);
   await hp.goto(BASE + '/hall-of-fame.html');
   await hp.waitForFunction(() => document.querySelectorAll('section[data-board] a[href^="game.html?g="]').length > 0, null, { timeout: 6000 }).catch(() => {});
   const hof = await hp.evaluate(() => { const bs = [...document.querySelectorAll('section[data-board]')]; const sky = bs.find((b) => /Sky Hopper/.test(b.textContent)); return { boards: bs.length, sky: sky ? sky.textContent.replace(/\s+/g, ' ') : '', all: document.body.textContent }; });
-  check('Hall of Fame has a board for every open game', hof.boards === 20, hof.boards);
+  check('Hall of Fame has a board for every open game', hof.boards === 28, hof.boards);
   await hp.waitForTimeout(500);
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/hof.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
   const hofAll = await hp.evaluate(() => document.querySelector('main') ? document.body.textContent.replace(/\s+/g, ' ') : '');
   check('Hall of Fame shows real records only', /ADM 777 first!/.test(hof.sky) && /1 player/.test(hof.sky) && /New #1 in Sky Hopper/.test(hofAll) && !/KJW|HJS|DKN|2,311/.test(hofAll), hof.sky.slice(0, 160));
   check('Hall of Fame has no genre tabs and opens on By game', await hp.evaluate(() => !document.querySelector('[data-genre="Arcade"][role="tab"]') && document.querySelector('[data-view="game"]').getAttribute('aria-selected') === 'true' && !document.querySelector('[data-view-box="game"]').hidden && document.querySelector('[data-view-box="country"]').hidden));
-  await hp.fill('[data-game-find] input', 'sky');
+  await hp.fill('[data-game-find] input', 'hopper');
   check('Find a game narrows the boards', (await hp.locator('section[data-board]:visible').count()) === 1);
   await hp.fill('[data-game-find] input', 'zzzz');
   check('a search with no match says so', await hp.locator('[data-game-none]').isVisible() && (await hp.locator('section[data-board]:visible').count()) === 0);
@@ -434,7 +434,7 @@ try {
   check('Hide message hides it from visitors', top.records[0].message === null);
   await page.waitForFunction(() => document.querySelectorAll('[data-board] [data-rrow]').length >= 1, null, { timeout: 5000 }).catch(() => {});
   const boardRows = await page.evaluate(() => ({ game: document.querySelector('[data-bgame]').value, options: document.querySelector('[data-bgame]').options.length, rows: [...document.querySelectorAll('[data-board] [data-rrow]')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()) }));
-  check('board shows the chosen game from the database', boardRows.game === 'sky-hopper' && boardRows.options === 20 && boardRows.rows.length === 1 && /#1\s*ADM\s*777\s*Hidden by admin/.test(boardRows.rows[0]), boardRows);
+  check('board shows the chosen game from the database', boardRows.game === 'sky-hopper' && boardRows.options === 28 && boardRows.rows.length === 1 && /#1\s*ADM\s*777\s*Hidden by admin/.test(boardRows.rows[0]), boardRows);
   await page.locator('[data-board] [data-rm-row]').first().click();
   await page.waitForFunction(() => /Restore/.test(document.querySelector('[data-board]').textContent), null, { timeout: 5000 }).catch(() => {});
   top = await page.evaluate(() => fetch('/api/games/sky-hopper/ranking').then((r) => r.json()));
@@ -536,6 +536,30 @@ try {
   const bars30 = await page.evaluate(() => ({ n: document.querySelectorAll('[data-tbars] .t-tbar').length, dense: document.querySelector('[data-tbars]').hasAttribute('data-dense') }));
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/admin-traffic.png', fullPage: true });
   check('the Traffic page shows a guest\'s visit, its pages, and 7 or 30 days of bars', traffic.menu && traffic.visitors >= 1 && traffic.bars === 7 && traffic.pages.some((t) => /Hall of Fame/.test(t)) && traffic.pages.some((t) => /Radius Raid/.test(t)) && bars30.n === 30 && bars30.dense, { traffic, bars30 });
+  // ---- LittleJS Arcade games: TagTheTop menus, no game-over dialog of their own, Try again ----
+  for (const ag of [{ slug: 'bobble-pop', file: 'bobblePop', end: 'showGameOverDialog({score: 640})', want: '640' }, { slug: 'free-throw', file: 'freeThrow', end: 'score = 21; endGame()', want: '21' }]) {
+    await page.goto(BASE + '/game?g=' + ag.slug);
+    await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 20000 }).catch(() => {});
+    const af = page.frames().find((f) => f.url().includes('/games/arcade/games/' + ag.file));
+    const look = af && await af.evaluate(() => {
+      const panel = document.querySelector('#littlejs-menus .ljs-menu-panel.visible[data-menu-id="title"]');
+      const title = panel && panel.querySelector('.ljs-menu-title');
+      return {
+        bg: panel && getComputedStyle(panel).backgroundColor, border: panel && getComputedStyle(panel).borderTopColor,
+        font: title && getComputedStyle(title).fontFamily, text: panel && panel.textContent,
+        credit: !!document.querySelector('link[href="../tagthetop.css"]'),
+      };
+    });
+    check(ag.slug + ': the game menu is in TagTheTop colors and type, without a best score', !!look && look.bg === 'rgb(255, 255, 255)' && look.border === 'rgb(23, 20, 43)' && /Bagel Fat One/.test(look.font) && !/best/i.test(look.text) && !/MEDALS/.test(look.text), look);
+    await af.evaluate(() => document.querySelector('#littlejs-menus [data-menu-id="title"] button').click());
+    await page.waitForTimeout(1200);
+    await af.evaluate(ag.end);
+    await page.waitForSelector('form[data-popup]', { state: 'visible', timeout: 10000 }).catch(() => {});
+    const apop = (await page.locator('form[data-popup]').textContent()).replace(/\s+/g, ' ');
+    const own = await af.evaluate(() => Array.from(document.querySelectorAll('#littlejs-menus .ljs-menu-panel.visible')).map((p) => p.getAttribute('data-menu-id')));
+    check(ag.slug + ': a finished round opens the record popup, not the game\'s own game-over screen', apop.includes(ag.want) && !own.some((id) => /game ?over|alert|dialog/i.test(id || '')), { pop: apop.slice(0, 80), own });
+  }
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/game-free-throw.png' });
   // ---- a real game in a frame: 2048 through the SDK ----
   await page.goto(BASE + '/game?g=number-merge');
   await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});
