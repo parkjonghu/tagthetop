@@ -841,10 +841,10 @@ def _map_svg():
     return ('<svg aria-hidden="true" viewBox="0 0 %d %d" preserveAspectRatio="none" style="display: block; width: 100%%; height: 100%%">'
             '<g style="stroke-width: {{mapStroke}}; stroke-linejoin: round"><path d="%s" style="fill: var(--paper); stroke: #b9b4cc"/></g></svg>')%(_WM['W'],_WM['H'],land)
 ZBTN='<button type="button" aria-label="%s" on-click="{{%s}}" style="width: 36px; height: 36px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{%s}}; box-shadow: 2px 2px 0 var(--ink)">%s</button>'
-MAP_SECTION='''<section aria-label="World map of thrones" style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
-          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 2px solid var(--ink)">
-            <h2 class="t-display" style="margin: 0; flex-grow: 1; font-size: 20px; line-height: 1.1">Where the thrones are</h2>
-            <span style="font-size: 12px; color: var(--muted)">Scroll or pinch to zoom, drag to move</span>
+MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
+            <h2 style="margin: 0; font-size: 12px; font-weight: 600">World map</h2>
+            <span>Scroll or pinch to zoom, drag to move</span>
           </div>
           <div style="position: relative; isolation: isolate; aspect-ratio: 2 / 1; overflow: hidden; overflow: clip; background: #dff4f7; cursor: grab; touch-action: none">
             <div style="position: absolute; inset: 0; transform-origin: 0 0; transform: {{mapTf}}; transition: transform .35s cubic-bezier(.3,.7,.2,1)">'''+_map_svg()+'''</div>
