@@ -1530,42 +1530,208 @@
     }
     if (findIn) findIn.addEventListener('input', findGames);
     if (viewTabs) {
-      var cRows = document.querySelector('[data-country-rows]'), bestBox = document.querySelector('[data-country-best]');
-      var cData = null, cPick = null, cLoading = null;
+      var cRows = document.querySelector('[data-country-rows]');
+      var cData = null, cLoading = null;
       var here = function () { var L = window.tttLocale; return L && L.country ? L.country : null; };
       var cell = function (text, style) { var sp = document.createElement('span'); if (style) sp.setAttribute('style', style); if (text != null) sp.textContent = text; return sp; };
       var chip = function (text, gold, size) {
         var c = cell(text, 'display: inline-flex; align-items: center; justify-content: center; min-width: ' + size + 'px; height: ' + Math.min(size, 24) + 'px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 800; font-size: 12px; background: ' + (gold ? '#ffd23f' : 'var(--page)') + '; border: 1.5px solid ' + (gold ? 'var(--ink)' : 'var(--line)'));
         var w = cell(); w.appendChild(c); return w;
       };
-      var drawBest = function (b) {
-        if (!bestBox) return;
-        bestBox.hidden = !b;
-        if (!b) return;
-        var name = countryName(b.country), flagBox = bestBox.querySelector('[data-best-flag]'), rows = bestBox.querySelector('[data-best-rows]');
-        flagBox.textContent = ''; flagBox.appendChild(flagEl(b.country, 't-nat-best'));
-        bestBox.querySelector('[data-best-title]').textContent = name + '\u2019s best in each game';
-        bestBox.querySelector('[data-best-count]').textContent = b.records.length + (b.records.length === 1 ? ' game' : ' games');
-        bestBox.setAttribute('aria-label', name + ', best in each game');
-        rows.textContent = '';
-        b.records.forEach(function (r) {
-          var a = document.createElement('a');
-          a.className = 't-row'; a.href = 'game.html?g=' + encodeURIComponent(r.game.slug);
-          a.setAttribute('style', 'display: grid; grid-template-columns: ' + rows.getAttribute('data-grid') + '; column-gap: 8px; align-items: center; min-height: 40px; padding: 0 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink)');
-          a.appendChild(cell(r.game.title, 'font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap'));
-          a.appendChild(chip('#' + r.rank, r.rank === 1, 30));
-          var nm = cell(null, 'font-weight: 800; letter-spacing: 0.04em'); putName(nm, r.initials, r.country); a.appendChild(nm);
-          a.appendChild(cell(fmt(r.score), 'text-align: right; font-weight: 600; font-variant-numeric: tabular-nums'));
-          a.appendChild(cell(r.message || '', 'padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap'));
-          rows.appendChild(a);
+      var thronesText = function (n) { return n + (n === 1 ? ' throne' : ' thrones'); };
+      // ---- World map: flags stay on their country; zoom (wheel, pinch, buttons, keys) and drag to move.
+      // A flag or a country row opens a popup with that country's best record in each game.
+      var map = (function (box) {
+        if (!box) return null;
+        var wrap = box.querySelector('[data-map-wrap]'), view = box.querySelector('[data-map-view]'), layer = box.querySelector('[data-map-layer]');
+        var pinsBox = box.querySelector('[data-map-pins]'), pop = box.querySelector('[data-map-pop]'), level = box.querySelector('[data-map-level]');
+        var rowsBox = pop.querySelector('[data-pop-rows]');
+        var geo = null, geoLoading = null, land = null, list = [], pins = {}, openCc = null, openAsk = 0;
+        var k = 1, ox = 0, oy = 0, MAXK = 8;
+        var clampN = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+        var size = function () { return { w: view.clientWidth || 1, h: view.clientHeight || 1 }; };
+        var ease = function (on) { view.classList.toggle('is-ease', !!on); };
+        var apply = function () {
+          k = clampN(k, 1, MAXK); ox = clampN(ox, 1 - k, 0); oy = clampN(oy, 1 - k, 0);
+          var s = size();
+          layer.style.transform = 'translate(' + (ox * s.w) + 'px, ' + (oy * s.h) + 'px) scale(' + k + ')';
+          if (land && geo) land.style.strokeWidth = (geo.w / (s.w * k)).toFixed(4);
+          level.textContent = (Math.round(k * 10) / 10) + '×';
+          box.querySelector('[data-map-zoom="in"]').disabled = k >= MAXK;
+          box.querySelector('[data-map-zoom="out"]').disabled = k <= 1;
+          box.querySelector('[data-map-zoom="fit"]').disabled = k <= 1;
+          Object.keys(pins).forEach(function (cc) {
+            var p = pins[cc], x = (p.at[0] / geo.w * k + ox), y = (p.at[1] / geo.h * k + oy);
+            p.x = x * s.w; p.y = y * s.h; p.shown = x > 0 && x < 1 && y > 0.07 && y < 1;
+            p.el.hidden = !p.shown;
+            p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px';
+            p.el.style.zIndex = cc === openCc ? 999 : Math.round(y * 500);
+          });
+          place();
+        };
+        // Zooms to nk keeping the point (fx, fy), given as fractions of the view, where it is.
+        var zoomAt = function (nk, fx, fy) {
+          nk = clampN(nk, 1, MAXK);
+          var ux = (fx - ox) / k, uy = (fy - oy) / k;
+          ox = fx - ux * nk; oy = fy - uy * nk; k = nk; apply();
+        };
+        var centerOn = function (at, nk) {
+          k = clampN(nk, 1, MAXK);
+          ox = 0.5 - at[0] / geo.w * k; oy = 0.5 - at[1] / geo.h * k; apply();
+        };
+        var place = function () {
+          if (pop.hidden) return;
+          var s = size(), narrow = wrap.clientWidth < 560;
+          pop.classList.toggle('is-below', narrow);
+          if (narrow) { pop.style.left = ''; pop.style.top = ''; return; }
+          var pw = pop.offsetWidth, ph = pop.offsetHeight, p = openCc && pins[openCc], left, top;
+          if (p && p.shown) {
+            left = p.x < s.w * 0.55 ? p.x + 22 : p.x - 22 - pw;
+            top = p.y - 36;
+          } else { left = (s.w - pw) / 2; top = 12; }
+          pop.style.left = Math.round(clampN(left, 8, Math.max(8, s.w - pw - 8))) + 'px';
+          pop.style.top = Math.round(clampN(top, 8, Math.max(8, s.h - ph - 8))) + 'px';
+        };
+        var mark = function () {
+          Object.keys(pins).forEach(function (cc) { pins[cc].el.setAttribute('aria-expanded', cc === openCc ? 'true' : 'false'); });
+          if (cRows) cRows.querySelectorAll('button.t-crow').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-cc') === openCc ? 'true' : 'false'); });
+        };
+        var drawRows = function (best) {
+          rowsBox.textContent = '';
+          if (!best || !best.records.length) { var none = document.createElement('p'); none.textContent = 'No records right now.'; rowsBox.appendChild(none); place(); return; }
+          best.records.forEach(function (r) {
+            var a = document.createElement('a');
+            a.className = 't-row'; a.href = 'game.html?g=' + encodeURIComponent(r.game.slug);
+            a.appendChild(cell(r.game.title, 'font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap'));
+            a.appendChild(chip('#' + r.rank, r.rank === 1, 30));
+            var nm = cell(null, 'font-weight: 800; letter-spacing: 0.04em; white-space: nowrap'); putName(nm, r.initials, r.country); a.appendChild(nm);
+            a.appendChild(cell(fmt(r.score), 'text-align: right; font-weight: 600; font-variant-numeric: tabular-nums'));
+            a.appendChild(cell(r.message || '', 'padding-left: 6px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap'));
+            rowsBox.appendChild(a);
+          });
+          place();
+        };
+        var close = function (focusPin) {
+          var was = openCc; openCc = null; openAsk += 1; pop.hidden = true; mark(); apply();
+          if (focusPin && was && pins[was] && pins[was].shown) pins[was].el.focus();
+        };
+        var open = function (cc, fromList) {
+          if (!geo) return;
+          var c = list.filter(function (x) { return x.country === cc; })[0]; if (!c) return;
+          openCc = cc; var ask = ++openAsk;
+          var flagBox = pop.querySelector('[data-pop-flag]'); flagBox.textContent = ''; flagBox.appendChild(flagEl(cc));
+          pop.querySelector('[data-pop-name]').textContent = countryName(cc);
+          pop.querySelector('[data-pop-count]').textContent = thronesText(c.thrones);
+          pop.setAttribute('aria-label', countryName(cc) + ', best in each game');
+          rowsBox.textContent = ''; var wait = document.createElement('p'); wait.textContent = 'Loading…'; rowsBox.appendChild(wait);
+          pop.hidden = false; mark();
+          if (fromList && pins[cc]) { ease(true); centerOn(pins[cc].at, Math.max(k, 2)); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+          else apply();
+          gApi('GET', '/api/rankings/countries?cc=' + encodeURIComponent(cc)).then(function (res) { if (ask === openAsk) drawRows(res.best); }, function () { if (ask === openAsk) drawRows(null); });
+        };
+        var buildPins = function () {
+          if (!geo) return;
+          pinsBox.textContent = ''; pins = {};
+          list.forEach(function (c) {
+            var at = geo.pins[c.country]; if (!at) return;
+            var b = document.createElement('button');
+            b.type = 'button'; b.className = 't-map-pin'; b.setAttribute('data-cc', c.country);
+            b.setAttribute('aria-label', countryName(c.country) + ', ' + thronesText(c.thrones));
+            var f = document.createElement('span'); f.className = 't-map-flag';
+            var im = flagEl(c.country); im.alt = ''; im.removeAttribute('title'); f.appendChild(im);
+            if (c.thrones > 0) f.appendChild(cell(c.thrones, null)).className = 't-map-num';
+            b.appendChild(f);
+            var tip = document.createElement('span'); tip.className = 't-map-tip'; b.appendChild(tip);
+            pinsBox.appendChild(b);
+            pins[c.country] = { at: at, el: b };
+          });
+          if (openCc && !list.some(function (c) { return c.country === openCc; })) close(false);
+          mark(); apply();
+        };
+        var load = function () {
+          if (!geoLoading) geoLoading = fetch('/map/world.json').then(function (r) { if (!r.ok) throw new Error('map'); return r.json(); }).then(function (g) {
+            geo = g;
+            var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 ' + g.w + ' ' + g.h); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+            land = document.createElementNS('http://www.w3.org/2000/svg', 'path'); land.setAttribute('d', g.land); svg.appendChild(land);
+            layer.appendChild(svg);
+            buildPins();
+          }, function () { geoLoading = null; });
+          return geoLoading;
+        };
+        // Pointer: a drag moves the map, two fingers pinch, a short tap stays a click.
+        var pts = {}, drag = null, moved = false;
+        var frac = function (e) { var r = view.getBoundingClientRect(); return [(e.clientX - r.left) / (r.width || 1), (e.clientY - r.top) / (r.height || 1)]; };
+        var two = function () { var ids = Object.keys(pts); if (ids.length < 2) return null; var a = pts[ids[0]], b = pts[ids[1]]; return { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
+        view.addEventListener('pointerdown', function (e) {
+          if (e.button !== 0 || e.target.closest('.t-map-zoom')) return;
+          pts[e.pointerId] = [e.clientX, e.clientY];
+          var t = two(); drag = { x: e.clientX, y: e.clientY, ox: ox, oy: oy, pinch: t };
+          moved = false;
         });
-      };
-      var pickCountry = function (cc) {
-        cPick = cc;
-        cRows.querySelectorAll('button.t-crow').forEach(function (btn) { btn.setAttribute('aria-pressed', btn.getAttribute('data-cc') === cc ? 'true' : 'false'); });
-        if (!cc) { drawBest(null); return; }
-        gApi('GET', '/api/rankings/countries?cc=' + encodeURIComponent(cc)).then(function (res) { if (cPick === cc) drawBest(res.best); }, function () {});
-      };
+        view.addEventListener('pointermove', function (e) {
+          if (!drag || !pts[e.pointerId]) return;
+          pts[e.pointerId] = [e.clientX, e.clientY];
+          var s = size(), t = two();
+          if (t && drag.pinch) {
+            var r = view.getBoundingClientRect();
+            moved = true; ease(false);
+            zoomAt(k * t.d / (drag.pinch.d || 1), (drag.pinch.m[0] - r.left) / s.w, (drag.pinch.m[1] - r.top) / s.h);
+            ox += (t.m[0] - drag.pinch.m[0]) / s.w; oy += (t.m[1] - drag.pinch.m[1]) / s.h; apply();
+            drag.pinch = t; return;
+          }
+          if (t) { drag.pinch = t; return; }
+          var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+          if (!moved && Math.hypot(dx, dy) < 5) return;
+          if (!moved) { moved = true; ease(false); view.classList.add('is-drag'); try { view.setPointerCapture(e.pointerId); } catch (er) {} }
+          ox = drag.ox + dx / s.w; oy = drag.oy + dy / s.h; apply();
+        });
+        var lift = function (e) {
+          delete pts[e.pointerId];
+          if (!Object.keys(pts).length) { view.classList.remove('is-drag'); drag = null; }
+          else if (drag) { var id = Object.keys(pts)[0]; drag = { x: pts[id][0], y: pts[id][1], ox: ox, oy: oy, pinch: null }; }
+        };
+        view.addEventListener('pointerup', lift); view.addEventListener('pointercancel', lift);
+        view.addEventListener('click', function (e) {
+          if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; return; }
+          var pin = e.target.closest('.t-map-pin');
+          if (pin) { var cc = pin.getAttribute('data-cc'); if (cc === openCc) close(false); else open(cc, false); return; }
+          if (!e.target.closest('.t-map-zoom') && openCc) close(false);
+        }, true);
+        view.addEventListener('wheel', function (e) {
+          if (!geo) return;
+          e.preventDefault();
+          var dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY, f = frac(e);
+          ease(false); zoomAt(k * Math.exp(-dy * 0.002), f[0], f[1]);
+        }, { passive: false });
+        view.addEventListener('dblclick', function (e) { if (e.target.closest('.t-map-pin, .t-map-zoom')) return; var f = frac(e); ease(true); zoomAt(k * 2, f[0], f[1]); });
+        box.querySelector('.t-map-zoom').addEventListener('click', function (e) {
+          var b = e.target.closest('[data-map-zoom]'); if (!b || !geo) return;
+          var how = b.getAttribute('data-map-zoom'); ease(true);
+          if (how === 'fit') { k = 1; ox = 0; oy = 0; apply(); }
+          else zoomAt(how === 'in' ? k * 2 : k / 2, 0.5, 0.5);
+        });
+        view.addEventListener('keydown', function (e) {
+          if (e.target !== view || !geo) return;
+          var step = 0.1, used = true; ease(true);
+          if (e.key === '+' || e.key === '=') zoomAt(k * 1.5, 0.5, 0.5);
+          else if (e.key === '-' || e.key === '_') zoomAt(k / 1.5, 0.5, 0.5);
+          else if (e.key === 'ArrowLeft') { ox += step; apply(); }
+          else if (e.key === 'ArrowRight') { ox -= step; apply(); }
+          else if (e.key === 'ArrowUp') { oy += step; apply(); }
+          else if (e.key === 'ArrowDown') { oy -= step; apply(); }
+          else used = false;
+          if (used) e.preventDefault();
+        });
+        box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openCc) { e.preventDefault(); close(true); } });
+        pop.querySelector('[data-pop-close]').addEventListener('click', function () { close(true); });
+        if (window.ResizeObserver) new ResizeObserver(function () { if (geo) apply(); }).observe(view);
+        else window.addEventListener('resize', function () { if (geo) apply(); });
+        return {
+          show: function (countries) { list = countries || []; load().then(buildPins); if (geo) buildPins(); },
+          open: open
+        };
+      })(document.querySelector('[data-map]'));
       var drawCountries = function (res) {
         cData = res;
         var list = res.countries, me = here();
@@ -1576,21 +1742,21 @@
         list.forEach(function (c) {
           var btn = document.createElement('button');
           btn.type = 'button'; btn.className = 't-row t-crow'; btn.setAttribute('data-cc', c.country); btn.setAttribute('aria-pressed', 'false');
-          btn.setAttribute('style', 'display: grid; grid-template-columns: ' + cRows.getAttribute('data-grid') + '; column-gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; font-size: 14px');
-          btn.appendChild(chip(c.place, c.place === 1, 24));
-          var nm = cell(null, 'display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700');
-          nm.appendChild(flagEl(c.country, 't-nat-row'));
+          btn.setAttribute('aria-label', countryName(c.country) + ' on the map');
+          btn.setAttribute('style', 'display: grid; grid-template-columns: ' + cRows.getAttribute('data-grid') + '; column-gap: 12px; align-items: center; height: 38px; padding: 0 16px; font-size: 13px');
+          btn.appendChild(chip(c.place, c.place === 1, 22));
+          var nm = cell(null, 'display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700');
+          var fl = flagEl(c.country); fl.style.margin = '0'; nm.appendChild(fl);
           nm.appendChild(cell(countryName(c.country), 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap'));
-          if (me && c.country === me) nm.appendChild(cell('You\u2019re here', 'flex-shrink: 0; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700'));
+          if (me && c.country === me) nm.appendChild(cell('You’re here', 'flex-shrink: 0; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700'));
           btn.appendChild(nm);
           btn.appendChild(cell(c.thrones, 'text-align: right; font-weight: 800; font-variant-numeric: tabular-nums'));
           btn.appendChild(cell(c.spots, 'text-align: right; font-weight: 600; font-variant-numeric: tabular-nums'));
           btn.appendChild(cell(fmt(c.players), 'text-align: right; color: var(--muted); font-variant-numeric: tabular-nums'));
-          btn.addEventListener('click', function () { pickCountry(c.country); });
+          btn.addEventListener('click', function () { if (map) map.open(c.country, true); });
           cRows.appendChild(btn);
         });
-        var start = list.filter(function (c) { return c.country === cPick; })[0] || list.filter(function (c) { return c.country === me; })[0] || list[0];
-        pickCountry(start ? start.country : null);
+        if (map) map.show(list);
       };
       var loadCountries = function () {
         if (!cLoading) cLoading = gApi('GET', '/api/rankings/countries').then(drawCountries, function () { cLoading = null; });

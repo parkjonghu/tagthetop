@@ -404,13 +404,43 @@ try {
   check('a search with no match says so', await hp.locator('[data-game-none]').isVisible() && (await hp.locator('section[data-board]:visible').count()) === 0);
   await hp.fill('[data-game-find] input', '');
   await hp.locator('[data-view="country"]').click();
-  await hp.waitForFunction(() => document.querySelectorAll('[data-country-rows] button').length > 0 && !document.querySelector('[data-country-best]').hidden, null, { timeout: 6000 }).catch(() => {});
+  await hp.waitForFunction(() => document.querySelectorAll('[data-country-rows] button').length > 0 && document.querySelectorAll('[data-map-pins] .t-map-pin').length > 0, null, { timeout: 8000 }).catch(() => {});
   const byC = await hp.evaluate(() => {
     const rows = [...document.querySelectorAll('[data-country-rows] button')];
-    return { rows: rows.map((r) => r.textContent.replace(/\s+/g, ' ').trim()), picked: rows.filter((r) => r.getAttribute('aria-pressed') === 'true').length, flag: !!(rows[0] && rows[0].querySelector('img.t-nat')),
-      best: document.querySelector('[data-best-rows]').textContent.replace(/\s+/g, ' '), title: document.querySelector('[data-best-title]').textContent, gameHidden: document.querySelector('[data-view-box="game"]').hidden, findHidden: getComputedStyle(document.querySelector('[data-game-find]')).visibility === 'hidden', hash: location.hash };
+    const pin = document.querySelector('[data-map-pins] .t-map-pin');
+    return { rows: rows.map((r) => r.textContent.replace(/\s+/g, ' ').trim()), picked: rows.filter((r) => r.getAttribute('aria-pressed') === 'true').length, flag: !!(rows[0] && rows[0].querySelector('img.t-nat')), rowH: rows[0] && Math.round(rows[0].getBoundingClientRect().height),
+      land: !!document.querySelector('[data-map-layer] svg path'), pins: document.querySelectorAll('[data-map-pins] .t-map-pin').length, num: pin && (pin.querySelector('.t-map-num') || {}).textContent, pinLabel: pin && pin.getAttribute('aria-label'),
+      popHidden: document.querySelector('[data-map-pop]').hidden, best: !!document.querySelector('[data-country-best]'), level: document.querySelector('[data-map-level]').textContent,
+      gameHidden: document.querySelector('[data-view-box="game"]').hidden, findHidden: getComputedStyle(document.querySelector('[data-game-find]')).visibility === 'hidden', hash: location.hash };
   });
-  check('By country lists countries with flags and opens one country\'s best records', byC.rows.length >= 1 && byC.flag && byC.picked === 1 && /Sky Hopper ?#1 ?ADM ?777/.test(byC.best) && /best in each game/.test(byC.title) && byC.gameHidden && byC.findHidden && byC.hash === '#by-country', byC);
+  check('By country shows a world map with a flag pin per country, its throne count, and rows sized like Live records', byC.rows.length >= 1 && byC.flag && byC.picked === 0 && byC.rowH === 38 && byC.land && byC.pins === byC.rows.length && byC.num === '1' && /, 1 throne$/.test(byC.pinLabel) && byC.popHidden && !byC.best && byC.level === '1×' && byC.gameHidden && byC.findHidden && byC.hash === '#by-country', byC);
+  await hp.locator('[data-map-pins] .t-map-pin').first().click();
+  await hp.waitForFunction(() => /Sky Hopper/.test(document.querySelector('[data-pop-rows]').textContent), null, { timeout: 6000 }).catch(() => {});
+  const popLook = await hp.evaluate(() => { const p = document.querySelector('[data-map-pop]'), v = document.querySelector('[data-map-view]').getBoundingClientRect(), r = p.getBoundingClientRect();
+    const mid = [r.left + r.width / 2, r.top + r.height / 2], top = document.elementFromPoint(mid[0], mid[1]);
+    return { onTop: !!(top && top.closest('[data-map-pop]')), shown: !p.hidden, name: p.querySelector('[data-pop-name]').textContent, count: p.querySelector('[data-pop-count]').textContent, rows: p.querySelector('[data-pop-rows]').textContent.replace(/\s+/g, ' '), inside: r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom,
+      expanded: document.querySelector('[data-map-pins] .t-map-pin').getAttribute('aria-expanded'), pressed: document.querySelectorAll('[data-country-rows] button[aria-pressed="true"]').length }; });
+  check('a flag opens a popup on the map with that country\'s best in each game', popLook.shown && popLook.onTop && popLook.name.length > 1 && popLook.count === '1 throne' && /Sky Hopper ?#1 ?ADM ?777/.test(popLook.rows) && popLook.inside && popLook.expanded === 'true' && popLook.pressed === 1, popLook);
+  await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/hof-map-pop.png' });
+  await hp.keyboard.press('Escape');
+  check('Escape closes the popup', await hp.evaluate(() => document.querySelector('[data-map-pop]').hidden && document.querySelector('[data-map-pins] .t-map-pin').getAttribute('aria-expanded') === 'false'));
+  const lvl = () => hp.evaluate(() => document.querySelector('[data-map-level]').textContent);
+  const layerT = () => hp.evaluate(() => document.querySelector('[data-map-layer]').style.transform);
+  await hp.locator('[data-map-zoom="in"]').click(); await hp.waitForTimeout(350);
+  const afterIn = await lvl();
+  const vb = await hp.locator('[data-map-view]').boundingBox();
+  await hp.mouse.move(vb.x + vb.width * 0.3, vb.y + vb.height * 0.5); await hp.mouse.wheel(0, -300); await hp.waitForTimeout(100);
+  const afterWheel = await lvl();
+  const before = await layerT();
+  await hp.mouse.move(vb.x + vb.width * 0.5, vb.y + vb.height * 0.6); await hp.mouse.down(); await hp.mouse.move(vb.x + vb.width * 0.5 + 80, vb.y + vb.height * 0.6 + 30, { steps: 5 }); await hp.mouse.up();
+  const afterDrag = await layerT();
+  await hp.locator('[data-map-zoom="fit"]').click(); await hp.waitForTimeout(350);
+  check('the map zooms with the buttons and the wheel, drags to move, and the fit button shows the whole world', afterIn === '2×' && parseFloat(afterWheel) > 2 && before !== afterDrag && (await lvl()) === '1×' && await hp.evaluate(() => document.querySelector('[data-map-pop]').hidden), { afterIn, afterWheel, before, afterDrag });
+  await hp.locator('[data-country-rows] button').first().click(); await hp.waitForTimeout(500);
+  const fromRow = await hp.evaluate(() => ({ shown: !document.querySelector('[data-map-pop]').hidden, level: document.querySelector('[data-map-level]').textContent, pressed: document.querySelector('[data-country-rows] button').getAttribute('aria-pressed') }));
+  check('a country row zooms the map to that country and opens the same popup', fromRow.shown && fromRow.level === '2×' && fromRow.pressed === 'true', fromRow);
+  await hp.locator('[data-map-view]').click({ position: { x: 20, y: 40 } }); await hp.waitForTimeout(100);
+  check('a click on the empty map closes the popup', await hp.evaluate(() => document.querySelector('[data-map-pop]').hidden));
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/hof-country.png', fullPage: true });
   await hp.goto(BASE + '/hall-of-fame.html#by-country'); await hp.waitForTimeout(1200);
   check('a link to #by-country opens the country view', await hp.evaluate(() => document.querySelector('[data-view="country"]').getAttribute('aria-selected') === 'true'));

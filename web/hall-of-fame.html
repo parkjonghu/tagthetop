@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=e8e5f05a76">
+<link rel="stylesheet" href="styles.css?v=c9bf82c5a5">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -925,26 +925,43 @@
       </div>
       <div data-view-box="country" hidden style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px; align-items: start">
         <div role="img" aria-label="Ad slot 300×250" style="grid-column: 3; grid-row: 1; min-height: 250px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 700">Advertisement</span><span>300×250</span></div>
-        <section aria-label="Countries" style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
-          <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) 76px 92px 70px; column-gap: 12px; align-items: center; height: 34px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
+        <section aria-label="World map" data-map style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
+            <h2 style="margin: 0; font-size: 12px; font-weight: 600">World map</h2>
+            <span data-map-hint>Scroll or pinch to zoom, drag to move</span>
+          </div>
+          <div class="t-map-wrap" data-map-wrap>
+            <div class="t-map" data-map-view tabindex="0" aria-label="World map. Use + and − to zoom and the arrow keys to move.">
+              <div class="t-map-layer" data-map-layer></div>
+              <div class="t-map-pins" data-map-pins></div>
+              <div class="t-map-zoom">
+                <button type="button" class="t-map-btn" data-map-zoom="in" aria-label="Zoom in"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+                <button type="button" class="t-map-btn" data-map-zoom="out" aria-label="Zoom out"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+                <button type="button" class="t-map-btn" data-map-zoom="fit" aria-label="Show the whole world"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </div>
+              <span class="t-map-level" data-map-level aria-live="polite">1×</span>
+            </div>
+            <div class="t-map-pop" data-map-pop role="dialog" aria-label="Country best records" hidden>
+              <div class="t-map-pop-head">
+                <span data-pop-flag style="display: flex"></span>
+                <strong data-pop-name></strong>
+                <span data-pop-count></span>
+                <button type="button" class="t-map-x" data-pop-close aria-label="Close"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+              </div>
+              <div class="t-map-pop-cols"><span>Game</span><span>World</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span></div>
+              <div class="t-map-pop-rows" data-pop-rows></div>
+            </div>
+          </div>
+          <p style="margin: 0; padding: 12px 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">The number on a flag is that country's thrones. Flags stay on their country, so zoom in where they overlap. Pick a flag or a country below to see its best in each game.</p>
+        </section>
+        <section aria-label="Countries" style="grid-column: 1 / 3; grid-row: 2; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+          <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) 76px 92px 70px; column-gap: 12px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
             <span>#</span><span>Country</span><span style="text-align: right">Thrones</span><span style="text-align: right">Top 5 spots</span><span style="text-align: right">Players</span>
           </div>
           <div data-country-rows data-grid="36px minmax(0, 1fr) 76px 92px 70px"></div>
           <p data-country-empty hidden style="margin: 0; padding: 20px 16px 0; font-size: 14px; color: var(--muted)">No countries on the board yet. Set a record and your flag goes up first.</p>
           <p data-country-few hidden style="margin: 0; padding: 12px 16px 0; font-size: 13px; color: var(--muted)">Only a few countries so far. Records are still coming in.</p>
           <p style="margin: 0; padding: 12px 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">A throne is a game where a player from that country holds #1. Ties go to more top 5 spots. Players who hide their country are left out.</p>
-        </section>
-        <section data-country-best hidden style="grid-column: 1 / 3; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
-          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 2px solid var(--ink)">
-            <span data-best-flag style="display: flex"></span>
-            <h2 class="t-display" data-best-title style="margin: 0; flex-grow: 1; font-size: 20px; line-height: 1.1"></h2>
-            <span data-best-count style="font-size: 12px; color: var(--muted)"></span>
-          </div>
-          <div style="display: grid; grid-template-columns: minmax(0, 1fr) 62px 66px 84px minmax(0, 1.2fr); column-gap: 8px; align-items: center; height: 30px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
-            <span>Game</span><span>World</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
-          </div>
-          <div data-best-rows data-grid="minmax(0, 1fr) 62px 66px 84px minmax(0, 1.2fr)"></div>
-          <p style="margin: 0; padding: 12px 16px; font-size: 12px; color: var(--muted)">Pick another country above to see its best players.</p>
         </section>
       </div>
     </main>
@@ -1051,6 +1068,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=8f95689203"></script>
+<script src="site.js?v=56c2a301a7"></script>
 </body>
 </html>
