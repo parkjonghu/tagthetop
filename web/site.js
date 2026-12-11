@@ -7,6 +7,14 @@
   // browser so pages draw at once; when the server's copy differs, the copy is replaced and the
   // page is drawn again.
   var HOME_KEY = 'ttt-admin-home';
+  // One hit per page view for the cookie-free visit counts (server/src/routes/traffic.js). Not on admin pages.
+  if (!adminPage) {
+    try {
+      var hitBody = JSON.stringify({ path: location.pathname + location.search, ref: document.referrer || '' });
+      if (navigator.sendBeacon) navigator.sendBeacon('/api/hit', new Blob([hitBody], { type: 'application/json' }));
+      else fetch('/api/hit', { method: 'POST', body: hitBody, headers: { 'content-type': 'application/json' }, keepalive: true }).catch(function () {});
+    } catch (e) { /* counting must never break the page */ }
+  }
   if (!adminPage) {
     var homeHad = null; try { homeHad = localStorage.getItem(HOME_KEY); } catch (e) {}
     fetch('/api/home').then(function (r) { return r.ok ? r.json() : null; }).then(function (res) {
@@ -649,6 +657,66 @@
     bgame.addEventListener('change', adminBoard);
     boardEl.querySelectorAll('[data-rrow]').forEach(function (r) { r.remove(); });
     adminQueue();
+  }
+
+  // Admin: traffic, from the server's daily counts
+  var tbox = document.querySelector('[data-traffic]');
+  if (tbox) {
+    var tFmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+    var tDay = function (d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); };
+    var tRatio = function (a, b) { return b ? (a / b).toFixed(1).replace(/\.0$/, '') : '0'; };
+    var tPct = function (a, b) { return b ? Math.round(a * 100 / b) + '%' : '0%'; };
+    var PAGES = { home: 'Home', record: 'Record pages (shared links)', 'hall-of-fame': 'Hall of Fame', 'gift-shop': 'Gift Shop', 'my-records': 'My records', 'my-items': 'My items', account: 'Account', game: 'Game page', other: 'Other pages' };
+    var SOURCES = { direct: 'Direct or unknown', 'shared record': 'Shared record links', 't.co': 't.co (X)', 'x.com': 'x.com (X)' };
+    var cell = function (content) { var sp = document.createElement('span'); if (content && content.nodeType) sp.append(content); else sp.textContent = content; return sp; };
+    var fillBox = function (name, rows, make) {
+      var b = tbox.querySelector('[data-tbox="' + name + '"] [data-trows]');
+      b.textContent = '';
+      if (!rows.length) { var e = document.createElement('div'); e.className = 't-trow'; e.append(cell('Nothing yet')); e.style.color = 'var(--muted)'; b.append(e); return; }
+      rows.slice(0, 12).forEach(function (r) { var d = document.createElement('div'); d.className = 't-trow'; make(r).forEach(function (c) { d.append(c); }); b.append(d); });
+    };
+    var setTile = function (k, v, sub) { var t = tbox.querySelector('[data-tt="' + k + '"]'); t.querySelector('[data-tv]').textContent = tFmt(v); t.querySelector('[data-ts]').textContent = sub; };
+    var tLoad = function (days) {
+      tbox.querySelectorAll('[data-trange]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-trange') === String(days))); });
+      adminGet('/api/admin/traffic?days=' + days).then(function (r) {
+        var T = r.totals;
+        tbox.querySelector('[data-tsummary]').textContent = (days === 1 ? 'Today, ' + tDay(r.to) : 'Last ' + days + ' days, ' + tDay(r.from) + ' to ' + tDay(r.to)) + '. Days run on Korea time.';
+        tbox.querySelector('[data-tempty]').hidden = T.visitors > 0 || T.plays > 0;
+        setTile('visitors', T.visitors, 'Once a day per browser');
+        setTile('pageviews', T.pageviews, tRatio(T.pageviews, T.visitors) + ' per visitor');
+        setTile('plays', T.plays, tRatio(T.plays, T.visitors) + ' per visitor');
+        setTile('records', T.records, tPct(T.records, T.plays) + ' of game starts');
+        setTile('members', T.members, tPct(T.members, T.visitors) + ' of visitors');
+        setTile('shared', T.sharePlays, tRatio(T.sharePlays, T.recordViews) + ' per record-page view (' + tFmt(T.recordViews) + ' views)');
+        // visitors per day
+        var bars = tbox.querySelector('[data-tbars]'), top = Math.max.apply(null, r.perDay.map(function (d) { return d.visitors; }).concat([1]));
+        bars.textContent = '';
+        if (r.perDay.length > 14) bars.setAttribute('data-dense', ''); else bars.removeAttribute('data-dense');
+        r.perDay.forEach(function (d, i) {
+          var bar = document.createElement('div'); bar.className = 't-tbar';
+          if (i === r.perDay.length - 1) bar.setAttribute('data-today', '');
+          bar.title = tDay(d.day) + ': ' + tFmt(d.visitors) + ' visitors, ' + tFmt(d.pageviews) + ' page views, ' + tFmt(d.plays) + ' game starts';
+          var n = document.createElement('span'); n.className = 't-tbar-n'; n.textContent = tFmt(d.visitors);
+          var b = document.createElement('span'); b.className = 't-tbar-b'; b.style.height = Math.max(2, Math.round(d.visitors * 100 / top)) + '%';
+          var l = document.createElement('span'); l.className = 't-tbar-d'; l.textContent = tDay(d.day);
+          // with many days, a date under every 7th bar counted back from today
+          if (r.perDay.length > 14 && (r.perDay.length - 1 - i) % 7 !== 0) l.style.visibility = 'hidden';
+          bar.append(n, b, l); bars.append(bar);
+        });
+        fillBox('pages', r.pages, function (p) { return [cell(p.title || PAGES[p.key] || p.key), cell(tFmt(p.n))]; });
+        fillBox('games', r.games, function (g) { return [cell(g.title), cell(tFmt(g.plays)), cell(tFmt(g.sharePlays)), cell(tFmt(g.records))]; });
+        fillBox('sources', r.sources, function (s) { return [cell(SOURCES[s.key] || s.key), cell(tFmt(s.n))]; });
+        fillBox('countries', r.countries, function (c) {
+          var name = document.createElement('span'); name.style.cssText = 'display: flex; align-items: center; gap: 8px; min-width: 0';
+          var label = document.createElement('span'); label.textContent = c.key === 'ZZ' ? 'Unknown' : countryName(c.key);
+          name.append(flagEl(c.key === 'ZZ' ? '' : c.key), label);
+          return [cell(name), cell(tFmt(c.n))];
+        });
+        fillBox('devices', r.devices, function (d) { return [cell(d.key.charAt(0).toUpperCase() + d.key.slice(1)), cell(tFmt(d.n))]; });
+      }, function () { tbox.querySelector('[data-tsummary]').textContent = 'The numbers could not be loaded. Reload the page.'; });
+    };
+    tbox.addEventListener('click', function (e) { var b = e.target.closest('[data-trange]'); if (b) tLoad(+b.getAttribute('data-trange')); });
+    tLoad(7);
   }
 
   // Admin: members, from the server

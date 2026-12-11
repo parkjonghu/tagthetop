@@ -113,3 +113,11 @@ DEV_SHOW_CODES=1
 - `web/_headers`: no framing by other sites, no MIME guessing, short referrers. Everything under `/games/` is served sandboxed, so a game never runs as the member even when opened directly. Third-party games should still live on their own address.
 - Text from members reaches pages through `textContent` or `esc()` (which also escapes quotes). Slide links accept only site pages, `#` anchors and https addresses.
 - Known limits: scores come from the browser, so they can be forged (the server checks play time, rate and the review limit); the share card picture is uploaded by its owner and not inspected; record page opens and play starts write to the database without sign-in.
+
+## Visit counts (admin Traffic)
+- Every public page sends one hit when it opens (`POST /api/hit`, `navigator.sendBeacon` in `site.js`). Admin pages send none.
+- No cookies. A browser is counted once a day by `visit_days.vid`, a keyed hash of IP + browser + day; the key changes daily, so ids cannot be joined across days or turned back into an IP. Rows older than two days are deleted.
+- Only daily totals are kept, in `traffic_daily (day, metric, key, n)`: visitors, pageviews (by page), sources, countries, devices, landings, plays and share_plays (by game). New metrics are new `metric` values; no table change needed.
+- Not counted: bots (by browser name), signed-in admins, more than 300 hits from one browser in a day. Days run on Korea time (UTC+9).
+- `GET /api/admin/traffic?days=1|7|30|90` feeds `admin-traffic.html`. Records and new members come from their own tables, without admins.
+- The privacy policy must say the site keeps cookie-free daily visit counts.

@@ -516,6 +516,26 @@ try {
   const backNow = await page.evaluate(() => fetch('/api/games/tower-building').then((r) => r.json()));
   const backNote = await page.locator('body').textContent();
   check('a hidden game with a checklist gap comes back with Show on the site again, still new', hiddenNow === 404 && showVisible && backNow.game && backNow.game.status === 'new' && /is back on the site\. Still to fill in: Developer and contact/.test(backNote), { hiddenNow, showVisible, status: backNow.game && backNow.game.status, note: (backNote.match(/[^.]*is back on the site[^]*?\.[^.]*\./) || [''])[0] });
+  // ---- Traffic: a guest's visit is counted and shown to the admin ----
+  const tv = await browser.newContext({ viewport: { width: 1280, height: 900 }, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' });
+  const tvp = await tv.newPage();
+  await tvp.goto(BASE + '/hall-of-fame'); await tvp.waitForTimeout(800);
+  await tvp.goto(BASE + '/game?g=radius-raid'); await tvp.waitForTimeout(1200);
+  await tv.close();
+  await page.goto(BASE + '/admin-traffic');
+  await page.waitForFunction(() => /days run on Korea time/i.test(document.querySelector('[data-tsummary]')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
+  const traffic = await page.evaluate(() => ({
+    menu: !!document.querySelector('.t-anav a[href="admin-traffic.html"][aria-current="page"]'),
+    visitors: +document.querySelector('[data-tt="visitors"] [data-tv]').textContent.replace(/,/g, ''),
+    bars: document.querySelectorAll('[data-tbars] .t-tbar').length,
+    pages: Array.from(document.querySelectorAll('[data-tbox="pages"] [data-trows] .t-trow')).map((r) => r.textContent),
+    summary: document.querySelector('[data-tsummary]').textContent,
+  }));
+  await page.locator('[data-trange="30"]').click();
+  await page.waitForFunction(() => document.querySelectorAll('[data-tbars] .t-tbar').length === 30, null, { timeout: 6000 }).catch(() => {});
+  const bars30 = await page.evaluate(() => ({ n: document.querySelectorAll('[data-tbars] .t-tbar').length, dense: document.querySelector('[data-tbars]').hasAttribute('data-dense') }));
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/admin-traffic.png', fullPage: true });
+  check('the Traffic page shows a guest\'s visit, its pages, and 7 or 30 days of bars', traffic.menu && traffic.visitors >= 1 && traffic.bars === 7 && traffic.pages.some((t) => /Hall of Fame/.test(t)) && traffic.pages.some((t) => /Radius Raid/.test(t)) && bars30.n === 30 && bars30.dense, { traffic, bars30 });
   // ---- a real game in a frame: 2048 through the SDK ----
   await page.goto(BASE + '/game?g=number-merge');
   await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});

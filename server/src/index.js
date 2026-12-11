@@ -6,6 +6,7 @@ import * as records from './routes/records.js';
 import * as admin from './routes/admin.js';
 import * as shop from './routes/shop.js';
 import * as share from './routes/share.js';
+import * as traffic from './routes/traffic.js';
 
 // method, path pattern (":name" captures one segment), handler
 const ROUTES = [
@@ -36,6 +37,7 @@ const ROUTES = [
   ['POST', '/api/shop/orders', shop.buy],
 
   // games and rankings
+  ['POST', '/api/hit', traffic.hit],
   ['GET', '/api/home', games.home],
   ['GET', '/api/visitor', games.visitor],
   ['GET', '/api/images/:id', games.getImage],
@@ -53,6 +55,7 @@ const ROUTES = [
 
   // admin
   ['GET', '/api/admin/overview', admin.overview],
+  ['GET', '/api/admin/traffic', traffic.adminTraffic],
   ['GET', '/api/admin/games', admin.listGames],
   ['POST', '/api/admin/games', admin.createGame],
   ['GET', '/api/admin/games/:id', admin.getGame],

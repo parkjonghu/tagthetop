@@ -1,6 +1,7 @@
 // Public game list, one game, starting a play, home page data.
 import { now, uid, json, fail, keyedHash, clientIp, shownCountry } from '../lib/core.js';
 import { currentMember } from '../lib/session.js';
+import { count } from './traffic.js';
 
 export function gameView(g) {
   return {
@@ -82,9 +83,13 @@ export async function startPlay({ env, request, params }) {
   try { said = JSON.parse(await request.text()) || {}; } catch { said = {}; }
   const label = (v) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 20) : null);
   const id = uid();
+  const ref = /^[a-z0-9]{6,16}$/.test(String(said.from || '')) ? said.from : null;
+  // Daily totals for the admin Traffic page; admins' own test plays are left out.
+  const counted = member && member.role === 'admin' ? [] : [count(env, 'plays', params.slug, 1, t), ...(ref ? [count(env, 'share_plays', params.slug, 1, t)] : [])];
   await env.DB.batch([
+    ...counted,
     env.DB.prepare('INSERT INTO plays (id, game_id, member_id, ip_hash, started_at, game_version, mode, ref_code) VALUES (?,?,?,?,?,?,?,?)')
-      .bind(id, g.id, member?.id || null, ipHash, t, label(said.version), label(said.mode), /^[a-z0-9]{6,16}$/.test(String(said.from || '')) ? said.from : null),
+      .bind(id, g.id, member?.id || null, ipHash, t, label(said.version), label(said.mode), ref),
     env.DB.prepare('UPDATE games SET plays = plays + 1 WHERE id = ?').bind(g.id),
     // Plays that never produced a score are only needed for a short while.
     env.DB.prepare('DELETE FROM plays WHERE record_id IS NULL AND started_at < ?').bind(t - 60 * 60 * 24 * 2),

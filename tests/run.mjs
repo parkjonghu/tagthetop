@@ -325,6 +325,26 @@ async function main() {
   const ov = await boss('GET', '/api/admin/overview');
   check('overview counts', ov.body.openGames === 2 && ov.body.inReview === 1 && ov.body.openReports === 0, ov.body);
 
+  // ---------- visit counts without cookies ----------
+  console.log('traffic');
+  const UA1 = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+  const UA2 = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+  const before = (await boss('GET', '/api/admin/traffic?days=1')).body;
+  const visitor = browser();
+  const h1 = await visitor('POST', '/api/hit', { path: '/', ref: 'https://t.co/abc' }, { 'user-agent': UA1 });
+  await visitor('POST', '/api/hit', { path: '/game?g=block-stack', ref: 'http://localhost:8799/' }, { 'user-agent': UA1 });
+  await visitor('POST', '/api/hit', { path: '/r/abcdefghij', ref: '' }, { 'user-agent': UA2 });
+  await visitor('POST', '/api/hit', { path: '/', ref: '' }, { 'user-agent': 'Mozilla/5.0 (compatible; Googlebot/2.1)' });
+  await visitor('POST', '/api/hit', { path: '/admin', ref: '' }, { 'user-agent': UA1 });
+  await boss('POST', '/api/hit', { path: '/', ref: '' }, { 'user-agent': UA1 });
+  const tr = await boss('GET', '/api/admin/traffic?days=1');
+  const T2 = tr.body.totals, T1 = before.totals;
+  const pv = (k) => (tr.body.pages.find((p) => p.key === k) || {}).n || 0;
+  check('a page view is counted, a visitor once a day per browser, bots, admin pages and admins are not', h1.status === 204 && T2.visitors - T1.visitors === 2 && T2.pageviews - T1.pageviews === 3 && pv('game:block-stack') >= 1 && pv('record') >= 1 && !tr.body.pages.some((p) => /admin/.test(p.key)), { T1, T2, pages: tr.body.pages });
+  check('visitors are counted by source, country and device', tr.body.sources.some((s) => s.key === 't.co') && tr.body.sources.some((s) => s.key === 'shared record') && tr.body.devices.some((d) => d.key === 'mobile') && tr.body.devices.some((d) => d.key === 'desktop') && tr.body.countries.length >= 1, tr.body);
+  check('traffic has one bar per day and the game starts counted', tr.body.perDay.length === 1 && T2.plays > 0 && (await boss('GET', '/api/admin/traffic?days=30')).body.perDay.length === 30, { perDay: tr.body.perDay, plays: T2.plays });
+  check('only admins can read traffic', (await visitor('GET', '/api/admin/traffic')).status === 401 && (await ann('GET', '/api/admin/traffic')).status === 403);
+
   // ---------- Google / Apple token check (no network: keys are made here) ----------
   console.log('Google / Apple token check');
   const pair = await crypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
