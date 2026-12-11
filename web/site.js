@@ -1657,7 +1657,7 @@
           mark(); apply();
         };
         var load = function () {
-          if (!geoLoading) geoLoading = fetch('/map/world.json').then(function (r) { if (!r.ok) throw new Error('map'); return r.json(); }).then(function (g) {
+          if (!geoLoading) geoLoading = fetch('/map/world.json?v=6f5b62e510').then(function (r) { if (!r.ok) throw new Error('map'); return r.json(); }).then(function (g) {
             geo = g;
             var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             svg.setAttribute('viewBox', '0 0 ' + g.w + ' ' + g.h); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
