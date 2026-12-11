@@ -42,8 +42,10 @@ body{margin:0}
 .ttt .t-map.is-ease .t-map-pin{transition:left .3s cubic-bezier(.3,.7,.2,1),top .3s cubic-bezier(.3,.7,.2,1)}
 .ttt .t-map-pins{position:absolute;inset:0;pointer-events:none}
 .ttt .t-map-pin{position:absolute;transform:translate(-50%,-100%);padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;pointer-events:auto}
-.ttt .t-map-pin .t-nat{display:block;width:26px;height:18px;margin:0;border-radius:2px;box-shadow:0 0 0 1.5px var(--ink)}
-.ttt .t-map-pin[aria-expanded="true"] .t-nat{box-shadow:0 0 0 1.5px var(--ink),0 0 0 4px var(--sun),0 0 0 5.5px var(--ink)}
+.ttt .t-map-pin .t-nat{display:block;width:24px;height:18px;margin:0;border-radius:2px;background:#fff;box-shadow:0 0 0 1.5px var(--ink)}
+/* the open flag: a thicker line in #b100ff, a colour no national flag uses; the pointer always takes the line's colour */
+.ttt .t-map-pin[aria-expanded="true"] .t-nat{box-shadow:0 0 0 3px #b100ff}
+.ttt .t-map-pin[aria-expanded="true"] .t-map-tip{margin-top:3px;background:#b100ff}
 .ttt .t-map-pin:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
 .ttt .t-map-flag{position:relative;display:block}
 .ttt .t-map-num{position:absolute;top:-9px;right:-12px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:999px;background:var(--pink);color:var(--ink);font-size:11px;font-weight:800;line-height:15px;text-align:center}
@@ -66,7 +68,7 @@ body{margin:0}
 .ttt .t-map-pop-rows a{height:34px;border-bottom:1px solid var(--line);font-size:13px;color:var(--ink)}
 .ttt .t-map-pop-rows p{margin:0;padding:12px 14px;font-size:13px;color:var(--muted)}
 @media (prefers-reduced-motion: reduce){.ttt .t-map.is-ease .t-map-layer,.ttt .t-map.is-ease .t-map-pin{transition:none}}
-.ttt .t-nat{display:inline-block;width:20px;height:15px;margin-right:6px;border-radius:2px;vertical-align:-2px;object-fit:cover;background:#dedbea;box-shadow:0 0 0 1px rgba(23,20,43,.28)}
+.ttt .t-nat{display:inline-block;width:20px;height:15px;margin-right:6px;border-radius:2px;vertical-align:-2px;object-fit:cover;background:#fff;box-shadow:0 0 0 1px rgba(23,20,43,.28)}
 .ttt .t-nat-sm{width:16px;height:12px;margin-right:5px;vertical-align:-1px}
 .ttt .t-nat-dim{opacity:.4}
 .ttt .t-nat-hero{width:.75em;height:.5625em;margin-right:.18em;border-radius:.06em;vertical-align:.05em}
