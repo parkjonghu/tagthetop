@@ -50,6 +50,7 @@ const ROUTES = [
   ['GET', '/api/records/recent', records.recentRecords],
   ['POST', '/api/records', records.createRecord],
   ['POST', '/api/records/:id/report', records.reportRecord],
+  ['PUT', '/api/records/:id/message', records.updateMessage],
   ['GET', '/api/records/code/:code', share.recordByCode],
   ['PUT', '/api/records/:id/card', share.putCard],
 

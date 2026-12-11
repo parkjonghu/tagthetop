@@ -124,10 +124,26 @@ try {
   check('popup compares with this game, not the sample', /First record in this game/.test(await page.locator('form[data-popup]').textContent()));
   await page.fill('form[data-popup] input[maxlength="20"]', 'catch me');
   await page.locator('form[data-popup] [data-register]').click();
-  await page.waitForFunction(() => document.querySelector('form[data-popup] [data-register]').textContent === 'Registered', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => /^Registered/.test(document.querySelector('form[data-popup] .t-err').textContent), null, { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(700);
   const heroText = await page.locator('section[aria-label$="Hall of Fame"]').textContent();
   check('registered score takes the throne on the page', /K2M/.test(heroText) && /4,200/.test(heroText) && /catch me/.test(heroText) && /#1\s*K2M\s*4,200\s*catch me/.test(heroText), heroText.replace(/\s+/g, ' ').slice(0, 300));
+  const regState = () => page.evaluate(() => { const f = document.querySelector('form[data-popup]'), b = f.querySelector('[data-register]'); return { label: b.textContent, off: b.disabled, note: f.querySelector('.t-err').textContent }; });
+  const afterReg = await regState();
+  check('after Register the button keeps its name, turns off and the line under it says the message can be fixed', afterReg.label === 'Register' && afterReg.off && /^Registered\. .*fix your message until you close this window/.test(afterReg.note), afterReg);
+  await page.fill('form[data-popup] input[maxlength="20"]', 'catch me if u can');
+  const edited = await regState();
+  await page.fill('form[data-popup] input[maxlength="20"]', 'catch me');
+  const reverted = await regState();
+  check('changing the message turns Register back on; changing it back turns it off', !edited.off && edited.label === 'Register' && reverted.off, { edited, reverted });
+  await page.fill('form[data-popup] input[maxlength="20"]', 'catch me if u can');
+  await page.locator('form[data-popup] [data-register]').click();
+  await page.waitForFunction(() => /^Message updated/.test(document.querySelector('form[data-popup] .t-err').textContent), null, { timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(700);
+  const fixed = await regState();
+  const heroFixed = (await page.locator('section[aria-label$="Hall of Fame"]').textContent()).replace(/\s+/g, ' ');
+  const myRecs = await page.evaluate(() => fetch('/api/me/records').then((r) => r.json()).catch(() => null));
+  check('pressing Register again only fixes the message: same record, new words on the board', fixed.label === 'Register' && fixed.off && /^Message updated/.test(fixed.note) && /#1 ?K2M ?4,200 ?catch me if u can/.test(heroFixed), { fixed, hero: heroFixed.slice(0, 200), myRecs: myRecs && (myRecs.records || []).length });
   await page.locator('form[data-popup] button[aria-label="Close"]').click();
   await page.goto(BASE + '/game.html?g=moon-lander');
   await page.waitForFunction(() => document.title.startsWith('Moon Lander'), null, { timeout: 5000 }).catch(() => {});
@@ -351,7 +367,7 @@ try {
   await page.waitForTimeout(3600);
   await page.fill('form[data-popup] input[maxlength="20"]', 'first!');
   await page.locator('form[data-popup] [data-register]').click();
-  await page.waitForFunction(() => document.querySelector('form[data-popup] [data-register]').textContent === 'Registered', null, { timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => /^Registered/.test(document.querySelector('form[data-popup] .t-err').textContent), null, { timeout: 5000 }).catch(() => {});
   const v2 = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const hp = await v2.newPage();
   await hp.goto(BASE + '/');
@@ -609,7 +625,7 @@ try {
   check('Share my rank asks to register first', /Register first/.test(await page.locator('form[data-popup]').textContent()) && !(await page.locator('.t-pop-share').isVisible()));
   await page.waitForTimeout(3500); // the test plays faster than the shortest round the server accepts
   await page.locator('form[data-popup] [data-register]').click();
-  await page.waitForFunction(() => /Registered/.test(document.querySelector('form[data-popup] [data-register]').textContent), null, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => /^Registered/.test(document.querySelector('form[data-popup] .t-err').textContent), null, { timeout: 8000 }).catch(() => {});
   const recsAfter = await page.evaluate(() => fetch('/api/admin/records?game=number-merge').then((r) => r.json()));
   const newRec = recsAfter.records.find((r) => !recsBefore.records.some((b) => b.id === r.id));
   check('Register saves the score with the game version and biggest tile', !!newRec && newRec.score === gameScore && newRec.gameVersion === '1.0.0' && newRec.extra && newRec.extra.maxTile >= 8, newRec || await page.locator('form[data-popup]').textContent());

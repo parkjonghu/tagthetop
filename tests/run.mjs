@@ -222,6 +222,13 @@ async function main() {
   check('a member who hides the country is left out of the country rankings', annGone, crHidden);
   check('showing it again brings the flags back', Object.values(await flagsOf()).every((x) => x === here));
   check('a play can say which record link it came from', (await guest('POST', '/api/games/block-stack/plays', { from: code1 })).status === 201);
+  const fixUrl = `/api/records/${r1.body.record.id}/message`;
+  const keyBefore = (await ann('GET', `/api/records/code/${code1}`)).body.record.lookKey;
+  check('only the owner can fix a message', (await guest('PUT', fixUrl, { message: 'x' })).status === 401 && (await bob('PUT', fixUrl, { message: 'x' })).status === 404);
+  const fixedMsg = await ann('PUT', fixUrl, { message: '  beat   this,\n fixed  ' });
+  const afterFix = (await ann('GET', `/api/records/code/${code1}`)).body.record;
+  check('right after registering, the owner can fix the message; score and rank stay', fixedMsg.status === 200 && fixedMsg.body.record.message === 'beat this, fixed' && afterFix.message === 'beat this, fixed' && afterFix.score === 500 && afterFix.rankNow === 1 && afterFix.lookKey !== keyBefore, { fixedMsg: fixedMsg.body, afterFix });
+  await ann('PUT', fixUrl, { message: 'beat this if you can' });
   check('one score per play', (await ann('POST', '/api/records', { playId: play1.body.playId, score: 900 })).status === 409);
   check('made-up play refused', (await ann('POST', '/api/records', { playId: 'nope', score: 900 })).status === 400);
   check('negative and fractional scores refused', (await ann('POST', '/api/records', { playId: 'x', score: -1 })).status === 400 && (await ann('POST', '/api/records', { playId: 'x', score: 1.5 })).status === 400);

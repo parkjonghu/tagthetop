@@ -1866,7 +1866,7 @@
       window.tagTheTop.gameOver = function (score) {
         innerOver(score);
         score = Math.max(0, Math.floor(Number(score) || 0));
-        gs.score = score; gs.rec = null;
+        gs.score = score; gs.rec = null; gs.mine = null;
         regErr.textContent = '';
         var top = gs.board && gs.board.records[0];
         if (beatsEl) {
@@ -1884,27 +1884,49 @@
         document.querySelectorAll('.t-auth [data-step="done"] [data-auth-record]').forEach(function (el) { el.textContent = 'Your ' + s + ' in ' + title + ' is being registered.'; });
       };
       document.addEventListener('tagthetop:tryagain', function () { if (gframe) { toGame('tryagain'); gframe.focus(); } else newPlay(); });
-      // Register: the server records the score against this play, once.
+      // Register: the server records the score against this play, once. The button keeps its name;
+      // the line under it says what happened. Until the popup closes, a changed message can be fixed
+      // by pressing Register again, which only updates the message.
+      var FIX_NOTE = 'You can fix your message until you close this window.';
+      var say = function (text, quiet) { regErr.style.color = quiet ? 'var(--muted)' : ''; regErr.textContent = text; };
+      var typed = function () { var v = msgInput ? msgInput.value.replace(/\s+/g, ' ').trim() : ''; return Array.from(v).slice(0, 20).join(''); };
+      if (msgInput) msgInput.addEventListener('input', function () {
+        if (gs.mine && gs.mine.canFix) regBtn2.disabled = typed() === gs.mine.message;
+      });
+      var fixMessage = function () {
+        regBtn2.disabled = true; say('Saving your message…', true);
+        gApi('PUT', '/api/records/' + encodeURIComponent(gs.mine.id) + '/message', { message: msgInput ? msgInput.value : '' }).then(function (res) {
+          gs.mine.message = res.record.message || '';
+          regBtn2.disabled = typed() === gs.mine.message;
+          say('Message updated. ' + FIX_NOTE, true);
+          gApi('GET', '/api/records/code/' + encodeURIComponent(gs.mine.code)).then(function (got) { gs.rec = got.record; window.tttShare.keep(gs.rec); }, function () {});
+          return loadBoard();
+        }, function (err) {
+          if (err.code === 'edit_closed' || err.code === 'muted') { gs.mine.canFix = false; say(err.message); return; }
+          regBtn2.disabled = false; say('Not saved. ' + err.message);
+        });
+      };
       document.addEventListener('tagthetop:register', function () {
         if (gs.score === null || regBtn2.disabled) return;
-        regErr.textContent = '';
-        if (!gs.playId) { regErr.textContent = 'This game session was not started. Reload the page and play again.'; return; }
-        regBtn2.disabled = true; regBtn2.textContent = 'Registering…';
+        if (gs.mine) { if (gs.mine.canFix) fixMessage(); return; }
+        if (!gs.playId) { say('This game session was not started. Reload the page and play again.'); return; }
+        regBtn2.disabled = true; say('Registering…', true);
         gApi('POST', '/api/records', { playId: gs.playId, score: gs.score, message: msgInput ? msgInput.value : '', extra: gs.extra || undefined }).then(function (res) {
-          regBtn2.textContent = 'Registered';
+          gs.mine = { id: res.record.id, code: res.record.code, message: res.record.message || '', canFix: !res.muted };
           var ini = gpop.querySelector('[data-record-initials]'); if (ini) ini.value = res.record.initials;
           gs.rec = null;
           gApi('GET', '/api/records/code/' + encodeURIComponent(res.record.code)).then(function (got) { gs.rec = got.record; window.tttShare.keep(gs.rec); }, function () {});
-          if (res.record.status === 'review') regErr.textContent = 'Registered. This score is being checked before it goes on the board.';
-          else if (!res.personalBest) regErr.textContent = 'Registered. Your earlier best stays on the board.';
-          else if (res.muted) regErr.textContent = 'Registered without the message.';
-          if (regErr.textContent) regErr.style.color = 'var(--muted)';
+          var text = 'Registered.';
+          if (res.record.status === 'review') text = 'Registered. This score is being checked before it goes on the board.';
+          else if (!res.personalBest) text = 'Registered. Your earlier best stays on the board.';
+          if (res.muted) text = 'Registered without the message.';
+          else text += ' ' + FIX_NOTE;
+          say(text, true);
           return loadBoard();
         }, function (err) {
-          regErr.style.color = '';
-          regErr.textContent = err.code === 'too_fast' ? 'That was too quick to count. Wait a few seconds and press Register again.' : err.message;
+          say(err.code === 'too_fast' ? 'That was too quick to count. Wait a few seconds and press Register again.' : err.message);
           var retry = err.code === 'too_fast' || !err.code;
-          regBtn2.disabled = !retry; regBtn2.textContent = 'Register';
+          regBtn2.disabled = !retry;
         });
       });
       // Admins can open the popup without a game: game.html?g=...#game-over=123456

@@ -113,6 +113,23 @@ export async function createRecord({ env, request }) {
   }, 201);
 }
 
+// Fixing a typo: while the record popup is still open, the owner can change the message.
+// The page allows it until the popup closes; the server allows it for MESSAGE_EDIT_WINDOW.
+const MESSAGE_EDIT_WINDOW = 30 * 60;
+export async function updateMessage({ env, request, params }) {
+  const member = await requireMember(env, request);
+  if (member.status === 'suspended') fail(403, 'suspended', 'Your account is suspended, so the message cannot be changed.');
+  if (member.status === 'muted') fail(403, 'muted', 'Your account cannot post messages right now.');
+  const r = await env.DB.prepare('SELECT * FROM records WHERE id = ?').bind(params.id).first();
+  if (!r || r.member_id !== member.id || r.status === 'removed') fail(404, 'no_record', 'That record was not found.');
+  const t = now();
+  if (t - r.created_at > MESSAGE_EDIT_WINDOW) fail(403, 'edit_closed', 'The message can only be fixed right after registering.');
+  const body = await readJson(request);
+  const message = cleanMessage(body.message);
+  await env.DB.prepare('UPDATE records SET message = ?, updated_at = ? WHERE id = ?').bind(message, t, r.id).run();
+  return json({ record: { id: r.id, code: r.code, message: r.message_hidden ? null : message } });
+}
+
 export async function ranking({ env, request, url, params }) {
   const game = await env.DB.prepare("SELECT * FROM games WHERE slug = ? AND status IN ('live','new') AND build_url IS NOT NULL").bind(params.slug).first();
   if (!game) fail(404, 'no_game', 'That game was not found.');

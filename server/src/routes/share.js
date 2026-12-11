@@ -41,7 +41,7 @@ async function publicRecord(env, r, viewer) {
     initials: r.initials, score: r.score,
     message: open && !r.message_hidden ? r.message : null,
     at: r.created_at, rankAt: r.rank_at, rankNow, best: !!r.is_best,
-    look, lookKey: `${look.skin}|${look.stamp ? look.stamp.text : ''}|${r.initials}|${rankNow ?? ''}|${country || ''}`,
+    look, lookKey: `${look.skin}|${look.stamp ? look.stamp.text : ''}|${r.initials}|${rankNow ?? ''}|${country || ''}|${r.message_hidden ? '' : (r.message || '')}`,
     hasCard: !!r.card_image, cardLook: r.card_look,
     mine: !!viewer && viewer.id === r.member_id,
     views: viewer && viewer.id === r.member_id ? r.link_views : undefined,
@@ -74,7 +74,7 @@ export async function putCard({ env, request, params }) {
   const id = uid();
   const batch = [
     env.DB.prepare('INSERT INTO images (id, mime, data, bytes, purpose, created_by, created_at) VALUES (?,?,?,?,?,?,?)').bind(id, 'image/jpeg', bytes, bytes.length, 'card', member.id, now()),
-    env.DB.prepare('UPDATE records SET card_image = ?, card_look = ?, updated_at = ? WHERE id = ?').bind(id, String(body.look || '').slice(0, 80), now(), r.id),
+    env.DB.prepare('UPDATE records SET card_image = ?, card_look = ?, updated_at = ? WHERE id = ?').bind(id, String(body.look || '').slice(0, 200), now(), r.id),
   ];
   if (r.card_image) batch.push(env.DB.prepare("DELETE FROM images WHERE id = ? AND purpose = 'card'").bind(r.card_image));
   await env.DB.batch(batch);

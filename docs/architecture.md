@@ -92,6 +92,10 @@ DEV_SHOW_CODES=1
 - Share controls (game popup after Register, and the record page): X and Facebook open their post window with the link; Instagram and TikTok save the picture and copy the text; Save image; Copy link; Copy text and link. Nothing is posted for the player.
 - Counted: `records.link_views` (people opening the page, link-preview robots left out) and `plays.ref_code` (plays started from a record page via `?from=<code>`).
 
+## Fixing a message after Register
+
+While the record popup is still open, the owner can fix a typo in the message: changing the text turns Register back on, and pressing it again calls `PUT /api/records/:id/message`, which changes only the message (same record, score and rank). The button keeps the name Register; the line under it says what happened. The page allows this until the popup closes; the server allows it for 30 minutes after the record was made, and only for the owner (muted members cannot). The share card's look key includes the message, so the card is drawn again with the new words.
+
 ## Visitor country, language, and share order
 
 - `GET /api/visitor` gives the visitor's country (from Cloudflare) and the browser's languages. `site.js` keeps it in `tttLocale` (`country`, `lang`) and sets `<html lang>` and `data-country`.
