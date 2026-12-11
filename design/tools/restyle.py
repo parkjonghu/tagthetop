@@ -1362,7 +1362,7 @@ print('written')
 def gcard(skin):
     return '<span class="g-card" data-skin="%s"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">Block Stack champion</span><span><span class="g-ini">%sHJK</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>'%(skin,nat('HJK',EM))
 def gmini(skin,name):
-    return '          <span class="g-prev" role="img" aria-label="%s skin preview" style="border-radius: 10px"><span class="g-card" data-skin="%s" style="padding: 8px 0 8px 8px"><span class="g-left"><span class="g-ini" style="font-size: 18px; line-height: 18px">HJK</span><span class="g-score" style="font-size: 9px">215,800</span></span><span class="g-msg" style="font-size: 9px; line-height: 11px; padding: 3px">Beat this</span></span></span>\n'%(name,skin)
+    return '          <span class="g-prev" role="img" aria-label="%s template preview" style="border-radius: 10px"><span class="g-card" data-skin="%s" style="padding: 8px 0 8px 8px"><span class="g-left"><span class="g-ini" style="font-size: 18px; line-height: 18px">HJK</span><span class="g-score" style="font-size: 9px">215,800</span></span><span class="g-msg" style="font-size: 9px; line-height: 11px; padding: 3px">Beat this</span></span></span>\n'%(name,skin)
 def gstamp(text,bg):
     return '<span class="g-stage"><span class="g-bubble">Beat this if you can<span class="g-stamp" style="background: %s">%s</span></span></span>'%(bg,text)
 def gitem(prev,name,kind,dot,price):
@@ -1403,16 +1403,16 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
       <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
         <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--sun); font-size: 13px; font-weight: 800">New</span>
         <h1 class="t-display" style="margin: 0; font-size: 52px; line-height: 1.02">Gift Shop</h1>
-        <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.5; font-weight: 600">Skins and extras for the card you share when you take a rank. Buy once and keep it on your account.</p>
+        <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.5; font-weight: 600">Templates and extras for the card you share when you take a rank. Buy once and keep it on your account.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px">
-          <a href="#skins" class="t-btn t-btn-ink">See card skins</a>
+          <a href="#skins" class="t-btn t-btn-ink">See card templates</a>
           <a href="#how" class="t-btn t-btn-paper">How it works</a>
         </div>
       </div>
       <div style="flex: 1 1 400px; max-width: 420px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 14px">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
           <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Launch pack</h2>
-          <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700">3 card skins</span>
+          <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700">3 card templates</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
 """+gmini('neon','Neon')+gmini('gold','Gold')+gmini('sweet','Sweet')+"""        </div>
@@ -1482,7 +1482,7 @@ ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+
           """+tile(112,34,24)+"""
           <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
             <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.02">My items</h1>
-            <p style="margin: 0; font-size: 15px; font-weight: 600">Skins and stamps you own. Choose what your rank card uses.</p>
+            <p style="margin: 0; font-size: 15px; font-weight: 600">Templates and stamps you own. Choose what your rank card uses.</p>
           </div>
         </div>
         <div style="display: flex; align-self: flex-start; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); overflow: hidden; min-width: 360px">
@@ -1491,7 +1491,7 @@ ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+
       <div style="flex: 1 1 380px; max-width: 400px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
           <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Your card now</h2>
-          <span style="font-size: 13px; color: var(--muted)">Neon skin, GG stamp</span>
+          <span style="font-size: 13px; color: var(--muted)">Neon template, GG stamp</span>
         </div>
         <span class="g-prev" role="img" aria-label="Your rank card with the Neon skin and the GG stamp" style="overflow: visible"><span class="g-card" data-skin="neon" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">Block Stack champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">'''+nat('HJK',EM)+'''HJK</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span><span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can<span class="g-stamp" style="background: var(--lime); color: var(--ink); text-shadow: none; right: 10px; top: -16px">GG</span></span></span></span>
         <a href="Game.dc.html" class="t-btn t-btn-sm t-btn-ink" style="align-self: flex-start">Share my rank</a>
@@ -1501,7 +1501,7 @@ ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+
 
   <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
-"""+gsection('Card skins','One skin is in use at a time',OWNED_SKINS)+gsection('Message stamps','Shown on the message you leave',OWNED_STAMPS)+"""
+"""+gsection('Card skins','One template is in use at a time',OWNED_SKINS)+gsection('Message stamps','Shown on the message you leave',OWNED_STAMPS)+"""
       <section style="display: flex; flex-direction: column; gap: 14px">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
           <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Purchases</h2>
@@ -1509,7 +1509,7 @@ ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+
         </div>
         <div style="border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden">
           <div style="display: grid; grid-template-columns: 120px minmax(0, 1fr) 70px; align-items: center; gap: 12px; height: 36px; padding: 0 18px; background: var(--page); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; color: var(--muted)"><span>Date</span><span>Item</span><span style="text-align: right">Price</span></div>
-"""+gbuy('Dec 8, 2026','Rematch stamp','$0.49')+gbuy('Dec 5, 2026','GG stamp','$0.49')+gbuy('Dec 3, 2026','Launch pack: Neon, Gold and Sweet skins','$1.99',True)+"""        </div>
+"""+gbuy('Dec 8, 2026','Rematch stamp','$0.49')+gbuy('Dec 5, 2026','GG stamp','$0.49')+gbuy('Dec 3, 2026','Launch pack: Neon, Gold and Sweet templates','$1.99',True)+"""        </div>
       </section>
     </main>
 
