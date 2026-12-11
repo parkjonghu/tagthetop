@@ -1022,7 +1022,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       let L, T, rowsMax = 170, ph = 68 + Math.min(170, rows * 34);
       if (px + 22 + PW <= VW - 8) { L = px + 22; T = py - 36; }
       else if (px - 22 - PW >= 8) { L = px - 22 - PW; T = py - 36; }
-      else { const below = VH - py - 18, above = py - 40; rowsMax = Math.max(68, Math.min(170, Math.max(below, above) - 68)); ph = 68 + Math.min(rowsMax, rows * 34); L = px - PW / 2; T = below >= above ? py + 10 : py - 32 - ph; }
+      else { const below = VH - py - 18, above = py - 40; rowsMax = Math.max(68, Math.min(170, Math.max(below, above) - 80)); ph = 80 + Math.min(rowsMax, rows * 34); L = px - PW / 2; T = below >= above ? py + 10 : py - 32 - ph; }
       L = cl(L, 8, VW - PW - 8); T = cl(T, 8, Math.max(8, VH - ph - 8));
       const lay = { left: (L / VW * 100).toFixed(2) + '%', top: (T / VH * 100).toFixed(2) + '%', rowsMax: rowsMax + 'px' };
       if (sx > 0 && sx < 1 && sy > 0 && sy < 1) pop = {

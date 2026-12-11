@@ -5,12 +5,15 @@ import fs from 'node:fs';
 import { feature } from 'topojson-client';
 import { geoPath, geoNaturalEarth1, geoArea, geoCentroid } from 'd3-geo';
 import countries from 'i18n-iso-countries';
+import { geoMiller } from 'd3-geo-projection';
 const res = process.argv[2] || '110m';
 const topo = JSON.parse(fs.readFileSync(`node_modules/world-atlas/countries-${res}.json`));
 const fc = feature(topo, topo.objects.countries);
 fc.features = fc.features.filter((f) => f.properties.name !== 'Antarctica');
 const W = 1000, H = 500;
-const proj = geoNaturalEarth1().rotate([-150, 0]).fitExtent([[4, 4], [W - 4, H - 4]], fc);
+// Miller (rectangular), centred on 160°E so the Americas sit on the right with room; latitudes 58°S to 80°N fill the frame.
+const LON = 160;
+const proj = geoMiller().rotate([-LON, 0]).fitExtent([[0, 0], [W, H]], { type: 'MultiPoint', coordinates: [[LON - 179.99, -58], [LON + 179.99, 80]] });
 const round = (s) => s.replace(/(\d+\.\d)\d+/g, '$1');
 const path = geoPath(proj);
 const out = [], pins = {};
