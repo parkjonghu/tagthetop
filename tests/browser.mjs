@@ -502,6 +502,20 @@ try {
     check(tg.title + ' ends a round with its score in the record popup', pop.includes(want), pop.slice(0, 100));
     await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/game-' + tg.slug + '.png' });
   }
+  // ---- hide a game and show it again, with a gap in its checklist (no developer email) ----
+  await page.goto(BASE + '/admin-game.html?id=g_tower-building');
+  await page.waitForFunction(() => document.querySelector('[data-gform] [name="title"]')?.value === 'Tower Building', null, { timeout: 8000 }).catch(() => {});
+  await page.locator('[data-hidegame]').click();
+  await page.waitForURL(/\/admin(\.html)?$/, { timeout: 8000 }).catch(() => {});
+  const hiddenNow = await page.evaluate(() => fetch('/api/games/tower-building').then((r) => r.status));
+  await page.goto(BASE + '/admin-game.html?id=g_tower-building');
+  await page.waitForFunction(() => document.querySelector('[data-gform] [name="title"]')?.value === 'Tower Building', null, { timeout: 8000 }).catch(() => {});
+  const showVisible = await page.locator('[data-showgame]').isVisible();
+  await page.locator('[data-showgame]').click();
+  await page.waitForURL(/\/admin(\.html)?$/, { timeout: 8000 }).catch(() => {});
+  const backNow = await page.evaluate(() => fetch('/api/games/tower-building').then((r) => r.json()));
+  const backNote = await page.locator('body').textContent();
+  check('a hidden game with a checklist gap comes back with Show on the site again, still new', hiddenNow === 404 && showVisible && backNow.game && backNow.game.status === 'new' && /is back on the site\. Still to fill in: Developer and contact/.test(backNote), { hiddenNow, showVisible, status: backNow.game && backNow.game.status, note: (backNote.match(/[^.]*is back on the site[^]*?\.[^.]*\./) || [''])[0] });
   // ---- a real game in a frame: 2048 through the SDK ----
   await page.goto(BASE + '/game?g=number-merge');
   await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});

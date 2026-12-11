@@ -184,7 +184,7 @@
       dev: g.developerName || '', email: g.developerEmail || '', exclusive: !!g.exclusive, newDays: d.newDays == null ? 14 : d.newDays,
       blurb: g.blurb || '', about: g.description || '', build: g.buildUrl || '', max: g.reviewAbove == null ? '' : fmtN(g.reviewAbove),
       order: g.rankOrder || 'high', controls: d.controls || [], scoring: d.scoring || [], thumb: g.thumbUrl || '',
-      tested: d.tested || { build: !!g.buildUrl }, detail: true
+      tested: d.tested || { build: !!g.buildUrl }, detail: true, publishedAt: g.publishedAt ? g.publishedAt * 1000 : 0
     };
   };
   var adminGet = function (path) { return fetch(path, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('load'); return r.json(); }); };
@@ -409,8 +409,15 @@
       var o = read(); store(o, 'hidden', 'Hid "' + (o.title || g.title) + '" from the site. Its records are kept.');
     });
     gform.querySelector('[data-showgame]').addEventListener('click', function () {
-      var o = read(); if (!refresh()) return need();
-      store(o, 'live', '"' + o.title + '" is back on the site.');
+      // A game that was open before comes back even with gaps in the checklist; the note lists them.
+      // One that was never open needs the full checklist, like Publish.
+      var o = read(), full = refresh();
+      if (!g.publishedAt && !full) return need();
+      if (!o.title) { say('Give the game a title first.', true); F('title').focus(); return; }
+      var gaps = [];
+      if (!full) gform.querySelectorAll('[data-checklist] li:not([data-ok])').forEach(function (li) { gaps.push(li.textContent.trim()); });
+      var stillNew = g.publishedAt && o.newDays > 0 && Date.now() < g.publishedAt + o.newDays * 86400000;
+      store(o, stillNew ? 'new' : 'live', '"' + o.title + '" is back on the site.' + (gaps.length ? ' Still to fill in: ' + gaps.join(', ') + '.' : ''));
     });
     gform.querySelector('[data-savehidden]').addEventListener('click', function () {
       var o = read(); if (!o.title) { say('Give the game a title first.', true); return; }

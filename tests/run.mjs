@@ -97,6 +97,13 @@ async function main() {
   check('finished game opens', open.status === 200 && open.body.game.status === 'live' && open.body.game.publishedAt > 0, open.body);
   const gap = await boss('PATCH', `/api/admin/games/${gid}`, { controls: '', status: 'live' });
   check('an open game can be saved with a gap in the checklist', gap.status === 200 && gap.body.game.status === 'live' && !gap.body.game.controls, gap.body);
+  const hideIt = await boss('PATCH', `/api/admin/games/${gid}`, { status: 'hidden' });
+  check('a hidden game is off the site', hideIt.body.game.status === 'hidden' && (await ann('GET', '/api/games/block-stack')).status === 404, hideIt.body);
+  const showIt = await boss('PATCH', `/api/admin/games/${gid}`, { status: 'live' });
+  check('a game that was open before can be shown again with a gap in the checklist', showIt.status === 200 && showIt.body.game.status === 'live' && (await ann('GET', '/api/games/block-stack')).status === 200, showIt.body);
+  const fresh = await boss('POST', '/api/admin/games', { title: 'Never Open', status: 'hidden' });
+  const freshOpen = await boss('PATCH', `/api/admin/games/${fresh.body.game.id}`, { status: 'live' });
+  check('a game that was never open still needs the whole checklist', freshOpen.status === 400 && freshOpen.body.error.code === 'not_ready', freshOpen.body);
   await boss('PATCH', `/api/admin/games/${gid}`, { controls: 'Arrow keys' });
   const slow = await boss('POST', '/api/admin/games', {
     title: 'Block Stack', genreId: 'puzzle', developerId: dev.body.developer.id, thumbUrl: '/t.png', buildUrl: 'https://games.test/b2/',
@@ -314,7 +321,7 @@ async function main() {
   const again = await join(ann, 'ann@example.test', 'NEW');
   check('deleted address can sign up fresh', again.status === 201 && again.body.created === true && again.body.member.initials === 'NEW', again.body);
   const log = await boss('GET', '/api/admin/log?limit=200');
-  check('admin log has every change', log.body.log.length === 17 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
+  check('admin log has every change', log.body.log.length === 20 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
   const ov = await boss('GET', '/api/admin/overview');
   check('overview counts', ov.body.openGames === 2 && ov.body.inReview === 1 && ov.body.openReports === 0, ov.body);
 

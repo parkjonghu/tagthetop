@@ -145,17 +145,20 @@ async function saveGame(env, admin, body, current) {
   if (!g.title) fail(400, 'missing', 'Enter the title.', { field: 'title' });
   g.slug = await freeSlug(env, g.slug || slugify(g.title), g.id);
   const opening = g.status === 'new' || g.status === 'live';
-  // The checklist gates opening a game. A game that is already open can be saved with gaps,
-  // so it can be filled in a step at a time.
+  // The checklist gates opening a game for the first time. A game that is already open, or was open
+  // before and is only being shown again after hiding, can be saved with gaps, filled in a step at a time.
   const wasOpen = !!current && (current.status === 'new' || current.status === 'live');
+  const wasPublished = !!current && !!current.published_at;
   if (opening) {
     const missing = missingForPublish(g);
-    if (missing.length && !wasOpen) fail(400, 'not_ready', `Fill these in before opening the game: ${missing.join(', ')}.`, { missing });
+    if (missing.length && !wasOpen && !wasPublished) fail(400, 'not_ready', `Fill these in before opening the game: ${missing.join(', ')}.`, { missing });
     if (!g.published_at) g.published_at = t;
   }
   // "New" lasts for the number of days set in the form.
   const days = Number(parseDetails(g.details).newDays) || 0;
   if (g.status === 'new' && (body.status === 'new' || !g.new_until)) g.new_until = days > 0 ? t + days * 86400 : null;
+  // Shown again after hiding: "new" still counts from the first opening, not from today.
+  if (g.status === 'new' && !wasOpen && wasPublished) g.new_until = days > 0 ? current.published_at + days * 86400 : null;
   if (g.status !== 'new') g.new_until = null;
   g.updated_at = t;
   await env.DB.prepare(
