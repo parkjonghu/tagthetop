@@ -180,8 +180,8 @@ home = header() + '''
   <span style="flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden">''' + chip(1) + name('KJW') + '''<span style="overflow: hidden; text-overflow: ellipsis">Brick Breaker · 14 min</span></span>
   <span style="font-weight: 700">All ›</span>
 </a>
+<div class="m-tabs" role="tablist" aria-label="Sort games" style="margin: 8px 16px 0"><span role="tab" aria-selected="true" class="on">Popular</span><span role="tab" aria-selected="false">New</span><span role="tab" aria-selected="false">A–Z</span></div>
 <section style="padding: 16px 16px 20px">
-  <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px"><h2 class="m-h2">All games</h2><span style="font-size: 13px; color: var(--muted)">17 games</span></div>
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px">''' + games + '''</div>
 </section>
 <section style="padding: 0 16px 16px">
