@@ -168,10 +168,12 @@ for g, genre, champ, score in GAMES:
     games += '''<a class="t-game" style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span class="m-thumb">16:9</span>
       <span style="display: flex; align-items: center; gap: 6px"><span style="flex-grow: 1; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 3px; background: %s; border: 1.5px solid var(--ink)"></span></span>%s</a>''' % (g, DOTS[genre], tail)
 home = header() + '''
-<section aria-label="Promotions" style="position: relative; height: 76px; padding: 0 16px; display: flex; align-items: center; gap: 12px; background: var(--sun); border-bottom: 2px solid var(--ink)">
-  <span style="flex-grow: 1; min-width: 0"><span style="display: block; font-size: 12px; font-weight: 800">Launch week</span><b class="t-display" style="display: block; font-size: 20px; font-weight: 400; line-height: 1.15">Every throne is empty</b></span>
-  <span aria-hidden="true" style="font-size: 22px; font-weight: 800">›</span>
-  <span aria-label="Promotion 1 of 3" style="position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); display: flex; gap: 5px"><i style="width: 14px; height: 4px; border-radius: 2px; background: var(--ink)"></i><i style="width: 4px; height: 4px; border-radius: 2px; background: rgba(23,20,43,.35)"></i><i style="width: 4px; height: 4px; border-radius: 2px; background: rgba(23,20,43,.35)"></i></span>
+<section aria-label="Promotions" style="position: relative; height: 136px; padding: 16px 16px 0; background: var(--sun)">
+  <span style="display: inline-flex; height: 22px; padding: 0 10px; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">Launch week</span>
+  <b class="t-display" style="display: block; margin-top: 8px; font-size: 24px; font-weight: 400; line-height: 1.1">Every throne is empty</b>
+  <span style="display: block; margin-top: 4px; padding-right: 128px; font-size: 13px; line-height: 1.35">Set the first record and your name goes on top.</span>
+  <span class="m-btn ink sm" style="position: absolute; right: 16px; bottom: 30px; height: 34px; font-size: 13px; box-shadow: 3px 3px 0 var(--pink)">Pick a game</span>
+  <span class="t-dots" style="bottom: 8px; height: 20px; padding: 0 8px; gap: 6px"><label style="width: 8px; height: 8px; background: var(--ink)"></label><label style="width: 8px; height: 8px"></label><label style="width: 8px; height: 8px"></label></span>
 </section>
 <a aria-label="Live records" style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap">
   <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: #c2185b"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--pink)"></span>LIVE</span>
