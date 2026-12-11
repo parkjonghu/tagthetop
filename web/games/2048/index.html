@@ -5,6 +5,20 @@
   <title>2048</title>
 
   <link href="style/main.css" rel="stylesheet" type="text/css">
+  <!-- TagTheTop: start screen in the site's look -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <style>
+    .ttt-start { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(23, 20, 43, 0.5); }
+    .ttt-start[hidden] { display: none; }
+    .ttt-start-panel { width: 300px; max-width: calc(100% - 40px); box-sizing: border-box; padding: 26px 26px 24px; display: flex; flex-direction: column; gap: 12px; text-align: center; background: #fff; color: #17142b; border: 3px solid #17142b; border-radius: 20px; box-shadow: 8px 8px 0 #17142b; font-family: 'Pretendard Variable', Pretendard, -apple-system, 'Segoe UI', sans-serif; }
+    .ttt-start h2 { margin: 0; font-family: 'Bagel Fat One', 'Pretendard Variable', sans-serif; font-weight: 400; font-size: 44px; line-height: 1; color: #17142b; }
+    .ttt-start p { margin: 0; font-size: 14px; line-height: 1.45; color: #66627a; font-weight: 600; }
+    .ttt-start button { height: 46px; border: 2px solid #17142b; border-radius: 12px; background: #17142b; color: #fff; box-shadow: 3px 3px 0 #ff3d8b; font: inherit; font-size: 16px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer; }
+    .ttt-start button:hover { background: #ffd23f; color: #17142b; }
+    .ttt-start button:focus-visible { outline: 3px solid #7b5cff; outline-offset: 2px; }
+    .ttt-start .ttt-keys { font-size: 12px; font-weight: 500; }
+  </style>
   <!-- TagTheTop: fit the frame, no page scroll -->
   <style>html, body { margin: 0; padding: 0; overflow: hidden; } body { padding-top: 12px; } .container > hr, .game-explanation { display: none; } .credit { margin: 14px 0 0; font-size: 13px; }</style>
   <link rel="shortcut icon" href="favicon.ico">
@@ -13,6 +27,14 @@
   <meta name="viewport" content="width=device-width, target-densitydpi=160dpi, initial-scale=1.0, maximum-scale=1, user-scalable=no, minimal-ui">
 </head>
 <body>
+  <div class="ttt-start" data-ttt-start role="dialog" aria-label="Start 2048">
+    <div class="ttt-start-panel">
+      <h2>2048</h2>
+      <p>Join the numbers and get to the 2048 tile.</p>
+      <button type="button" data-ttt-play>PLAY</button>
+      <p class="ttt-keys">Arrow keys or swipe to slide the tiles.</p>
+    </div>
+  </div>
   <div class="container">
     <div class="heading">
       <h1 class="title">2048</h1>

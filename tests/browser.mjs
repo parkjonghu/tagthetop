@@ -570,7 +570,14 @@ try {
   check('the game fits its frame without scrolling, keeps its credit, and cannot reach the page or cookies', inGame.fits && inGame.scroll && inGame.tiles >= 2 && !inGame.official && inGame.credit && inGame.cookie === 'blocked' && inGame.parent === 'blocked' && inGame.font, inGame);
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/game-2048.png' });
   const recsBefore = await page.evaluate(() => fetch('/api/admin/records?game=number-merge').then((r) => r.json()));
+  // 2048 waits behind its start screen: keys do nothing and no round starts until PLAY
+  const startScreen = await fr.evaluate(() => { const sc = document.querySelector('[data-ttt-start]'); return { shown: !!sc && !sc.hidden, title: sc && sc.querySelector('h2').textContent, font: sc && getComputedStyle(sc.querySelector('h2')).fontFamily }; });
   await page.locator('iframe[data-game-frame]').click({ position: { x: 40, y: 300 } });
+  await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowLeft');
+  const before2048 = Number(await fr.evaluate(() => document.querySelector('.score-container').firstChild.textContent));
+  check('2048 opens on a start screen in the site look and waits for PLAY', startScreen.shown && startScreen.title === '2048' && /Bagel Fat One/.test(startScreen.font) && before2048 === 0, { startScreen, before2048 });
+  await fr.locator('[data-ttt-play]').click();
+  await page.waitForTimeout(300);
   const keys = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
   let overShown = false;
   for (let i = 0; i < 4000 && !overShown; i++) {

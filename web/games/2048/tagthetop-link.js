@@ -1,20 +1,36 @@
-// Link between 2048 and TagTheTop. The game's own files are not changed: this file wraps two of
-// its functions and tells the site when a round starts and ends. Loaded after game_manager.js
-// and before application.js.
+// Link between 2048 and TagTheTop. The game's own files are not changed: this file wraps three of
+// its functions, runs the start screen in index.html, and tells the site when a round starts and
+// ends. Loaded after game_manager.js and before application.js.
 (function () {
   var T = window.TagTheTop;
   if (!T || !window.GameManager) return;
   T.setup({ version: '1.0.0' });
 
-  var manager = null, told = false, first = true;
-  var setup = GameManager.prototype.setup, actuate = GameManager.prototype.actuate;
+  var manager = null, told = false, first = true, started = false;
+  var setup = GameManager.prototype.setup, actuate = GameManager.prototype.actuate, move = GameManager.prototype.move;
 
+  // The first board waits behind a start screen; a round starts with PLAY (or the site's Try again).
   GameManager.prototype.setup = function () {
     manager = this; told = false;
     if (first) { first = false; T.ready(); }
-    T.start();
+    if (started) T.start();
     return setup.apply(this, arguments);
   };
+  GameManager.prototype.move = function () {
+    if (!started) return;
+    return move.apply(this, arguments);
+  };
+  var screen = document.querySelector('[data-ttt-start]'), playBtn = document.querySelector('[data-ttt-play]');
+  var begin = function () {
+    if (started) return;
+    started = true; told = false;
+    if (screen) screen.hidden = true;
+    T.start();
+  };
+  if (playBtn) {
+    playBtn.addEventListener('click', begin);
+    window.addEventListener('load', function () { playBtn.focus(); });
+  }
 
   GameManager.prototype.actuate = function () {
     var out = actuate.apply(this, arguments);
@@ -27,7 +43,10 @@
     return out;
   };
 
-  T.onTryAgain(function () { if (manager) manager.restart(); });
+  T.onTryAgain(function () {
+    if (!started) { started = true; if (screen) screen.hidden = true; }
+    if (manager) manager.restart();
+  });
 
   // The game is laid out 500px wide and taller than a 16:9 frame. Shrink it to fit the frame it is shown in.
   var PAD = 12;
