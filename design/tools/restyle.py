@@ -975,7 +975,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 '''+FOOTER+TAIL+script('''class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: START_TAB, q: '', sel: 'kr', pop: 'kr', mk: 1, mcx: 500, mcy: 250 };
+    this.state = { tab: START_TAB, q: '', sel: 'kr', pop: 'kr', mk: 2, mcx: 535.7, mcy: 198.7 };
   }
   renderVals() {
     const dots = '''+DOTS+''';
@@ -998,31 +998,32 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       place: i + 1, chipBg: i === 0 ? '#ffd23f' : 'transparent', chipLine: i === 0 ? '#17142b' : 'transparent',
       mine: o.cc === here, picked: o.cc === sel.cc ? 'true' : 'false',
       bg: o.cc === sel.cc ? 'var(--mint)' : 'var(--paper)',
-      pick: () => { const p = PINS[o.cc] || [MW / 2, MH / 2]; this.setState({ pop: o.cc, mk: Math.max(this.state.mk, 2), mcx: p[0], mcy: p[1] }); }
+      pick: () => this.setState(Object.assign({ pop: o.cc }, PINS[o.cc] ? focusOn(PINS[o.cc]) : {}))
     }));
     // map: zoom mk with the point (mcx, mcy) in the middle, kept inside the map's edges
     const PINS = '''+json.dumps(MAP_PINS)+''', MW = 1000, MH = 500;
     const mk = this.state.mk, cl = (v, a, b) => Math.max(a, Math.min(b, v));
     const ox = cl(0.5 - this.state.mcx / MW * mk, 1 - mk, 0), oy = cl(0.5 - this.state.mcy / MH * mk, 1 - mk, 0);
+    // the board's map is about 680 by 340 and the popup 400 wide, always the same size beside its flag;
+    // with no room there, the map moves (at least 2x) so the flag sits a quarter in from its side
+    const VW = 680, VH = 340, PW = 400;
+    const roomAt = (sx) => sx * VW + 22 + PW <= VW - 8 || sx * VW - 22 - PW >= 8;
+    const focusOn = (at) => { const nk = Math.max(mk, 2), u = at[0] / MW, v = at[1] / MH, fx = (u < 0.5 ? 0.25 : 0.75) - u * nk; return { mk: nk, mcx: (0.5 - fx) * MW / nk, mcy: v * MH }; };
     const pins = ranked.filter((o) => PINS[o.cc]).map((o) => {
       const sx = PINS[o.cc][0] / MW * mk + ox, sy = PINS[o.cc][1] / MH * mk + oy;
       return { cc: o.cc, thrones: o.thrones, badge: o.thrones > 0, label: o.name + ', ' + o.thrones + (o.thrones === 1 ? ' throne' : ' thrones'),
         left: (sx * 100).toFixed(2) + '%', top: (sy * 100).toFixed(2) + '%', show: sx > 0 && sx < 1 && sy > 0.06 && sy < 1,
         z: o.cc === this.state.pop ? 999 : Math.round(sy * 500), open: o.cc === this.state.pop ? 'true' : 'false',
         ring: o.cc === this.state.pop ? '0 0 0 1.5px var(--ink), 0 0 0 4px var(--sun), 0 0 0 5.5px var(--ink)' : '0 0 0 1.5px var(--ink)',
-        pick: () => this.setState({ pop: this.state.pop === o.cc ? null : o.cc }) };
+        pick: () => this.setState(this.state.pop === o.cc ? { pop: null } : Object.assign({ pop: o.cc }, roomAt(sx) ? {} : focusOn(PINS[o.cc]))) };
     });
     // the popup sits beside its flag, on the side with more room
     const po = this.state.pop && byCc[this.state.pop];
     let pop = { on: false };
     if (po && PINS[po.cc]) {
       const sx = PINS[po.cc][0] / MW * mk + ox, sy = PINS[po.cc][1] / MH * mk + oy;
-      // the board's map is about 680 by 340: beside the flag when there is room, else above or below it
-      const VW = 680, VH = 340, PW = 400, px = sx * VW, py = sy * VH, rows = Object.keys(po.best).length;
-      let L, T, rowsMax = 170, ph = 68 + Math.min(170, rows * 34);
-      if (px + 22 + PW <= VW - 8) { L = px + 22; T = py - 36; }
-      else if (px - 22 - PW >= 8) { L = px - 22 - PW; T = py - 36; }
-      else { const below = VH - py - 18, above = py - 40; rowsMax = Math.max(68, Math.min(170, Math.max(below, above) - 80)); ph = 80 + Math.min(rowsMax, rows * 34); L = px - PW / 2; T = below >= above ? py + 10 : py - 32 - ph; }
+      const px = sx * VW, py = sy * VH, rows = Object.keys(po.best).length, rowsMax = 170, ph = 80 + Math.min(170, rows * 34);
+      let L = px + 22 + PW <= VW - 8 ? px + 22 : px - 22 - PW, T = py - 36;
       L = cl(L, 8, VW - PW - 8); T = cl(T, 8, Math.max(8, VH - ph - 8));
       const lay = { left: (L / VW * 100).toFixed(2) + '%', top: (T / VH * 100).toFixed(2) + '%', rowsMax: rowsMax + 'px' };
       if (sx > 0 && sx < 1 && sy > 0 && sy < 1) pop = {

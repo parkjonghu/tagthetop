@@ -1575,28 +1575,29 @@
           var ux = (fx - ox) / k, uy = (fy - oy) / k;
           ox = fx - ux * nk; oy = fy - uy * nk; k = nk; apply();
         };
-        var centerOn = function (at, nk) {
-          k = clampN(nk, 1, MAXK);
-          ox = 0.5 - at[0] / geo.w * k; oy = 0.5 - at[1] / geo.h * k; apply();
+        // Room for the popup beside a flag at the current view.
+        var roomBeside = function (p) {
+          var s = size(), pw = pop.offsetWidth;
+          return p.shown && (p.x + 22 + pw <= s.w - 8 || p.x - 22 - pw >= 8) && p.y > 40 && p.y < s.h - 8;
+        };
+        // Moves the map (at least 2x) so the flag sits a quarter in from its side and the popup fits beside it.
+        var focus = function (p) {
+          var nk = Math.max(k, 2), u = p.at[0] / geo.w, v = p.at[1] / geo.h;
+          k = nk; ox = (u < 0.5 ? 0.25 : 0.75) - u * nk; oy = 0.5 - v * nk; apply();
         };
         var place = function () {
           if (pop.hidden) return;
           var s = size(), narrow = wrap.clientWidth < 560;
           pop.classList.toggle('is-below', narrow);
-          if (narrow) { pop.style.left = ''; pop.style.top = ''; return; }
-          rowsBox.style.maxHeight = '';
+          if (narrow) { pop.style.left = ''; pop.style.top = ''; pop.style.visibility = ''; return; }
           var pw = pop.offsetWidth, ph = pop.offsetHeight, p = openCc && pins[openCc], left, top;
           if (p && p.shown) {
-            // beside the flag when there is room, else above or below it, shorter if need be, so the flag stays visible
-            if (p.x + 22 + pw <= s.w - 8) { left = p.x + 22; top = p.y - 36; }
-            else if (p.x - 22 - pw >= 8) { left = p.x - 22 - pw; top = p.y - 36; }
-            else {
-              var below = s.h - (p.y + 10) - 8, above = p.y - 32 - 8, head = ph - rowsBox.offsetHeight;
-              rowsBox.style.maxHeight = Math.max(68, Math.min(170, Math.max(below, above) - head)) + 'px';
-              ph = pop.offsetHeight; left = p.x - pw / 2;
-              top = below >= above ? p.y + 10 : p.y - 32 - ph;
-            }
-          } else { left = (s.w - pw) / 2; top = 12; }
+            // always the same size, beside the flag; open() moves the map first when there is no room
+            // with no room beside the flag (after zooming out or dragging) it waits, hidden, until there is
+            pop.style.visibility = roomBeside(p) ? '' : 'hidden';
+            left = p.x + 22 + pw <= s.w - 8 ? p.x + 22 : p.x - 22 - pw;
+            top = p.y - 36;
+          } else { pop.style.visibility = ''; left = (s.w - pw) / 2; top = 12; }
           pop.style.left = Math.round(clampN(left, 8, Math.max(8, s.w - pw - 8))) + 'px';
           pop.style.top = Math.round(clampN(top, 8, Math.max(8, s.h - ph - 8))) + 'px';
         };
@@ -1633,8 +1634,9 @@
           pop.setAttribute('aria-label', countryName(cc) + ', best in each game');
           rowsBox.textContent = ''; var wait = document.createElement('p'); wait.textContent = 'Loading…'; rowsBox.appendChild(wait);
           pop.hidden = false; mark();
-          if (fromList && pins[cc]) { ease(true); centerOn(pins[cc].at, Math.max(k, 2)); box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-          else apply();
+          apply();
+          if (pins[cc] && (fromList || !roomBeside(pins[cc]))) { ease(true); focus(pins[cc]); }
+          if (fromList) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
           gApi('GET', '/api/rankings/countries?cc=' + encodeURIComponent(cc)).then(function (res) { if (ask === openAsk) drawRows(res.best); }, function () { if (ask === openAsk) drawRows(null); });
         };
         var buildPins = function () {
@@ -1731,7 +1733,7 @@
           else used = false;
           if (used) e.preventDefault();
         });
-        box.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openCc) { e.preventDefault(); close(true); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && openCc) { e.preventDefault(); close(box.contains(document.activeElement)); } });
         pop.querySelector('[data-pop-close]').addEventListener('click', function () { close(true); });
         if (window.ResizeObserver) new ResizeObserver(function () { if (geo) apply(); }).observe(view);
         else window.addEventListener('resize', function () { if (geo) apply(); });
