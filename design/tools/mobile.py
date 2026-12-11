@@ -38,8 +38,8 @@ MCSS = '''
 .m .m-foot{margin-top:auto;padding:20px 16px 28px;background:var(--paper);border-top:2px solid var(--ink);font-size:13px;color:var(--muted)}
 .m .m-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
 .m .m-tabs{display:flex;border-bottom:2px solid var(--ink)}
-.m .m-tabs>span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-weight:500;color:var(--ink)}
-.m .m-tabs>span.on{font-weight:800}
+.m .m-tabs>span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-weight:500;color:var(--ink);border-bottom:4px solid transparent;margin-bottom:-2px}
+.m .m-tabs>span.on{font-weight:800;border-bottom-color:var(--ink)}
 .m .m-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;border:1.5px solid var(--line);border-radius:999px;font-size:11px;font-weight:700;color:var(--ink)}
 .m .m-pills{display:flex;gap:8px;overflow:hidden;white-space:nowrap}
 .m .m-pills span{flex-shrink:0;height:34px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;background:var(--paper);font-size:13px;font-weight:700}

@@ -28,8 +28,8 @@ body{margin:0}
 .ttt .t-btn-sm:hover{transform:none;box-shadow:none;background:var(--pink);border-color:var(--pink);color:var(--ink)}
 .ttt .t-link{font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .ttt .t-tabs{display:flex;gap:28px}
-.ttt .t-tab{height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 2px;border:0;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
-.ttt .t-tab[aria-selected="true"]{font-weight:800}
+.ttt .t-tab{height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 2px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
+.ttt .t-tab[aria-selected="true"]{font-weight:800;border-bottom-color:var(--ink)}
 .ttt .t-tabn{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:999px;font-size:12px;font-weight:700}
 .ttt .t-link:hover{color:var(--violet)}
 .ttt .t-row:hover{background:#fff8dc}
