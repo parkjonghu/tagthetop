@@ -67,6 +67,11 @@ DEV_SHOW_CODES=1
 - Pages: `gift-shop.html` and `my-items.html`. Both are drawn from the API, so a new item is a new row in `items` plus, for a skin, a `.g-card[data-skin=…]` style.
 - To open payments: create the order as `pending`, send the member to the provider, and on the provider's confirmation mark it `paid` and insert the `member_items` rows (every item of a pack).
 
+## Home page games and menu
+
+- The top menu has Hall of Fame and Gift Shop; the logo leads back to the home page's games.
+- Tabs above the games sort them: Popular (most plays, `sort=popular`), New (newest first, `sort=newest`) and A–Z (`sort=az`); Popular is picked first, and `index.html#new` opens on New. Every tab row on the site (these and the Hall of Fame views) looks the same: one ink colour, the picked tab bold with a thick underline.
+
 ## Home page slides
 
 - 1 to 6 slides, set in the admin Home page. Every saved slide is shown; a slide is taken off by deleting it. The server keeps only `tag, head, text, btn, href, img` per slide.

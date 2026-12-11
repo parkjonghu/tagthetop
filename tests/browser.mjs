@@ -377,6 +377,17 @@ try {
   check('home lists only open games from the database', card && card.cards === 26, card && card.cards);
   const slotLook = await hp.evaluate(() => { const sl = Array.from(document.querySelectorAll('#games .t-game.t-slot')); return { n: sl.length, linked: sl.filter((c) => c.hasAttribute('href')).length, names: Array.from(new Set(sl.map((c) => c.querySelector('span[style*="font-size: 15px"]').textContent))), last: !!document.querySelector('#games .t-game:last-of-type.t-slot') || sl.length === 0 }; });
   check('sample slots are empty Coming soon cards that cannot be opened, after the real games', slotLook.n === 14 && slotLook.linked === 0 && slotLook.names.length === 1 && slotLook.names[0] === 'Coming soon', slotLook);
+  const realTitles = () => hp.evaluate(() => [...document.querySelectorAll('[data-home-grid] a.t-game:not(.t-slot)')].map((c) => c.getAttribute('data-title')));
+  const sortLook = await hp.evaluate(() => ({ tabs: [...document.querySelectorAll('[data-sorts] [role=tab]')].map((t) => t.textContent + (t.getAttribute('aria-selected') === 'true' ? '*' : '')).join(','), menu: [...document.querySelectorAll('.t-nav a')].map((a) => a.textContent.trim()).join(',') }));
+  await hp.locator('[data-sort="az"]').click();
+  await hp.waitForFunction(() => { const t = [...document.querySelectorAll('[data-home-grid] a.t-game:not(.t-slot)')].map((c) => c.getAttribute('data-title')); return t.length > 1 && t.join('|') === t.slice().sort((a, b) => a.localeCompare(b)).join('|'); }, null, { timeout: 6000 }).catch(() => {});
+  const az = await realTitles();
+  const azOk = az.length === 12 && az.join('|') === az.slice().sort((x, y) => x.localeCompare(y)).join('|');
+  const azSel = await hp.evaluate(() => document.querySelector('[data-sort="az"]').getAttribute('aria-selected') === 'true' && getComputedStyle(document.querySelector('[data-sort="az"]')).fontWeight === '800');
+  await hp.locator('[data-sort="newest"]').click();
+  await hp.waitForFunction(() => document.querySelector('[data-home-grid] a.t-game:not(.t-slot)').getAttribute('data-title') === 'sky hopper', null, { timeout: 6000 }).catch(() => {});
+  const newest = await realTitles();
+  check('home sorts games with Popular, New and A-Z tabs; the menu has only Hall of Fame and Gift Shop', sortLook.tabs === 'Popular*,New,A–Z' && sortLook.menu === 'Hall of Fame,Gift Shop' && azOk && azSel && newest[0] === 'sky hopper' && newest.length === 12, { sortLook, az, newest: newest.slice(0, 3) });
   const live = await hp.evaluate(() => [...document.querySelectorAll('.t-promo a.t-row')].filter((r) => r.children.length === 6).map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
   check('Live records shows the real record', live.length === 5 && /Sky Hopper #1 ADM 777 first!/.test(live[0]) && !/KJW|SSH/.test(live.join(' ')), live);
   const liveLook = await hp.evaluate(() => {

@@ -1378,7 +1378,7 @@
     }, function () {});
 
     // Home page: the game list and Live records come from the server.
-    var homeGrid = document.querySelector('#games > div');
+    var homeGrid = document.querySelector('[data-home-grid]');
     if (homeGrid && homeGrid.querySelector('a.t-game')) {
       var cardsAll = Array.prototype.slice.call(homeGrid.querySelectorAll('a.t-game'));
       var champTpl = cardsAll.filter(function (c) { return c.textContent.indexOf('Be the first') === -1; })[0];
@@ -1406,8 +1406,24 @@
       moreBtn.addEventListener('click', function () { shownCount += perPage; pageCards(); });
       if (searchBox) searchBox.addEventListener('input', pageCards);
       var newOnly = /[?&]new=1/.test(location.search);
-      gApi('GET', '/api/games' + (newOnly ? '?new=1' : '')).then(function (res) {
+      // Sort tabs: Popular (most played), New (newest first), A-Z. #new opens the New tab.
+      var sortTabs = document.querySelector('[data-sorts]'), sortAsk = 0;
+      var sortNow = null;
+      var loadGames = function (sort) {
+        var ask = ++sortAsk; sortNow = sort;
+        gApi('GET', '/api/games?sort=' + sort + (newOnly ? '&new=1' : '')).then(function (res) { if (ask === sortAsk) drawGames(res); }, function () {});
+      };
+      if (sortTabs) {
+        sortTabs.addEventListener('click', function (e) {
+          var b = e.target.closest('[data-sort]'); if (!b || b.getAttribute('data-sort') === sortNow) return;
+          sortTabs.querySelectorAll('[data-sort]').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+          loadGames(b.getAttribute('data-sort'));
+        });
+        if (location.hash === '#new') sortTabs.querySelectorAll('[data-sort]').forEach(function (x) { x.setAttribute('aria-selected', x.getAttribute('data-sort') === 'newest' ? 'true' : 'false'); });
+      }
+      var drawGames = function (res) {
         cardsAll.forEach(function (c) { c.remove(); });
+        cardsNow.forEach(function (c) { c.remove(); });
         cardsNow = res.games.map(function (g) {
           // A slot (an open game with no game link yet) is an empty card that cannot be opened.
           if (g.slot) {
@@ -1437,7 +1453,9 @@
           return c;
         });
         pageCards();
-      }, function () {});
+      };
+      var picked = sortTabs && sortTabs.querySelector('[aria-selected="true"]');
+      loadGames(picked ? picked.getAttribute('data-sort') : 'popular');
 
     }
 

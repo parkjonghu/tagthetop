@@ -256,10 +256,10 @@ body{margin:0}
 .ttt .t-flag{display:inline-block;padding:3px 8px;border-radius:6px;background:#ffe1ee;color:#b3134f;font-size:12px;font-weight:700;line-height:1.35}
 .ttt [data-removed] > *:not(:last-child){opacity:.4;text-decoration:line-through}
 @media (prefers-reduced-motion: reduce){.ttt .t-tpl-chip{transition:none}.ttt .t-ptrack,.ttt .t-frame{transition:none}.ttt .t-track{transition:none}.ttt .t-live{animation:none}.ttt .t-btn,.ttt .t-game .t-thumb{transition:none}}
-.ttt .t-tabs{display:flex;gap:4px}
-.ttt .t-tabs button{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:transparent;font:inherit;font-weight:600;color:var(--muted);cursor:pointer;white-space:nowrap}
-.ttt .t-tabs button:hover{color:var(--ink)}
-.ttt .t-tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--pink)}
+.ttt .t-tabs{display:flex;gap:28px}
+.ttt .t-tabs button{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 2px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:transparent;font:inherit;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer;white-space:nowrap}
+.ttt .t-tabs button:hover{border-bottom-color:var(--line)}
+.ttt .t-tabs button[aria-selected="true"]{font-weight:800;border-bottom-color:var(--ink)}
 .ttt .t-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--page);border:1.5px solid var(--line);font-size:12px;font-weight:700}
 .ttt [hidden]{display:none !important}
 .t-stage{min-height:100vh;box-sizing:border-box;padding:32px 16px;background:#f5f3fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow-x:auto;font-family:var(--font-ui)}
