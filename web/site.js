@@ -1725,6 +1725,7 @@
       gApi('GET', '/api/games/' + encodeURIComponent(slug)).then(function (res) {
         gs.game = res.game;
         retitle(res.game.title);
+        showAbout(res.game);
         // A game in a frame says when each round starts. Without one (admin preview) the play starts with the page.
         if (res.game.buildUrl) mountGame(res.game.buildUrl);
         if (!res.game.buildUrl || location.hash.indexOf('#game-over') === 0) newPlay();
@@ -1732,6 +1733,45 @@
       }).catch(function (err) {
         if (err.code === 'no_game') location.replace('index.html');
       });
+
+      // About the game, scoring and controls, from the admin form. Parts with nothing to show are hidden.
+      var showAbout = function (g) {
+        var about = document.querySelector('[data-game-about]');
+        if (about) {
+          var text = g.description || g.blurb || '';
+          about.textContent = text;
+          about.parentElement.hidden = !text;
+        }
+        var fill = function (grid, rows, keys) {
+          grid.textContent = '';
+          rows.forEach(function (r) {
+            var a = document.createElement('span'), b = document.createElement('span');
+            if (keys) {
+              a.style.cssText = 'display: flex; flex-wrap: wrap; gap: 4px';
+              String(r[0]).split(/\s+/).forEach(function (k) { var c = document.createElement('span'); c.className = 't-key'; c.textContent = k; a.append(c); });
+              b.textContent = r[1];
+            } else {
+              a.textContent = r[0];
+              b.style.cssText = 'text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap';
+              b.textContent = r[1];
+            }
+            grid.append(a, b);
+          });
+        };
+        var sBox = document.querySelector('[data-game-scoring-box]'), sGrid = document.querySelector('[data-game-scoring]');
+        if (sBox && sGrid) {
+          var sr = g.scoringRows || [];
+          sGrid.style.gridTemplateColumns = 'minmax(0, 1fr) auto'; sGrid.style.columnGap = '16px';
+          fill(sGrid, sr, false); sBox.hidden = !sr.length;
+        }
+        var cBox = document.querySelector('[data-game-controls-box]'), cGrid = document.querySelector('[data-game-controls]');
+        if (cBox && cGrid) {
+          var cr = g.controlRows || [];
+          cGrid.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; cGrid.style.columnGap = '16px';
+          fill(cGrid, cr, true); cBox.hidden = !cr.length;
+          var note = document.querySelector('[data-game-controls-note]'); if (note) note.hidden = true;
+        }
+      };
 
       // The record popup, with this game's champion instead of the sample one.
       var innerOver = window.tagTheTop.gameOver;

@@ -232,11 +232,11 @@
         <section style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
           <div>
             <h2 class="t-display" style="margin: 0 0 8px; font-size: 20px; line-height: 1.2">About the game</h2>
-            <p style="margin: 0; line-height: 1.7; color: var(--muted)">Rotate and move the falling blocks to stack them. Fill a horizontal line with no gaps and it clears for points. The next three blocks are shown in advance, and the game ends when the stack reaches the top of the screen.</p>
+            <p data-game-about style="margin: 0; line-height: 1.7; color: var(--muted)">Rotate and move the falling blocks to stack them. Fill a horizontal line with no gaps and it clears for points. The next three blocks are shown in advance, and the game ends when the stack reaches the top of the screen.</p>
           </div>
-          <div>
+          <div data-game-scoring-box>
             <h3 style="margin: 0 0 8px; font-size: 15px; font-weight: 700">Scoring</h3>
-            <div style="display: grid; grid-template-columns: minmax(0, 1fr) 96px; row-gap: 4px; line-height: 1.7">
+            <div data-game-scoring style="display: grid; grid-template-columns: minmax(0, 1fr) 96px; row-gap: 4px; line-height: 1.7">
               <span>Clear 1 line</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">100</span>
               <span>Clear 2 lines at once</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">300</span>
               <span>Clear 3 lines at once</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">500</span>
@@ -246,9 +246,9 @@
             </div>
           </div>
         </section>
-        <section style="flex: 1 1 260px; min-width: 0">
+        <section data-game-controls-box style="flex: 1 1 260px; min-width: 0">
           <h2 class="t-display" style="margin: 0 0 12px; font-size: 20px; line-height: 1.2">Controls</h2>
-          <div style="display: grid; grid-template-columns: 96px minmax(0, 1fr); row-gap: 8px; align-items: center; line-height: 1.5">
+          <div data-game-controls style="display: grid; grid-template-columns: 96px minmax(0, 1fr); row-gap: 8px; align-items: center; line-height: 1.5">
             <span style="display: flex; gap: 4px"><span class="t-key">←</span><span class="t-key">→</span></span><span>Move block left or right</span>
             <span style="display: flex; gap: 4px"><span class="t-key">↓</span></span><span>Soft drop</span>
             <span style="display: flex; gap: 4px"><span class="t-key">↑</span><span class="t-key">X</span></span><span>Rotate clockwise</span>
@@ -258,7 +258,7 @@
             <span style="display: flex; gap: 4px"><span class="t-key">P</span></span><span>Pause, press again to resume</span>
             <span style="display: flex; gap: 4px"><span class="t-key">F</span></span><span>Toggle fullscreen</span>
           </div>
-          <p style="margin: 12px 0 0; font-size: 12px; color: var(--muted)">Restart and sound settings are in the in-game menu. Hold can be used once per block.</p>
+          <p data-game-controls-note style="margin: 12px 0 0; font-size: 12px; color: var(--muted)">Restart and sound settings are in the in-game menu. Hold can be used once per block.</p>
         </section>
       </div>
       <h2 class="t-display" style="margin: 16px 0 0; padding-top: 24px; border-top: 2px solid var(--ink); font-size: 20px; line-height: 1.2">Similar games</h2>
@@ -426,6 +426,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=d796c84e03"></script>
+<script src="site.js?v=adeb631e55"></script>
 </body>
 </html>

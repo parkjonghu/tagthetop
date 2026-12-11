@@ -61,7 +61,11 @@ export async function listGames({ env, url }) {
 export async function getGame({ env, params }) {
   const g = await env.DB.prepare(`${SELECT} WHERE g.slug = ? AND g.status IN ('live','new')`).bind(params.slug).first();
   if (!g) fail(404, 'no_game', 'That game was not found.');
-  return json({ game: gameView(g) });
+  // The control and scoring rows from the admin form, for the game page.
+  let d = {};
+  try { d = JSON.parse(g.details || '{}') || {}; } catch { d = {}; }
+  const rows = (v) => (Array.isArray(v) ? v : []).filter((r) => Array.isArray(r) && r[0] && r[1]).slice(0, 12).map((r) => [String(r[0]).slice(0, 40), String(r[1]).slice(0, 120)]);
+  return json({ game: { ...gameView(g), controlRows: rows(d.controls), scoringRows: rows(d.scoring) } });
 }
 
 // Called when the game page opens. The returned id is needed to register a score.

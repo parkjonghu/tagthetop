@@ -316,7 +316,7 @@ try {
   await page.route('https://games.example.test/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
   await page.goto(BASE + '/admin');
   await page.waitForFunction(() => /^\d+ games/.test(document.querySelector('[data-gsummary]').textContent), null, { timeout: 6000 }).catch(() => {});
-  check('admin list shows the games in the database', /^19 games/.test(await page.locator('[data-gsummary]').textContent()), await page.locator('[data-gsummary]').textContent());
+  check('admin list shows the games in the database', /^21 games/.test(await page.locator('[data-gsummary]').textContent()), await page.locator('[data-gsummary]').textContent());
   await page.locator('[data-gadd]').click();
   await page.waitForTimeout(600);
   const gf = page.locator('[data-gform]');
@@ -336,7 +336,7 @@ try {
   await page.waitForURL(/\/admin(\.html)?$/, { timeout: 8000 }).catch(() => {});
   await page.waitForFunction(() => /^\d+ games/.test(document.querySelector('[data-gsummary]')?.textContent || ''), null, { timeout: 6000 }).catch(() => {});
   const adminText = await page.locator('body').textContent();
-  check('published game is saved and listed', /^20 games/.test(await page.locator('[data-gsummary]').textContent()) && /Sky Hopper/.test(adminText) && /Published "Sky Hopper"/.test(adminText), (await page.locator('[data-gmsg]').count()) ? await page.locator('[data-gmsg]').textContent() : page.url());
+  check('published game is saved and listed', /^22 games/.test(await page.locator('[data-gsummary]').textContent()) && /Sky Hopper/.test(adminText) && /Published "Sky Hopper"/.test(adminText), (await page.locator('[data-gmsg]').count()) ? await page.locator('[data-gmsg]').textContent() : page.url());
   const saved = await page.evaluate(() => fetch('/api/games/sky-hopper').then((r) => r.json()));
   check('the server has the new game with its picture', saved.game && saved.game.status === 'new' && /^\/api\/images\//.test(saved.game.thumbUrl || '') && saved.game.blurb === 'Hop between clouds', saved);
   await page.locator('a[href^="admin-game.html?id="]').last().click().catch(() => {});
@@ -355,7 +355,7 @@ try {
   await hp.waitForFunction(() => !!document.querySelector('a.t-game[href="game.html?g=sky-hopper"]'), null, { timeout: 6000 }).catch(() => {});
   const card = await hp.evaluate(() => { const c = document.querySelector('a.t-game[href="game.html?g=sky-hopper"]'); return c ? { text: c.textContent.replace(/\s+/g, ' '), bg: c.querySelector('.t-thumb').style.backgroundImage, cards: document.querySelectorAll('a.t-game').length } : null; });
   check('visitors see the new game on the home page with its champion', card && /Sky Hopper/.test(card.text) && /ADM/.test(card.text) && /777/.test(card.text) && /api\/images/.test(card.bg), card);
-  check('home lists only open games from the database', card && card.cards === 18, card && card.cards);
+  check('home lists only open games from the database', card && card.cards === 20, card && card.cards);
   const live = await hp.evaluate(() => [...document.querySelectorAll('.t-promo a.t-row')].filter((r) => r.children.length === 6).map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
   check('Live records shows the real record', live.length === 5 && /Sky Hopper #1 ADM 777 first!/.test(live[0]) && !/KJW|SSH/.test(live.join(' ')), live);
   const liveLook = await hp.evaluate(() => {
@@ -371,7 +371,7 @@ try {
   await hp.goto(BASE + '/hall-of-fame.html');
   await hp.waitForFunction(() => document.querySelectorAll('section[data-board] a[href^="game.html?g="]').length > 0, null, { timeout: 6000 }).catch(() => {});
   const hof = await hp.evaluate(() => { const bs = [...document.querySelectorAll('section[data-board]')]; const sky = bs.find((b) => /Sky Hopper/.test(b.textContent)); return { boards: bs.length, sky: sky ? sky.textContent.replace(/\s+/g, ' ') : '', all: document.body.textContent }; });
-  check('Hall of Fame has a board for every open game', hof.boards === 18, hof.boards);
+  check('Hall of Fame has a board for every open game', hof.boards === 20, hof.boards);
   await hp.waitForTimeout(500);
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/hof.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
   const hofAll = await hp.evaluate(() => document.querySelector('main') ? document.body.textContent.replace(/\s+/g, ' ') : '');
@@ -434,7 +434,7 @@ try {
   check('Hide message hides it from visitors', top.records[0].message === null);
   await page.waitForFunction(() => document.querySelectorAll('[data-board] [data-rrow]').length >= 1, null, { timeout: 5000 }).catch(() => {});
   const boardRows = await page.evaluate(() => ({ game: document.querySelector('[data-bgame]').value, options: document.querySelector('[data-bgame]').options.length, rows: [...document.querySelectorAll('[data-board] [data-rrow]')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()) }));
-  check('board shows the chosen game from the database', boardRows.game === 'sky-hopper' && boardRows.options === 18 && boardRows.rows.length === 1 && /#1\s*ADM\s*777\s*Hidden by admin/.test(boardRows.rows[0]), boardRows);
+  check('board shows the chosen game from the database', boardRows.game === 'sky-hopper' && boardRows.options === 20 && boardRows.rows.length === 1 && /#1\s*ADM\s*777\s*Hidden by admin/.test(boardRows.rows[0]), boardRows);
   await page.locator('[data-board] [data-rm-row]').first().click();
   await page.waitForFunction(() => /Restore/.test(document.querySelector('[data-board]').textContent), null, { timeout: 5000 }).catch(() => {});
   top = await page.evaluate(() => fetch('/api/games/sky-hopper/ranking').then((r) => r.json()));
@@ -465,6 +465,43 @@ try {
   await page.waitForFunction(() => /^Deleted NOB/.test(document.querySelector('[data-md-msg]').textContent), null, { timeout: 5000 }).catch(() => {});
   mm = await page.evaluate(() => fetch('/api/admin/members').then((r) => r.json()));
   check('Delete account removes the member', mm.total === 1 && /^1 members/.test(await page.locator('[data-msummary]').textContent()), mm.total);
+  // ---- Tower Building and Radius Raid: open source games in frames ----
+  for (const tg of [
+    { slug: 'tower-building', title: 'Tower Building', path: /\/games\/tower-building\//, about: /crane swings a block/, keys: ['Click', 'Tap'], credit: /BMQB, MIT license/ },
+    { slug: 'radius-raid', title: 'Radius Raid', path: /\/games\/radius-raid\//, about: /shoot the enemies/, keys: ['W', 'A', 'S', 'D'], credit: /Jack Rugile, MIT license/ },
+  ]) {
+    await page.goto(BASE + '/game?g=' + tg.slug);
+    await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 15000 }).catch(() => {});
+    const tf = page.frames().find((f) => tg.path.test(f.url()));
+    const info = await page.evaluate(() => ({
+      title: document.querySelector('h1').textContent,
+      about: document.querySelector('[data-game-about]').textContent,
+      scoring: document.querySelectorAll('[data-game-scoring] > span').length / 2,
+      scoringShown: !document.querySelector('[data-game-scoring-box]').hidden,
+      keys: Array.from(document.querySelectorAll('[data-game-controls] .t-key')).map((k) => k.textContent),
+      sample: /Rotate and move the falling blocks|Hard drop/.test(document.querySelector('main').textContent),
+    }));
+    const inside = tf && await tf.evaluate(() => {
+      let storage = 'blocked'; try { window.localStorage.getItem('x'); storage = 'works'; } catch (e) { storage = 'error'; }
+      return { credit: document.body.textContent, scrollW: document.documentElement.scrollWidth <= window.innerWidth + 1, analytics: !!document.querySelector('script[src*="googletagmanager"]'), storage };
+    });
+    check(tg.title + ' runs in the game frame with its own about, scoring, controls and credit', !!tf && info.title.includes(tg.title) && tg.about.test(info.about) && info.scoring === 3 && info.scoringShown && tg.keys.every((k) => info.keys.includes(k)) && !info.sample && inside && tg.credit.test(inside.credit) && !inside.analytics, { info, inside: inside && { ...inside, credit: inside.credit.slice(-80) } });
+    // play one round to the end: the record popup opens with the round's score
+    if (tg.slug === 'radius-raid') {
+      await tf.evaluate(() => { $.reset(); $.setState('play'); });
+      await page.waitForTimeout(600);
+      await tf.evaluate(() => { $.score = 135; $.hero.life = 0; });
+    } else {
+      await tf.locator('#start').click();
+      await page.waitForTimeout(1500);
+      await tf.evaluate(() => { const o = game.getVariable('GAME_USER_OPTION'); o.setGameScore(75); o.setGameSuccess(3); o.setGameFailed(3); });
+    }
+    await page.waitForSelector('form[data-popup]', { state: 'visible', timeout: 15000 }).catch(() => {});
+    const pop = (await page.locator('form[data-popup]').textContent()).replace(/\s+/g, ' ');
+    const want = tg.slug === 'radius-raid' ? '135' : '75';
+    check(tg.title + ' ends a round with its score in the record popup', pop.includes(want), pop.slice(0, 100));
+    await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/game-' + tg.slug + '.png' });
+  }
   // ---- a real game in a frame: 2048 through the SDK ----
   await page.goto(BASE + '/game?g=number-merge');
   await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});

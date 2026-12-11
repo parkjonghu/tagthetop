@@ -80,6 +80,9 @@ DEV_SHOW_CODES=1
 - On `start` the page asks the server for a play (the server measures the time). On `gameover` the page opens the record popup over the frame. Register sends the play id, the score and the extra facts.
 - Stored with each play: `game_version`, `mode`. With each record: `game_version`, `mode`, `extra` (small flat JSON).
 - `web/games/2048/` is the first game: Gabriele Cirulli's 2048 (MIT, `LICENSE.txt` kept). Its own files are unchanged; `tagthetop-link.js` wraps two functions, and `index.html` adds two script tags and a few style lines.
+- `web/games/tower-building/`: Tower Building by BMQB (github.com/iamkun/tower_game, MIT). `tagthetop-link.js` wraps the options passed to `TowerGame`; Try again reloads the page with `?play=1`, which starts the next round at once. Changed in `index.html`: Google Analytics removed, the Chinese title picture replaced by text, the bundled Chinese font (licence unknown) replaced by local Arial, the WeChat invite hidden, a credit line added. Company logo pictures removed.
+- `web/games/radius-raid/`: Radius Raid by Jack Rugile (github.com/jackrugile/radius-raid-js13k, MIT). `tagthetop-link.js` wraps `$.setState`, keeps the game's saved stats in memory (the frame has no storage), scales the 820 x 620 game to the frame and maps the mouse back, and drops the credits link that would leave the frame. `index.html` adds two script tags, a credit line and a few style lines.
+- Each game's about text, control rows and scoring rows come from the admin form (`details`) and are shown on the game page; parts with nothing in them are hidden.
 - `web/_headers` lets files under `/games/` load inside the sandboxed frame (fonts need it).
 
 ## Record links and sharing
