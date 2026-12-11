@@ -27,6 +27,10 @@ body{margin:0}
 .ttt .t-btn-sm{height:36px;padding:0 16px;font-size:14px;border-radius:999px;box-shadow:none}
 .ttt .t-btn-sm:hover{transform:none;box-shadow:none;background:var(--pink);border-color:var(--pink);color:var(--ink)}
 .ttt .t-link{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.ttt .t-tabs{display:flex;gap:28px}
+.ttt .t-tab{height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 2px;border:0;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
+.ttt .t-tab[aria-selected="true"]{font-weight:800}
+.ttt .t-tabn{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:999px;font-size:12px;font-weight:700}
 .ttt .t-link:hover{color:var(--violet)}
 .ttt .t-row:hover{background:#fff8dc}
 .ttt .t-game .t-thumb{transition:transform .12s,box-shadow .12s}
@@ -492,7 +496,7 @@ MAIN=head('TagTheTop Home',bundle=True)+ROOT_OPEN+'\n'+header('all')+'\n'+main_h
 
     <main id="games" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="border-bottom: 2px solid var(--ink)">
-        <x-import component-from-global-scope="AlfredImageworksDesignSystem_a98d82.Tabs" items="{{tabs}}" active="{{tab}}" on-change="{{setTab}}" aria-label="Sort games"></x-import>
+        <div class="t-tabs" role="tablist" aria-label="Sort games"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span class="t-tabn">{{t.count}}</span></sc-if></button></sc-for></div>
       </div>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px">
         <sc-for list="{{games}}" as="g" hint-placeholder-count="17">
@@ -535,7 +539,7 @@ MAIN=head('TagTheTop Home',bundle=True)+ROOT_OPEN+'\n'+header('all')+'\n'+main_h
     ];
 '''+LIVE_JS+'''    return {
       // Popular: the order above stands in for plays in the last 7 days. New: newest first. A-Z: by name.
-      tabs: [{ label: 'Popular' }, { label: 'New' }, { label: 'A–Z' }],
+      tabs: ['Popular', 'New', 'A–Z'].map((label, i) => ({ label: label, hasCount: false, sel: i === this.state.tab ? 'true' : 'false', pick: () => this.setState({ tab: i }) })),
       tab: this.state.tab,
       setTab: (i) => this.setState({ tab: i }),
       games: [all.concat(fresh), fresh.slice().reverse().concat(all.slice().reverse()), all.concat(fresh).slice().sort((a, b) => a.game.localeCompare(b.game))][this.state.tab]
@@ -912,7 +916,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 
     <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
-        <x-import component-from-global-scope="AlfredImageworksDesignSystem_a98d82.Tabs" items="{{tabs}}" active="{{tab}}" on-change="{{setTab}}"></x-import>
+        <div class="t-tabs" role="tablist" aria-label="Hall of Fame views"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{true}}"><span class="t-tabn">{{t.count}}</span></sc-if></button></sc-for></div>
         <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}">
           <label style="display: flex; align-items: center; gap: 8px; width: 260px; height: 38px; margin-bottom: 8px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1057,7 +1061,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
     const list = q ? games.filter((x) => x.game.toLowerCase().indexOf(q) !== -1) : games;
     const tab = this.state.tab;
 '''+LIVE_JS+'''    return {
-      tabs: [{ label: 'By game', count: games.length }, { label: 'By country', count: ranked.length }],
+      tabs: [['By game', games.length], ['By country', ranked.length]].map((t, i) => ({ label: t[0], count: t[1], hasCount: true, sel: i === this.state.tab ? 'true' : 'false', pick: () => this.setState({ tab: i }) })),
       tab: tab,
       setTab: (i) => this.setState({ tab: i }),
       byGame: tab === 0, byCountry: tab === 1,
