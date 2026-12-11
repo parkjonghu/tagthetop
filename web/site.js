@@ -1916,7 +1916,7 @@
   var gMoney = function (cents) { return '$' + (Number(cents || 0) / 100).toFixed(2); };
   var gIni = 'YOU';
   var gSkinCard = function (slug, ini) {
-    return '<span class="g-card" data-skin="' + gAttr(slug) + '"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">Block Stack champion</span><span><span class="g-ini">' + esc(ini) + '</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>';
+    return '<span class="g-card" data-skin="' + gAttr(slug) + '"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">2048 champion</span><span><span class="g-ini">' + esc(ini) + '</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>';
   };
   var gStampMark = function (item, extra) {
     var d = item.details || {};
@@ -2036,7 +2036,7 @@
       var card = document.querySelector('[data-mi-card]');
       if (card) {
         card.innerHTML = '<span class="g-prev" role="img" aria-label="Your rank card with the ' + gAttr(skin.name) + ' skin' + (stamp ? ' and the ' + gAttr(stamp.name) : '') + '" style="overflow: visible">' +
-          '<span class="g-card" data-skin="' + gAttr(skin.slug) + '" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">Block Stack champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">' + esc(gIni) + '</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span>' +
+          '<span class="g-card" data-skin="' + gAttr(skin.slug) + '" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">2048 champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">' + esc(gIni) + '</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span>' +
           '<span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can' + (stamp ? gStampMark(stamp, '; color: var(--ink); text-shadow: none; right: 10px; top: -16px') : '') + '</span></span></span>';
       }
       var buys = res.purchases || [];
