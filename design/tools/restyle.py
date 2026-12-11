@@ -852,10 +852,10 @@ MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-r
               <sc-if value="{{p.show}}" hint-placeholder-val="{{true}}">
               <button type="button" aria-label="{{p.label}}" aria-expanded="{{p.open}}" on-click="{{p.pick}}" style="position: absolute; left: {{p.left}}; top: {{p.top}}; z-index: {{p.z}}; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: left .35s cubic-bezier(.3,.7,.2,1), top .35s cubic-bezier(.3,.7,.2,1)">
                 <span style="position: relative; display: block">
-                  <span class="t-nat" style="display: block; width: 26px; height: 18px; border-radius: 2px; background-image: var(--f-{{p.cc}}); box-shadow: 0 0 0 1.5px {{p.line}}"></span>
+                  <span class="t-nat" style="display: block; width: 26px; height: 18px; border-radius: 2px; background-image: var(--f-{{p.cc}}); box-shadow: 0 0 0 {{p.lineW}} {{p.line}}"></span>
                   <sc-if value="{{p.badge}}" hint-placeholder-val="{{true}}"><span style="position: absolute; top: -9px; right: -12px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 15px; text-align: center">{{p.thrones}}</span></sc-if>
                 </span>
-                <svg aria-hidden="true" width="10" height="6" viewBox="0 0 10 6" style="display: block; margin-top: 1px"><path d="M0 0h10L5 6z" fill="#17142b"/></svg>
+                <svg aria-hidden="true" width="10" height="6" viewBox="0 0 10 6" style="display: block; margin-top: {{p.tipGap}}"><path d="M0 0h10L5 6z" style="fill: {{p.line}}"/></svg>
               </button>
               </sc-if>
             </sc-for>
@@ -1015,6 +1015,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
         left: (sx * 100).toFixed(2) + '%', top: (sy * 100).toFixed(2) + '%', show: sx > 0 && sx < 1 && sy > 0.06 && sy < 1,
         z: o.cc === this.state.pop ? 999 : Math.round(sy * 500), open: o.cc === this.state.pop ? 'true' : 'false',
         line: o.cc === this.state.pop ? 'var(--violet)' : 'var(--ink)',
+        lineW: o.cc === this.state.pop ? '3px' : '1.5px', tipGap: o.cc === this.state.pop ? '3px' : '1px',
         pick: () => this.setState(this.state.pop === o.cc ? { pop: null } : Object.assign({ pop: o.cc }, roomAt(sx) ? {} : focusOn(PINS[o.cc]))) };
     });
     // the popup sits beside its flag, on the side with more room
