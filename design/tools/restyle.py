@@ -489,10 +489,13 @@ main_hero=('''  <section id="hall" class="t-promo" aria-label="Promotions and li
   </section>
 ''')
 assert 'pointer-events: auto; flex: 1 1 500px' in main_hero
-MAIN=head('TagTheTop Home')+ROOT_OPEN+'\n'+header('all')+'\n'+main_hero+'''
+MAIN=head('TagTheTop Home',bundle=True)+ROOT_OPEN+'\n'+header('all')+'\n'+main_hero+'''
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
-    <main id="games" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+    <main id="games" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="border-bottom: 2px solid var(--ink)">
+        <x-import component-from-global-scope="AlfredImageworksDesignSystem_a98d82.Tabs" items="{{tabs}}" active="{{tab}}" on-change="{{setTab}}" aria-label="Sort games"></x-import>
+      </div>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px">
         <sc-for list="{{games}}" as="g" hint-placeholder-count="17">
 '''+game_card()+'''        </sc-for>
@@ -505,6 +508,10 @@ MAIN=head('TagTheTop Home')+ROOT_OPEN+'\n'+header('all')+'\n'+main_hero+'''
   </div>
 
 '''+FOOTER+TAIL+script('''class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { tab: 0 };
+  }
   renderVals() {
     const dots = '''+DOTS+''';
     const all = [
@@ -529,7 +536,12 @@ MAIN=head('TagTheTop Home')+ROOT_OPEN+'\n'+header('all')+'\n'+main_hero+'''
       { game: 'Pinball', genre: 'Action', open: true }
     ];
 '''+LIVE_JS+'''    return {
-      games: all.concat(fresh).map((g) => Object.assign({}, g, { dot: dots[g.genre], open: !!g.open, claimed: !g.open })),
+      // Popular: the order above stands in for plays in the last 7 days. New: newest first. A-Z: by name.
+      tabs: [{ label: 'Popular' }, { label: 'New' }, { label: 'A–Z' }],
+      tab: this.state.tab,
+      setTab: (i) => this.setState({ tab: i }),
+      games: [all.concat(fresh), fresh.slice().reverse().concat(all.slice().reverse()), all.concat(fresh).slice().sort((a, b) => a.game.localeCompare(b.game))][this.state.tab]
+        .map((g) => Object.assign({}, g, { dot: dots[g.genre], open: !!g.open, claimed: !g.open })),
       live: live
     };
   }
