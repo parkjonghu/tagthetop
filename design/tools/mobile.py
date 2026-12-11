@@ -168,25 +168,26 @@ for g, genre, champ, score in GAMES:
     games += '''<a class="t-game" style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span class="m-thumb">16:9</span>
       <span style="display: flex; align-items: center; gap: 6px"><span style="flex-grow: 1; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 3px; background: %s; border: 1.5px solid var(--ink)"></span></span>%s</a>''' % (g, DOTS[genre], tail)
 home = header() + '''
-<section style="padding: 16px 16px 0">
-  <div class="m-card" style="position: relative; background: var(--sun); padding: 18px 16px 44px">
-    <span style="display: inline-flex; height: 24px; padding: 0 10px; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700">Launch week</span>
-    <h1 class="m-h1" style="margin-top: 10px">Every throne is empty</h1>
-    <p style="margin: 8px 0 14px; font-size: 14px">Set the first record in any game and your name and message go on top.</p>
-    <span class="m-btn ink sm" style="display: inline-flex; height: 40px">Pick a game</span>
-    <span class="t-dots" style="bottom: 10px"><label style="background: var(--ink)"></label><label></label><label></label></span>
-  </div>
+<section aria-label="Promotions" style="position: relative; height: 76px; padding: 0 16px; display: flex; align-items: center; gap: 12px; background: var(--sun); border-bottom: 2px solid var(--ink)">
+  <span style="flex-grow: 1; min-width: 0"><span style="display: block; font-size: 12px; font-weight: 800">Launch week</span><b class="t-display" style="display: block; font-size: 20px; font-weight: 400; line-height: 1.15">Every throne is empty</b></span>
+  <span aria-hidden="true" style="font-size: 22px; font-weight: 800">›</span>
+  <span aria-label="Promotion 1 of 3" style="position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); display: flex; gap: 5px"><i style="width: 14px; height: 4px; border-radius: 2px; background: var(--ink)"></i><i style="width: 4px; height: 4px; border-radius: 2px; background: rgba(23,20,43,.35)"></i><i style="width: 4px; height: 4px; border-radius: 2px; background: rgba(23,20,43,.35)"></i></span>
 </section>
-<section style="padding: 16px">
+<a aria-label="Live records" style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap">
+  <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: #c2185b"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--pink)"></span>LIVE</span>
+  <span style="flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden">''' + chip(1) + name('KJW') + '''<span style="overflow: hidden; text-overflow: ellipsis">Brick Breaker · 14 min</span></span>
+  <span style="font-weight: 700">All ›</span>
+</a>
+<section style="padding: 16px 16px 20px">
+  <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px"><h2 class="m-h2">All games</h2><span style="font-size: 13px; color: var(--muted)">17 games</span></div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px">''' + games + '''</div>
+</section>
+<section style="padding: 0 16px 16px">
   <div class="m-card" style="box-shadow: 4px 4px 0 var(--ink)">
     <div style="display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: var(--pink)"></span><h2 class="m-h2" style="flex-grow: 1">Live records</h2><span style="font-size: 12px; color: var(--muted)">as they come in</span></div>
     <div style="border-top: 1px solid var(--line)">''' + live_rows(LIVE) + '''</div>
     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: var(--mint); border-top: 2px solid var(--ink); font-size: 13px; font-weight: 700"><span>3 new games have no champion yet</span><span class="t-link">Set the first record</span></div>
   </div>
-</section>
-<section style="padding: 0 16px 20px">
-  <div style="display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px"><h2 class="m-h2">All games</h2><span style="font-size: 13px; color: var(--muted)">17 games</span></div>
-  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px">''' + games + '''</div>
   <div style="margin-top: 20px">''' + AD + '''</div>
 </section>
 ''' + FOOT
