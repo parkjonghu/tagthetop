@@ -1584,10 +1584,18 @@
           var s = size(), narrow = wrap.clientWidth < 560;
           pop.classList.toggle('is-below', narrow);
           if (narrow) { pop.style.left = ''; pop.style.top = ''; return; }
+          rowsBox.style.maxHeight = '';
           var pw = pop.offsetWidth, ph = pop.offsetHeight, p = openCc && pins[openCc], left, top;
           if (p && p.shown) {
-            left = p.x < s.w * 0.55 ? p.x + 22 : p.x - 22 - pw;
-            top = p.y - 36;
+            // beside the flag when there is room, else above or below it, shorter if need be, so the flag stays visible
+            if (p.x + 22 + pw <= s.w - 8) { left = p.x + 22; top = p.y - 36; }
+            else if (p.x - 22 - pw >= 8) { left = p.x - 22 - pw; top = p.y - 36; }
+            else {
+              var below = s.h - (p.y + 10) - 8, above = p.y - 32 - 8, head = ph - rowsBox.offsetHeight;
+              rowsBox.style.maxHeight = Math.max(68, Math.min(170, Math.max(below, above) - head)) + 'px';
+              ph = pop.offsetHeight; left = p.x - pw / 2;
+              top = below >= above ? p.y + 10 : p.y - 32 - ph;
+            }
           } else { left = (s.w - pw) / 2; top = 12; }
           pop.style.left = Math.round(clampN(left, 8, Math.max(8, s.w - pw - 8))) + 'px';
           pop.style.top = Math.round(clampN(top, 8, Math.max(8, s.h - ph - 8))) + 'px';

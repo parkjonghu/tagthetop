@@ -10,7 +10,7 @@ const topo = JSON.parse(fs.readFileSync(`node_modules/world-atlas/countries-${re
 const fc = feature(topo, topo.objects.countries);
 fc.features = fc.features.filter((f) => f.properties.name !== 'Antarctica');
 const W = 1000, H = 500;
-const proj = geoNaturalEarth1().fitExtent([[4, 4], [W - 4, H - 4]], fc);
+const proj = geoNaturalEarth1().rotate([-150, 0]).fitExtent([[4, 4], [W - 4, H - 4]], fc);
 const round = (s) => s.replace(/(\d+\.\d)\d+/g, '$1');
 const path = geoPath(proj);
 const out = [], pins = {};

@@ -870,7 +870,7 @@ MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-r
               <div style="display: grid; grid-template-columns: minmax(0, 1fr) 44px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 28px; padding: 0 14px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
                 <span>Game</span><span>World</span><span>Name</span><span style="text-align: right">Score</span><span style="padding-left: 6px">Message</span>
               </div>
-              <div style="max-height: 170px; overflow-y: auto">
+              <div style="max-height: {{pop.rowsMax}}; overflow-y: auto">
                 <sc-for list="{{pop.best}}" as="r" hint-placeholder-count="5">
                   <a href="Game.dc.html" class="t-row" style="display: grid; grid-template-columns: minmax(0, 1fr) 44px 40px 64px minmax(0, 1fr); column-gap: 8px; align-items: center; height: 34px; padding: 0 14px; border-bottom: 1px solid var(--line); font-size: 13px">
                     <span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{r.game}}</span>
@@ -883,12 +883,12 @@ MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-r
               </div>
             </div>
             </sc-if>
-            <div style="position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px">
+            <div style="position: absolute; z-index: 1001; left: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px">
               '''+ZBTN%('Zoom in','zoomIn','canIn','<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="#17142b" stroke-width="2.4" stroke-linecap="round"/></svg>')+'''
               '''+ZBTN%('Zoom out','zoomOut','canOut','<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" stroke="#17142b" stroke-width="2.4" stroke-linecap="round"/></svg>')+'''
               '''+ZBTN%('Show the whole world','zoomFit','canOut','<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="#17142b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')+'''
             </div>
-            <span style="position: absolute; left: 12px; bottom: 12px; height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums">{{zoomLabel}}</span>
+            <span style="position: absolute; z-index: 1001; left: 58px; bottom: 12px; height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums">{{zoomLabel}}</span>
           </div>
           <p style="margin: 0; padding: 12px 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">The number on a flag is that country's thrones. Flags stay on their country, so zoom in where they overlap. Pick a flag or a country below to see its best in each game.</p>
         </section>
@@ -1017,10 +1017,17 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
     let pop = { on: false };
     if (po && PINS[po.cc]) {
       const sx = PINS[po.cc][0] / MW * mk + ox, sy = PINS[po.cc][1] / MH * mk + oy;
+      // the board's map is about 680 by 340: beside the flag when there is room, else above or below it
+      const VW = 680, VH = 340, PW = 400, px = sx * VW, py = sy * VH, rows = Object.keys(po.best).length;
+      let L, T, rowsMax = 170, ph = 68 + Math.min(170, rows * 34);
+      if (px + 22 + PW <= VW - 8) { L = px + 22; T = py - 36; }
+      else if (px - 22 - PW >= 8) { L = px - 22 - PW; T = py - 36; }
+      else { const below = VH - py - 18, above = py - 40; rowsMax = Math.max(68, Math.min(170, Math.max(below, above) - 68)); ph = 68 + Math.min(rowsMax, rows * 34); L = px - PW / 2; T = below >= above ? py + 10 : py - 32 - ph; }
+      L = cl(L, 8, VW - PW - 8); T = cl(T, 8, Math.max(8, VH - ph - 8));
+      const lay = { left: (L / VW * 100).toFixed(2) + '%', top: (T / VH * 100).toFixed(2) + '%', rowsMax: rowsMax + 'px' };
       if (sx > 0 && sx < 1 && sy > 0 && sy < 1) pop = {
         on: true, cc: po.cc, name: po.name, thrones: po.thrones + (po.thrones === 1 ? ' throne' : ' thrones'),
-        left: (sx * 100).toFixed(2) + '%', top: (sy * 100).toFixed(2) + '%',
-        tf: 'translate(' + (sx < 0.55 ? '22px' : 'calc(-100% - 22px)') + ', ' + (sy < 0.55 ? '-36px' : 'calc(-100% + 8px)') + ')',
+        left: lay.left, top: lay.top, tf: 'none', rowsMax: lay.rowsMax,
         best: Object.values(po.best).sort((a, b) => a.rank - b.rank),
         close: () => this.setState({ pop: null }) };
     }
