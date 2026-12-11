@@ -832,6 +832,45 @@ GAMES_JS=old[a:b]
 assert GAMES_JS.count("game: '")==17
 GAMES_JS=GAMES_JS.replace("weight: rank === 1 ? '700' : '400'","chipBg: rank === 1 ? '#ffd23f' : 'transparent', chipLine: rank === 1 ? '#17142b' : 'transparent'")
 BG='34px 20px 38px 60px minmax(0, 1fr)'
+# ---- world map for Hall of Fame, By country ----
+_WM=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'world-map.json'),encoding='utf-8'))
+MAP_CC=sorted(set(v for v in CC.values()))
+MAP_PINS={c:_WM['pins'][c.upper()] for c in MAP_CC if c.upper() in _WM['pins']}
+def _map_svg():
+    rest=''.join(d for k,d in _WM['shapes'].items() if k.lower() not in MAP_CC)+_WM['other']
+    hi=''.join('<path d="%s" style="fill: {{mapFill.%s}}; stroke: var(--ink)"/>'%(_WM['shapes'][c.upper()],c) for c in MAP_CC if c.upper() in _WM['shapes'])
+    return ('<svg aria-hidden="true" viewBox="0 0 %d %d" preserveAspectRatio="none" style="display: block; width: 100%%; height: 100%%">'
+            '<g style="stroke-width: {{mapStroke}}; stroke-linejoin: round"><path d="%s" style="fill: var(--paper); stroke: #b9b4cc"/>%s</g></svg>')%(_WM['W'],_WM['H'],rest,hi)
+ZBTN='<button type="button" aria-label="%s" on-click="{{%s}}" style="width: 36px; height: 36px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{%s}}; box-shadow: 2px 2px 0 var(--ink)">%s</button>'
+MAP_SECTION='''<section aria-label="World map of thrones" style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+          <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 2px solid var(--ink)">
+            <h2 class="t-display" style="margin: 0; flex-grow: 1; font-size: 20px; line-height: 1.1">Where the thrones are</h2>
+            <span style="font-size: 12px; color: var(--muted)">Scroll or pinch to zoom, drag to move</span>
+          </div>
+          <div style="position: relative; aspect-ratio: 2 / 1; overflow: hidden; overflow: clip; background: #dff4f7; cursor: grab; touch-action: none">
+            <div style="position: absolute; inset: 0; transform-origin: 0 0; transform: {{mapTf}}; transition: transform .35s cubic-bezier(.3,.7,.2,1)">'''+_map_svg()+'''</div>
+            <sc-for list="{{pins}}" as="p" hint-placeholder-count="6">
+              <sc-if value="{{p.show}}" hint-placeholder-val="{{true}}">
+              <button type="button" aria-label="{{p.label}}" aria-pressed="{{p.picked}}" on-click="{{p.pick}}" style="position: absolute; left: {{p.left}}; top: {{p.top}}; z-index: {{p.z}}; transform: translate(-50%, -100%); padding: 0; border: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; transition: left .35s cubic-bezier(.3,.7,.2,1), top .35s cubic-bezier(.3,.7,.2,1)">
+                <span style="position: relative; display: block; padding: 3px; border: 2px solid var(--ink); border-radius: 8px; background: {{p.bg}}; box-shadow: 2px 2px 0 var(--ink)">
+                  <span class="t-nat" style="display: block; width: 28px; height: 19px; border-radius: 3px; background-image: var(--f-{{p.cc}})"></span>
+                  <sc-if value="{{p.badge}}" hint-placeholder-val="{{true}}"><span style="position: absolute; top: -9px; right: -11px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--pink); color: var(--ink); font-size: 11px; font-weight: 800; line-height: 16px; text-align: center">{{p.thrones}}</span></sc-if>
+                </span>
+                <svg aria-hidden="true" width="12" height="7" viewBox="0 0 12 7" style="display: block; margin-top: -2px"><path d="M0 0h12L6 7z" fill="#17142b"/></svg>
+              </button>
+              </sc-if>
+            </sc-for>
+            <div style="position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 6px">
+              '''+ZBTN%('Zoom in','zoomIn','canIn','<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="#17142b" stroke-width="2.4" stroke-linecap="round"/></svg>')+'''
+              '''+ZBTN%('Zoom out','zoomOut','canOut','<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12" stroke="#17142b" stroke-width="2.4" stroke-linecap="round"/></svg>')+'''
+              '''+ZBTN%('Show the whole world','zoomFit','canOut','<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" fill="none" stroke="#17142b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>')+'''
+            </div>
+            <span style="position: absolute; left: 12px; bottom: 12px; height: 24px; padding: 0 10px; display: inline-flex; align-items: center; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums">{{zoomLabel}}</span>
+          </div>
+          <p style="margin: 0; padding: 12px 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">The number on a flag is that country's thrones. Flags stay on their country, so zoom in where they overlap. Pick a flag to see that country's best below.</p>
+        </section>
+        '''
+
 HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'+hero('Live records', LIVE_LEFT(BTN('t-btn-ink','Game.dc.html','Take the throne')).replace('<h1 ','<h2 ').replace('</h1>','</h2>'), live_panel(NEWROW('Main.dc.html'))).replace(' id="hall"','')+'''
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
 
@@ -887,8 +926,8 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 
       <sc-if value="{{byCountry}}" hint-placeholder-val="{{false}}">
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px; align-items: start">
-        '''+AD%'grid-column: 3; grid-row: 1; min-height: 250px; '+'''
-        <section aria-label="Countries" style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+        '''+MAP_SECTION+AD%'grid-column: 3; grid-row: 1; min-height: 250px; '+'''
+        <section aria-label="Countries" style="grid-column: 1 / 3; grid-row: 2; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
           <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) 70px 70px 70px; column-gap: 12px; align-items: center; height: 34px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
             <span>#</span><span>Country</span><span style="text-align: right">Thrones</span><span style="text-align: right">Top 5 spots</span><span style="text-align: right">Players</span>
           </div>
@@ -934,7 +973,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 '''+FOOTER+TAIL+script('''class Component extends DCLogic {
   constructor(props) {
     super(props);
-    this.state = { tab: START_TAB, q: '', sel: 'kr' };
+    this.state = { tab: START_TAB, q: '', sel: 'kr', mk: 1, mcx: 500, mcy: 250 };
   }
   renderVals() {
     const dots = '''+DOTS+''';
@@ -959,6 +998,19 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       bg: o.cc === sel.cc ? 'var(--mint)' : 'var(--paper)',
       pick: () => this.setState({ sel: o.cc })
     }));
+    // map: zoom mk with the point (mcx, mcy) in the middle, kept inside the map's edges
+    const PINS = '''+json.dumps(MAP_PINS)+''', MW = 1000, MH = 500;
+    const mk = this.state.mk, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const ox = cl(0.5 - this.state.mcx / MW * mk, 1 - mk, 0), oy = cl(0.5 - this.state.mcy / MH * mk, 1 - mk, 0);
+    const pins = ranked.filter((o) => PINS[o.cc]).map((o) => {
+      const sx = PINS[o.cc][0] / MW * mk + ox, sy = PINS[o.cc][1] / MH * mk + oy, on = o.cc === sel.cc;
+      return { cc: o.cc, thrones: o.thrones, badge: o.thrones > 0, label: o.name + ', ' + o.thrones + (o.thrones === 1 ? ' throne' : ' thrones'),
+        left: (sx * 100).toFixed(2) + '%', top: (sy * 100).toFixed(2) + '%', show: sx > 0 && sx < 1 && sy > 0.06 && sy < 1,
+        z: on ? 999 : Math.round(sy * 500), picked: on ? 'true' : 'false', bg: on ? 'var(--mint)' : 'var(--paper)',
+        pick: () => this.setState({ sel: o.cc }) };
+    });
+    const mapFill = {}; ranked.forEach((o) => { mapFill[o.cc] = o.cc === sel.cc ? '#2ee6d6' : '#ffd23f'; });
+    const at = PINS[sel.cc] || [MW / 2, MH / 2];
     const best = Object.values(sel.best).sort((a, b) => a.rank - b.rank);
     const q = this.state.q.trim().toLowerCase();
     const list = q ? games.filter((x) => x.game.toLowerCase().indexOf(q) !== -1) : games;
@@ -973,6 +1025,12 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       noMatch: !!q && !list.length,
       boards: list.map((x) => Object.assign({}, x, { dot: dots[x.genre], open: !!x.open, claimed: !x.open })),
       countries: countries,
+      pins: pins, mapFill: mapFill, mapStroke: (0.7 / mk).toFixed(3),
+      mapTf: 'translate(' + (ox * 100).toFixed(3) + '%, ' + (oy * 100).toFixed(3) + '%) scale(' + mk + ')',
+      zoomLabel: mk + '×', canIn: mk < 8 ? 1 : 0.4, canOut: mk > 1 ? 1 : 0.4,
+      zoomIn: () => this.setState({ mk: Math.min(8, mk * 2), mcx: mk === 1 ? at[0] : this.state.mcx, mcy: mk === 1 ? at[1] : this.state.mcy }),
+      zoomOut: () => this.setState({ mk: Math.max(1, mk / 2) }),
+      zoomFit: () => this.setState({ mk: 1, mcx: MW / 2, mcy: MH / 2 }),
       sel: { cc: sel.cc, name: sel.name, games: best.length + (best.length === 1 ? ' game' : ' games'), best: best },
       live: live
     };
