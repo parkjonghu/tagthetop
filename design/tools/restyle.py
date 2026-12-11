@@ -1514,11 +1514,6 @@ ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+
     </main>
 
     <aside style="flex: 1 1 300px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-      <section class="t-card" style="padding: 18px 20px; gap: 12px">
-        <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Want more?</h2>
-        <p style="margin: 0; font-size: 13px; color: var(--muted)">New skins and stamps are in the Gift Shop.</p>
-        <a href="GiftShop.dc.html" class="t-btn t-btn-sm t-btn-ink" style="align-self: flex-start">Go to the Gift Shop</a>
-      </section>
       """+AD%'width: 300px; max-width: 100%; height: 250px; '+"""
     </aside>
   </div>
