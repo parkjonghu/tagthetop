@@ -1020,7 +1020,7 @@ PROTO='<p style="font-size: 12px; color: var(--muted)">This is a prototype. No r
 AUTH_STEPS={
 'method':'''<section class="t-auth-box" data-step="method" role="dialog" aria-modal="true" aria-labelledby="auth-h-method">
   '''+AX+'''
-  <div class="t-note" data-auth-record>Your 215,800 is #1 in Block Stack. Top 10 records need an account.</div>
+  <div class="t-note" data-auth-record>Your 215,800 in Block Stack needs an account to go on the board.</div>
   <h2 id="auth-h-method" class="t-display" data-auth-title>Create your account</h2>
   <p data-auth-lead>Your records stay on the board for good, and we tell you when someone beats you.</p>
   <button type="button" class="t-btn t-btn-paper t-wide" data-auth-provider="Google"><span data-auth-label>Continue with Google</span><span class="t-last" data-auth-last hidden>Last used</span></button>
@@ -1106,7 +1106,7 @@ AUTH_STEPS={
   <div class="t-note" data-auth-record>215,800 is registered. You hold the Block Stack throne.</div>
   <ul class="t-perks">
     <li>'''+TICK+'''<span>Your records stay on the board for good.</span></li>
-    <li>'''+TICK+'''<span>The top 10 and the Hall of Fame are open to you.</span></li>
+    <li>'''+TICK+'''<span>Your name shows in the rankings and the Hall of Fame.</span></li>
     <li data-alerts="on">'''+TICK+'''<span>We email you when someone beats your record.</span></li>
     <li data-alerts="off" hidden>'''+TICK+'''<span>Rank emails are off. You can turn them on in your account.</span></li>
   </ul>

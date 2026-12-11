@@ -100,7 +100,7 @@ While the record popup is still open, the owner can fix a typo in the message: c
 
 - `GET /api/visitor` gives the visitor's country (from Cloudflare) and the browser's languages. `site.js` keeps it in `tttLocale` (`country`, `lang`) and sets `<html lang>` and `data-country`.
 - Only English exists. To add a language: add its code to `TTT_LANGS`, its strings to `TTT_TEXT`, and read strings through `tttText(key, fallback)`. A saved choice (`tttLocale.setLang`) wins over the browser's languages.
-- The share list always offers every place; the country only decides which comes first (`SHARE_BY_COUNTRY`). WhatsApp, LINE and Telegram are plain links that open their own send window; KakaoTalk needs a Kakao app key and is not connected yet.
+- The share list offers X, Facebook, LINE, Instagram and TikTok (WhatsApp and Telegram were dropped on 2026-12-11); the country only decides which comes first (`SHARE_BY_COUNTRY`: LINE first in Japan, Taiwan and Thailand, X elsewhere). LINE is a plain link that opens its own send window; KakaoTalk needs a Kakao app key and is not connected yet.
 
 ## Country flags
 - Every record keeps the country it was registered from (`records.country`, from Cloudflare's `cf.country`). It is never taken from the browser and a member cannot pick it.

@@ -309,7 +309,7 @@ try {
   await page.goto(BASE + '/my-items');
   await page.waitForFunction(() => document.querySelectorAll('[data-mi-grid="skin"] .g-item').length === 1, null, { timeout: 6000 }).catch(() => {});
   let mi = await page.evaluate(() => ({ skins: document.querySelectorAll('[data-mi-grid="skin"] .g-item').length, used: document.querySelector('[data-mi-grid="skin"] .g-used')?.textContent, now: document.querySelector('[data-mi-now]').textContent, noStamp: !document.querySelector('[data-mi-none="stamp"]').hidden, noBuys: !document.querySelector('[data-mi-nobuys]').hidden, card: document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin'), n: document.querySelector('[data-mi-nskin]').textContent + document.querySelector('[data-mi-nstamp]').textContent, cur: !!document.querySelector('.t-menu-pop a[href="my-items.html"][aria-current="page"]') }));
-  check('My items starts with the Classic skin in use and nothing bought', mi.skins === 1 && mi.used === 'In use' && mi.now === 'Classic skin, no stamp' && mi.noStamp && mi.noBuys && mi.card === 'classic' && mi.n === '10' && mi.cur, mi);
+  check('My items starts with the Classic skin in use and nothing bought', mi.skins === 1 && mi.used === 'In use' && mi.now === 'Classic template, no stamp' && mi.noStamp && mi.noBuys && mi.card === 'classic' && mi.n === '10' && mi.cur, mi);
   const meId = (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.id;
   await page.evaluate(() => 0);
   execSync(`npx wrangler d1 execute tagthetop --local --command "INSERT INTO orders (id, member_id, item_id, price_cents, currency, status, created_at, paid_at) VALUES ('o1', '${meId}', 'skin_neon', 99, 'USD', 'paid', 1796774400, 1796774400); INSERT INTO member_items (member_id, item_id, source, order_id, acquired_at) VALUES ('${meId}', 'skin_neon', 'purchase', 'o1', 1796774400), ('${meId}', 'stamp_gg', 'grant', NULL, 1796774400);"`, { stdio: 'ignore' });
@@ -321,7 +321,7 @@ try {
   await page.waitForFunction(() => !!document.querySelector('[data-mi-card] .g-stamp'), null, { timeout: 6000 }).catch(() => {});
   mi = await page.evaluate(() => ({ now: document.querySelector('[data-mi-now]').textContent, card: document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin'), stamp: document.querySelector('[data-mi-card] .g-stamp')?.textContent, total: document.querySelector('[data-mi-total]').textContent, rows: document.querySelectorAll('[data-mi-buyrows] > div').length, n: document.querySelector('[data-mi-nskin]').textContent + document.querySelector('[data-mi-nstamp]').textContent }));
   const meItems = await page.evaluate(() => fetch('/api/me/items').then((r) => r.json()));
-  check('Use puts an owned skin and stamp on the card, and it is saved', mi.card === 'neon' && mi.stamp === 'GG' && mi.now === 'Neon skin, GG stamp' && mi.n === '21' && meItems.using.skin === 'skin_neon' && meItems.using.stamp === 'stamp_gg', mi);
+  check('Use puts an owned skin and stamp on the card, and it is saved', mi.card === 'neon' && mi.stamp === 'GG' && mi.now === 'Neon template, GG stamp' && mi.n === '21' && meItems.using.skin === 'skin_neon' && meItems.using.stamp === 'stamp_gg', mi);
   check('a paid order shows under Purchases', mi.rows === 1 && mi.total === '1 purchase, $0.99 in total', mi);
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/my-items.png', fullPage: true });
   await page.locator('[data-mi-off]').click();
@@ -670,9 +670,9 @@ try {
   if (cardShot && cardShot.startsWith('data:image')) (await import('node:fs')).writeFileSync('/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/flag-card.jpg', Buffer.from(cardShot.split(',')[1], 'base64'));
   const places = await page.locator('.t-pop-share [data-sh-pick] option').allTextContents();
   const hereIs = await page.evaluate(() => window.tttLocale.country);
-  const wantFirst = { JP: 'LINE', TW: 'LINE', TH: 'LINE', KR: 'X', US: 'X', CA: 'X' }[hereIs] || (['RU', 'UA', 'BY', 'KZ', 'UZ', 'IR'].includes(hereIs) ? 'Telegram' : 'WhatsApp');
-  check('the share list offers the messengers too, ordered for the visitor\'s country', places.slice().sort().join() === 'Facebook,Instagram,LINE,Telegram,TikTok,WhatsApp,X' && places[0] === wantFirst, { hereIs, places });
-  for (const [to, host, must] of [['whatsapp', 'wa.me', 'text='], ['line', 'social-plugins.line.me', 'lineit/share?url='], ['telegram', 't.me', 'share/url?url=']]) {
+  const wantFirst = { JP: 'LINE', TW: 'LINE', TH: 'LINE' }[hereIs] || 'X';
+  check('the share list offers X, Facebook, LINE, Instagram and TikTok (no WhatsApp or Telegram), ordered for the visitor\'s country', places.slice().sort().join() === 'Facebook,Instagram,LINE,TikTok,X' && places[0] === wantFirst, { hereIs, places });
+  for (const [to, host, must] of [['line', 'social-plugins.line.me', 'lineit/share?url=']]) {
     await page.context().route('https://' + host + '/**', (r) => r.fulfill({ status: 200, body: 'ok' }));
     await page.locator('.t-pop-share [data-sh-pick]').selectOption(to);
     const w = page.waitForEvent('popup', { timeout: 6000 }).catch(() => null);

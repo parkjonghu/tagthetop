@@ -1968,7 +1968,7 @@
       '<span class="g-prev" role="img" aria-label="' + gAttr(item.name) + ' preview"' + (used ? ' style="box-shadow: 4px 4px 0 var(--pink)"' : '') + '>' + gPreview(item, gIni) + '</span>' +
       '<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">' +
         '<span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(item.name) + '</span>' +
-        '<span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: ' + (skin ? '#ffd23f' : '#ff3d8b') + '; border: 1.5px solid var(--ink); box-sizing: border-box"></span>' + (skin ? 'Card skin' : 'Stamp') + '</span>' +
+        '<span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: ' + (skin ? '#ffd23f' : '#ff3d8b') + '; border: 1.5px solid var(--ink); box-sizing: border-box"></span>' + (skin ? 'Card template' : 'Stamp') + '</span>' +
       '</span>' +
       '<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px">' + foot + '</span>' +
     '</div>';
@@ -2067,10 +2067,10 @@
         var n = document.querySelector('[data-mi-n' + kind + ']'); if (n) n.textContent = list.length;
       });
       var skin = byId[using.skin] || { slug: 'classic', name: 'Classic' }, stamp = byId[using.stamp] || null;
-      var now = document.querySelector('[data-mi-now]'); if (now) now.textContent = skin.name + ' skin, ' + (stamp ? stamp.name : 'no stamp');
+      var now = document.querySelector('[data-mi-now]'); if (now) now.textContent = skin.name + ' template, ' + (stamp ? stamp.name : 'no stamp');
       var card = document.querySelector('[data-mi-card]');
       if (card) {
-        card.innerHTML = '<span class="g-prev" role="img" aria-label="Your rank card with the ' + gAttr(skin.name) + ' skin' + (stamp ? ' and the ' + gAttr(stamp.name) : '') + '" style="overflow: visible">' +
+        card.innerHTML = '<span class="g-prev" role="img" aria-label="Your rank card with the ' + gAttr(skin.name) + ' template' + (stamp ? ' and the ' + gAttr(stamp.name) : '') + '" style="overflow: visible">' +
           '<span class="g-card" data-skin="' + gAttr(skin.slug) + '" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">2048 champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">' + esc(gIni) + '</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span>' +
           '<span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can' + (stamp ? gStampMark(stamp, '; color: var(--ink); text-shadow: none; right: 10px; top: -16px') : '') + '</span></span></span>';
       }
@@ -2317,16 +2317,14 @@
       return window.tttApi('PUT', '/api/records/' + encodeURIComponent(rec.id) + '/card', { dataUrl: data, look: rec.lookKey });
     }).then(function () { rec.cardLook = rec.lookKey; rec.hasCard = true; return true; }, function () { return false; });
   };
-  var SHARE_FORMAT = { x: 'link', facebook: 'link', whatsapp: 'link', line: 'link', telegram: 'link', instagram: 'square', tiktok: 'story' };
-  var SHARE_NAME = { x: 'X', facebook: 'Facebook', whatsapp: 'WhatsApp', line: 'LINE', telegram: 'Telegram', instagram: 'Instagram', tiktok: 'TikTok' };
+  var SHARE_FORMAT = { x: 'link', facebook: 'link', line: 'link', instagram: 'square', tiktok: 'story' };
+  var SHARE_NAME = { x: 'X', facebook: 'Facebook', line: 'LINE', instagram: 'Instagram', tiktok: 'TikTok' };
   // Which place comes first depends on where the visitor is. Everything is always offered.
   var SHARE_ORDER = {
-    base: ['whatsapp', 'x', 'facebook', 'telegram', 'line', 'instagram', 'tiktok'],
-    line: ['line', 'x', 'facebook', 'whatsapp', 'telegram', 'instagram', 'tiktok'],
-    telegram: ['telegram', 'whatsapp', 'x', 'facebook', 'line', 'instagram', 'tiktok'],
-    x: ['x', 'facebook', 'whatsapp', 'telegram', 'line', 'instagram', 'tiktok']
+    base: ['x', 'facebook', 'line', 'instagram', 'tiktok'],
+    line: ['line', 'x', 'facebook', 'instagram', 'tiktok']
   };
-  var SHARE_BY_COUNTRY = { JP: 'line', TW: 'line', TH: 'line', RU: 'telegram', UA: 'telegram', BY: 'telegram', KZ: 'telegram', UZ: 'telegram', IR: 'telegram', KR: 'x', US: 'x', CA: 'x' };
+  var SHARE_BY_COUNTRY = { JP: 'line', TW: 'line', TH: 'line' };
   var shareOrder = function (country) { return SHARE_ORDER[SHARE_BY_COUNTRY[country] || 'base']; };
   // Wires one set of share controls (the game popup and the record page use the same ones).
   var shareTools = function (box, rec) {
@@ -2354,7 +2352,7 @@
       set('game', cardRankLine(r)); set('who', r.initials + ', ' + Number(r.score).toLocaleString('en-US')); set('msg', r.message || 'Beat this if you can');
       var a = set('link', recLink(r).replace(/^https?:\/\//, '')); if (a) a.setAttribute('href', recLink(r));
       var skinNote = box.querySelector('[data-sh-skin]');
-      if (skinNote) { skinNote.hidden = !r.mine; skinNote.firstChild.nodeValue = 'Card skin: ' + (r.look.skin.charAt(0).toUpperCase() + r.look.skin.slice(1)) + (r.look.stamp ? ', ' + (r.look.stamp.name || r.look.stamp.text) : '') + '. Change it in '; }
+      if (skinNote) { skinNote.hidden = !r.mine; skinNote.firstChild.nodeValue = 'Card template: ' + (r.look.skin.charAt(0).toUpperCase() + r.look.skin.slice(1)) + (r.look.stamp ? ', ' + (r.look.stamp.name || r.look.stamp.text) : '') + '. Change it in '; }
       say('');
     };
     paint();
@@ -2381,9 +2379,7 @@
       var r = box.__rec, link = recLink(r), to = pick.value;
       if (to === 'x') window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(recText(r)) + '&url=' + encodeURIComponent(link), '_blank', 'noopener');
       else if (to === 'facebook') window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(link), '_blank', 'noopener');
-      else if (to === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(recText(r) + ' ' + link), '_blank', 'noopener');
       else if (to === 'line') window.open('https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(recText(r)), '_blank', 'noopener');
-      else if (to === 'telegram') window.open('https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(recText(r)), '_blank', 'noopener');
       else {
         // No way to post to these from a web page: hand over the picture and the link.
         save();
