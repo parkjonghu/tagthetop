@@ -213,7 +213,7 @@
       document.querySelectorAll('[data-gfilter]').forEach(function (b) {
         var k = b.getAttribute('data-gfilter');
         b.querySelector('span').textContent = k === 'all' ? list.length : counts[k];
-        b.setAttribute('aria-pressed', k === gst.f ? 'true' : 'false');
+        b.setAttribute('aria-selected', k === gst.f ? 'true' : 'false');
       });
       var hit = list.filter(function (g) {
         if (gst.f !== 'all' && stat(g) !== gst.f) return false;
@@ -776,7 +776,7 @@
       document.querySelectorAll('[data-mfilter]').forEach(function (b) {
         var k = b.getAttribute('data-mfilter');
         b.querySelector('span').textContent = k === 'all' ? roster.length : k === 'reported' ? rep : c[k];
-        b.setAttribute('aria-pressed', k === mst.f ? 'true' : 'false');
+        b.setAttribute('aria-selected', k === mst.f ? 'true' : 'false');
       });
       var hit = roster.filter(function (m) {
         if (mst.f === 'reported' && !m.reports) return false;
@@ -785,7 +785,7 @@
       });
       mlist.innerHTML = hit.map(function (m) {
         var id = m.key;
-        return '<div class="t-mgrid t-row t-mrow" data-mrow="' + esc(id) + '" role="button" tabindex="0" aria-selected="' + (id === mst.sel) + '" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">' +
+        return '<div class="t-mgrid t-row t-mrow" data-mrow="' + esc(id) + '" role="button" tabindex="0" aria-selected="' + (id === mst.sel) + '" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">' +
           '<span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">' + esc(m.ini) + '</span><img class="t-nat' + (m.ccHidden ? ' t-nat-dim' : '') + '" style="flex-shrink: 0; margin-right: 0" alt="' + esc(/^[A-Z]{2}$/.test(m.cc || '') ? countryName(m.cc) + (m.ccHidden ? ', hidden on the site' : '') : 'Country unknown') + '" title="' + esc(/^[A-Z]{2}$/.test(m.cc || '') ? countryName(m.cc) + (m.ccHidden ? ', hidden on the site' : '') : 'Country unknown') + '" src="/flags/' + flagCode(m.cc) + '.svg"><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(m.email) + '</span></span>' +
           '<span style="color: var(--muted)">' + esc(m.joined) + '</span><span style="color: var(--muted)">' + esc(m.seen) + '</span><span style="text-align: right; font-weight: 700">' + m.recs + '</span>' +
           '<span style="text-align: right">' + (m.reports ? '<span class="t-flag">' + m.reports + '</span>' : '<span style="color: var(--muted)">0</span>') + '</span>' +
@@ -864,19 +864,12 @@
     var PAGE = 6;
     var list = recs.querySelector('[data-rec-list]');
     var rows = Array.prototype.slice.call(list.querySelectorAll('[data-rec]'));
-    var rs = { q: '', f: 'all', sort: 'latest', shown: PAGE };
-    var countEl = recs.querySelector('[data-rec-count]'), moreBtn = recs.querySelector('[data-rec-more]'), emptyEl = recs.querySelector('[data-rec-empty]');
-    var searchEl = recs.querySelector('[data-rec-search]'), sortEl = recs.querySelector('[data-rec-sort]');
+    var rs = { sort: 'latest', shown: PAGE };
+    var moreBtn = recs.querySelector('[data-rec-more]');
+    var sortTabs = recs.querySelectorAll('[data-rec-sort]');
     var num = function (r, k) { return parseInt(r.getAttribute(k), 10); };
-    var keep = function (r) {
-      var rank = num(r, 'data-rank');
-      if (rs.f === 'top10' && rank > 10) return false;
-      if (rs.f === 'out' && rank <= 10) return false;
-      if (rs.f === 'dropped' && !r.hasAttribute('data-dropped')) return false;
-      return r.getAttribute('data-game').indexOf(rs.q) !== -1;
-    };
     var draw = function () {
-      var hit = rows.filter(keep);
+      var hit = rows.slice();
       hit.sort(function (a, b) {
         if (rs.sort === 'rank') return num(a, 'data-rank') - num(b, 'data-rank');
         if (rs.sort === 'name') return a.getAttribute('data-game') < b.getAttribute('data-game') ? -1 : 1;
@@ -885,19 +878,14 @@
       rows.forEach(function (r) { r.hidden = true; });
       hit.forEach(function (r, i) { list.appendChild(r); r.hidden = i >= rs.shown; });
       var showing = Math.min(rs.shown, hit.length), left = hit.length - showing;
-      countEl.textContent = hit.length ? 'Showing ' + showing + ' of ' + hit.length + (hit.length === rows.length ? ', your best in each game' : ' matching records') : 'No matching records';
       moreBtn.hidden = left <= 0;
       moreBtn.textContent = 'Show ' + Math.min(PAGE, left) + ' more';
-      emptyEl.hidden = hit.length > 0;
-      recs.querySelectorAll('[data-rec-filter]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-rec-filter') === rs.f ? 'true' : 'false'); });
+      Array.prototype.forEach.call(sortTabs, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-rec-sort') === rs.sort ? 'true' : 'false'); });
     };
-    recs.querySelectorAll('[data-rec-filter]').forEach(function (b) {
-      b.addEventListener('click', function () { rs.f = b.getAttribute('data-rec-filter'); rs.shown = PAGE; draw(); });
+    Array.prototype.forEach.call(sortTabs, function (b) {
+      b.addEventListener('click', function () { rs.sort = b.getAttribute('data-rec-sort'); rs.shown = PAGE; draw(); });
     });
-    searchEl.addEventListener('input', function () { rs.q = searchEl.value.trim().toLowerCase(); rs.shown = PAGE; draw(); });
-    sortEl.addEventListener('change', function () { rs.sort = sortEl.value; rs.shown = PAGE; draw(); });
     moreBtn.addEventListener('click', function () { rs.shown += PAGE; draw(); });
-    recs.querySelector('[data-rec-clear]').addEventListener('click', function () { rs.q = ''; rs.f = 'all'; rs.shown = PAGE; searchEl.value = ''; draw(); });
     recs.__tpl = rows[0] ? rows[0].cloneNode(true) : null;
     recs.__set = function (made) { rows.forEach(function (r) { r.remove(); }); rows = made; rs.shown = PAGE; draw(); };
     recs.__set([]);
@@ -1840,8 +1828,6 @@
             return row;
           });
           recsBox.__set(made);
-          var tally = { all: mine.length, top10: mine.filter(function (r) { return r.rank <= 10; }).length, out: mine.filter(function (r) { return r.rank > 10; }).length, dropped: 0 };
-          recsBox.querySelectorAll('[data-rec-filter]').forEach(function (b) { var num = b.querySelector('span'); if (num) num.textContent = tally[b.getAttribute('data-rec-filter')]; });
           if (statNums.length >= 3) {
             statNums[0].textContent = mine.filter(function (r) { return r.rank === 1; }).length;
             statNums[1].textContent = mine.filter(function (r) { return r.rank <= 10; }).length;
@@ -2170,28 +2156,29 @@
 
   var shopMain = document.querySelector('[data-shop]');
   if (shopMain) {
-    var shopItems = null, shopSigned = false, shopShow = 'all';
-    var shopStatus = shopMain.querySelector('[data-shop-status]'), shopSort = shopMain.querySelector('[data-shop-sort]');
+    var shopItems = null, shopSigned = false, shopOrder = 'popular';
+    var shopStatus = shopMain.querySelector('[data-shop-status]'), shopSorts = shopMain.querySelectorAll('[data-shop-sort]');
     var shopPack = document.querySelector('[data-shop-pack]');
     var shopSay = function (text) { shopStatus.textContent = text; shopStatus.hidden = !text; };
     var shopDraw = function () {
       if (!shopItems) return;
-      var order = shopSort.value;
       ['skin', 'stamp'].forEach(function (kind) {
         var list = shopItems.filter(function (i) { return i.kind === kind; });
-        if (order !== 'shop') list = list.slice().sort(function (a, b) { return order === 'low' ? a.price - b.price : b.price - a.price; });
+        // Popular: most bought first (ties keep the shop's own order). New: newest first.
+        list = list.map(function (it, n) { return { it: it, n: n }; }).sort(function (a, b) {
+          var d = shopOrder === 'new' ? (b.it.createdAt || 0) - (a.it.createdAt || 0) : (b.it.sold || 0) - (a.it.sold || 0);
+          return d || a.n - b.n;
+        }).map(function (x) { return x.it; });
         var sec = shopMain.querySelector('[data-shop-kind="' + kind + '"]');
-        sec.hidden = (shopShow !== 'all' && shopShow !== kind) || !list.length;
+        sec.hidden = !list.length;
         sec.querySelector('[data-shop-grid]').innerHTML = list.map(function (item) {
           var foot = item.price === 0 ? '<span class="g-free">Free for everyone</span>'
             : item.owned ? '<span class="g-price">' + gMoney(item.price) + '</span><a href="my-items.html" class="g-used">Owned</a>'
             : '<span class="g-price">' + gMoney(item.price) + '</span><button type="button" class="g-buy" data-buy="' + gAttr(item.id) + '">Buy</button>';
           return gItemHtml(item, foot, false);
         }).join('');
-        var chip = shopMain.querySelector('[data-shop-chip="' + kind + '"] span'); if (chip) chip.textContent = list.length;
       });
-      var all = shopMain.querySelector('[data-shop-chip="all"] span');
-      if (all) all.textContent = shopItems.filter(function (i) { return i.kind !== 'pack'; }).length;
+      Array.prototype.forEach.call(shopSorts, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-shop-sort') === shopOrder ? 'true' : 'false'); });
       var pack = shopItems.filter(function (i) { return i.kind === 'pack'; })[0];
       if (shopPack) {
         shopPack.hidden = !pack;
@@ -2209,14 +2196,9 @@
         shopItems = res.items; shopSigned = !!res.signedIn; shopDraw();
       }).catch(function () {});
     };
-    shopMain.querySelectorAll('[data-shop-chip]').forEach(function (chip) {
-      chip.addEventListener('click', function () {
-        shopShow = chip.getAttribute('data-shop-chip');
-        shopMain.querySelectorAll('[data-shop-chip]').forEach(function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
-        shopDraw();
-      });
+    Array.prototype.forEach.call(shopSorts, function (b) {
+      b.addEventListener('click', function () { shopOrder = b.getAttribute('data-shop-sort'); shopDraw(); });
     });
-    shopSort.addEventListener('change', shopDraw);
     document.addEventListener('click', function (e) {
       var bt = e.target.closest('[data-buy]');
       if (!bt || bt.disabled) return;

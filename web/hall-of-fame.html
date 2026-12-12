@@ -10,13 +10,13 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=583e2903d3">
+<link rel="stylesheet" href="styles.css?v=b589da21ec">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
 
   <header style="background: var(--paper)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 10px 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 10px 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
       <a href="index.html" style="display: flex; align-items: center; gap: 10px">
         <span class="t-display" style="font-size: 24px; line-height: 1">TagTheTop</span>
       </a>
@@ -47,7 +47,7 @@
   </header>
 
   <section aria-label="Live records" style="background: var(--sun); color: var(--ink)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
       <div style="flex: 999 1 440px; min-width: 0; min-height: 320px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
         <div style="display: flex; align-items: center; gap: 12px">
@@ -58,7 +58,7 @@
 
         <div style="display: flex; align-items: center; gap: 28px">
           <span class="t-display" style="font-size: 72px; line-height: 1; letter-spacing: 0.03em">MIN</span>
-          <span class="t-display" style="flex: 1 1 0; min-width: 0; height: 136px; box-sizing: border-box; padding: 10px 18px 12px; background: var(--pink); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 30px; line-height: 1.25; text-align: center; word-break: keep-all">꼬리 물기 금지</span>
+          <span class="t-display" style="flex: 1 1 0; min-width: 0; height: 136px; box-sizing: border-box; padding: 10px 18px 12px; background: var(--pink); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 30px; line-height: 1.25; text-align: center; word-break: keep-all">꼬리 물기 금지</span>
         </div>
 
         <div style="display: flex; align-items: baseline; gap: 12px">
@@ -133,9 +133,9 @@
     </div>
   </section>
 
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
-    <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <h1 class="t-sr">Hall of Fame rankings</h1>
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Sort the rankings" data-views><button type="button" role="tab" aria-selected="true" data-view="game">By game<span class="t-count" data-view-count="game"></span></button><button type="button" role="tab" aria-selected="false" data-view="country">By country<span class="t-count" data-view-count="country"></span></button></div>
@@ -146,8 +146,7 @@
       </div>
       <p data-game-none hidden style="margin: 0; padding: 12px 0; font-size: 14px; color: var(--muted)"></p>
 
-      <div data-view-box="game" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px">
-        <div role="img" aria-label="Ad slot 300×250" style="grid-column: 3; grid-row: 1; min-height: 250px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 700">Advertisement</span><span>300×250</span></div>
+      <div data-view-box="game" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px">
         
           <section data-board data-genre="Arcade" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
             <a href="game.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
@@ -921,9 +920,8 @@
           </section>
         
       </div>
-      <div data-view-box="country" hidden style="grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px; align-items: start">
-        <div role="img" aria-label="Ad slot 300×250" style="grid-column: 3; grid-row: 1; min-height: 250px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 700">Advertisement</span><span>300×250</span></div>
-        <section aria-label="World map" data-map style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+      <div data-view-box="country" hidden style="grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start">
+        <section aria-label="World map" data-map style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
             <h2 style="margin: 0; font-size: 12px; font-weight: 600">World map</h2>
             <span data-map-hint>Scroll or pinch to zoom, drag to move</span>
@@ -952,7 +950,7 @@
           </div>
           <p style="margin: 0; padding: 12px 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">The number on a flag is that country's thrones. Flags stay on their country, so zoom in where they overlap. Pick a flag or a country below to see its best in each game.</p>
         </section>
-        <section aria-label="Countries" style="grid-column: 1 / 3; grid-row: 2; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+        <section aria-label="Countries" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
           <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) 76px 92px 70px; column-gap: 12px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
             <span>#</span><span>Country</span><span style="text-align: right">Thrones</span><span style="text-align: right">Top 5 spots</span><span style="text-align: right">Players</span>
           </div>
@@ -964,10 +962,14 @@
       </div>
     </main>
 
+    <aside aria-label="Sidebar" style="flex: 1 1 300px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div role="img" aria-label="Ad slot 300×250" style="height: 250px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 12px; background: var(--paper); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; color: var(--muted)"><span style="font-weight: 700">Advertisement</span><span>300×250</span></div>
+    </aside>
+
   </div>
 
   <footer style="margin-top: auto; position: sticky; bottom: 0; z-index: 2; background: var(--paper); border-top: 2px solid var(--ink)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 13px; color: var(--muted)">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 13px; color: var(--muted)">
       <span style="flex-grow: 1"><span class="t-display" style="font-size: 16px; color: var(--ink)">TagTheTop</span>&nbsp;&nbsp;Casual games, no install needed</span>
       <a href="#terms">Terms of Service</a>
       <a href="#privacy">Privacy Policy</a>
@@ -1066,6 +1068,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=14dd5b9993"></script>
+<script src="site.js?v=878ad39b0c"></script>
 </body>
 </html>

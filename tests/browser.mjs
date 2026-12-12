@@ -280,13 +280,11 @@ try {
   // ---- gift shop as a guest ----
   await vpage.goto(BASE + '/gift-shop');
   await vpage.waitForFunction(() => document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length === 6, null, { timeout: 6000 }).catch(() => {});
-  const shopV = await vpage.evaluate(() => ({ skins: document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length, stamps: document.querySelectorAll('[data-shop-kind="stamp"] .g-item[data-item]').length, chips: [...document.querySelectorAll('[data-shop-chip] span')].map((c) => c.textContent).join(), text: document.body.textContent, nav: !!document.querySelector('.t-nav a[href="gift-shop.html"][aria-current="page"]'), buys: document.querySelectorAll('[data-shop] [data-buy]').length }));
-  check('the Gift Shop lists 6 skins and 3 stamps from the server, without name plates or Your items', shopV.skins === 6 && shopV.stamps === 3 && shopV.chips === '9,6,3' && !/Name plate|Your items/.test(shopV.text) && shopV.nav && shopV.buys === 8, { ...shopV, text: undefined });
-  await vpage.locator('[data-shop-chip="stamp"]').click();
-  check('the Message stamps chip hides the skins', !(await vpage.locator('[data-shop-kind="skin"]').isVisible()) && await vpage.locator('[data-shop-kind="stamp"]').isVisible());
-  await vpage.locator('[data-shop-chip="all"]').click();
-  await vpage.locator('[data-shop-sort]').selectOption('high');
-  check('sorting by price puts the free skin last', (await vpage.locator('[data-shop-kind="skin"] .g-item').last().getAttribute('data-item')) === 'skin_classic');
+  const shopV = await vpage.evaluate(() => ({ skins: document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length, stamps: document.querySelectorAll('[data-shop-kind="stamp"] .g-item[data-item]').length, tabs: [...document.querySelectorAll('[data-shop-sort]')].map((c) => c.textContent).join(), packs: !!document.querySelector('#packs') && /Coming soon/.test(document.querySelector('#packs').textContent), text: document.body.textContent, nav: !!document.querySelector('.t-nav a[href="gift-shop.html"][aria-current="page"]'), buys: document.querySelectorAll('[data-shop] [data-buy]').length }));
+  check('the Gift Shop lists 6 skins and 3 stamps from the server, without name plates or Your items', shopV.skins === 6 && shopV.stamps === 3 && shopV.tabs === 'Popular,New' && shopV.packs && !/Name plate|Your items/.test(shopV.text) && shopV.nav && shopV.buys === 8, { ...shopV, text: undefined });
+  await vpage.locator('[data-shop-sort="new"]').click();
+  check('the New tab is picked and both kinds stay on the page', (await vpage.locator('[data-shop-sort="new"]').getAttribute('aria-selected')) === 'true' && await vpage.locator('[data-shop-kind="skin"]').isVisible() && await vpage.locator('[data-shop-kind="stamp"]').isVisible());
+  await vpage.locator('[data-shop-sort="popular"]').click();
   await vpage.locator('[data-buy="skin_neon"]').click();
   await vpage.waitForTimeout(400);
   check('a guest who presses Buy is asked to log in', await vpage.locator('.t-auth [data-step="login"], .t-auth [data-step="method"]').first().isVisible() && /Log in to buy/.test(await vpage.locator('[data-shop-status]').textContent()));
@@ -460,8 +458,9 @@ try {
   await v2.close();
   await page.goto(BASE + '/my-records.html');
   await page.waitForFunction(() => document.querySelectorAll('[data-rec]').length === 1 && /Sky Hopper/.test(document.querySelector('[data-rec]').textContent), null, { timeout: 6000 }).catch(() => {});
-  const mineText = await page.evaluate(() => ({ rows: [...document.querySelectorAll('[data-rec]')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()), hero: document.querySelector('section[data-acct-in]').textContent.replace(/\s+/g, ' '), count: document.querySelector('[data-rec-count]').textContent }));
+  const mineText = await page.evaluate(() => ({ rows: [...document.querySelectorAll('[data-rec]')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()), hero: document.querySelector('section[data-acct-in]').textContent.replace(/\s+/g, ' '), tabs: [...document.querySelectorAll('[data-rec-sort]')].map((b) => b.textContent).join() }));
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/mine.png', fullPage: false });
+  check('My records sorts with Recent, Best rank and A-Z tabs', mineText.tabs === 'Recent,Best rank,A–Z', mineText.tabs);
   check('My records lists the member\'s real records', mineText.rows.length === 1 && /Sky Hopper/.test(mineText.rows[0]) && /#1/.test(mineText.rows[0]) && /777/.test(mineText.rows[0]) && /On the throne/.test(mineText.rows[0]), mineText.rows);
   check('My records summary is real', /1 ?throne now/.test(mineText.hero) && /1 ?in a top 10/.test(mineText.hero) && /1 ?games played/.test(mineText.hero) && /Your throne/.test(mineText.hero) && /Sky Hopper/.test(mineText.hero) && !/Block Stack|215,800/.test(mineText.hero), mineText.hero.slice(0, 300));
   // ---- admin Records and Members ----

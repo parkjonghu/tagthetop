@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=583e2903d3">
+<link rel="stylesheet" href="styles.css?v=b589da21ec">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 1280px; display: flex; flex-direction: column">
@@ -34,14 +34,14 @@
       <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
       <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
     </nav>
-    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
-          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Records</h1>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Records</h1>
           <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Check records that look wrong and messages players reported. A removed record can be restored for 30 days.</p>
         </div>
-        <section style="display: flex; flex-direction: column; gap: 12px">
-          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Needs review <span data-qcount style="font-family: var(--font-ui); font-size: 14px; color: var(--muted)">3</span></h2>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <h2 class="t-display" style="margin: 0 0 -6px; font-size: 24px; line-height: 1.1">Needs review <span data-qcount style="font-family: var(--font-ui); font-size: 14px; color: var(--muted)">3</span></h2>
           <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden" data-queue>
             <div class="t-qgrid" style="height: 32px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)"><span>Game</span><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span>Message</span><span>Why</span><span></span></div>
             <div class="t-qgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
@@ -56,9 +56,9 @@
             <div data-qempty hidden style="padding: 22px 16px; border-top: 1px solid var(--line); text-align: center; font-weight: 700">Nothing to review.</div>
           </div>
         </section>
-        <section style="display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
-            <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Top 10</h2>
+        <section style="display: flex; flex-direction: column; gap: 20px; margin-top: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: -6px">
+            <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Top 10</h2>
             <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Game
               <select class="t-input" data-bgame style="height: 40px; font-size: 14px"><option>Brick Breaker</option><option selected>Block Stack</option><option>Number Merge</option><option>Bubble Shooter</option><option>Jump Runner</option><option>Minesweeper</option><option>Solitaire</option><option>Snake</option><option>Tile Match</option><option>Space Dodger</option><option>Word Hunt</option><option>Fruit Slice</option><option>Maze Escape</option><option>Pixel Racer</option><option>Sudoku</option><option>Memory Match</option><option>Pinball</option></select>
             </label>
@@ -66,34 +66,34 @@
           <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden">
             <div class="t-rgrid" style="height: 32px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)"><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span>Message</span><span>Set</span><span></span></div>
             <div data-board>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#1</span><span style="font-weight: 800; letter-spacing: 0.04em">PHT</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">212,300</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">선영아 사랑해</span><span style="color: var(--muted)">1 min ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#2</span><span style="font-weight: 800; letter-spacing: 0.04em">KJW</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">209,750</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 줄 차이로 졌다 곧 다시 온다</span><span style="color: var(--muted)">2 h ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#3</span><span style="font-weight: 800; letter-spacing: 0.04em">YUN</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">198,400</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">내일 점심시간에 다시 도전한다</span><span style="color: var(--muted)">5 h ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#4</span><span style="font-weight: 800; letter-spacing: 0.04em">AAA</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">191,120</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">4줄 지우기만 노리는 사람</span><span style="color: var(--muted)">Yesterday</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#5</span><span style="font-weight: 800; letter-spacing: 0.04em">SSH</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">186,060</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">레벨 12의 벽은 생각보다 높았다</span><span style="color: var(--muted)">Yesterday</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#6</span><span style="font-weight: 800; letter-spacing: 0.04em">LEE</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">181,480</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">회의 시작 5분 전에 세운 기록</span><span style="color: var(--muted)">2 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#7</span><span style="font-weight: 800; letter-spacing: 0.04em">MIN</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">176,200</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: var(--muted)">No message</span></span><span style="color: var(--muted)">3 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#8</span><span style="font-weight: 800; letter-spacing: 0.04em">OHS</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">171,900</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">한 판만 더</span><span style="color: var(--muted)">4 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-hide-msg>Hide message</button><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#9</span><span style="font-weight: 800; letter-spacing: 0.04em">DKN</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">170,450</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: var(--muted)">No message</span></span><span style="color: var(--muted)">5 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
-            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#10</span><span style="font-weight: 800; letter-spacing: 0.04em">JJH</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">169,800</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap"><span style="color: var(--muted)">No message</span></span><span style="color: var(--muted)">6 days ago</span><span style="display: flex; justify-content: flex-end; gap: 8px"><button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
             </div>
@@ -195,6 +195,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=14dd5b9993"></script>
+<script src="site.js?v=878ad39b0c"></script>
 </body>
 </html>

@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=583e2903d3">
+<link rel="stylesheet" href="styles.css?v=b589da21ec">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 1100px; display: flex; flex-direction: column">
@@ -34,20 +34,20 @@
       <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
       <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
     </nav>
-    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
-          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Members</h1>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Members</h1>
           <p data-msummary style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">12 members: 10 active, 1 muted, 1 suspended</p>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
-          <div role="group" aria-label="Filter members" style="display: flex; flex-wrap: wrap; gap: 8px; flex-grow: 1">
-          <button type="button" class="t-chipbtn" data-mfilter="all" aria-pressed="true">All<span>12</span></button>
-          <button type="button" class="t-chipbtn" data-mfilter="reported" aria-pressed="false">Reported<span>2</span></button>
-          <button type="button" class="t-chipbtn" data-mfilter="muted" aria-pressed="false">Muted<span>1</span></button>
-          <button type="button" class="t-chipbtn" data-mfilter="suspended" aria-pressed="false">Suspended<span>1</span></button>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; border-bottom: 2px solid var(--ink)">
+          <div class="t-tabs" role="tablist" aria-label="Filter members" style="flex-grow: 1">
+          <button type="button" role="tab" data-mfilter="all" aria-selected="true">All<span class="t-count">12</span></button>
+          <button type="button" role="tab" data-mfilter="reported" aria-selected="false">Reported<span class="t-count">2</span></button>
+          <button type="button" role="tab" data-mfilter="muted" aria-selected="false">Muted<span class="t-count">1</span></button>
+          <button type="button" role="tab" data-mfilter="suspended" aria-selected="false">Suspended<span class="t-count">1</span></button>
           </div>
-          <label style="flex: 0 1 280px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+          <label style="flex: 0 1 220px; min-width: 0; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
             <input type="search" data-msearch aria-label="Search by initials or email" placeholder="Search by initials or email" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
           </label>
@@ -56,51 +56,51 @@
           <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden">
             <div class="t-mgrid" style="height: 34px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)"><span>Member</span><span>Joined</span><span>Last seen</span><span style="text-align: right">Records</span><span style="text-align: right">Reports</span><span style="text-align: right">Status</span></div>
             <div data-mlist>
-            <div class="t-mgrid t-row t-mrow" data-mrow="PHT" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="PHT" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">PHT</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">pht@example.com</span></span>
               <span style="color: var(--muted)">Nov 14</span><span style="color: var(--muted)">1 min ago</span><span style="text-align: right; font-weight: 700">6</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="KJW" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="KJW" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">KJW</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">kjw@example.com</span></span>
               <span style="color: var(--muted)">Nov 12</span><span style="color: var(--muted)">3 min ago</span><span style="text-align: right; font-weight: 700">9</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="YUN" role="button" tabindex="0" aria-selected="true" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="YUN" role="button" tabindex="0" aria-selected="true" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">YUN</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">yun@example.com</span></span>
               <span style="color: var(--muted)">Nov 15</span><span style="color: var(--muted)">5 h ago</span><span style="text-align: right; font-weight: 700">7</span><span style="text-align: right"><span class="t-flag">3</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="AAA" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="AAA" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">AAA</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">aaa@example.com</span></span>
               <span style="color: var(--muted)">Nov 13</span><span style="color: var(--muted)">Yesterday</span><span style="text-align: right; font-weight: 700">8</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="SSH" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="SSH" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">SSH</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ssh@example.com</span></span>
               <span style="color: var(--muted)">Nov 18</span><span style="color: var(--muted)">Yesterday</span><span style="text-align: right; font-weight: 700">5</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="LEE" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="LEE" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">LEE</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">lee@example.com</span></span>
               <span style="color: var(--muted)">Nov 12</span><span style="color: var(--muted)">2 days ago</span><span style="text-align: right; font-weight: 700">7</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="DKN" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="DKN" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">DKN</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">dkn@example.com</span></span>
               <span style="color: var(--muted)">Nov 20</span><span style="color: var(--muted)">2 h ago</span><span style="text-align: right; font-weight: 700">6</span><span style="text-align: right"><span class="t-flag">1</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="muted">Muted</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="MIN" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="MIN" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">MIN</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">min@example.com</span></span>
               <span style="color: var(--muted)">Nov 21</span><span style="color: var(--muted)">3 days ago</span><span style="text-align: right; font-weight: 700">5</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="OHS" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="OHS" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">OHS</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">ohs@example.com</span></span>
               <span style="color: var(--muted)">Nov 16</span><span style="color: var(--muted)">4 days ago</span><span style="text-align: right; font-weight: 700">6</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="JJH" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="JJH" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">JJH</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">jjh@example.com</span></span>
               <span style="color: var(--muted)">Nov 25</span><span style="color: var(--muted)">5 days ago</span><span style="text-align: right; font-weight: 700">4</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="HJS" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="HJS" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">HJS</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">hjs@example.com</span></span>
               <span style="color: var(--muted)">Nov 27</span><span style="color: var(--muted)">6 days ago</span><span style="text-align: right; font-weight: 700">5</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="active">Active</span></span>
             </div>
-            <div class="t-mgrid t-row t-mrow" data-mrow="ZZZ" role="button" tabindex="0" aria-selected="false" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+            <div class="t-mgrid t-row t-mrow" data-mrow="ZZZ" role="button" tabindex="0" aria-selected="false" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">ZZZ</span><span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">zzz@example.com</span></span>
               <span style="color: var(--muted)">Dec 7</span><span style="color: var(--muted)">Yesterday</span><span style="text-align: right; font-weight: 700">1</span><span style="text-align: right"><span style="color: var(--muted)">0</span></span><span style="display: flex; justify-content: flex-end"><span class="t-pill" data-s="suspended">Suspended</span></span>
             </div>
@@ -250,6 +250,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=14dd5b9993"></script>
+<script src="site.js?v=878ad39b0c"></script>
 </body>
 </html>

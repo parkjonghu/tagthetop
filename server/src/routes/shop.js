@@ -8,6 +8,7 @@ function itemView(row) {
   return {
     id: row.id, kind: row.kind, slug: row.slug, name: row.name,
     price: row.price_cents, listPrice: row.list_cents, currency: row.currency, details,
+    createdAt: row.created_at, sold: row.sold || 0,   // for the shop's New and Popular order
   };
 }
 
@@ -19,7 +20,9 @@ async function ownedIds(env, memberId) {
 // Everything on sale. For a signed-in member each item also says whether they own it.
 export async function listShop({ env, request }) {
   const member = await currentMember(env, request);
-  const rows = await env.DB.prepare("SELECT * FROM items WHERE status = 'on' ORDER BY sort, id").all();
+  const rows = await env.DB.prepare(
+    "SELECT i.*, (SELECT COUNT(*) FROM member_items mi WHERE mi.item_id = i.id) AS sold FROM items i WHERE i.status = 'on' ORDER BY i.sort, i.id"
+  ).all();
   const owned = member ? await ownedIds(env, member.id) : new Set();
   const items = rows.results.map((row) => {
     const item = itemView(row);

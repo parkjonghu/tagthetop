@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=583e2903d3">
+<link rel="stylesheet" href="styles.css?v=b589da21ec">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 1520px; display: flex; flex-direction: column">
@@ -34,24 +34,24 @@
       <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
       <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
     </nav>
-    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
           <div>
-            <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Games</h1>
+            <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Games</h1>
             <p data-gsummary style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">19 games: 14 live, 3 new, 1 draft, 1 hidden</p>
           </div>
           <a href="admin-game.html" data-gadd class="t-btn t-btn-ink">Add a game</a>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
-          <div role="group" aria-label="Filter by status" style="display: flex; flex-wrap: wrap; gap: 8px; flex-grow: 1">
-          <button type="button" class="t-chipbtn" data-gfilter="all" aria-pressed="true">All<span>19</span></button>
-          <button type="button" class="t-chipbtn" data-gfilter="live" aria-pressed="false">Live<span>14</span></button>
-          <button type="button" class="t-chipbtn" data-gfilter="new" aria-pressed="false">New<span>3</span></button>
-          <button type="button" class="t-chipbtn" data-gfilter="draft" aria-pressed="false">Draft<span>1</span></button>
-          <button type="button" class="t-chipbtn" data-gfilter="hidden" aria-pressed="false">Hidden<span>1</span></button>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; border-bottom: 2px solid var(--ink)">
+          <div class="t-tabs" role="tablist" aria-label="Filter by status" style="flex-grow: 1">
+          <button type="button" role="tab" data-gfilter="all" aria-selected="true">All<span class="t-count">19</span></button>
+          <button type="button" role="tab" data-gfilter="live" aria-selected="false">Live<span class="t-count">14</span></button>
+          <button type="button" role="tab" data-gfilter="new" aria-selected="false">New<span class="t-count">3</span></button>
+          <button type="button" role="tab" data-gfilter="draft" aria-selected="false">Draft<span class="t-count">1</span></button>
+          <button type="button" role="tab" data-gfilter="hidden" aria-selected="false">Hidden<span class="t-count">1</span></button>
           </div>
-          <label style="flex: 0 1 280px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+          <label style="flex: 0 1 220px; min-width: 0; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
             <input type="search" data-gsearch aria-label="Search games or developers" placeholder="Search games or developers" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
           </label>
@@ -351,6 +351,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=14dd5b9993"></script>
+<script src="site.js?v=878ad39b0c"></script>
 </body>
 </html>
