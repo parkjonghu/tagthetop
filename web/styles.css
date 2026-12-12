@@ -416,7 +416,7 @@ html.m .ttt main > div:has(> [data-views]) label input{font-size:16px!important}
 html.m .ttt > section:not(.t-promo):not(.m-gband){background:none!important}
 html.m .ttt > section:not(.t-promo) > div[style*="max-width: 1080px"]{padding-bottom:0!important}
 html.m .ttt > section .t-face:not(.t-face-sm){display:none!important}
-html.m .ttt > section h1 + p{margin-top:4px!important;font-size:13px!important;font-weight:400!important;color:var(--muted)}
+html.m .ttt > section:not(.t-promo) h1 + p{margin-top:4px!important;font-size:13px!important;font-weight:400!important;color:var(--muted)}
 html.m .ttt section[aria-label="My profile"] > div > div:nth-child(2){display:none!important}
 html.m .ttt [data-shop-pack]{background:var(--sun)!important;box-shadow:4px 4px 0 var(--ink)!important;border-radius:16px!important}
 /* my records: one card per record */
