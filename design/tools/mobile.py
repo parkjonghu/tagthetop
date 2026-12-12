@@ -212,10 +212,10 @@ boards['MobileMenu'] = ('Phone menu, guest', menu(False), 844)
 boards['MobileMenuUser'] = ('Phone menu, signed in', menu(True), 844)
 
 # 3. Game page ----------------------------------------------------------------------------
-game = header() + '''<section aria-label="Block Stack throne" style="padding: 16px 16px 20px; background: var(--sun)">
-  <div style="display: flex; align-items: center; gap: 8px"><span class="m-chip gold" style="height: 24px; border-width: 2px">#1</span><h1 class="t-display" style="margin: 0; flex-grow: 1; font-size: 22px; font-weight: 400; line-height: 1.1">in Block Stack</h1><span style="display: inline-flex; height: 22px; padding: 0 10px; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">2 h 6 m on top</span></div>
-  <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px">''' + flag('PHT', 34, 25) + '''<span class="t-display" style="font-size: 44px; line-height: 1">PHT</span><span style="margin-left: auto; text-align: right"><span class="t-display" style="font-size: 24px; line-height: 1">212,300</span><span style="display: block; font-size: 12px; font-weight: 600">points</span></span></div>
-  <div class="t-display" style="margin-top: 12px; padding: 12px 14px; background: var(--pink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); font-size: 22px; text-align: center">선영아 사랑해</div>
+game = header() + '''<section aria-label="Block Stack throne" style="height: 136px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--sun)">
+  <span style="align-self: flex-start; display: inline-flex; height: 22px; padding: 0 10px; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">#1 in Block Stack</span>
+  <h1 class="t-display" style="margin: 0; flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 0 14px; background: var(--pink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); font-size: 22px; font-weight: 400; line-height: 1.1; text-align: center">선영아 사랑해</h1>
+  <div style="display: flex; align-items: center; gap: 8px; height: 22px; font-size: 13px">''' + flag('PHT') + '''<b class="t-display" style="font-size: 18px; font-weight: 400; line-height: 1">PHT</b><b class="m-num" style="font-size: 14px">212,300</b><span style="margin-left: auto; font-size: 12px; font-weight: 600">On the throne for 2 h 6 m</span></div>
 </section>
 <div class="m-wrap" style="padding-bottom: 12px">
   <div class="m-card m-hatch" style="position: relative; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: 16px">
