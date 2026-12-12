@@ -129,7 +129,7 @@ def header(user=False, drop=False, back=None):
     return '<header class="m-head">%s<span class="m-logo">TagTheTop</span>%s</header>\n%s' % (left, btn, pop)
 
 FOOT = '''<footer class="m-foot">
-  <nav><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#ads">Advertise</a></nav></footer>
+  <nav><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#contact">Contact</a></nav></footer>
 '''
 AD = '<div class="m-ad" role="img" aria-label="Ad slot 320×100"><b style="font-size: 13px">Advertisement</b>320×100</div>'
 
