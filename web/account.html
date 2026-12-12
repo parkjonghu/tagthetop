@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1128">
-<script>/* Phone layout preview: add ?m=1 to any address to turn it on in this browser, ?m=0 to turn it off. */(function(){try{var q=/[?&]m=([01])(?:&|$)/.exec(location.search);if(q)localStorage.setItem('ttt_m',q[1]);if(localStorage.getItem('ttt_m')==='1'){document.documentElement.className+=' m';document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1');}}catch(e){}})();</script>
+<script>/* Phone layout: on by default on phone-sized screens. ?m=1 forces it on in this browser, ?m=0 forces the desktop page. */(function(){var s=null;try{var q=/[?&]m=([01])(?:&|$)/.exec(location.search);if(q)localStorage.setItem('ttt_m',q[1]);s=q?q[1]:localStorage.getItem('ttt_m');}catch(e){}if(s==='1'||(s!=='0'&&Math.min(screen.width,screen.height)<=600)){document.documentElement.className+=' m';document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1');}})();</script>
 <title>Account on TagTheTop</title>
 <meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=567ce7ad4d">
+<link rel="stylesheet" href="styles.css?v=9deb281985">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -246,6 +246,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=56df3e88ed"></script>
+<script src="site.js?v=57d62cc9d3"></script>
 </body>
 </html>

@@ -143,10 +143,11 @@ While the record popup is still open, the owner can fix a typo in the message: c
 - The home page draws a slot as an empty card that cannot be opened, after the real games; search skips slots; the Hall of Fame, the game page, game starts and rankings treat a slot as not found. "N games have no champion yet" leaves slots out.
 - To fill a slot, edit it in the admin: give it a title, game link and the rest, and it becomes a real game.
 
-## Phone layout (preview)
+## Phone layout
 
-- Every public page carries a small script in its `<head>`: `?m=1` on any address turns the phone layout on for that browser (kept in `localStorage` as `ttt_m`), `?m=0` turns it off. While it is on, `<html>` has the class `m` and the viewport is the device width; otherwise the page stays at the fixed 1128px PC width.
-- All phone styles are at the end of `web/styles.css` under `html.m`. They override the pages' inline styles, so the PC layout is untouched when the preview is off.
-- The last block of `web/site.js` runs only with the preview on: it adds the search and menu buttons to the header, builds the one-line live strip on the home page, moves the Live records card under the games, rebuilds the game page's #1 band and strip, and moves the single ad slot (320×100) to where the content breaks.
+- Every public page carries a small script in its `<head>`. On a phone-sized screen (shorter side of the screen 600px or less) it adds the class `m` to `<html>` and sets the viewport to the device width; other screens keep the fixed 1128px PC page. `?m=1` on any address forces the phone layout in that browser and `?m=0` forces the PC page (kept in `localStorage` as `ttt_m`).
+- All phone styles are at the end of `web/styles.css` under `html.m`. They override the pages' inline styles, so the PC layout is untouched.
+- The last block of `web/site.js` runs only with the class `m`: it adds the search and menu buttons to the header, builds the one-line live strip on the home page, moves the Live records card under the games, rebuilds the game page's #1 band and strip, and moves the single ad slot (320×100) to where the content breaks.
+- Play screen: on a phone the game is not loaded with the page. `#play` shows a cover with a Play button; Play adds `m-playing` to `<html>`, which pins `#play` over the whole screen under a 48px bar (Close, title, #1 score), and only then mounts the game frame. Close or the Back button leaves the screen and pauses the game; the cover then says Resume. The record and share popups are sheets across the bottom while `m-playing` is set.
+- Not done: a "turn your phone" hint for landscape games. It needs an orientation setting per game, which does not exist yet.
 - Admin pages are PC only.
-- Still to do before the preview becomes the default on phones: a full-screen play screen, bottom sheets for the record and share popups, and the shared record page.

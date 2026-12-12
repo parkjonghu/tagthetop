@@ -1964,6 +1964,48 @@
         gpop.style.boxShadow = '8px 8px 0 var(--ink), 0 0 0 2000px rgba(23, 20, 43, 0.55)';
         gframe.src = url;
       };
+      // Phone: the game waits behind a cover with a Play button and opens over the whole screen,
+      // under a bar with Close, the title and the #1 score. Back closes it. (docs/architecture.md, "Phone layout")
+      var root = document.documentElement, phone = root.classList.contains('m'), playUrl = null, pbar = null, cover = null;
+      var phoneBar = function () {
+        if (!pbar) {
+          pbar = document.createElement('div'); pbar.className = 'm-playbar';
+          var x = document.createElement('button'); x.type = 'button'; x.setAttribute('aria-label', 'Leave the game');
+          x.innerHTML = '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+          x.addEventListener('click', function () { if (history.state && history.state.tttPlay) history.back(); else phoneClose(); });
+          pbar.appendChild(x); pbar.appendChild(document.createElement('b')); pbar.appendChild(document.createElement('span'));
+          playBox.parentNode.insertBefore(pbar, playBox);
+        }
+        pbar.children[1].textContent = gs.shown || '';
+        var top = gs.board && gs.board.records[0];
+        pbar.children[2].hidden = !top; pbar.children[2].textContent = top ? '#1 ' + fmt(top.score) : '';
+      };
+      var phoneOpen = function () {
+        if (!phone || !playBox || root.classList.contains('m-playing')) return;
+        phoneBar();
+        root.classList.add('m-playing');
+        if (playUrl && !gframe) mountGame(playUrl); else toGame('resume');
+        try { history.pushState({ tttPlay: 1 }, ''); } catch (e) {}
+      };
+      var phoneClose = function () {
+        if (!root.classList.contains('m-playing')) return;
+        root.classList.remove('m-playing');
+        toGame('pause');
+        if (cover) cover.firstChild.lastChild.nodeValue = gframe ? ' Resume' : ' Play';
+      };
+      var phoneCover = function (g) {
+        if (!phone || !playBox || cover) return;
+        playUrl = g.buildUrl || null;
+        cover = document.createElement('div'); cover.className = 'm-cover';
+        if (g.thumbUrl && /^(https:\/\/|\/)[^"'()\\\s]*$/.test(g.thumbUrl)) cover.style.backgroundImage = 'linear-gradient(rgba(23,20,43,.35), rgba(23,20,43,.55)), url("' + g.thumbUrl + '")';
+        var go = document.createElement('button'); go.type = 'button'; go.setAttribute('data-m-play', '');
+        go.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#17142b"><path d="M7 4l14 8-14 8z"/></svg> Play';
+        go.addEventListener('click', phoneOpen);
+        var note = document.createElement('span'); note.textContent = 'Opens full screen';
+        cover.appendChild(go); cover.appendChild(note);
+        playBox.appendChild(cover);
+      };
+      if (phone) window.addEventListener('popstate', phoneClose);
       window.addEventListener('message', function (e) {
         var m = e.data;
         if (!gframe || e.source !== gframe.contentWindow || !m || m.source !== 'tagthetop-game') return;
@@ -1995,7 +2037,7 @@
         retitle(res.game.title);
         showAbout(res.game);
         // A game in a frame says when each round starts. Without one (admin preview) the play starts with the page.
-        if (res.game.buildUrl) mountGame(res.game.buildUrl);
+        if (phone) phoneCover(res.game); else if (res.game.buildUrl) mountGame(res.game.buildUrl);
         if (!res.game.buildUrl || location.hash.indexOf('#game-over') === 0) newPlay();
         return loadBoard();
       }).catch(function (err) {
@@ -2045,6 +2087,7 @@
       var innerOver = window.tagTheTop.gameOver;
       window.tagTheTop.gameOver = function (score) {
         innerOver(score);
+        phoneOpen();
         score = Math.max(0, Math.floor(Number(score) || 0));
         gs.score = score; gs.rec = null; gs.mine = null;
         regErr.textContent = '';
@@ -2699,9 +2742,11 @@
     // Where the content breaks, not at the very end of the page.
     var homeGrid = document.querySelector('[data-home-grid]'), shopStamps = document.querySelector('[data-shop-kind="stamp"]');
     var recList = document.querySelector('[data-rec-list]'), boards = document.querySelector('[data-view-box="game"]'), byCountry = document.querySelector('[data-view-box="country"]');
+    var miBuys = document.querySelector('[data-mi-buys]');
     if (gPlay && gPlay.parentNode) gPlay.parentNode.insertBefore(ad, gPlay.nextSibling);
     else if (homeGrid) { ad.classList.add('m-ad-in-grid'); ad.style.gridRow = '3'; homeGrid.appendChild(ad); }
     else if (shopStamps) shopStamps.parentNode.insertBefore(ad, shopStamps);
+    else if (miBuys && miBuys.closest('section')) miBuys.closest('section').parentNode.insertBefore(ad, miBuys.closest('section'));
     else if (recList) {
       // after the third record on the page (or after the last one when there are fewer)
       var recWatch = new MutationObserver(function () { placeRecAd(); });

@@ -439,3 +439,28 @@ html.m .ttt .m-live b{font-weight:800;letter-spacing:.04em}
 html.m .ttt .m-live .m-live-end{margin-left:auto;font-size:12px;color:var(--muted)}
 html.m .ttt #play{aspect-ratio:3 / 4!important;min-height:0!important}
 html.m .ttt [data-m-rank-card]{flex:none!important;max-width:none!important;border-radius:16px!important;box-shadow:none!important}
+/* play screen: a cover with Play, then the game over the whole screen under a 48px bar */
+html.m .ttt .m-cover{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;border-radius:14px;background:repeating-linear-gradient(45deg,#efecf9 0 10px,#e4e0f3 10px 20px) center/cover;font-size:12px;font-weight:600}
+html.m .ttt .m-cover[style*="url"]{color:#fff;background-size:cover;background-position:center}
+html.m .ttt .m-cover button{display:inline-flex;align-items:center;gap:8px;height:56px;padding:0 34px;border:2px solid var(--ink);border-radius:999px;background:var(--pink);color:var(--ink);box-shadow:4px 4px 0 var(--ink);font:800 18px/1 var(--font-ui);cursor:pointer}
+html.m .ttt .m-playbar{display:none}
+html.m.m-playing,html.m.m-playing body{overflow:hidden!important}
+html.m.m-playing .ttt .m-playbar{position:fixed;z-index:1001;top:0;left:0;right:0;height:48px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:0 10px 0 4px;background:var(--ink);color:var(--paper)}
+html.m .ttt .m-playbar button{width:44px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
+html.m .ttt .m-playbar b{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+html.m .ttt .m-playbar span{height:28px;padding:0 10px;display:inline-flex;align-items:center;border-radius:999px;background:var(--sun);color:var(--ink);font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+html.m.m-playing .ttt #play{position:fixed!important;z-index:1000;top:48px;left:0;right:0;bottom:0;width:auto;height:auto;aspect-ratio:auto!important;border:0!important;border-radius:0!important;padding:0!important}
+html.m.m-playing .ttt .m-cover{display:none}
+/* record and share popups come up from the bottom */
+html.m.m-playing .ttt #play .t-pop{position:absolute!important;inset:0;max-width:none!important;max-height:none!important;align-items:flex-end;background:rgba(23,20,43,.55)}
+html.m.m-playing .ttt #play .t-pop-record,html.m.m-playing .ttt #play .t-pop-share{width:100%!important;max-height:92%!important;overflow-y:auto;border-width:2px 0 0!important;border-radius:20px 20px 0 0!important;box-shadow:none!important;padding:20px 16px calc(20px + env(safe-area-inset-bottom))!important}
+html.m.m-playing .ttt #play .t-pop-share{flex-direction:column;gap:16px!important}
+html.m.m-playing .ttt #play .t-pop-share > div{width:auto!important;flex:none!important;min-width:0}
+html.m.m-playing .ttt #play form[data-popup] > div:has(> [data-register]){display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important}
+html.m.m-playing .ttt #play form[data-popup] > div:has(> [data-register]) > span{display:none}
+html.m.m-playing .ttt #play form[data-popup] [data-register]{order:-1;grid-column:1 / -1;height:48px!important;font-size:16px!important;justify-content:center}
+html.m.m-playing .ttt #play form[data-popup] > div:has(> [data-register]) > .t-btn-paper{height:44px!important;justify-content:center}
+html.m.m-playing .ttt #play form[data-popup] .t-input{font-size:16px}
+html.m .ttt #how{grid-template-columns:1fr!important}
+html.m .ttt #how > div{border-right:0!important;border-bottom:1px solid var(--line)}
+html.m .ttt #how > div:last-child{border-bottom:0}

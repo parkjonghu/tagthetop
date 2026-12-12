@@ -386,17 +386,30 @@ try {
   await hp.waitForFunction(() => document.querySelector('[data-home-grid] a.t-game:not(.t-slot)').getAttribute('data-title') === 'sky hopper', null, { timeout: 6000 }).catch(() => {});
   const newest = await realTitles();
   check('home sorts games with Popular, New and A-Z tabs; the menu has only Hall of Fame and Gift Shop', sortLook.tabs === 'Popular*,New,A–Z' && sortLook.menu === 'Hall of Fame,Gift Shop' && azOk && azSel && newest[0] === 'sky hopper' && newest.length === 12, { sortLook, az, newest: newest.slice(0, 3) });
-  // Phone layout preview (?m=1): fits a 390px screen, opens the menu, and leaves the normal site alone.
+  // Phone layout: on by itself on a phone-sized screen, fits 390px, opens the menu; ?m=0 gives the desktop page.
   const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const php = await ph.newPage();
-  await php.goto(BASE + '/?m=1'); await php.waitForTimeout(900);
+  await php.goto(BASE + '/'); await php.waitForTimeout(900);
   const phone = await php.evaluate(() => ({ w: document.documentElement.scrollWidth, cls: document.documentElement.classList.contains('m'), vp: document.querySelector('meta[name=viewport]').content,
     promo: Math.round(document.querySelector('.t-promo').getBoundingClientRect().height), cols: getComputedStyle(document.querySelector('[data-home-grid]')).gridTemplateColumns.split(' ').length, nav: getComputedStyle(document.querySelector('.t-nav')).display }));
-  check('the phone preview fits 390px: 136px promo band, games two across, menu tucked away', phone.cls && phone.w === 390 && /device-width/.test(phone.vp) && phone.promo === 136 && phone.cols === 2 && phone.nav === 'none', phone);
+  check('a phone gets the phone layout by itself, fitting 390px: 136px promo band, games two across, menu tucked away', phone.cls && phone.w === 390 && /device-width/.test(phone.vp) && phone.promo === 136 && phone.cols === 2 && phone.nav === 'none', phone);
   await php.locator('[data-m-menu]').click();
   check('the phone menu button opens Hall of Fame and Gift Shop links', await php.locator('.t-nav a[href="hall-of-fame.html"]').isVisible() && await php.locator('.t-nav a[href="gift-shop.html"]').isVisible());
   await php.goto(BASE + '/hall-of-fame'); await php.waitForTimeout(600);
   check('the preview stays on for the next page, and ?m=0 turns it off', await php.evaluate(() => document.documentElement.classList.contains('m')) && await (async () => { await php.goto(BASE + '/?m=0'); return php.evaluate(() => !document.documentElement.classList.contains('m') && /1128/.test(document.querySelector('meta[name=viewport]').content)); })());
+  // Phone play screen: a cover with Play, then the game over the whole screen under a 48px bar; Back leaves it.
+  await php.goto(BASE + '/game.html?g=moon-lander&m=1'); await php.waitForSelector('[data-m-play]', { timeout: 6000 }).catch(() => {});
+  const mCover = await php.evaluate(() => ({ cover: !!document.querySelector('.m-cover [data-m-play]'), frame: !!document.querySelector('[data-game-frame]') }));
+  await php.locator('[data-m-play]').click(); await php.waitForTimeout(600);
+  const mPlay = await php.evaluate(() => { const r = document.getElementById('play').getBoundingClientRect(), b = document.querySelector('.m-playbar');
+    return { cls: document.documentElement.classList.contains('m-playing'), box: [r.left, r.top, r.width, r.height].map(Math.round).join(','), bar: Math.round(b.getBoundingClientRect().height), title: b.children[1].textContent, frame: !!document.querySelector('[data-game-frame]') }; });
+  check('phone Play opens the game over the whole screen under a bar with the title', mCover.cover && !mCover.frame && mPlay.cls && mPlay.box === '0,48,390,796' && mPlay.bar === 48 && /moon lander/i.test(mPlay.title) && mPlay.frame, { mCover, mPlay });
+  await php.evaluate(() => window.tagTheTop.gameOver(1234)); await php.waitForTimeout(300);
+  const mSheet = await php.evaluate(() => { const f = document.querySelector('form[data-popup]').getBoundingClientRect(); return { w: Math.round(f.width), bottom: Math.round(f.bottom), shown: !document.querySelector('.t-pop').hidden }; });
+  check('on a phone the record popup is a sheet across the bottom of the screen', mSheet.shown && mSheet.w === 390 && mSheet.bottom === 844, mSheet);
+  await php.goBack(); await php.waitForTimeout(300);
+  check('Back leaves the play screen and stays on the game page', await php.evaluate(() => !document.documentElement.classList.contains('m-playing') && /Resume/.test(document.querySelector('[data-m-play]').textContent)) && /game/.test(php.url()));
+  await php.goto(BASE + '/?m=0');
   await ph.close();
   const live = await hp.evaluate(() => [...document.querySelectorAll('.t-promo a.t-row')].filter((r) => r.children.length === 6).map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
   check('Live records shows the real record', live.length === 5 && /Sky Hopper #1 ADM 777 first!/.test(live[0]) && !/KJW|SSH/.test(live.join(' ')), live);
