@@ -214,9 +214,11 @@ boards['MobileMenuUser'] = ('Phone menu, signed in', menu(True), 844)
 # 3. Game page ----------------------------------------------------------------------------
 game = header() + '''<section aria-label="Block Stack throne" style="height: 136px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--sun)">
   <span style="align-self: flex-start; display: inline-flex; height: 22px; padding: 0 10px; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">#1 in Block Stack</span>
-  <h1 class="t-display" style="margin: 0; flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 0 14px; background: var(--pink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); font-size: 22px; font-weight: 400; line-height: 1.1; text-align: center">선영아 사랑해</h1>
-  <div style="display: flex; align-items: center; gap: 8px; height: 22px; font-size: 13px">''' + flag('PHT') + '''<b class="t-display" style="font-size: 18px; font-weight: 400; line-height: 1">PHT</b><b class="m-num" style="font-size: 14px">212,300</b><span style="margin-left: auto; font-size: 12px; font-weight: 600">On the throne for 2 h 6 m</span></div>
+  <h1 class="t-display" style="margin: 0; flex-grow: 1; display: flex; align-items: center; justify-content: center; padding: 0 14px; background: var(--pink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); font-size: 26px; font-weight: 400; line-height: 1.1; text-align: center">선영아 사랑해</h1>
 </section>
+<div aria-label="The record on the throne" style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap">
+  ''' + chip(1) + name('PHT') + '''<span class="m-num">212,300</span><span style="margin-left: auto; font-size: 12px; color: var(--muted)">On the throne for 2 h 6 m</span>
+</div>
 <div class="m-wrap" style="padding-bottom: 12px">
   <div class="m-card m-hatch" style="position: relative; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: 16px">
     <span style="position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700"><span style="width: 9px; height: 9px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span>
