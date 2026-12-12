@@ -35,8 +35,8 @@ MCSS = '''
 .m .m-input{width:100%;height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font:inherit;font-size:16px;color:var(--ink)}
 .m .m-label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
 .m .m-ad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100px;border:2px dashed var(--line);border-radius:12px;background:var(--paper);font-size:12px;color:var(--muted)}
-.m .m-foot{margin-top:auto;padding:14px 16px 16px;background:var(--paper);border-top:2px solid var(--ink);font-size:12px;line-height:1.4;color:var(--muted)}
-.m .m-foot nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.m .m-foot{margin-top:auto;min-height:48px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);border-top:2px solid var(--ink);font-size:12px;line-height:1.4;color:var(--muted);white-space:nowrap}
+.m .m-foot nav{display:flex;gap:12px}
 .m .m-tabs{display:flex;border-bottom:2px solid var(--ink)}
 .m .m-tabs>span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-weight:500;color:var(--ink);border-bottom:4px solid transparent;margin-bottom:-2px}
 .m .m-tabs>span.on{font-weight:800;border-bottom-color:var(--ink)}
@@ -115,7 +115,7 @@ def header(menu_open=False, back=None):
         '<span class="m-ico" aria-label="Search games">%s</span><span class="m-ico" aria-label="Menu">%s</span>' % (ico('search'), ico('menu')))
     return '<header class="m-head">%s<span class="m-logo">TagTheTop</span>%s</header>\n' % (left, right)
 
-FOOT = '''<footer class="m-foot"><span class="t-display" style="font-size: 14px; color: var(--ink)">TagTheTop</span>&nbsp;&nbsp;Casual games, no install needed
+FOOT = '''<footer class="m-foot"><span class="t-display" style="font-size: 14px; color: var(--ink)">TagTheTop</span>
   <nav><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#ads">Advertise</a></nav></footer>
 '''
 AD = '<div class="m-ad" role="img" aria-label="Ad slot 320×100"><b style="font-size: 13px">Advertisement</b>320×100</div>'
