@@ -858,7 +858,7 @@ def _map_svg():
     return ('<svg aria-hidden="true" viewBox="0 0 %d %d" preserveAspectRatio="none" style="display: block; width: 100%%; height: 100%%">'
             '<g style="stroke-width: {{mapStroke}}; stroke-linejoin: round"><path d="%s" style="fill: var(--paper); stroke: #b9b4cc"/></g></svg>')%(_WM['W'],_WM['H'],land)
 ZBTN='<button type="button" aria-label="%s" on-click="{{%s}}" style="width: 36px; height: 36px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: {{%s}}; box-shadow: 2px 2px 0 var(--ink)">%s</button>'
-MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-row: 1; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+MAP_SECTION='''<section aria-label="World map" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
             <h2 style="margin: 0; font-size: 12px; font-weight: 600">World map</h2>
             <span>Scroll or pinch to zoom, drag to move</span>
@@ -914,7 +914,7 @@ MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-r
 HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'+hero('Live records', LIVE_LEFT(BTN('t-btn-ink','Game.dc.html','Take the throne')).replace('<h1 ','<h2 ').replace('</h1>','</h2>'), live_panel(NEWROW('Main.dc.html'))).replace(' id="hall"','')+'''
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
-    <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Hall of Fame views"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{true}}"><span class="t-tabn">{{t.count}}</span></sc-if></button></sc-for></div>
         <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}">
@@ -926,8 +926,7 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       </div>
 
       <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}">
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px">
-        '''+AD%'grid-column: 3; grid-row: 1; min-height: 250px; '+'''
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px">
         <sc-for list="{{boards}}" as="b" hint-placeholder-count="8">
           <section style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); display: flex; flex-direction: column; min-width: 0">
             <a href="Game.dc.html" style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border-bottom: 2px solid var(--ink)">
@@ -959,15 +958,15 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
           </section>
         </sc-for>
         <sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}">
-          <p style="grid-column: 1 / 3; margin: 0; padding: 24px 0; font-size: 14px; color: var(--muted)">No game matches “{{q}}”.</p>
+          <p style="grid-column: 1 / -1; margin: 0; padding: 24px 0; font-size: 14px; color: var(--muted)">No game matches “{{q}}”.</p>
         </sc-if>
       </div>
       </sc-if>
 
       <sc-if value="{{byCountry}}" hint-placeholder-val="{{false}}">
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px; margin-top: 8px; align-items: start">
-        '''+MAP_SECTION+AD%'grid-column: 3; grid-row: 1; min-height: 250px; '+'''
-        <section aria-label="Countries" style="grid-column: 1 / 3; grid-row: 2; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
+      <div style="display: flex; flex-direction: column; gap: 20px">
+        '''+MAP_SECTION+'''
+        <section aria-label="Countries" style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper)">
           <div style="display: grid; grid-template-columns: 36px minmax(0, 1fr) 70px 70px 70px; column-gap: 12px; align-items: center; height: 28px; padding: 0 16px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page); border-bottom: 1px solid var(--line)">
             <span>#</span><span>Country</span><span style="text-align: right">Thrones</span><span style="text-align: right">Top 5 spots</span><span style="text-align: right">Players</span>
           </div>
@@ -986,6 +985,10 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
       </div>
       </sc-if>
     </main>
+
+    <aside aria-label="Sidebar" style="flex: 1 1 300px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      '''+AD%'height: 250px; '+'''
+    </aside>
 
   </div>
 
