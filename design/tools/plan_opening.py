@@ -30,7 +30,7 @@ col = lambda tag, head, ps, src: '''    <section style="display: flex; flex-dire
 B = lambda t: '<span style="font-weight: 700">%s</span>' % t
 body = '''  <div style="font-size: 17px; line-height: 1.5; color: var(--text-secondary); margin-top: -6px">웹게임을 하는 사람이 지금 겪는 일이다.</div>
   <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; flex-grow: 1">
-''' + col('플레이어의 문제', '잘해도 남는 것이 없다',
+''' + col('플레이어의 문제', '잘해도 알아주는 사람이 없다',
           ['1등을 해도 알아주는 곳이 없고, 남에게 보여 줄 방법도 없다. 판이 끝나면 기록도 함께 사라진다.',
            '그래서 오래 머물 이유가 없다. 이용자는 %s, 잘된 게임도 %s다.' % (B('게임 2~3개를 옮겨 다니고'), B('다음 날 돌아오는 사람이 10~15%'))],
           '근거: <a href="https://poki.com/blog/state-of-web-gaming-report-2026" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline; text-underline-offset: 2px">Poki 웹게임 현황 보고서 2026</a>(미국·영국 이용자 조사), <a href="https://docs.crazygames.com/resources/basic-launch-metrics/" target="_blank" rel="noopener" style="color: inherit; text-decoration: underline; text-underline-offset: 2px">CrazyGames 개발자 지침</a>의 목표치.') \
