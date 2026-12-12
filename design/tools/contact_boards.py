@@ -73,31 +73,57 @@ wr('Contact.dc.html', c)
 MSGS = [
     ('Bug report', 'hjk@example.com', 'Member HJK', 'Dec 12, 5:44 PM', 'Sound keeps playing after I leave a game', 'The sound in Block Stack keeps playing after I leave the game page. Chrome on Windows.', '/game?g=block-stack'),
     ('Add my game', 'hello@pixelworks.dev', '', 'Dec 12, 2:10 PM', 'Adding a puzzle game', 'We made a small puzzle game in HTML5. Can it go on TagTheTop, and how do the rankings connect?', '/'),
-    ('Record or player', 'mina.k@example.com', '', 'Dec 11, 9:03 PM', '', 'Someone in Brick Breaker has 9,999,999. That does not look possible.', '/hall-of-fame'),
+    ('Record or player', 'mina.k@example.com', '', 'Dec 11, 9:03 PM', 'Brick Breaker score looks wrong', 'Someone in Brick Breaker has 9,999,999. That does not look possible.', '/hall-of-fame'),
+    ('Question', 'tom.r@example.com', 'Member TOM', 'Dec 11, 4:27 PM', 'Can I change my initials?', 'I typed TMO by mistake when I signed up. Can I change it without losing my records?', '/account'),
+    ('Business', 'ads@brightplay.co', '', 'Dec 11, 11:02 AM', 'Sponsored tournament next month', 'We would like to sponsor a weekend tournament on one of your games. Who should we talk to?', '/'),
+    ('Bug report', 'yuki@example.jp', '', 'Dec 10, 10:48 PM', 'Share button does nothing on iPhone', 'When I press Share my rank on my iPhone nothing opens. Safari, iOS 18.', '/game?g=2048'),
+    ('Question', 'sam.p@example.com', '', 'Dec 10, 7:15 PM', 'Are the games free?', 'Do I have to pay to play or to keep my rank on the board?', '/'),
+    ('Record or player', 'lee.j@example.com', 'Member LJH', 'Dec 10, 1:30 PM', 'Rude message on the 2048 board', 'The #2 player in 2048 left a message that is an insult. Please remove it.', '/game?g=2048'),
 ]
+CHIP = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sun); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 800; white-space: nowrap'
+CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"%s><path d="M6 9l6 6 6-6"/></svg>'
+GRID = 'display: grid; grid-template-columns: 136px minmax(0, 1fr) 200px 124px 20px; align-items: center; gap: 16px; padding: 0 20px'
+ELL = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap'
 REPLY = '''
-          <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper)">
-            <label class="t-field" style="width: 340px">Answers go to<input class="t-input" type="email" value="you@gmail.com" style="font-weight: 400"><span style="font-size: 12px; font-weight: 400; color: var(--muted)">The reply comes from the site's address. When they answer, it goes here. Remembered for next time.</span></label>
-            <label class="t-field">Your reply to hjk@example.com<textarea class="t-input" rows="5" style="height: auto; min-height: 120px; padding: 12px 14px; line-height: 1.5; font-weight: 400">Thanks for telling us. The sound now stops when you leave the page. Try it again and let us know.</textarea><span style="font-size: 12px; font-weight: 400; color: var(--muted)">Their message is quoted under your reply.</span></label>
-            <div style="display: flex; align-items: center; gap: 16px"><span class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Send reply</span><span style="font-size: 13px; font-weight: 600">Cancel</span></div>
-          </div>'''
-cards = ''.join('''        <article class="t-card">
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sun); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 800">%s</span><b style="font-size: 15px">%s</b>%s<span style="margin-left: auto; font-size: 13px; color: var(--muted)">%s</span></div>
-          %s<p style="white-space: pre-wrap; font-size: 14px; line-height: 1.55">%s</p>
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)"><span style="font-size: 13px; color: var(--muted)">Sent after visiting %s</span><span style="flex-grow: 1"></span><span style="font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Open in mail app</span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span>%s</div>%s
-        </article>
-''' % (t, e, ('<span style="font-size: 13px; color: var(--muted)">%s</span>' % m) if m else '', w, ('<b style="font-size: 16px">%s</b>' % sub) if sub else '<b style="font-size: 16px; color: var(--muted); font-weight: 600">No subject</b>', msg, pg, '' if k == 0 else '<span class="t-btn t-btn-ink" style="height: 36px; padding: 0 14px; font-size: 13px">Reply</span>', REPLY if k == 0 else '') for k, (t, e, m, w, sub, msg, pg) in enumerate(MSGS))
+            <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper)">
+              <label class="t-field" style="width: 340px">Answers go to<input class="t-input" type="email" value="you@gmail.com" style="font-weight: 400"><span style="font-size: 12px; font-weight: 400; color: var(--muted)">The reply comes from the site's address. When they answer, it goes here. Remembered for next time.</span></label>
+              <label class="t-field">Your reply to hjk@example.com<textarea class="t-input" rows="4" style="height: auto; min-height: 110px; padding: 12px 14px; line-height: 1.5; font-weight: 400">Thanks for telling us. The sound now stops when you leave the page. Try it again and let us know.</textarea><span style="font-size: 12px; font-weight: 400; color: var(--muted)">Their message is quoted under your reply.</span></label>
+              <div style="display: flex; align-items: center; gap: 16px"><span class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Send reply</span><span style="font-size: 13px; font-weight: 600">Cancel</span></div>
+            </div>'''
+
+def row(k, t, e, m, w, sub, msg, pg):
+    open_ = k == 0
+    head = ('''          <div role="button" aria-expanded="%s" style="%s; height: 56px; %s">
+            <span><span style="%s">%s</span></span>
+            <span style="%s"><b style="font-size: 14px">%s</b><span style="color: var(--muted)">&nbsp;&nbsp;%s</span></span>
+            <span style="%s; font-size: 13px">%s</span>
+            <span style="font-size: 13px; color: var(--muted); text-align: right">%s</span>
+            %s
+          </div>''' % ('true' if open_ else 'false', GRID, 'border-top: 1px solid var(--line)' + ('; background: var(--page)' if open_ else ''),
+                     CHIP, t, ELL, sub, msg, ELL, e, w, CHEV % (' style="transform: rotate(180deg)"' if open_ else '')))
+    if not open_:
+        return head + '\n'
+    body = '''
+          <div style="padding: 4px 20px 20px 172px; background: var(--page); display: flex; flex-direction: column; gap: 12px">
+            <div style="font-size: 13px; color: var(--muted)"><b style="color: var(--ink)">%s</b>&nbsp;&nbsp;%s&nbsp;&nbsp;Sent after visiting %s</div>
+            <p style="margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.55">%s</p>
+            <div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Open in mail app</span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span></div>%s
+          </div>''' % (e, m, pg, msg, REPLY)
+    return head + body + '\n'
+
+rows = ''.join(row(k, *x) for k, x in enumerate(MSGS))
 MAIN = '''    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
           <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Messages</h1>
-          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Reply here, or in your mail app; a reply moves the message to Done.</p>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Open a row to read and reply; a reply moves the message to Done.</p>
         </div>
         <div style="border-bottom: 2px solid var(--ink)">
-          <div class="t-tabs" role="tablist" aria-label="Show messages"><button type="button" role="tab" class="t-tab" aria-selected="true">New<span class="t-tabn">3</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Done<span class="t-tabn">12</span></button></div>
+          <div class="t-tabs" role="tablist" aria-label="Show messages"><button type="button" role="tab" class="t-tab" aria-selected="true">New<span class="t-tabn">8</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Done<span class="t-tabn">12</span></button></div>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 20px">
-''' + cards + '''        </div>
+        <div style="border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden">
+          <div style="''' + GRID + '''; height: 40px; font-size: 12px; font-weight: 700; color: var(--muted)"><span>Topic</span><span>Subject</span><span>From</span><span style="text-align: right">Received</span><span></span></div>
+''' + rows + '''        </div>
       </div>
     </main>
 '''
