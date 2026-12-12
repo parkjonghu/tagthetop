@@ -80,9 +80,13 @@ MSGS = [
     ('Question', 'sam.p@example.com', '', 'Dec 10, 7:15 PM', 'Are the games free?', 'Do I have to pay to play or to keep my rank on the board?', '/'),
     ('Record or player', 'lee.j@example.com', 'Member LJH', 'Dec 10, 1:30 PM', 'Rude message on the 2048 board', 'The #2 player in 2048 left a message that is an insult. Please remove it.', '/game?g=2048'),
 ]
+REPLIED = '<span style="display: inline-flex; align-items: center; height: 20px; margin-right: 8px; padding: 0 7px; border-radius: 6px; background: var(--lime); font-size: 11px; font-weight: 800; vertical-align: 1px">Replied</span>'
 CHIP = 'display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--sun); font-size: 12px; font-weight: 800; white-space: nowrap'
 CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"%s><path d="M6 9l6 6 6-6"/></svg>'
-GRID = 'display: grid; grid-template-columns: 18px 190px 112px minmax(0, 1fr) 124px 20px; align-items: center; gap: 16px; padding: 0 20px'
+GRID = 'display: grid; grid-template-columns: 18px 150px 112px minmax(0, 1fr) 124px 20px; align-items: center; gap: 16px; padding: 0 20px'
+BTN = '<span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">%s</span>'
+SENT = '''<div style="padding: 12px 14px; border-radius: 12px; background: var(--paper); border-left: 4px solid var(--lime)"><div style="font-size: 12px; color: var(--muted); margin-bottom: 4px">Replied by ADM, Dec 11, 5:02 PM. Answers go to you@gmail.com</div><p style="margin: 0; font-size: 14px; line-height: 1.55">Not yet, but it is coming. For now we can change it for you: tell us the new initials.</p></div>
+            '''
 BOX = '<input type="checkbox" aria-label="Select"%s style="width: 18px; height: 18px; margin: 0; accent-color: #17142b">'
 PICKED = (1, 2)
 ELL = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap'
@@ -94,24 +98,25 @@ REPLY = '''
             </div>'''
 
 def row(k, t, e, m, w, sub, msg, pg):
-    open_ = k == 0
+    open_ = k in (0, 3)
+    replied = k == 3
     head = ('''          <div role="button" aria-expanded="%s" style="%s; height: 56px; %s">
             %s
             <span style="%s; font-size: 13px">%s</span>
             <span><span style="%s">%s</span></span>
-            <span style="%s"><b style="font-size: 14px">%s</b><span style="color: var(--muted)">&nbsp;&nbsp;%s</span></span>
+            <span style="%s">%s<b style="font-size: 14px">%s</b><span style="color: var(--muted)">&nbsp;&nbsp;%s</span></span>
             <span style="font-size: 13px; color: var(--muted); text-align: right">%s</span>
             %s
           </div>''' % ('true' if open_ else 'false', GRID, 'border-top: 1px solid var(--line)' + ('; background: var(--page)' if open_ else ('; background: #fff8dc' if k in PICKED else '')),
-                     BOX % (' checked' if k in PICKED else ''), ELL, e, CHIP, t, ELL, sub, msg, w, CHEV % (' style="transform: rotate(180deg)"' if open_ else '')))
+                     BOX % (' checked' if k in PICKED else ''), ELL, e, CHIP, t, ELL, REPLIED if replied else '', sub, msg, w, CHEV % (' style="transform: rotate(180deg)"' if open_ else '')))
     if not open_:
         return head + '\n'
     body = '''
           <div style="padding: 4px 20px 20px 54px; background: var(--page); display: flex; flex-direction: column; gap: 12px">
             <div style="font-size: 13px; color: var(--muted)"><b style="color: var(--ink)">%s</b>&nbsp;&nbsp;%s&nbsp;&nbsp;Sent after visiting %s</div>
             <p style="margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.55">%s</p>
-            <div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Open in mail app</span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">On hold</span></div>%s
-          </div>''' % (e, m, pg, msg, REPLY)
+            %s<div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Open in mail app</span>%s</div>%s
+          </div>''' % (e, m, pg, msg, SENT if replied else '', ''.join(BTN % x for x in (['Mark done', 'On hold', 'Delete', 'Reply again'] if replied else ['Mark done', 'On hold', 'Delete'])), '' if replied else REPLY)
     return head + body + '\n'
 
 rows = ''.join(row(k, *x) for k, x in enumerate(MSGS))
@@ -119,10 +124,10 @@ MAIN = '''    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; p
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
           <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Messages</h1>
-          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Open a row to read and reply; a reply moves the message to Done. Tick rows to act on several at once.</p>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Open a row to read and reply; a reply moves the message to Done. Tick rows to act on several at once. Deleted messages wait in Trash for 30 days.</p>
         </div>
         <div style="border-bottom: 2px solid var(--ink)">
-          <div class="t-tabs" role="tablist" aria-label="Show messages"><button type="button" role="tab" class="t-tab" aria-selected="true">New<span class="t-tabn">8</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Done<span class="t-tabn">12</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">On hold<span class="t-tabn">2</span></button></div>
+          <div class="t-tabs" role="tablist" aria-label="Show messages"><button type="button" role="tab" class="t-tab" aria-selected="true">New<span class="t-tabn">8</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Done<span class="t-tabn">12</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">On hold<span class="t-tabn">2</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Trash<span class="t-tabn">1</span></button></div>
         </div>
         <div style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 20px; border-radius: 12px; background: var(--ink); color: var(--paper)">
           <b style="font-size: 14px; flex-grow: 1">2 selected</b>
@@ -142,7 +147,7 @@ t = re.sub(r'\n\s*<a href="AdminMessages\.dc\.html"[^>]*>Messages</a>', '', t)  
 i = t.index('    <main style="flex-grow: 1;'); j = t.index('    </main>') + len('    </main>\n')
 m = t[:i] + MAIN + t[j:]
 m = m.replace('<a href="AdminTraffic.dc.html" aria-current="page">Traffic</a>', '<a href="AdminTraffic.dc.html">Traffic</a>\n      <a href="AdminMessages.dc.html" aria-current="page">Messages</a>')
-m = re.sub(r'"height":\d+\}', '"height":1400}', m, count=1)
+m = re.sub(r'"height":\d+\}', '"height":1560}', m, count=1)
 m = m.replace('<title>Traffic', '<title>Messages')
 # the tab styles live with the boards that have tabs; the Traffic board has none
 TABCSS = ''.join(re.findall(r'\.t-tabs\{[^}]*\}|\.t-tab(?::hover|\[aria-selected="true"\])?\{[^}]*\}|\.t-tabn\{[^}]*\}', rd('AdminMembers.dc.html'))[:5])

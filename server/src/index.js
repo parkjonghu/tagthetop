@@ -81,6 +81,7 @@ const ROUTES = [
   ['GET', '/api/admin/log', admin.listLog],
   ['GET', '/api/admin/messages', contact.listMessages],
   ['PATCH', '/api/admin/messages/:id', contact.updateMessage],
+  ['POST', '/api/admin/messages/bulk', contact.bulkMessages],
   ['POST', '/api/admin/messages/:id/reply', contact.replyToMessage],
 ].map(([method, pattern, handler]) => ({ method, parts: pattern.split('/'), handler }));
 

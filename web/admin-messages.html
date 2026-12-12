@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=fcaedbafdc">
+<link rel="stylesheet" href="styles.css?v=83947d1352">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 900px; display: flex; flex-direction: column">
@@ -39,16 +39,26 @@
       <div data-inbox style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
           <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Messages</h1>
-          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Reply here, or in your mail app; a reply moves the message to Done.</p>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Open a row to read and reply; a reply moves the message to Done. Tick rows to act on several at once. Deleted messages wait in Trash for 30 days.</p>
         </div>
         <div style="border-bottom: 2px solid var(--ink)">
           <div class="t-tabs" role="tablist" aria-label="Show messages">
           <button type="button" role="tab" data-inbox-tab="new" aria-selected="true">New<span class="t-count" data-inbox-count="new">0</span></button>
           <button type="button" role="tab" data-inbox-tab="done" aria-selected="false">Done<span class="t-count" data-inbox-count="done">0</span></button>
+          <button type="button" role="tab" data-inbox-tab="hold" aria-selected="false">On hold<span class="t-count" data-inbox-count="hold">0</span></button>
+          <button type="button" role="tab" data-inbox-tab="trash" aria-selected="false">Trash<span class="t-count" data-inbox-count="trash">0</span></button>
           </div>
         </div>
+        <div class="t-mbar" data-inbox-bar hidden>
+          <b data-inbox-picked style="flex-grow: 1; font-size: 14px">0 selected</b>
+          <span data-inbox-bulk style="display: flex; gap: 10px"></span>
+          <button type="button" class="t-textbtn" data-inbox-clear style="padding: 0 10px; font-size: 13px; color: #d8d4ea">Clear</button>
+        </div>
         <p data-inbox-empty hidden class="t-tempty">Loading…</p>
-        <div data-inbox-list style="display: flex; flex-direction: column; gap: 20px"></div>
+        <div class="t-mlist" data-inbox-box>
+          <div class="t-mrow t-mhead"><input type="checkbox" data-inbox-all aria-label="Select all messages on this tab"><span>From</span><span>Topic</span><span>Subject</span><span style="text-align: right">Received</span><span></span></div>
+          <div data-inbox-list></div>
+        </div>
       </div>
     </main>
   </div>
@@ -144,6 +154,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=1bf734f5a8"></script>
+<script src="site.js?v=ec2484d91e"></script>
 </body>
 </html>

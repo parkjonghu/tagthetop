@@ -659,88 +659,146 @@
     adminQueue();
   }
 
-  // Admin: messages from the Contact page
+  // Admin: messages from the Contact page. One list; a row opens in place (several can be open);
+  // ticked rows get the bar above. Delete moves to Trash, which is emptied after 30 days.
   var inbox = document.querySelector('[data-inbox]');
   if (inbox) {
-    var iList = inbox.querySelector('[data-inbox-list]'), iEmpty = inbox.querySelector('[data-inbox-empty]'), iTab = 'new', iMail = { on: false, replyTo: '' };
+    var iList = inbox.querySelector('[data-inbox-list]'), iEmpty = inbox.querySelector('[data-inbox-empty]'), iBox = inbox.querySelector('[data-inbox-box]');
+    var iBar = inbox.querySelector('[data-inbox-bar]'), iAll = inbox.querySelector('[data-inbox-all]');
+    var iTab = 'new', iMail = { on: false, replyTo: '' }, iOpen = {}, iPicked = {}, iRows = [], iDays = 30;
+    var ACTS = {
+      new: [['done', 'Mark done'], ['hold', 'On hold'], ['trash', 'Delete']],
+      done: [['new', 'Move to New'], ['hold', 'On hold'], ['trash', 'Delete']],
+      hold: [['new', 'Move to New'], ['done', 'Mark done'], ['trash', 'Delete']],
+      trash: [['restore', 'Restore']]
+    };
     var iWhen = function (t) { var d = new Date(t * 1000); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
-    var iEl = function (tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; };
+    var iEl = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+    var iBtn = function (label, cls) { var b = iEl('button', 't-btn ' + (cls || 't-btn-paper'), label); b.type = 'button'; return b; };
+    var move = function (ids, to, btn) {
+      if (btn) btn.disabled = true;
+      return window.tttApi('POST', '/api/admin/messages/bulk', { ids: ids, status: to }).then(function () {
+        ids.forEach(function (id) { delete iPicked[id]; });
+        iLoad();
+      }, function (e) { if (btn) { btn.disabled = false; btn.textContent = e.message; } });
+    };
+    var syncBar = function () {
+      var ids = Object.keys(iPicked);
+      iBar.hidden = !ids.length;
+      inbox.querySelector('[data-inbox-picked]').textContent = ids.length + ' selected';
+      iAll.checked = !!iRows.length && ids.length === iRows.length;
+      iAll.indeterminate = !!ids.length && ids.length < iRows.length;
+      iList.querySelectorAll('[data-inbox-row]').forEach(function (r) { var on = !!iPicked[r.getAttribute('data-inbox-row')]; r.toggleAttribute('data-picked', on); r.querySelector('input').checked = on; });
+    };
+    var fillBar = function () {
+      var box = inbox.querySelector('[data-inbox-bulk]'); box.textContent = '';
+      ACTS[iTab].forEach(function (a) {
+        var b = iBtn(a[1], a[0] === 'trash' ? 't-mdel' : 't-btn-paper'); b.setAttribute('data-inbox-bulk-do', a[0]);
+        b.addEventListener('click', function () { move(Object.keys(iPicked), a[0], b); });
+        box.append(b);
+      });
+    };
+    var panelFor = function (m) {
+      var pnl = iEl('div', 't-mpanel'); pnl.setAttribute('data-inbox-panel', m.id);
+      var meta = iEl('div', ''); meta.style.cssText = 'font-size: 13px; color: var(--muted)';
+      var who = iEl('b', '', m.email); who.style.color = 'var(--ink)'; meta.append(who);
+      var bit = function (t) { var x = iEl('span', '', t); x.style.marginLeft = '12px'; meta.append(x); };
+      if (m.member) bit('Member ' + m.member.initials);
+      if (m.page) bit('Sent after visiting ' + m.page);
+      if (m.status === 'trash' && m.trashedAt) bit('Deleted for good on ' + new Date((m.trashedAt + iDays * 86400) * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+      var body = iEl('p', '', m.message); body.style.cssText = 'margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55';
+      pnl.append(meta, body);
+      (m.replies || []).forEach(function (x) {
+        var b = iEl('div', ''); b.style.cssText = 'padding: 12px 14px; border-radius: 12px; background: var(--paper); border-left: 4px solid var(--lime)';
+        var h = iEl('div', '', 'Replied' + (x.admin ? ' by ' + x.admin : '') + ', ' + iWhen(x.createdAt) + '. Answers go to ' + x.replyTo); h.style.cssText = 'font-size: 12px; color: var(--muted); margin-bottom: 4px';
+        var t = iEl('p', '', x.body); t.style.cssText = 'margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55';
+        b.append(h, t); pnl.append(b);
+      });
+      var acts = iEl('div', ''); acts.style.cssText = 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px';
+      var mail = iEl('a', '', 'Open in mail app'); mail.style.cssText = 'font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px';
+      mail.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent('Re: ' + (m.subject || 'your message to TagTheTop')) + '&body=' + encodeURIComponent('\n\n---\nYou wrote:\n' + m.message);
+      acts.append(mail);
+      ACTS[m.status].forEach(function (a) { var b = iBtn(a[1]); b.setAttribute('data-inbox-do', a[0]); b.addEventListener('click', function () { move([m.id], a[0], b); }); acts.append(b); });
+      pnl.append(acts);
+      if (m.status === 'trash') return pnl;
+      var open = iBtn((m.replies || []).length ? 'Reply again' : 'Reply'); open.setAttribute('data-inbox-reply', ''); acts.append(open);
+      // the reply box: where their answer goes, the text, Send
+      var form = iEl('form', ''); form.noValidate = true; form.hidden = true; form.setAttribute('data-inbox-form', '');
+      form.style.cssText = 'display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; border-radius: 12px; background: var(--paper)';
+      var toLab = iEl('label', 't-field'); toLab.style.cssText = 'width: 340px; max-width: 100%'; toLab.append('Answers go to');
+      var toIn = document.createElement('input'); toIn.className = 't-input'; toIn.type = 'email'; toIn.name = 'replyTo'; toIn.value = iMail.replyTo || ''; toIn.style.fontWeight = '400'; toLab.append(toIn);
+      var txLab = iEl('label', 't-field'); txLab.append('Your reply to ' + m.email);
+      var tx = document.createElement('textarea'); tx.className = 't-input'; tx.name = 'body'; tx.rows = 5; tx.maxLength = 5000; tx.style.cssText = 'height: auto; min-height: 120px; padding: 12px 14px; line-height: 1.5; resize: vertical; font-weight: 400';
+      var hint = iEl('span', '', 'Their message is quoted under your reply.'); hint.style.cssText = 'font-size: 12px; font-weight: 400; color: var(--muted)';
+      txLab.append(tx, hint);
+      var fErr = iEl('div', 't-err'); fErr.setAttribute('role', 'alert');
+      var fRow = iEl('div', ''); fRow.style.cssText = 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px';
+      var send = iEl('button', 't-btn t-btn-ink', 'Send reply'); send.type = 'submit'; send.setAttribute('data-inbox-send', ''); send.style.cssText = 'height: 40px; padding: 0 16px; font-size: 14px';
+      var cancel = iEl('button', 't-textbtn', 'Cancel'); cancel.type = 'button'; cancel.style.fontSize = '13px';
+      fRow.append(send, cancel);
+      form.append(toLab, txLab, fErr, fRow);
+      if (!iMail.on) {
+        send.disabled = true;
+        var off = iEl('p', '', 'Sending mail is not set up yet, so Send reply is off. Until then, use Open in mail app.');
+        off.style.cssText = 'margin: 0; padding: 10px 12px; border: 2px dashed var(--line); border-radius: 10px; font-size: 13px; color: var(--muted)';
+        form.insertBefore(off, toLab);
+      }
+      open.addEventListener('click', function () { form.hidden = false; open.hidden = true; tx.focus(); });
+      cancel.addEventListener('click', function () { form.hidden = true; open.hidden = false; fErr.textContent = ''; });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault(); fErr.textContent = '';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(toIn.value.trim())) { fErr.textContent = 'Enter the address answers should go to.'; toIn.focus(); return; }
+        if (!tx.value.trim()) { fErr.textContent = 'Write your reply.'; tx.focus(); return; }
+        send.disabled = true; send.textContent = 'Sending…';
+        window.tttApi('POST', '/api/admin/messages/' + encodeURIComponent(m.id) + '/reply', { body: tx.value, replyTo: toIn.value.trim() })
+          .then(iLoad, function (e2) { fErr.textContent = e2.message; send.disabled = false; send.textContent = 'Send reply'; });
+      });
+      pnl.append(form);
+      return pnl;
+    };
+    var rowFor = function (m) {
+      var row = iEl('div', 't-mrow'); row.setAttribute('data-inbox-row', m.id); row.setAttribute('role', 'button'); row.tabIndex = 0;
+      var box = document.createElement('input'); box.type = 'checkbox'; box.setAttribute('aria-label', 'Select the message from ' + m.email);
+      var from = iEl('span', 't-mell', m.email);
+      var topic = iEl('span', ''); topic.append(iEl('span', 't-mchip', m.topicName));
+      var subj = iEl('span', 't-mell');
+      if ((m.replies || []).length) subj.append(iEl('span', 't-mreplied', 'Replied'));
+      var sb = iEl('b', '', m.subject || 'No subject'); sb.style.fontSize = '14px'; if (!m.subject) sb.style.color = 'var(--muted)';
+      var prev = iEl('span', '', '  ' + m.message.replace(/\s+/g, ' ')); prev.style.color = 'var(--muted)'; prev.style.whiteSpace = 'pre';
+      subj.append(sb, prev);
+      var when = iEl('span', '', iWhen(m.createdAt)); when.style.cssText = 'color: var(--muted); text-align: right; white-space: nowrap';
+      var chev = iEl('span', ''); chev.innerHTML = '<svg class="t-mchev" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+      row.append(box, from, topic, subj, when, chev);
+      var pnl = null;
+      var setOpen = function (on) {
+        row.setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (on) { iOpen[m.id] = 1; if (!pnl) { pnl = panelFor(m); row.after(pnl); } pnl.hidden = false; }
+        else { delete iOpen[m.id]; if (pnl) pnl.hidden = true; }
+      };
+      box.addEventListener('click', function (e) { e.stopPropagation(); if (box.checked) iPicked[m.id] = 1; else delete iPicked[m.id]; syncBar(); });
+      row.addEventListener('click', function () { setOpen(row.getAttribute('aria-expanded') !== 'true'); });
+      row.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === row) { e.preventDefault(); row.click(); } });
+      iList.append(row);
+      setOpen(!!iOpen[m.id]);
+    };
     var iLoad = function () {
       inbox.querySelectorAll('[data-inbox-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-inbox-tab') === iTab)); });
       adminGet('/api/admin/messages?status=' + iTab).then(function (r) {
-        iMail = r.mail || { on: false, replyTo: '' };
-        inbox.querySelector('[data-inbox-count="new"]').textContent = r.counts.new;
-        inbox.querySelector('[data-inbox-count="done"]').textContent = r.counts.done;
+        iMail = r.mail || { on: false, replyTo: '' }; iDays = r.trashDays || 30;
+        ['new', 'done', 'hold', 'trash'].forEach(function (k) { inbox.querySelector('[data-inbox-count="' + k + '"]').textContent = r.counts[k] || 0; });
+        iRows = r.messages;
+        Object.keys(iPicked).forEach(function (id) { if (!iRows.some(function (m) { return m.id === id; })) delete iPicked[id]; });
         iList.textContent = '';
-        iEmpty.hidden = r.messages.length > 0;
-        iEmpty.textContent = iTab === 'new' ? 'No new messages.' : 'Nothing marked done yet.';
-        r.messages.forEach(function (m) {
-          var card = iEl('article', ''); card.className = 't-card'; card.setAttribute('data-inbox-msg', m.id);
-          var top = iEl('div', 'display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px');
-          top.append(iEl('span', 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sun); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 800', m.topicName));
-          var who = iEl('b', 'font-size: 15px', m.email); top.append(who);
-          if (m.member) top.append(iEl('span', 'font-size: 13px; color: var(--muted)', 'Member ' + m.member.initials));
-          top.append(iEl('span', 'margin-left: auto; font-size: 13px; color: var(--muted)', iWhen(m.createdAt)));
-          var body = iEl('p', 'white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55', m.message);
-          var subj = iEl('b', 'font-size: 16px; overflow-wrap: anywhere' + (m.subject ? '' : '; color: var(--muted); font-weight: 600'), m.subject || 'No subject');
-          // replies already sent
-          var sentBox = iEl('div', 'display: flex; flex-direction: column; gap: 10px');
-          var addSent = function (x) {
-            var b = iEl('div', 'padding: 12px 14px; border-radius: 12px; background: var(--page); border-left: 4px solid var(--lime)');
-            b.append(iEl('div', 'font-size: 12px; color: var(--muted); margin-bottom: 4px', 'Replied' + (x.admin ? ' by ' + x.admin : '') + ', ' + iWhen(x.createdAt) + '. Answers go to ' + x.replyTo));
-            b.append(iEl('p', 'white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55', x.body));
-            sentBox.append(b);
-          };
-          (m.replies || []).forEach(addSent);
-          sentBox.hidden = !(m.replies || []).length;
-          var low = iEl('div', 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)');
-          if (m.page) low.append(iEl('span', 'font-size: 13px; color: var(--muted)', 'Sent after visiting ' + m.page));
-          low.append(iEl('span', 'flex-grow: 1'));
-          var reply = iEl('a', 'font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px', 'Open in mail app');
-          reply.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent('Re: ' + (m.subject || 'your message to TagTheTop')) + '&body=' + encodeURIComponent('\n\n---\nYou wrote:\n' + m.message);
-          var open = iEl('button', 'height: 36px; padding: 0 14px; font-size: 13px', (m.replies || []).length ? 'Reply again' : 'Reply'); open.type = 'button'; open.className = 't-btn t-btn-ink'; open.setAttribute('data-inbox-reply', '');
-          var flip = iEl('button', 'height: 36px; padding: 0 14px; font-size: 13px', m.status === 'new' ? 'Mark done' : 'Move back to new'); flip.type = 'button'; flip.className = 't-btn t-btn-paper'; flip.setAttribute('data-inbox-flip', '');
-          flip.addEventListener('click', function () {
-            flip.disabled = true;
-            window.tttApi('PATCH', '/api/admin/messages/' + encodeURIComponent(m.id), { status: m.status === 'new' ? 'done' : 'new' }).then(iLoad, function (e) { flip.disabled = false; flip.textContent = e.message; });
-          });
-          low.append(reply, flip, open);
-          // the reply box: where their answer goes, the text, Send
-          var form = iEl('form', 'display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper)');
-          form.hidden = true; form.setAttribute('data-inbox-form', ''); form.noValidate = true;
-          var toLab = iEl('label', 'width: 340px; max-width: 100%'); toLab.className = 't-field'; toLab.append(document.createTextNode('Answers go to'));
-          var toIn = document.createElement('input'); toIn.className = 't-input'; toIn.type = 'email'; toIn.name = 'replyTo'; toIn.value = iMail.replyTo || ''; toIn.style.fontWeight = '400';
-          toLab.append(toIn, iEl('span', 'font-size: 12px; font-weight: 400; color: var(--muted)', 'The reply comes from the site\'s address. When ' + m.email + ' answers, it goes here.'));
-          var txLab = iEl('label', ''); txLab.className = 't-field'; txLab.append(document.createTextNode('Your reply to ' + m.email));
-          var tx = document.createElement('textarea'); tx.className = 't-input'; tx.name = 'body'; tx.rows = 6; tx.maxLength = 5000; tx.style.cssText = 'height: auto; min-height: 140px; padding: 12px 14px; line-height: 1.5; resize: vertical; font-weight: 400';
-          txLab.append(tx, iEl('span', 'font-size: 12px; font-weight: 400; color: var(--muted)', 'Their message is quoted under your reply.'));
-          var fErr = iEl('div', ''); fErr.className = 't-err'; fErr.setAttribute('role', 'alert');
-          var fRow = iEl('div', 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px');
-          var send = iEl('button', 'height: 40px; padding: 0 16px; font-size: 14px', 'Send reply'); send.type = 'submit'; send.className = 't-btn t-btn-ink'; send.setAttribute('data-inbox-send', '');
-          var cancel = iEl('button', 'font-size: 13px', 'Cancel'); cancel.type = 'button'; cancel.className = 't-textbtn';
-          fRow.append(send, cancel);
-          form.append(toLab, txLab, fErr, fRow);
-          if (!iMail.on) {
-            send.disabled = true;
-            form.insertBefore(iEl('p', 'padding: 10px 12px; border: 2px dashed var(--line); border-radius: 10px; font-size: 13px; color: var(--muted)', 'Sending mail is not set up yet, so Send reply is off. Until then, use Open in mail app.'), toLab);
-          }
-          open.addEventListener('click', function () { form.hidden = false; open.hidden = true; tx.focus(); });
-          cancel.addEventListener('click', function () { form.hidden = true; open.hidden = false; fErr.textContent = ''; });
-          form.addEventListener('submit', function (e) {
-            e.preventDefault(); fErr.textContent = '';
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(toIn.value.trim())) { fErr.textContent = 'Enter the address answers should go to.'; toIn.focus(); return; }
-            if (!tx.value.trim()) { fErr.textContent = 'Write your reply.'; tx.focus(); return; }
-            send.disabled = true; send.textContent = 'Sending…';
-            window.tttApi('POST', '/api/admin/messages/' + encodeURIComponent(m.id) + '/reply', { body: tx.value, replyTo: toIn.value.trim() }).then(function () {
-              iLoad();
-            }, function (e2) { fErr.textContent = e2.message; send.disabled = false; send.textContent = 'Send reply'; });
-          });
-          card.append(top, subj, body, sentBox, low, form);
-          iList.append(card);
-        });
-      }, function () { iList.textContent = ''; iEmpty.hidden = false; iEmpty.textContent = 'The messages could not be loaded. Log in as an admin and reload the page.'; });
+        iRows.forEach(rowFor);
+        iBox.hidden = !iRows.length;
+        iEmpty.hidden = iRows.length > 0;
+        iEmpty.textContent = { new: 'No new messages.', done: 'Nothing marked done yet.', hold: 'Nothing on hold.', trash: 'Trash is empty. Deleted messages stay here for 30 days.' }[iTab];
+        fillBar(); syncBar();
+      }, function () { iList.textContent = ''; iBox.hidden = true; iEmpty.hidden = false; iEmpty.textContent = 'The messages could not be loaded. Log in as an admin and reload the page.'; });
     };
-    inbox.querySelectorAll('[data-inbox-tab]').forEach(function (b) { b.addEventListener('click', function () { iTab = b.getAttribute('data-inbox-tab'); iLoad(); }); });
+    iAll.addEventListener('change', function () { iPicked = {}; if (iAll.checked) iRows.forEach(function (m) { iPicked[m.id] = 1; }); syncBar(); });
+    inbox.querySelector('[data-inbox-clear]').addEventListener('click', function () { iPicked = {}; syncBar(); });
+    inbox.querySelectorAll('[data-inbox-tab]').forEach(function (b) { b.addEventListener('click', function () { iTab = b.getAttribute('data-inbox-tab'); iPicked = {}; iOpen = {}; iLoad(); }); });
     iLoad();
   }
 

@@ -415,6 +415,18 @@ async function main() {
   const cDone = cAfter.messages.find((m) => m.id === cTarget.id);
   check('a reply is sent, kept under the message, and the message moves to Done', cReply.status === 201 && cDone && cDone.replies.length === 1 && cDone.replies[0].body === 'Thanks! Send us the game link.' && cDone.replies[0].replyTo === 'owner@example.test' && cDone.replies[0].admin === 'ADM', cReply.body);
   check('the reply address is remembered for the next reply', cAfter.mail.replyTo === 'owner@example.test');
+  const cNew = (await boss('GET', '/api/admin/messages')).body.messages.map((m) => m.id);
+  const cBulk = await boss('POST', '/api/admin/messages/bulk', { ids: cNew.slice(0, 2), status: 'hold' });
+  const cHeld = (await boss('GET', '/api/admin/messages?status=hold')).body;
+  check('several messages go on hold at once', cBulk.status === 200 && cBulk.body.changed === 2 && cHeld.messages.length === 2 && cHeld.counts.hold === 2, cBulk.body);
+  await boss('PATCH', '/api/admin/messages/' + cNew[0], { status: 'trash' });
+  const cTrash = (await boss('GET', '/api/admin/messages?status=trash')).body;
+  check('Delete moves a message to Trash, out of the other lists', cTrash.messages.length === 1 && cTrash.messages[0].id === cNew[0] && cTrash.counts.hold === 1 && cTrash.trashDays === 30
+    && !(await boss('GET', '/api/admin/messages?status=all')).body.messages.some((m) => m.id === cNew[0]));
+  await boss('POST', '/api/admin/messages/bulk', { ids: [cNew[0]], status: 'restore' });
+  check('Restore puts it back where it was', (await boss('GET', '/api/admin/messages?status=hold')).body.messages.some((m) => m.id === cNew[0]) && (await boss('GET', '/api/admin/messages?status=trash')).body.counts.trash === 0);
+  check('bulk needs real choices', (await boss('POST', '/api/admin/messages/bulk', { ids: [], status: 'done' })).status === 400 && (await boss('POST', '/api/admin/messages/bulk', { ids: cNew, status: 'gone' })).status === 400
+    && (await ann('POST', '/api/admin/messages/bulk', { ids: cNew, status: 'done' })).status === 403);
 
 }
 

@@ -52,21 +52,35 @@ export async function sendContact({ env, request }) {
 const view = (r, replies) => ({
   id: r.id, topic: r.topic, topicName: TOPICS[r.topic] || r.topic, subject: r.subject || null, email: r.email, message: r.message,
   member: r.member_id && r.initials ? { id: r.member_id, initials: r.initials } : null,
-  page: r.page, status: r.status, createdAt: r.created_at, doneAt: r.done_at,
+  page: r.page, status: r.status, createdAt: r.created_at, doneAt: r.done_at, trashedAt: r.trashed_at || null,
   replies: (replies || []).filter((x) => x.message_id === r.id).map((x) => ({ id: x.id, body: x.body, replyTo: x.reply_to, admin: x.initials || null, createdAt: x.created_at })),
 });
 
 // Replies can be sent from the admin when mail really goes out, or on a local server (written to the log there).
 const canSend = (env, request) => mailIsOn(env) || (env.DEV_SHOW_CODES === '1' && ['localhost', '127.0.0.1'].includes(new URL(request.url).hostname));
 
-// GET /api/admin/messages?status=new|done|all
+const STATUSES = ['new', 'done', 'hold', 'trash'];
+const TRASH_DAYS = 30;
+
+// Messages in the trash for 30 days are deleted for good, with their replies. Run when an admin opens the list.
+async function purgeTrash(env) {
+  const cutoff = now() - TRASH_DAYS * 86400;
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM contact_replies WHERE message_id IN (SELECT id FROM contact_messages WHERE status = 'trash' AND trashed_at < ?)").bind(cutoff),
+    env.DB.prepare("DELETE FROM contact_messages WHERE status = 'trash' AND trashed_at < ?").bind(cutoff),
+  ]);
+}
+
+// GET /api/admin/messages?status=new|done|hold|trash|all
 export async function listMessages({ env, request, url }) {
   const admin = await requireAdmin(env, request);
-  const status = ['new', 'done', 'all'].includes(url.searchParams.get('status')) ? url.searchParams.get('status') : 'new';
-  const limit = intIn(url.searchParams.get('limit'), 1, 200, 100);
+  await purgeTrash(env);
+  const asked = url.searchParams.get('status');
+  const status = STATUSES.includes(asked) || asked === 'all' ? asked : 'new';
+  const limit = intIn(url.searchParams.get('limit'), 1, 500, 200);
   const rows = (await env.DB.prepare(
     `SELECT c.*, m.initials FROM contact_messages c LEFT JOIN members m ON m.id = c.member_id
-      ${status === 'all' ? '' : 'WHERE c.status = ?'} ORDER BY c.created_at DESC LIMIT ${limit}`
+      ${status === 'all' ? "WHERE c.status != 'trash'" : 'WHERE c.status = ?'} ORDER BY ${status === 'trash' ? 'c.trashed_at' : 'c.created_at'} DESC LIMIT ${limit}`
   ).bind(...(status === 'all' ? [] : [status])).all()).results;
   const ids = rows.map((r) => r.id);
   const replies = ids.length ? (await env.DB.prepare(
@@ -76,21 +90,51 @@ export async function listMessages({ env, request, url }) {
   const n = (s) => (counts.find((c) => c.status === s) || { n: 0 }).n;
   const saved = await env.DB.prepare("SELECT value FROM settings WHERE key = 'contact_reply_to'").first();
   return json({
-    messages: rows.map((r) => view(r, replies)), counts: { new: n('new'), done: n('done') },
+    messages: rows.map((r) => view(r, replies)), counts: { new: n('new'), done: n('done'), hold: n('hold'), trash: n('trash') },
+    trashDays: TRASH_DAYS,
     mail: { on: canSend(env, request), replyTo: saved ? saved.value : (admin.email || '') },
   });
 }
 
-// PATCH /api/admin/messages/:id  { status: 'new' | 'done' }
+// Moves messages to a status. Going to 'trash' remembers where they were; 'restore' puts them back there.
+async function moveMessages(env, admin, ids, to) {
+  const t = now();
+  const rows = (await env.DB.prepare(`SELECT id, status, trash_from FROM contact_messages WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results;
+  if (!rows.length) fail(404, 'not_found', 'Those messages were not found.');
+  const stmts = rows.map((r) => {
+    if (to === 'trash') {
+      if (r.status === 'trash') return null;
+      return env.DB.prepare("UPDATE contact_messages SET status = 'trash', trash_from = ?, trashed_at = ? WHERE id = ?").bind(r.status, t, r.id);
+    }
+    const target = to === 'restore' ? (STATUSES.includes(r.trash_from) && r.trash_from !== 'trash' ? r.trash_from : 'new') : to;
+    if (to === 'restore' && r.status !== 'trash') return null;
+    return env.DB.prepare('UPDATE contact_messages SET status = ?, trash_from = NULL, trashed_at = NULL, done_at = ? WHERE id = ?')
+      .bind(target, target === 'done' ? t : null, r.id);
+  }).filter(Boolean);
+  if (stmts.length) await env.DB.batch(stmts);
+  await logAdmin(env, admin, 'message.' + to, 'message', rows.length === 1 ? rows[0].id : null, rows.length === 1 ? null : { count: rows.length });
+  return stmts.length;
+}
+const MOVES = ['new', 'done', 'hold', 'trash', 'restore'];
+
+// PATCH /api/admin/messages/:id  { status: 'new' | 'done' | 'hold' | 'trash' | 'restore' }
 export async function updateMessage({ env, request, params }) {
   const admin = await requireAdmin(env, request);
   const body = await readJson(request);
-  const status = ['new', 'done'].includes(body.status) ? body.status : fail(400, 'bad_status', 'Choose new or done.');
-  const row = await env.DB.prepare('SELECT id, status FROM contact_messages WHERE id = ?').bind(params.id).first();
-  if (!row) fail(404, 'not_found', 'That message was not found.');
-  await env.DB.prepare('UPDATE contact_messages SET status = ?, done_at = ? WHERE id = ?').bind(status, status === 'done' ? now() : null, row.id).run();
-  await logAdmin(env, admin, status === 'done' ? 'message.done' : 'message.reopen', 'message', row.id, null);
+  const to = MOVES.includes(body.status) ? body.status : fail(400, 'bad_status', 'Choose new, done, hold, trash or restore.');
+  await moveMessages(env, admin, [params.id], to);
   return json({ ok: true });
+}
+
+// POST /api/admin/messages/bulk  { ids: [...], status }
+export async function bulkMessages({ env, request }) {
+  const admin = await requireAdmin(env, request);
+  const body = await readJson(request, 40_000);
+  const to = MOVES.includes(body.status) ? body.status : fail(400, 'bad_status', 'Choose new, done, hold, trash or restore.');
+  const ids = Array.isArray(body.ids) ? [...new Set(body.ids.filter((x) => typeof x === 'string' && x.length <= 64))] : [];
+  if (!ids.length || ids.length > 200) fail(400, 'bad_ids', 'Choose 1 to 200 messages.');
+  const changed = await moveMessages(env, admin, ids, to);
+  return json({ ok: true, changed });
 }
 
 // POST /api/admin/messages/:id/reply  { body, replyTo }
@@ -123,7 +167,7 @@ export async function replyToMessage({ env, request, params }) {
   const id = uid();
   await env.DB.batch([
     env.DB.prepare('INSERT INTO contact_replies (id, message_id, admin_id, reply_to, body, created_at) VALUES (?,?,?,?,?,?)').bind(id, msg.id, admin.id, replyTo, text, t),
-    env.DB.prepare("UPDATE contact_messages SET status = 'done', done_at = COALESCE(done_at, ?) WHERE id = ?").bind(t, msg.id),
+    env.DB.prepare("UPDATE contact_messages SET status = 'done', done_at = COALESCE(done_at, ?), trash_from = NULL, trashed_at = NULL WHERE id = ?").bind(t, msg.id),
     env.DB.prepare(`INSERT INTO settings (key, value, updated_at, updated_by) VALUES ('contact_reply_to', ?, ?, ?)
       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, updated_by = excluded.updated_by`).bind(replyTo, t, admin.id),
   ]);

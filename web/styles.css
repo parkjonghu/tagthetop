@@ -470,3 +470,22 @@ html.m .ttt [data-home-find]{width:100%!important;height:44px!important;margin:0
 html.m .ttt [data-home-find] input{font-size:16px!important}
 html.m .ttt .t-crow{flex-direction:column}
 html.m .ttt .t-crow > label{flex:none!important}
+/* admin Messages: one list; rows open in place; tick rows for the bar above */
+.ttt .t-mlist{border:2px solid var(--ink);border-radius:16px;background:var(--paper);overflow:hidden}
+.ttt .t-mrow{display:grid;grid-template-columns:18px 150px 112px minmax(0,1fr) 124px 20px;align-items:center;gap:16px;min-height:56px;padding:0 20px;border-top:1px solid var(--line);font-size:13px;cursor:pointer}
+.ttt .t-mrow>*{min-width:0}
+.ttt .t-mhead{min-height:40px;border-top:0;font-size:12px;font-weight:700;color:var(--muted);cursor:default}
+.ttt .t-mrow input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#17142b;cursor:pointer}
+.ttt .t-mrow:not(.t-mhead):hover{background:var(--page)}
+.ttt .t-mrow[data-picked]{background:#fff8dc}
+.ttt .t-mrow[aria-expanded="true"]{background:var(--page)}
+.ttt .t-mrow:focus-visible{outline:3px solid var(--violet);outline-offset:-3px}
+.ttt .t-mell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttt .t-mchip{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:999px;background:var(--sun);font-size:12px;font-weight:800;white-space:nowrap}
+.ttt .t-mreplied{display:inline-flex;align-items:center;height:20px;margin-right:8px;padding:0 7px;border-radius:6px;background:var(--lime);font-size:11px;font-weight:800;vertical-align:1px}
+.ttt .t-mrow[aria-expanded="true"] .t-mchev{transform:rotate(180deg)}
+.ttt .t-mpanel{padding:4px 20px 20px 54px;background:var(--page);display:flex;flex-direction:column;gap:12px}
+.ttt .t-mpanel .t-btn{height:36px;padding:0 14px;font-size:13px}
+.ttt .t-mbar{display:flex;align-items:center;gap:10px;height:48px;padding:0 8px 0 20px;border-radius:12px;background:var(--ink);color:var(--paper)}
+.ttt .t-mbar .t-btn{height:34px;padding:0 14px;font-size:13px;box-shadow:none}
+.ttt .t-mbar .t-mdel{background:#e5484d;border-color:#e5484d;color:#fff}
