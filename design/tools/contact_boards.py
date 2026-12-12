@@ -28,7 +28,7 @@ FORM = '''
         </label>
         <div style="display: flex; gap: 16px">
           <label class="t-field" style="flex: 0 0 180px">Topic
-            <select class="t-input"><option>Choose a topic</option><option>Question</option><option selected>Bug report</option><option>Record or player</option><option>Add my game</option><option>Business</option></select>
+            <select class="t-input"><option>Question</option><option selected>Bug report</option><option>Record or player</option><option>Add my game</option><option>Business</option></select>
           </label>
           <label class="t-field" style="flex: 1 1 0; min-width: 0">Subject
             <input class="t-input" type="text" value="Sound keeps playing after I leave a game">

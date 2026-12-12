@@ -155,7 +155,7 @@ While the record popup is still open, the owner can fix a typo in the message: c
 
 ## Contact page
 
-- `web/contact.html`, linked as Contact in every footer. In order: an email to reply to (a member's is filled in), a topic (Question, Bug report, Record or player, Add my game, Business; stored as question, problem, record, game, business), a subject (required, up to 120 characters, migration `0015_contact_subject.sql`) and a message of 10 to 2,000 characters.
+- `web/contact.html`, linked as Contact in every footer. In order: an email to reply to (a member's is filled in), a topic (Question, the first, is picked to start with; Bug report, Record or player, Add my game, Business; stored as question, problem, record, game, business), a subject (required, up to 120 characters, migration `0015_contact_subject.sql`) and a message of 10 to 2,000 characters.
 - `POST /api/contact` keeps it in `contact_messages` (migration `0014_contact.sql`) with the page they came from. A hidden "website" field catches bots: they get a normal answer and nothing is kept. One connection can send 5 messages an hour (by a keyed hash of the address, never the address itself), all visitors together 500 a day.
 - Admins read them under Messages (`web/admin-messages.html`, `GET /api/admin/messages?status=new|done|all`, `PATCH /api/admin/messages/:id`). Reply by email opens the admin's own mail app; Mark done moves a message to Done. Both changes go in `admin_log`.
 - A copy by email goes to `CONTACT_TO` only when that secret is set and `EMAIL_MODE` is not `log`. Until then the admin list is the only place messages show up.
