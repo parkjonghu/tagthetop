@@ -68,6 +68,7 @@ try {
 
   await page.goto(BASE + '/');
   await page.locator('[data-auth-open="login"]').first().click();
+  check('log in has no Sign up link under it', !(await page.locator('.t-auth [data-auth-switch]').isVisible()));
   check('log in points at the method used last', await page.locator('.t-auth [data-auth-provider-email] [data-auth-last]').isVisible() && (await page.inputValue('.t-auth [data-step="method"] input[name="email"]')) === 'kim@example.test');
   await page.locator('.t-auth [data-auth-provider-email]').click();
   await page.locator('.t-auth [data-step="code"]').waitFor({ state: 'visible' });

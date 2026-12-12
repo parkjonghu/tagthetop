@@ -1156,6 +1156,7 @@
       q('method', '[data-auth-title]').textContent = login ? 'Log in' : 'Create your account';
       q('method', '[data-auth-lead]').textContent = login ? 'Welcome back. Use the same way you signed up.' : 'Your records stay on the board for good, and we tell you when someone beats you.';
       q('method', '[data-auth-switch-text]').textContent = login ? 'New here?' : 'Already have an account?';
+      q('method', '[data-auth-switch-text]').parentElement.hidden = login; // no Sign up link under Log in
       var sw = q('method', '[data-auth-switch]');
       sw.textContent = login ? 'Sign up' : 'Log in';
       sw.setAttribute('href', login ? '#signup' : '#login');
