@@ -1,4 +1,5 @@
 # Business plan, opening pages rebuilt so the reader knows what the service is before the problem:
+# Note: after this ran, page 3 lost its lower blocks (answer table, Wordle) and Wordle became a row on page 4, edited by hand on the canvas. Do not rerun over the current canvas.
 #   01 cover: one sentence that defines the business
 #   02 problem: the player's problem only (the pain, how portals handle it today, where that falls short)
 #   03 solution: the definition of the service first, then the loop, then problem-to-answer
