@@ -1529,14 +1529,20 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
       <div style="border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Sort items">
-          <button type="button" role="tab" class="t-tab" aria-selected="true">New</button>
-          <button type="button" role="tab" class="t-tab" aria-selected="false">Price</button>
-          <button type="button" role="tab" class="t-tab" aria-selected="false">Popular</button>
+          <button type="button" role="tab" class="t-tab" aria-selected="true">Popular</button>
+          <button type="button" role="tab" class="t-tab" aria-selected="false">New</button>
         </div>
       </div>
       <div id="skins">
 """+gsection('Card templates','The look of your rank card',SKINS)+"""      </div>
 """+gsection('Message stamps','A stamp on the message you leave',STAMPS)+"""
+        <section id="packs" style="display: flex; flex-direction: column; gap: 14px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+            <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Packs</h2>
+            <span style="font-size: 13px; color: var(--muted)">Templates and stamps together</span>
+          </div>
+          <div style="height: 120px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 14px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: center; justify-content: center"><span style="height: 32px; padding: 0 14px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 15px; font-weight: 800">Coming soon</span></div>
+        </section>
       <section id="how" aria-label="How it works" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden">
         <div style="padding: 16px 18px; border-right: 2px solid var(--ink); display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 800">Pick</span><span style="font-size: 13px; color: var(--muted)">Every item is shown on a sample record.</span></div>
         <div style="padding: 16px 18px; border-right: 2px solid var(--ink); display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 800">Buy once</span><span style="font-size: 13px; color: var(--muted)">It stays on your account. No subscription.</span></div>
