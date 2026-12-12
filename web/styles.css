@@ -86,9 +86,9 @@ body{margin:0}
 .ttt .t-slide{position:relative;flex:0 0 100%;min-width:0;overflow:hidden}
 .ttt #promo-2:checked ~ .t-track{transform:translateX(-100%)}
 .ttt #promo-3:checked ~ .t-track{transform:translateX(-200%)}
-.ttt .t-dots{position:absolute;z-index:2;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
-.ttt .t-dots label{width:10px;height:10px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;cursor:pointer}
-.ttt #promo-1:checked ~ .t-dots label[for="promo-1"],.ttt #promo-2:checked ~ .t-dots label[for="promo-2"],.ttt #promo-3:checked ~ .t-dots label[for="promo-3"]{background:var(--ink)}
+.ttt .t-dots{position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px}
+.ttt .t-dots label{width:10px;height:10px;border-radius:50%;background:rgba(23,20,43,.25);cursor:pointer}
+.ttt #promo-1:checked ~ .t-dots label[for="promo-1"],.ttt #promo-2:checked ~ .t-dots label[for="promo-2"],.ttt #promo-3:checked ~ .t-dots label[for="promo-3"]{background:rgba(23,20,43,.75)}
 .ttt .t-arrow{display:none;position:absolute;z-index:2;top:50%;width:40px;height:40px;margin-top:-20px;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:50%;background:var(--paper);cursor:pointer}
 .ttt .t-arrow:hover{background:var(--ink)}
 .ttt .t-arrow:hover svg{stroke:#fff}
@@ -265,8 +265,8 @@ body{margin:0}
 .t-stage{min-height:100vh;box-sizing:border-box;padding:32px 16px;background:#f5f3fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow-x:auto;font-family:var(--font-ui)}
 .t-back{align-self:center;color:#17142b;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .ttt .t-promo[data-js] .t-arrow{display:flex;padding:0;font:inherit;color:inherit}
-.ttt .t-dots button{width:10px;height:10px;padding:0;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;background:none;cursor:pointer}
-.ttt .t-dots button[aria-current="true"]{background:var(--ink)}
+.ttt .t-dots button{width:10px;height:10px;padding:0;border:0;border-radius:50%;background:rgba(23,20,43,.25);cursor:pointer}
+.ttt .t-dots button[aria-current="true"]{background:rgba(23,20,43,.75)}
 .ttt .t-dots button:focus-visible,.ttt .t-arrow:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
 .ttt .t-arrows[hidden],.ttt .t-dots[hidden]{display:none}
 .ttt .g-prev{position:relative;display:block;aspect-ratio:16 / 9;box-sizing:border-box;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper);transition:transform .12s,box-shadow .12s}
@@ -384,7 +384,7 @@ html.m .ttt .t-slide h1{margin-top:4px!important;font-size:24px!important;white-
 html.m .ttt .t-slide h1 br{display:none}
 html.m .ttt .t-slide p{max-width:none!important;padding-right:136px;font-size:13px!important;line-height:1.35!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html.m .ttt .t-slide .t-btn{position:absolute;right:16px;bottom:30px;margin:0!important;height:34px;padding:0 14px;border-radius:999px;font-size:13px;box-shadow:3px 3px 0 var(--pink);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-html.m .ttt .t-dots{bottom:8px;height:20px;padding:0 8px;gap:6px}
+html.m .ttt .t-dots{bottom:10px;gap:6px}
 html.m .ttt .t-dots button,html.m .ttt .t-dots label{width:8px;height:8px}
 html.m .ttt .m-live{height:44px;padding:0 16px;display:flex;align-items:center;gap:8px;background:var(--paper);border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
 html.m .ttt .m-live[hidden]{display:none}

@@ -44,9 +44,9 @@ body{margin:0}
 .ttt .t-slide{position:relative;flex:0 0 100%;min-width:0;overflow:hidden}
 .ttt #promo-2:checked ~ .t-track{transform:translateX(-100%)}
 .ttt #promo-3:checked ~ .t-track{transform:translateX(-200%)}
-.ttt .t-dots{position:absolute;z-index:2;left:50%;bottom:12px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:24px;padding:0 10px;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
-.ttt .t-dots label{width:10px;height:10px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;cursor:pointer}
-.ttt #promo-1:checked ~ .t-dots label[for="promo-1"],.ttt #promo-2:checked ~ .t-dots label[for="promo-2"],.ttt #promo-3:checked ~ .t-dots label[for="promo-3"]{background:var(--ink)}
+.ttt .t-dots{position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);display:flex;align-items:center;gap:8px}
+.ttt .t-dots label{width:10px;height:10px;border-radius:50%;background:rgba(23,20,43,.25);cursor:pointer}
+.ttt #promo-1:checked ~ .t-dots label[for="promo-1"],.ttt #promo-2:checked ~ .t-dots label[for="promo-2"],.ttt #promo-3:checked ~ .t-dots label[for="promo-3"]{background:rgba(23,20,43,.75)}
 .ttt .t-arrow{display:none;position:absolute;z-index:2;top:50%;width:40px;height:40px;margin-top:-20px;box-sizing:border-box;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:50%;background:var(--paper);cursor:pointer}
 .ttt .t-arrow:hover{background:var(--ink)}
 .ttt .t-arrow:hover svg{stroke:#fff}

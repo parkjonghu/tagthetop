@@ -175,7 +175,7 @@ home = header() + '''
   <b class="t-display" style="display: block; margin-top: 8px; font-size: 24px; font-weight: 400; line-height: 1.1">Every throne is empty</b>
   <span style="display: block; margin-top: 4px; padding-right: 128px; font-size: 13px; line-height: 1.35">Set the first record and your name goes on top.</span>
   <span class="m-btn ink sm" style="position: absolute; right: 16px; bottom: 30px; height: 34px; font-size: 13px; box-shadow: 3px 3px 0 var(--pink)">Pick a game</span>
-  <span class="t-dots" style="bottom: 8px; height: 20px; padding: 0 8px; gap: 6px"><label style="width: 8px; height: 8px; background: var(--ink)"></label><label style="width: 8px; height: 8px"></label><label style="width: 8px; height: 8px"></label></span>
+  <span class="t-dots" style="bottom: 10px; gap: 6px"><label style="width: 8px; height: 8px; background: rgba(23,20,43,.75)"></label><label style="width: 8px; height: 8px"></label><label style="width: 8px; height: 8px"></label></span>
 </section>
 <a aria-label="Live records" style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap">
   <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 800; color: #c2185b"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: var(--pink)"></span>LIVE</span>
