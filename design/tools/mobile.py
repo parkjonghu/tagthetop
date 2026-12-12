@@ -212,21 +212,19 @@ boards['MobileMenu'] = ('Phone menu, guest', menu(False), 844)
 boards['MobileMenuUser'] = ('Phone menu, signed in', menu(True), 844)
 
 # 3. Game page ----------------------------------------------------------------------------
-game = header() + '''<div class="m-wrap" style="padding-bottom: 8px">
-  <div style="display: flex; align-items: center; gap: 8px"><h1 class="m-h1" style="flex-grow: 1">Block Stack</h1><span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted)"><span style="width: 9px; height: 9px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span></div>
-  <div class="m-card m-hatch" style="position: relative; margin-top: 12px; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: 16px">
+game = header() + '''<section aria-label="Block Stack throne" style="padding: 16px 16px 20px; background: var(--sun)">
+  <div style="display: flex; align-items: center; gap: 8px"><span class="m-chip gold" style="height: 24px; border-width: 2px">#1</span><h1 class="t-display" style="margin: 0; flex-grow: 1; font-size: 22px; font-weight: 400; line-height: 1.1">in Block Stack</h1><span style="display: inline-flex; height: 22px; padding: 0 10px; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">2 h 6 m on top</span></div>
+  <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px">''' + flag('PHT', 34, 25) + '''<span class="t-display" style="font-size: 44px; line-height: 1">PHT</span><span style="margin-left: auto; text-align: right"><span class="t-display" style="font-size: 24px; line-height: 1">212,300</span><span style="display: block; font-size: 12px; font-weight: 600">points</span></span></div>
+  <div class="t-display" style="margin-top: 12px; padding: 12px 14px; background: var(--pink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); font-size: 22px; text-align: center">선영아 사랑해</div>
+</section>
+<div class="m-wrap" style="padding-bottom: 12px">
+  <div class="m-card m-hatch" style="position: relative; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: 16px">
+    <span style="position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700"><span style="width: 9px; height: 9px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span>
     <span style="font-size: 12px; font-weight: 600">Game cover</span>
     <span class="m-btn ink" style="height: 56px; padding: 0 34px; font-size: 18px; background: var(--pink); color: var(--ink); box-shadow: 4px 4px 0 var(--paper)">▶ Play</span>
     <span style="font-size: 12px">Opens full screen · Portrait game</span>
   </div>
 </div>
-<section style="padding: 8px 16px 12px">
-  <div class="m-card" style="background: var(--sun); padding: 14px">
-    <div style="display: flex; align-items: center; gap: 10px"><span class="m-chip gold">#1</span><span style="font-weight: 700">Holds the throne for 2 h 6 m</span></div>
-    <div style="display: flex; align-items: center; gap: 12px; margin-top: 10px">''' + flag('PHT', 34, 25) + '''<span class="t-display" style="font-size: 40px; line-height: 1">PHT</span><span class="m-num" style="margin-left: auto; font-size: 18px">212,300</span></div>
-    <div class="t-display" style="margin-top: 10px; padding: 12px 14px; background: var(--pink); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 4px 4px 0 var(--ink); font-size: 22px; text-align: center">선영아 사랑해</div>
-  </div>
-</section>
 <section style="padding: 0 16px 16px">
   ''' + AD + '''
   <div class="m-card" style="margin-top: 12px"><div class="m-cap"><span>Block Stack ranking</span><span>1,284 challengers</span></div>''' + rank_rows(RANK, me=(12, '168,900', '43,400 points to the throne')) + '''
