@@ -2734,6 +2734,8 @@
     };
     fillBand(); new MutationObserver(fillBand).observe(gCol, { childList: true, subtree: true, characterData: true });
   }
+  // Shorter page descriptions on a phone (data-m-text on the element).
+  Array.prototype.forEach.call(document.querySelectorAll('[data-m-text]'), function (el) { el.textContent = el.getAttribute('data-m-text'); });
   // Gift Shop: the New tag sits beside the title.
   var shopHead = document.querySelector('section[aria-label="Gift Shop"] h1'), shopNew = shopHead && shopHead.previousElementSibling;
   if (shopNew && shopNew.tagName === 'SPAN') { shopNew.className = 'm-new'; shopHead.appendChild(shopNew); }
