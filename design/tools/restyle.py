@@ -1489,8 +1489,6 @@ def gsection(title,note,items):
 %s          </div>
         </section>
 """%(title,note,''.join(items))
-def gchip(label,n,on=False):
-    return '          <button type="button" role="tab" class="t-tab" aria-selected="%s">%s<span class="t-tabn">%d</span></button>\n'%('true' if on else 'false',label,n)
 SKINS=[gitem(gcard('classic'),'Classic','Card template','#ffd23f',None),
        gitem(gcard('neon'),'Neon','Card template','#ffd23f','$0.99'),
        gitem(gcard('gold'),'Gold','Card template','#ffd23f','$0.99'),
@@ -1529,10 +1527,12 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
 
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink)">
-        <div class="t-tabs" role="tablist" aria-label="Show">
-"""+gchip('All',9,True)+gchip('Card templates',6)+gchip('Message stamps',3)+"""        </div>
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Sort<select class="t-input" style="width: 160px; height: 36px; padding: 0 10px; font-size: 13px"><option>Newest</option><option>Price, low to high</option><option>Most bought</option></select></label>
+      <div style="border-bottom: 2px solid var(--ink)">
+        <div class="t-tabs" role="tablist" aria-label="Sort items">
+          <button type="button" role="tab" class="t-tab" aria-selected="true">Newest</button>
+          <button type="button" role="tab" class="t-tab" aria-selected="false">Price, low to high</button>
+          <button type="button" role="tab" class="t-tab" aria-selected="false">Most bought</button>
+        </div>
       </div>
       <div id="skins">
 """+gsection('Card templates','The look of your rank card',SKINS)+"""      </div>
