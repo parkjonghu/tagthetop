@@ -326,6 +326,8 @@ body{margin:0}
 
 /* ---- Phone layout. Active only when <html class="m"> (see the script in each page's head). ---- */
 .ttt .m-ico{display:none}
+/* the header search is for the phone menu; on a PC the home page has it beside the sort tabs */
+.ttt .t-hsearch{display:none!important}
 html.m .ttt{min-width:0!important}
 html.m .ttt > header{position:sticky;top:0;z-index:30;border-bottom:2px solid var(--ink)}
 html.m .ttt > header > div{padding:0 8px 0 16px!important;min-height:56px!important;gap:4px!important;flex-wrap:nowrap!important}
@@ -468,3 +470,4 @@ html.m .ttt section[aria-label="Gift Shop"] h1{display:flex;align-items:center;g
 html.m .ttt .m-new{height:22px!important;padding:0 8px!important;border:0!important;background:var(--pink)!important;font-family:var(--font-ui);font-size:11px!important;line-height:1}
 /* account: no ad on a phone */
 html.m .ttt main:has([data-acct-leave-open]) ~ aside{display:none!important}
+html.m .ttt [data-home-find]{display:none!important}

@@ -421,8 +421,8 @@ try {
   check('Live records reads Game, Rank, flag and Name, Message, Score, When', liveLook.order.every((v, i, a) => i === 0 || v > a[i - 1]), liveLook.order);
   check('the flag of the record\'s country comes before the name', liveLook.flagFirst && liveLook.loaded && liveLook.flag === String(liveLook.here || 'zz').toLowerCase(), liveLook);
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
-  await hp.fill('input[placeholder="Search games"]', 'hopper');
-  check('search narrows the list', (await hp.locator('a.t-game:visible').count()) === 1);
+  await hp.fill('[data-home-find] input', 'hopper');
+  check('search beside the sort tabs narrows the list; the header has no search on a PC', (await hp.locator('a.t-game:visible').count()) === 1 && !(await hp.locator('header .t-hsearch').isVisible()));
   await hp.goto(BASE + '/hall-of-fame.html');
   await hp.waitForFunction(() => document.querySelectorAll('section[data-board] a[href^="game.html?g="]').length > 0, null, { timeout: 6000 }).catch(() => {});
   const hof = await hp.evaluate(() => { const bs = [...document.querySelectorAll('section[data-board]')]; const sky = bs.find((b) => /Sky Hopper/.test(b.textContent)); return { boards: bs.length, sky: sky ? sky.textContent.replace(/\s+/g, ' ') : '', all: document.body.textContent }; });

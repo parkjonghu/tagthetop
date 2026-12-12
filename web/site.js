@@ -1380,9 +1380,10 @@
       var noneNote = document.createElement('p');
       noneNote.style.cssText = 'margin: 0; color: var(--muted)'; noneNote.hidden = true;
       homeGrid.parentNode.insertBefore(noneNote, homeGrid);
-      var searchBox = document.querySelector('input[placeholder="Search games"]');
+      // Search: beside the sort tabs on a PC, in the header menu on a phone.
+      var searchBoxes = Array.prototype.slice.call(document.querySelectorAll('input[placeholder="Search games"]'));
       var pageCards = function () {
-        var q = searchBox ? searchBox.value.trim().toLowerCase() : '';
+        var q = searchBoxes.map(function (b) { return b.value.trim().toLowerCase(); }).filter(Boolean)[0] || '';
         var hits = cardsNow.filter(function (c) { return !q || (!c.hasAttribute('data-slot') && c.getAttribute('data-title').indexOf(q) !== -1); });
         cardsNow.forEach(function (c) { c.hidden = true; });
         hits.forEach(function (c, i) { c.hidden = !q && i >= shownCount; });
@@ -1392,7 +1393,7 @@
         noneNote.textContent = q ? 'No game is called that.' : 'No games are open yet.';
       };
       moreBtn.addEventListener('click', function () { shownCount += perPage; pageCards(); });
-      if (searchBox) searchBox.addEventListener('input', pageCards);
+      searchBoxes.forEach(function (b) { b.addEventListener('input', pageCards); });
       var newOnly = /[?&]new=1/.test(location.search);
       // Sort tabs: Popular (most played), New (newest first), A-Z. #new opens the New tab.
       var sortTabs = document.querySelector('[data-sorts]'), sortAsk = 0;

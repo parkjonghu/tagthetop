@@ -281,10 +281,6 @@ def header(active):
         <a href="HallOfFame.dc.html"'''+cur('hof')+'''>Hall of Fame</a>
         <a href="GiftShop.dc.html"'''+cur('shop')+'''>Gift Shop</a>
       </nav>
-      <label style="display: flex; align-items: center; height: 36px; padding: 0 14px; gap: 8px; border: 2px solid var(--ink); border-radius: 999px; background: var(--page)">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-        <input type="search" aria-label="Search games" placeholder="Search games" style="width: 150px; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
-      </label>
       <div class="t-guest" style="display: flex; align-items: center; gap: 16px">
         <a href="#login" data-auth-open="login" style="font-weight: 600">Log in</a>
         <a href="#signup" data-auth-open="signup" class="t-btn t-btn-sm t-btn-ink">Sign up</a>
@@ -496,8 +492,12 @@ MAIN=head('TagTheTop Home',bundle=True)+ROOT_OPEN+'\n'+header('all')+'\n'+main_h
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
     <main id="games" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-      <div style="border-bottom: 2px solid var(--ink)">
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Sort games"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span class="t-tabn">{{t.count}}</span></sc-if></button></sc-for></div>
+        <label style="display: flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" aria-label="Search games" placeholder="Search games" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink)">
+        </label>
       </div>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px">
         <sc-for list="{{games}}" as="g" hint-placeholder-count="17">
