@@ -762,7 +762,6 @@
       var from = iEl('span', 't-mell', m.email);
       var topic = iEl('span', ''); topic.append(iEl('span', 't-mchip', m.topicName));
       var subj = iEl('span', 't-mell');
-      if ((m.replies || []).length) subj.append(iEl('span', 't-mreplied', 'Replied'));
       var sb = iEl('b', '', m.subject || 'No subject'); sb.style.fontSize = '14px'; if (!m.subject) sb.style.color = 'var(--muted)';
       var prev = iEl('span', '', '  ' + m.message.replace(/\s+/g, ' ')); prev.style.color = 'var(--muted)'; prev.style.whiteSpace = 'pre';
       subj.append(sb, prev);

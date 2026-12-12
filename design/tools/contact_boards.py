@@ -80,7 +80,7 @@ MSGS = [
     ('Question', 'sam.p@example.com', '', 'Dec 10, 7:15 PM', 'Are the games free?', 'Do I have to pay to play or to keep my rank on the board?', '/'),
     ('Record or player', 'lee.j@example.com', 'Member LJH', 'Dec 10, 1:30 PM', 'Rude message on the 2048 board', 'The #2 player in 2048 left a message that is an insult. Please remove it.', '/game?g=2048'),
 ]
-REPLIED = '<span style="display: inline-flex; align-items: center; height: 20px; margin-right: 8px; padding: 0 7px; border-radius: 6px; background: var(--lime); font-size: 11px; font-weight: 800; vertical-align: 1px">Replied</span>'
+REPLIED = '<span style="display: inline-flex; align-items: center; height: 20px; margin-right: 6px; padding: 0 7px; border-radius: 6px; background: var(--lime); font-size: 11px; font-weight: 800; vertical-align: 1px">Replied</span>'
 CHIP = 'display: inline-flex; align-items: center; height: 24px; padding: 0 9px; border-radius: 999px; background: var(--sun); font-size: 12px; font-weight: 800; white-space: nowrap'
 CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"%s><path d="M6 9l6 6 6-6"/></svg>'
 GRID = 'display: grid; grid-template-columns: 18px 150px 112px minmax(0, 1fr) 124px 20px; align-items: center; gap: 16px; padding: 0 20px'
@@ -103,12 +103,12 @@ def row(k, t, e, m, w, sub, msg, pg):
     head = ('''          <div role="button" aria-expanded="%s" style="%s; height: 56px; %s">
             %s
             <span style="%s; font-size: 13px">%s</span>
-            <span><span style="%s">%s</span></span>
-            <span style="%s">%s<b style="font-size: 14px">%s</b><span style="color: var(--muted)">&nbsp;&nbsp;%s</span></span>
+            <span style="white-space: nowrap">%s<span style="%s">%s</span></span>
+            <span style="%s"><b style="font-size: 14px">%s</b><span style="color: var(--muted)">&nbsp;&nbsp;%s</span></span>
             <span style="font-size: 13px; color: var(--muted); text-align: right">%s</span>
             %s
           </div>''' % ('true' if open_ else 'false', GRID, 'border-top: 1px solid var(--line)' + ('; background: var(--page)' if open_ else ('; background: #fff8dc' if k in PICKED else '')),
-                     BOX % (' checked' if k in PICKED else ''), ELL, e, CHIP, t, ELL, REPLIED if replied else '', sub, msg, w, CHEV % (' style="transform: rotate(180deg)"' if open_ else '')))
+                     BOX % (' checked' if k in PICKED else ''), ELL, e, '', CHIP, t, ELL, sub, msg, w, CHEV % (' style="transform: rotate(180deg)"' if open_ else '')))
     if not open_:
         return head + '\n'
     body = '''
