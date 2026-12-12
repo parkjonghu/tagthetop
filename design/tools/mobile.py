@@ -447,11 +447,7 @@ contact = header() + '''<div class="m-wrap"><h1 class="m-h1">Contact</h1><p clas
     <span class="m-btn ink" style="margin-top: 12px">Send message</span>
     <p class="m-note" style="margin: 10px 0 0">Most replies go out within a few days.</p>
   </div>
-  <div class="m-card" style="margin-top: 12px; padding: 16px; font-size: 14px; line-height: 1.5">
-    <b class="t-display" style="display: block; margin-bottom: 8px; font-size: 20px; font-weight: 400">Quicker ways</b>
-    <p style="margin: 0"><b>Lost your account?</b> Open <span class="t-link">Log in</span> and choose Find your account.</p>
-    <p style="margin: 8px 0 0"><b>A rude message or a strange score?</b> Report it from the record on its game's ranking.</p>
-  </div>
+  <div style="margin-top: 16px">''' + AD + '''</div>
 </div>''' + FOOT
 boards['MobileContact'] = ('Phone contact', contact, 1200)
 
