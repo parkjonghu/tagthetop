@@ -386,6 +386,18 @@ try {
   await hp.waitForFunction(() => document.querySelector('[data-home-grid] a.t-game:not(.t-slot)').getAttribute('data-title') === 'sky hopper', null, { timeout: 6000 }).catch(() => {});
   const newest = await realTitles();
   check('home sorts games with Popular, New and A-Z tabs; the menu has only Hall of Fame and Gift Shop', sortLook.tabs === 'Popular*,New,A–Z' && sortLook.menu === 'Hall of Fame,Gift Shop' && azOk && azSel && newest[0] === 'sky hopper' && newest.length === 12, { sortLook, az, newest: newest.slice(0, 3) });
+  // Phone layout preview (?m=1): fits a 390px screen, opens the menu, and leaves the normal site alone.
+  const ph = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const php = await ph.newPage();
+  await php.goto(BASE + '/?m=1'); await php.waitForTimeout(900);
+  const phone = await php.evaluate(() => ({ w: document.documentElement.scrollWidth, cls: document.documentElement.classList.contains('m'), vp: document.querySelector('meta[name=viewport]').content,
+    promo: Math.round(document.querySelector('.t-promo').getBoundingClientRect().height), cols: getComputedStyle(document.querySelector('[data-home-grid]')).gridTemplateColumns.split(' ').length, nav: getComputedStyle(document.querySelector('.t-nav')).display }));
+  check('the phone preview fits 390px: 136px promo band, games two across, menu tucked away', phone.cls && phone.w === 390 && /device-width/.test(phone.vp) && phone.promo === 136 && phone.cols === 2 && phone.nav === 'none', phone);
+  await php.locator('[data-m-menu]').click();
+  check('the phone menu button opens Hall of Fame and Gift Shop links', await php.locator('.t-nav a[href="hall-of-fame.html"]').isVisible() && await php.locator('.t-nav a[href="gift-shop.html"]').isVisible());
+  await php.goto(BASE + '/hall-of-fame'); await php.waitForTimeout(600);
+  check('the preview stays on for the next page, and ?m=0 turns it off', await php.evaluate(() => document.documentElement.classList.contains('m')) && await (async () => { await php.goto(BASE + '/?m=0'); return php.evaluate(() => !document.documentElement.classList.contains('m') && /1128/.test(document.querySelector('meta[name=viewport]').content)); })());
+  await ph.close();
   const live = await hp.evaluate(() => [...document.querySelectorAll('.t-promo a.t-row')].filter((r) => r.children.length === 6).map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
   check('Live records shows the real record', live.length === 5 && /Sky Hopper #1 ADM 777 first!/.test(live[0]) && !/KJW|SSH/.test(live.join(' ')), live);
   const liveLook = await hp.evaluate(() => {

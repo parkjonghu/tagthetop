@@ -2606,3 +2606,119 @@
     });
   }
 })();
+
+// ---- Phone layout (only when <html class="m">): header buttons, the menu, the ad slot ----
+(function () {
+  if (!document.documentElement.classList.contains('m')) return;
+  var head = document.querySelector('.ttt > header'), bar = head && head.firstElementChild;
+  if (bar) {
+    var icon = function (d) { return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
+    var MENU = icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), CLOSE = icon('<path d="M6 6l12 12M18 6L6 18"/>');
+    var searchBtn = document.createElement('button'); searchBtn.type = 'button'; searchBtn.className = 'm-ico'; searchBtn.setAttribute('data-m-search', ''); searchBtn.setAttribute('aria-label', 'Search games');
+    searchBtn.innerHTML = icon('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>');
+    var menuBtn = document.createElement('button'); menuBtn.type = 'button'; menuBtn.className = 'm-ico'; menuBtn.setAttribute('data-m-menu', ''); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', 'Menu'); menuBtn.innerHTML = MENU;
+    bar.insertBefore(menuBtn, bar.children[1]); bar.insertBefore(searchBtn, menuBtn);
+    var setMenu = function (open, toSearch) {
+      head.classList.toggle('m-open', open);
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); menuBtn.innerHTML = open ? CLOSE : MENU;
+      document.body.style.overflow = open ? 'hidden' : '';
+      var det = head.querySelector('.t-menu'); if (det) det.open = open;
+      if (open && toSearch) { var inp = bar.querySelector('label input'); if (inp) inp.focus(); }
+    };
+    menuBtn.addEventListener('click', function () { setMenu(!head.classList.contains('m-open')); });
+    searchBtn.addEventListener('click', function () { setMenu(true, true); });
+    head.addEventListener('click', function (e) { if (head.classList.contains('m-open') && e.target.closest('a, [data-auth-logout]')) setMenu(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && head.classList.contains('m-open')) setMenu(false); });
+  }
+  // Home: the Live records card moves under the games, and a one-line strip under the promo shows the latest record.
+  var promo = document.querySelector('.t-promo');
+  var liveCard = promo && promo.querySelector('div[style*="pointer-events: auto"]');
+  var homeMain = document.querySelector('main#games');
+  if (liveCard && homeMain) {
+    liveCard.setAttribute('data-m-live-card', ''); liveCard.id = 'live';
+    homeMain.parentNode.appendChild(liveCard);
+    var strip = document.createElement('a'); strip.className = 'm-live'; strip.href = '#live'; strip.hidden = true; strip.setAttribute('aria-label', 'Live records');
+    promo.parentNode.insertBefore(strip, promo.nextSibling);
+    var fillStrip = function () {
+      var row = liveCard.querySelector('a.t-row'), c = row && row.children;
+      var has = !!(c && c.length >= 6 && c[1].textContent.trim() && !row.hidden);
+      strip.hidden = !has;
+      if (!has) return;
+      strip.textContent = '';
+      var tag = document.createElement('span'); tag.className = 'm-live-tag'; tag.textContent = 'LIVE';
+      var mid = document.createElement('span');
+      mid.appendChild(c[2].cloneNode(true)); var who = c[3].cloneNode(true); who.style.cssText = 'display: inline-flex; align-items: center; gap: 6px; font-weight: 800; letter-spacing: 0.04em'; mid.appendChild(who);
+      var what = document.createElement('span'); what.style.cssText = 'overflow: hidden; text-overflow: ellipsis'; what.textContent = c[1].textContent.trim() + ' · ' + c[0].textContent.trim();
+      mid.appendChild(what);
+      var all = document.createElement('span'); all.style.fontWeight = '700'; all.textContent = 'All ›';
+      strip.appendChild(tag); strip.appendChild(mid); strip.appendChild(all);
+    };
+    fillStrip();
+    new MutationObserver(fillStrip).observe(liveCard, { childList: true, subtree: true, characterData: true });
+  }
+  // Promo headlines run on one line here, so their line breaks become spaces.
+  if (promo) {
+    var oneLine = function () { Array.prototype.forEach.call(promo.querySelectorAll('h1 br'), function (br) { br.parentNode.replaceChild(document.createTextNode(' '), br); }); };
+    oneLine(); new MutationObserver(oneLine).observe(promo, { childList: true, subtree: true });
+  }
+  // Hall of Fame opens with its title; the Live records band is on the home page only.
+  var hofViews = document.querySelector('[data-views]');
+  if (hofViews) { var hofTitle = document.createElement('h1'); hofTitle.className = 'm-title'; hofTitle.textContent = 'Hall of Fame'; var hofMain = hofViews.closest('main'); hofMain.insertBefore(hofTitle, hofMain.firstChild); }
+  // Game page: the #1 goes in a band and a strip like the home page; the ranking moves under the game.
+  var gBand = document.querySelector('section[aria-label$="Hall of Fame"]'), gPlay = document.getElementById('play');
+  if (gBand && gPlay) {
+    var gCol = gBand.firstElementChild.children[0], gRank = gBand.firstElementChild.children[1];
+    var band = document.createElement('section'); band.className = 'm-gband';
+    var gStrip = document.createElement('div'); gStrip.className = 'm-live';
+    gBand.parentNode.insertBefore(band, gBand); gBand.parentNode.insertBefore(gStrip, gBand);
+    gBand.setAttribute('data-m-hide', '');
+    if (gRank) { gRank.setAttribute('data-m-rank-card', ''); gPlay.parentNode.insertBefore(gRank, gPlay.nextSibling); }
+    var fillBand = function () {
+      var h1 = gCol.querySelector('h1'), big = gCol.querySelectorAll('span.t-display'), line = gCol.querySelector('p');
+      var ini = big[0] ? big[0].textContent.trim() : '', msg = big[1] ? big[1].textContent.trim() : '', score = big[2] ? big[2].textContent.trim() : '';
+      var since = /On the throne for ([^.]+)/.exec(line ? line.textContent : '');
+      band.textContent = ''; gStrip.textContent = '';
+      var tag = document.createElement('span'); tag.textContent = h1 ? h1.textContent.trim() : ''; band.appendChild(tag);
+      var say = document.createElement('b'); say.textContent = msg || (line ? line.textContent.trim() : ''); band.appendChild(say);
+      gStrip.hidden = !ini || !score;
+      if (gStrip.hidden) return;
+      var chip = document.createElement('span'); chip.style.cssText = 'display: inline-flex; align-items: center; justify-content: center; min-width: 30px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 999px; font-weight: 800; font-size: 12px; background: #ffd23f; border: 1.5px solid var(--ink)'; chip.textContent = '#1';
+      gStrip.appendChild(chip);
+      var flag = big[0] && big[0].parentNode.querySelector('.t-nat'); if (flag) { var f2 = flag.cloneNode(true); f2.style.width = '20px'; f2.style.height = '15px'; f2.style.margin = '0'; gStrip.appendChild(f2); }
+      var who = document.createElement('b'); who.textContent = ini; gStrip.appendChild(who);
+      var pts = document.createElement('span'); pts.style.cssText = 'font-weight: 700; font-variant-numeric: tabular-nums'; pts.textContent = score; gStrip.appendChild(pts);
+      if (since) { var end = document.createElement('span'); end.className = 'm-live-end'; end.textContent = 'On the throne for ' + since[1].trim(); gStrip.appendChild(end); }
+    };
+    fillBand(); new MutationObserver(fillBand).observe(gCol, { childList: true, subtree: true, characterData: true });
+  }
+  // One ad per page, 320x100.
+  var ad = document.querySelector('.ttt [role="img"][aria-label^="Ad slot"]');
+  if (ad) {
+    ad.setAttribute('aria-label', 'Ad slot 320×100');
+    var size = ad.querySelectorAll('span')[1]; if (size && /300/.test(size.textContent)) size.textContent = '320×100';
+    // Where the content breaks, not at the very end of the page.
+    var homeGrid = document.querySelector('[data-home-grid]'), shopStamps = document.querySelector('[data-shop-kind="stamp"]');
+    var recList = document.querySelector('[data-rec-list]'), boards = document.querySelector('[data-view-box="game"]'), byCountry = document.querySelector('[data-view-box="country"]');
+    if (gPlay && gPlay.parentNode) gPlay.parentNode.insertBefore(ad, gPlay.nextSibling);
+    else if (homeGrid) { ad.classList.add('m-ad-in-grid'); ad.style.gridRow = '3'; homeGrid.appendChild(ad); }
+    else if (shopStamps) shopStamps.parentNode.insertBefore(ad, shopStamps);
+    else if (recList) {
+      // after the third record on the page (or after the last one when there are fewer)
+      var recWatch = new MutationObserver(function () { placeRecAd(); });
+      var placeRecAd = function () {
+        var shown = Array.prototype.filter.call(recList.children, function (r) { return r !== ad && !r.hidden; });
+        var before = shown[2] ? shown[2].nextSibling : null, want = shown[2] || shown[shown.length - 1] || null;
+        if (ad.parentNode === recList && ad.previousElementSibling === want && (shown.length > 3 || !ad.nextElementSibling || ad.nextElementSibling.hidden)) return;
+        recWatch.disconnect(); recList.insertBefore(ad, before === ad ? ad.nextSibling : before); recWatch.observe(recList, { childList: true, attributes: true, subtree: true, attributeFilter: ['hidden'] });
+      };
+      placeRecAd(); recWatch.observe(recList, { childList: true, attributes: true, subtree: true, attributeFilter: ['hidden'] });
+    }
+    else if (boards) {
+      var placeAd = function () {
+        if (byCountry && !byCountry.hidden) { ad.style.gridRow = '2'; byCountry.appendChild(ad); } else { ad.style.gridRow = '2'; boards.appendChild(ad); }
+      };
+      placeAd();
+      var views = document.querySelector('[data-views]'); if (views) views.addEventListener('click', function () { setTimeout(placeAd, 0); });
+    }
+  }
+})();

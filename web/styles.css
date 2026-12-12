@@ -323,3 +323,119 @@ body{margin:0}
 .ttt .t-tbars[data-dense] .t-tbar-d{overflow:visible}
 .ttt .t-game.t-slot{pointer-events:none;cursor:default}
 .ttt .t-game.t-slot .t-thumb{opacity:.7}
+
+/* ---- Phone layout. Active only when <html class="m"> (see the script in each page's head). ---- */
+.ttt .m-ico{display:none}
+html.m .ttt{min-width:0!important}
+html.m .ttt > header{position:sticky;top:0;z-index:30;border-bottom:2px solid var(--ink)}
+html.m .ttt > header > div{padding:0 8px 0 16px!important;min-height:56px!important;gap:4px!important;flex-wrap:nowrap!important}
+html.m .ttt > header > div > a:first-child{flex:1 1 0;min-width:0}
+html.m .ttt > header > div > a:first-child .t-display{font-size:22px!important}
+html.m .ttt > header .t-nav,html.m .ttt > header > div > label,html.m .ttt > header .t-guest,html.m .ttt > header .t-user{display:none!important}
+html.m .ttt .m-ico{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
+html.m .ttt > header.m-open{position:fixed;inset:0;z-index:60;overflow-y:auto;border-bottom:0}
+html.m .ttt > header.m-open > div{flex-wrap:wrap!important;align-content:flex-start;padding:0 16px 24px!important}
+html.m .ttt > header.m-open > div > a:first-child{height:56px;display:flex;align-items:center}
+html.m .ttt > header.m-open [data-m-search]{display:none}
+html.m .ttt > header.m-open [data-m-menu]{margin-right:-8px}
+html.m .ttt > header.m-open > div > label{display:flex!important;flex:0 0 100%;height:48px!important;box-sizing:border-box;margin-top:8px;background:var(--paper)!important}
+html.m .ttt > header.m-open > div > label input{width:100%!important;flex:1 1 0;font-size:16px!important}
+html.m .ttt > header.m-open .t-nav{display:flex!important;flex:0 0 100%;flex-direction:column;gap:0!important;margin-top:12px}
+html.m .ttt > header.m-open .t-nav a{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 4px;border-bottom:1px solid var(--line);font-size:18px;font-weight:700;color:var(--ink)}
+html.m .ttt > header.m-open .t-nav a::after{content:"\203A";color:var(--muted)}
+html.m .ttt > header.m-open .t-nav a[aria-current="page"]{box-shadow:inset 4px 0 0 var(--pink);padding-left:12px}
+html.m .ttt > header.m-open .t-guest:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;flex:0 0 100%;margin-top:20px}
+html.m .ttt > header.m-open .t-guest a{display:flex;align-items:center;justify-content:center;height:48px;box-sizing:border-box;border:2px solid var(--ink);border-radius:12px;font-size:16px;font-weight:800;box-shadow:none}
+html.m .ttt > header.m-open .t-user:not([hidden]){display:block!important;flex:0 0 100%;margin-top:8px}
+html.m .ttt > header.m-open .t-menu > summary{pointer-events:none;margin:8px 0;border:2px solid var(--ink)}
+html.m .ttt > header.m-open .t-menu > summary svg{display:none}
+html.m .ttt > header.m-open .t-menu-pop{position:static!important;display:block!important;width:auto!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
+html.m .ttt > header.m-open .t-menu-pop a,html.m .ttt > header.m-open .t-menu-pop button{display:flex;align-items:center;width:100%;height:48px;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left}
+html.m .ttt > footer{position:static!important}
+html.m .ttt > footer > div{min-height:48px;padding:0 16px!important;justify-content:center;gap:4px 20px!important;font-size:12px!important}
+html.m .ttt > footer > div > span:first-child{display:none}
+/* page frame */
+html.m .ttt div[style*="max-width: 1080px"]{padding-left:16px!important;padding-right:16px!important}
+html.m .ttt > div[style*="max-width: 1080px"]{padding-top:16px!important;padding-bottom:24px!important;gap:16px!important}
+html.m .ttt main{flex:1 1 100%!important;gap:16px!important}
+html.m .ttt aside{flex:1 1 100%!important;max-width:none!important}
+html.m .ttt [role="img"][aria-label^="Ad slot"]{flex:none!important;align-self:stretch;max-width:none!important;box-sizing:border-box;width:100%!important;height:100px!important;min-height:0!important}
+html.m .ttt > section > div[style*="max-width: 1080px"]{min-height:0!important;padding-top:16px!important;padding-bottom:20px!important;gap:16px!important}
+html.m .ttt > section > div[style*="max-width: 1080px"] > *{flex:1 1 100%!important;max-width:none!important;min-height:0!important}
+html.m .ttt h1.t-display{font-size:26px!important;line-height:1.1!important}
+html.m .ttt h2.t-display{font-size:20px!important}
+/* tabs share the row equally */
+html.m .ttt .t-tabs{width:100%}
+html.m .ttt .t-tabs button{flex:1 1 0;width:auto;min-width:0}
+/* grids: games and shop items two across, Hall of Fame boards one */
+html.m .ttt [style*="grid-template-columns: repeat(3, minmax(0, 1fr))"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px 12px!important}
+html.m .ttt [data-view-box="game"]{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+/* popups come up from the bottom as sheets */
+html.m .ttt .t-auth{align-items:flex-end;padding:0}
+html.m .ttt .t-auth-box{width:100%;margin:auto 0 0;border-width:2px 0 0;border-radius:20px 20px 0 0;box-shadow:none;padding:20px 16px 24px}
+/* home: a 136px promo band, a one-line live strip, games two across, Live records at the end */
+html.m .ttt .t-promo{height:136px}
+html.m .ttt .t-promo > div[style*="max-width: 1080px"]{display:none!important}
+html.m .ttt .t-promo .t-arrows{display:none!important}
+html.m .ttt .t-slide > div[style*="max-width: 1080px"]{padding:16px 16px 0!important}
+html.m .ttt .t-slide > div[style*="max-width: 1080px"] > div{position:static;height:120px!important;max-width:none!important;gap:4px!important;justify-content:flex-start!important}
+html.m .ttt .t-slide > div[style*="max-width: 1080px"] > div > span:first-child{height:22px!important;padding:0 10px!important;border:0!important;background:var(--ink)!important;color:var(--paper);font-size:11px!important}
+html.m .ttt .t-slide h1{margin-top:4px!important;font-size:24px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html.m .ttt .t-slide h1 br{display:none}
+html.m .ttt .t-slide p{max-width:none!important;padding-right:136px;font-size:13px!important;line-height:1.35!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.m .ttt .t-slide .t-btn{position:absolute;right:16px;bottom:30px;margin:0!important;height:34px;padding:0 14px;border-radius:999px;font-size:13px;box-shadow:3px 3px 0 var(--pink);white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+html.m .ttt .t-dots{bottom:8px;height:20px;padding:0 8px;gap:6px}
+html.m .ttt .t-dots button,html.m .ttt .t-dots label{width:8px;height:8px}
+html.m .ttt .m-live{height:44px;padding:0 16px;display:flex;align-items:center;gap:8px;background:var(--paper);border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+html.m .ttt .m-live[hidden]{display:none}
+html.m .ttt .m-live > span:nth-child(2){flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden}
+html.m .ttt .m-live .m-live-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:#c2185b}
+html.m .ttt .m-live .m-live-tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pink)}
+html.m .ttt .t-game{gap:6px!important}
+html.m .ttt .t-game > span:nth-child(2) > span:last-child{font-size:0!important;gap:0!important}
+html.m .ttt .t-game > span:nth-child(2) > span:first-child{font-size:14px!important}
+html.m .ttt .t-game span[style*="var(--lime)"]{display:none!important}
+html.m .ttt .t-game > span:nth-child(n+3){font-size:12px!important}
+html.m .ttt .m-ad-in-grid{grid-column:1 / -1}
+html.m .ttt [data-m-live-card]{flex:1 1 100%!important;max-width:none!important;box-shadow:4px 4px 0 var(--ink)!important;border-radius:16px!important}
+/* live and ranking rows: game, rank, name and score on one line, the message under them */
+html.m .ttt div[style*="grid-template-columns: 88px 40px 66px"]{display:none!important}
+html.m .ttt a[style*="grid-template-columns: 88px 40px 66px"]{grid-template-columns:minmax(0,1fr) auto auto auto!important;height:auto!important;min-height:38px;padding:8px 14px!important;row-gap:2px}
+html.m .ttt a[style*="grid-template-columns: 88px 40px 66px"] > :nth-child(1){display:none}
+html.m .ttt a[style*="grid-template-columns: 88px 40px 66px"] > :nth-child(6){grid-column:1 / -1;grid-row:2;padding-left:0!important;font-size:12px}
+html.m .ttt a[style*="grid-template-columns: 88px 40px 66px"] > :nth-child(6):empty{display:none}
+html.m .ttt .t-slide > div[aria-hidden="true"]{display:none}
+/* Hall of Fame: title and tabs, search under them, one board per row */
+html.m .ttt section[aria-label="Live records"]{display:none}
+html.m .ttt .m-title{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
+html.m .ttt main > div:has(> [data-views]){flex-direction:column;align-items:stretch!important;gap:16px!important;border-bottom:0!important}
+html.m .ttt [data-views]{border-bottom:2px solid var(--ink)}
+html.m .ttt main > div:has(> [data-views]) label{width:100%!important;height:44px!important;margin:0!important;box-sizing:border-box}
+html.m .ttt main > div:has(> [data-views]) label input{font-size:16px!important}
+/* member pages: no colour band, the title sits on the page */
+html.m .ttt > section:not(.t-promo):not(.m-gband){background:none!important}
+html.m .ttt > section:not(.t-promo) > div[style*="max-width: 1080px"]{padding-bottom:0!important}
+html.m .ttt > section .t-face:not(.t-face-sm){display:none!important}
+html.m .ttt > section h1 + p{margin-top:4px!important;font-size:13px!important;font-weight:400!important;color:var(--muted)}
+html.m .ttt section[aria-label="My profile"] > div > div:nth-child(2){display:none!important}
+html.m .ttt [data-shop-pack]{background:var(--sun)!important;box-shadow:4px 4px 0 var(--ink)!important;border-radius:16px!important}
+/* my records: one card per record */
+html.m .ttt .t-rec-head{display:none!important}
+html.m .ttt main[data-recs] > div:has(> [data-rec-list]){background:none!important;border:0!important;border-radius:0!important;overflow:visible!important}
+html.m .ttt [data-rec-list]{display:grid;gap:12px}
+html.m .ttt .t-rec{grid-template-columns:auto auto minmax(0,1fr) auto!important;gap:8px 10px;align-items:center;min-height:0!important;padding:12px 14px!important;border:2px solid var(--ink)!important;border-radius:16px;background:var(--paper)}
+html.m .ttt .t-rec > :nth-child(1){grid-column:1 / -1}
+html.m .ttt .t-rec > :nth-child(2){grid-row:2;grid-column:1}
+html.m .ttt .t-rec > :nth-child(3){grid-row:2;grid-column:2;text-align:left!important;font-size:18px}
+html.m .ttt .t-rec > :nth-child(4){grid-row:2;grid-column:3 / -1;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.m .ttt .t-rec > :nth-child(5){grid-row:3;grid-column:1 / 4;padding:0!important;font-size:12px;font-weight:600}
+html.m .ttt .t-rec > :nth-child(6){grid-row:3;grid-column:4;display:inline-flex;align-items:center;height:32px;padding:0 14px;border:2px solid var(--ink);border-radius:999px;font-size:13px;font-weight:800;text-decoration:none}
+/* game page: the #1 band and strip like the home page, then the game, the ad and the ranking */
+html.m .ttt section[data-m-hide]{display:none!important}
+html.m .ttt .m-gband{height:136px;box-sizing:border-box;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px;background:var(--sun)}
+html.m .ttt .m-gband > span{align-self:flex-start;display:inline-flex;align-items:center;height:22px;padding:0 10px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:11px;font-weight:700}
+html.m .ttt .m-gband > b{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:0 14px;background:var(--pink);border:2px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink);font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1;text-align:center;overflow:hidden}
+html.m .ttt .m-live b{font-weight:800;letter-spacing:.04em}
+html.m .ttt .m-live .m-live-end{margin-left:auto;font-size:12px;color:var(--muted)}
+html.m .ttt #play{aspect-ratio:3 / 4!important;min-height:0!important}
+html.m .ttt [data-m-rank-card]{flex:none!important;max-width:none!important;border-radius:16px!important;box-shadow:none!important}

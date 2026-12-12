@@ -142,3 +142,11 @@ While the record popup is still open, the owner can fix a typo in the message: c
 - An open game with no game link is a slot (`slot: true` in the game list). The sample games from the starting catalogue became slots named "Coming soon" with addresses `coming-soon-1`…`14`, no genre, developer or text (migration 0013). Made-up developers that no game uses were removed.
 - The home page draws a slot as an empty card that cannot be opened, after the real games; search skips slots; the Hall of Fame, the game page, game starts and rankings treat a slot as not found. "N games have no champion yet" leaves slots out.
 - To fill a slot, edit it in the admin: give it a title, game link and the rest, and it becomes a real game.
+
+## Phone layout (preview)
+
+- Every public page carries a small script in its `<head>`: `?m=1` on any address turns the phone layout on for that browser (kept in `localStorage` as `ttt_m`), `?m=0` turns it off. While it is on, `<html>` has the class `m` and the viewport is the device width; otherwise the page stays at the fixed 1128px PC width.
+- All phone styles are at the end of `web/styles.css` under `html.m`. They override the pages' inline styles, so the PC layout is untouched when the preview is off.
+- The last block of `web/site.js` runs only with the preview on: it adds the search and menu buttons to the header, builds the one-line live strip on the home page, moves the Live records card under the games, rebuilds the game page's #1 band and strip, and moves the single ad slot (320×100) to where the content breaks.
+- Admin pages are PC only.
+- Still to do before the preview becomes the default on phones: a full-screen play screen, bottom sheets for the record and share popups, and the shared record page.
