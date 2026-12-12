@@ -662,12 +662,13 @@
   // Admin: messages from the Contact page
   var inbox = document.querySelector('[data-inbox]');
   if (inbox) {
-    var iList = inbox.querySelector('[data-inbox-list]'), iEmpty = inbox.querySelector('[data-inbox-empty]'), iTab = 'new';
+    var iList = inbox.querySelector('[data-inbox-list]'), iEmpty = inbox.querySelector('[data-inbox-empty]'), iTab = 'new', iMail = { on: false, replyTo: '' };
     var iWhen = function (t) { var d = new Date(t * 1000); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
     var iEl = function (tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; };
     var iLoad = function () {
       inbox.querySelectorAll('[data-inbox-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-inbox-tab') === iTab)); });
       adminGet('/api/admin/messages?status=' + iTab).then(function (r) {
+        iMail = r.mail || { on: false, replyTo: '' };
         inbox.querySelector('[data-inbox-count="new"]').textContent = r.counts.new;
         inbox.querySelector('[data-inbox-count="done"]').textContent = r.counts.done;
         iList.textContent = '';
@@ -682,18 +683,59 @@
           top.append(iEl('span', 'margin-left: auto; font-size: 13px; color: var(--muted)', iWhen(m.createdAt)));
           var body = iEl('p', 'white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55', m.message);
           var subj = iEl('b', 'font-size: 16px; overflow-wrap: anywhere' + (m.subject ? '' : '; color: var(--muted); font-weight: 600'), m.subject || 'No subject');
+          // replies already sent
+          var sentBox = iEl('div', 'display: flex; flex-direction: column; gap: 10px');
+          var addSent = function (x) {
+            var b = iEl('div', 'padding: 12px 14px; border-radius: 12px; background: var(--page); border-left: 4px solid var(--lime)');
+            b.append(iEl('div', 'font-size: 12px; color: var(--muted); margin-bottom: 4px', 'Replied' + (x.admin ? ' by ' + x.admin : '') + ', ' + iWhen(x.createdAt) + '. Answers go to ' + x.replyTo));
+            b.append(iEl('p', 'white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55', x.body));
+            sentBox.append(b);
+          };
+          (m.replies || []).forEach(addSent);
+          sentBox.hidden = !(m.replies || []).length;
           var low = iEl('div', 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)');
           if (m.page) low.append(iEl('span', 'font-size: 13px; color: var(--muted)', 'Sent after visiting ' + m.page));
           low.append(iEl('span', 'flex-grow: 1'));
-          var reply = iEl('a', 'height: 36px; padding: 0 14px; font-size: 13px', 'Reply by email'); reply.className = 't-btn t-btn-paper';
+          var reply = iEl('a', 'font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px', 'Open in mail app');
           reply.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent('Re: ' + (m.subject || 'your message to TagTheTop')) + '&body=' + encodeURIComponent('\n\n---\nYou wrote:\n' + m.message);
-          var flip = iEl('button', 'height: 36px; padding: 0 14px; font-size: 13px', m.status === 'new' ? 'Mark done' : 'Move back to new'); flip.type = 'button'; flip.className = 't-btn t-btn-ink'; flip.setAttribute('data-inbox-flip', '');
+          var open = iEl('button', 'height: 36px; padding: 0 14px; font-size: 13px', (m.replies || []).length ? 'Reply again' : 'Reply'); open.type = 'button'; open.className = 't-btn t-btn-ink'; open.setAttribute('data-inbox-reply', '');
+          var flip = iEl('button', 'height: 36px; padding: 0 14px; font-size: 13px', m.status === 'new' ? 'Mark done' : 'Move back to new'); flip.type = 'button'; flip.className = 't-btn t-btn-paper'; flip.setAttribute('data-inbox-flip', '');
           flip.addEventListener('click', function () {
             flip.disabled = true;
             window.tttApi('PATCH', '/api/admin/messages/' + encodeURIComponent(m.id), { status: m.status === 'new' ? 'done' : 'new' }).then(iLoad, function (e) { flip.disabled = false; flip.textContent = e.message; });
           });
-          low.append(reply, flip);
-          card.append(top, subj, body, low);
+          low.append(reply, flip, open);
+          // the reply box: where their answer goes, the text, Send
+          var form = iEl('form', 'display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper)');
+          form.hidden = true; form.setAttribute('data-inbox-form', ''); form.noValidate = true;
+          var toLab = iEl('label', 'width: 340px; max-width: 100%'); toLab.className = 't-field'; toLab.append(document.createTextNode('Answers go to'));
+          var toIn = document.createElement('input'); toIn.className = 't-input'; toIn.type = 'email'; toIn.name = 'replyTo'; toIn.value = iMail.replyTo || ''; toIn.style.fontWeight = '400';
+          toLab.append(toIn, iEl('span', 'font-size: 12px; font-weight: 400; color: var(--muted)', 'The reply comes from the site\'s address. When ' + m.email + ' answers, it goes here.'));
+          var txLab = iEl('label', ''); txLab.className = 't-field'; txLab.append(document.createTextNode('Your reply to ' + m.email));
+          var tx = document.createElement('textarea'); tx.className = 't-input'; tx.name = 'body'; tx.rows = 6; tx.maxLength = 5000; tx.style.cssText = 'height: auto; min-height: 140px; padding: 12px 14px; line-height: 1.5; resize: vertical; font-weight: 400';
+          txLab.append(tx, iEl('span', 'font-size: 12px; font-weight: 400; color: var(--muted)', 'Their message is quoted under your reply.'));
+          var fErr = iEl('div', ''); fErr.className = 't-err'; fErr.setAttribute('role', 'alert');
+          var fRow = iEl('div', 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px');
+          var send = iEl('button', 'height: 40px; padding: 0 16px; font-size: 14px', 'Send reply'); send.type = 'submit'; send.className = 't-btn t-btn-ink'; send.setAttribute('data-inbox-send', '');
+          var cancel = iEl('button', 'font-size: 13px', 'Cancel'); cancel.type = 'button'; cancel.className = 't-textbtn';
+          fRow.append(send, cancel);
+          form.append(toLab, txLab, fErr, fRow);
+          if (!iMail.on) {
+            send.disabled = true;
+            form.insertBefore(iEl('p', 'padding: 10px 12px; border: 2px dashed var(--line); border-radius: 10px; font-size: 13px; color: var(--muted)', 'Sending mail is not set up yet, so Send reply is off. Until then, use Open in mail app.'), toLab);
+          }
+          open.addEventListener('click', function () { form.hidden = false; open.hidden = true; tx.focus(); });
+          cancel.addEventListener('click', function () { form.hidden = true; open.hidden = false; fErr.textContent = ''; });
+          form.addEventListener('submit', function (e) {
+            e.preventDefault(); fErr.textContent = '';
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(toIn.value.trim())) { fErr.textContent = 'Enter the address answers should go to.'; toIn.focus(); return; }
+            if (!tx.value.trim()) { fErr.textContent = 'Write your reply.'; tx.focus(); return; }
+            send.disabled = true; send.textContent = 'Sending…';
+            window.tttApi('POST', '/api/admin/messages/' + encodeURIComponent(m.id) + '/reply', { body: tx.value, replyTo: toIn.value.trim() }).then(function () {
+              iLoad();
+            }, function (e2) { fErr.textContent = e2.message; send.disabled = false; send.textContent = 'Send reply'; });
+          });
+          card.append(top, subj, body, sentBox, low, form);
           iList.append(card);
         });
       }, function () { iList.textContent = ''; iEmpty.hidden = false; iEmpty.textContent = 'The messages could not be loaded. Log in as an admin and reload the page.'; });

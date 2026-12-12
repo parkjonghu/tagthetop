@@ -75,17 +75,23 @@ MSGS = [
     ('Add my game', 'hello@pixelworks.dev', '', 'Dec 12, 2:10 PM', 'Adding a puzzle game', 'We made a small puzzle game in HTML5. Can it go on TagTheTop, and how do the rankings connect?', '/'),
     ('Record or player', 'mina.k@example.com', '', 'Dec 11, 9:03 PM', '', 'Someone in Brick Breaker has 9,999,999. That does not look possible.', '/hall-of-fame'),
 ]
+REPLY = '''
+          <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper)">
+            <label class="t-field" style="width: 340px">Answers go to<input class="t-input" type="email" value="you@gmail.com" style="font-weight: 400"><span style="font-size: 12px; font-weight: 400; color: var(--muted)">The reply comes from the site's address. When they answer, it goes here. Remembered for next time.</span></label>
+            <label class="t-field">Your reply to hjk@example.com<textarea class="t-input" rows="5" style="height: auto; min-height: 120px; padding: 12px 14px; line-height: 1.5; font-weight: 400">Thanks for telling us. The sound now stops when you leave the page. Try it again and let us know.</textarea><span style="font-size: 12px; font-weight: 400; color: var(--muted)">Their message is quoted under your reply.</span></label>
+            <div style="display: flex; align-items: center; gap: 16px"><span class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Send reply</span><span style="font-size: 13px; font-weight: 600">Cancel</span></div>
+          </div>'''
 cards = ''.join('''        <article class="t-card">
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sun); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 800">%s</span><b style="font-size: 15px">%s</b>%s<span style="margin-left: auto; font-size: 13px; color: var(--muted)">%s</span></div>
           %s<p style="white-space: pre-wrap; font-size: 14px; line-height: 1.55">%s</p>
-          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)"><span style="font-size: 13px; color: var(--muted)">Sent after visiting %s</span><span style="flex-grow: 1"></span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Reply by email</span><span class="t-btn t-btn-ink" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span></div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)"><span style="font-size: 13px; color: var(--muted)">Sent after visiting %s</span><span style="flex-grow: 1"></span><span style="font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Open in mail app</span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span>%s</div>%s
         </article>
-''' % (t, e, ('<span style="font-size: 13px; color: var(--muted)">%s</span>' % m) if m else '', w, ('<b style="font-size: 16px">%s</b>' % sub) if sub else '<b style="font-size: 16px; color: var(--muted); font-weight: 600">No subject</b>', msg, pg) for t, e, m, w, sub, msg, pg in MSGS)
+''' % (t, e, ('<span style="font-size: 13px; color: var(--muted)">%s</span>' % m) if m else '', w, ('<b style="font-size: 16px">%s</b>' % sub) if sub else '<b style="font-size: 16px; color: var(--muted); font-weight: 600">No subject</b>', msg, pg, '' if k == 0 else '<span class="t-btn t-btn-ink" style="height: 36px; padding: 0 14px; font-size: 13px">Reply</span>', REPLY if k == 0 else '') for k, (t, e, m, w, sub, msg, pg) in enumerate(MSGS))
 MAIN = '''    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
           <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Messages</h1>
-          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Reply from your own email; mark a message done when it is handled.</p>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Reply here, or in your mail app; a reply moves the message to Done.</p>
         </div>
         <div style="border-bottom: 2px solid var(--ink)">
           <div class="t-tabs" role="tablist" aria-label="Show messages"><button type="button" role="tab" class="t-tab" aria-selected="true">New<span class="t-tabn">3</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Done<span class="t-tabn">12</span></button></div>
@@ -100,7 +106,7 @@ t = re.sub(r'\n\s*<a href="AdminMessages\.dc\.html"[^>]*>Messages</a>', '', t)  
 i = t.index('    <main style="flex-grow: 1;'); j = t.index('    </main>') + len('    </main>\n')
 m = t[:i] + MAIN + t[j:]
 m = m.replace('<a href="AdminTraffic.dc.html" aria-current="page">Traffic</a>', '<a href="AdminTraffic.dc.html">Traffic</a>\n      <a href="AdminMessages.dc.html" aria-current="page">Messages</a>')
-m = re.sub(r'"height":\d+\}', '"height":900}', m, count=1)
+m = re.sub(r'"height":\d+\}', '"height":1330}', m, count=1)
 m = m.replace('<title>Traffic', '<title>Messages')
 # the tab styles live with the boards that have tabs; the Traffic board has none
 TABCSS = ''.join(re.findall(r'\.t-tabs\{[^}]*\}|\.t-tab(?::hover|\[aria-selected="true"\])?\{[^}]*\}|\.t-tabn\{[^}]*\}', rd('AdminMembers.dc.html'))[:5])

@@ -405,6 +405,17 @@ async function main() {
     && cBoss && cBoss.member && cBoss.member.initials === 'ADM' && !cInbox.body.messages.some((m) => m.email === 'bot@spam.test') && !('ip_hash' in cFirst) && !('ipHash' in cFirst), cInbox.body.counts);
   check('an admin marks a message done and it leaves the new list', (await boss('PATCH', '/api/admin/messages/' + cFirst.id, { status: 'done' })).status === 200
     && (await boss('GET', '/api/admin/messages')).body.counts.new === 5 && (await boss('GET', '/api/admin/messages?status=done')).body.messages[0].id === cFirst.id);
+  const cTarget = (await boss('GET', '/api/admin/messages')).body.messages.find((m) => m.topic === 'game');
+  check('the admin list says whether replies can be sent and where answers go', (await boss('GET', '/api/admin/messages')).body.mail.on === true && (await boss('GET', '/api/admin/messages')).body.mail.replyTo === 'admin@example.test');
+  check('only admins reply, to a real address', (await ann('POST', '/api/admin/messages/' + cTarget.id + '/reply', { body: 'Hi', replyTo: 'me@x.test' })).status === 403
+    && (await boss('POST', '/api/admin/messages/' + cTarget.id + '/reply', { body: 'Hi', replyTo: 'nope' })).body.error.field === 'replyTo'
+    && (await boss('POST', '/api/admin/messages/' + cTarget.id + '/reply', { body: '  ', replyTo: 'me@x.test' })).body.error.field === 'reply');
+  const cReply = await boss('POST', '/api/admin/messages/' + cTarget.id + '/reply', { body: 'Thanks! Send us the game link.', replyTo: 'Owner@Example.test' });
+  const cAfter = (await boss('GET', '/api/admin/messages?status=done')).body;
+  const cDone = cAfter.messages.find((m) => m.id === cTarget.id);
+  check('a reply is sent, kept under the message, and the message moves to Done', cReply.status === 201 && cDone && cDone.replies.length === 1 && cDone.replies[0].body === 'Thanks! Send us the game link.' && cDone.replies[0].replyTo === 'owner@example.test' && cDone.replies[0].admin === 'ADM', cReply.body);
+  check('the reply address is remembered for the next reply', cAfter.mail.replyTo === 'owner@example.test');
+
 }
 
 // ---------- start a clean local server, run, stop ----------
