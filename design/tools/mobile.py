@@ -434,9 +434,10 @@ boards['MobileMyItems'] = ('Phone my items', items, 1500)
 
 contact = header() + '''<div class="m-wrap"><h1 class="m-h1">Contact</h1><p class="m-sub">Questions, problems or ideas. We read every message and reply by email.</p>
   <div class="m-card" style="margin-top: 16px; padding: 16px">
-    <b class="t-display" style="display: block; margin-bottom: 14px; font-size: 20px; font-weight: 400">Send us a message</b>
     <label class="m-label">What is it about?</label>
     <div class="m-input" style="display: flex; align-items: center; justify-content: space-between">Something is not working''' + ico('down', 18) + '''</div>
+    <label class="m-label" style="margin-top: 14px">Subject</label>
+    <div class="m-input" style="display: flex; align-items: center; overflow: hidden; white-space: nowrap">Sound keeps playing after I leave</div>
     <label class="m-label" style="margin-top: 14px">Your email</label>
     <div class="m-input" style="display: flex; align-items: center">hjk@example.com</div>
     <p class="m-note" style="margin: 6px 0 0">We only use it to reply to you.</p>

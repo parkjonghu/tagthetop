@@ -22,11 +22,15 @@ FORM = '''
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <form class="t-card" style="gap: 16px">
-        <h2 class="t-display">Send us a message</h2>
-        <label class="t-field">What is it about?
-          <select class="t-input"><option>Choose one</option><option>A question</option><option selected>Something is not working</option><option>A record or a player</option><option>Putting my game on TagTheTop</option><option>Business or partnership</option></select>
-        </label>
-        <label class="t-field">Your email
+        <div style="display: flex; gap: 16px">
+          <label class="t-field" style="flex: 0 0 240px">What is it about?
+            <select class="t-input"><option>Choose one</option><option>A question</option><option selected>Something is not working</option><option>A record or a player</option><option>Putting my game on TagTheTop</option><option>Business or partnership</option></select>
+          </label>
+          <label class="t-field" style="flex: 1 1 0; min-width: 0">Subject
+            <input class="t-input" type="text" value="Sound keeps playing after I leave a game">
+          </label>
+        </div>
+        <label class="t-field" style="width: 340px; max-width: 100%">Your email
           <input class="t-input" type="email" value="hjk@example.com">
           <span style="font-size: 12px; font-weight: 400; color: var(--muted)">We only use it to reply to you. Filled in for members.</span>
         </label>
