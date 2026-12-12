@@ -1277,8 +1277,6 @@ def rec_row(i,g,genre,rank,score,msg,now,when,dropped):
           </div>
 '''%(g.lower(),rank,i,' data-dropped' if dropped else '',' hidden' if i>=PAGE_N else '',GDOT[genre],g,nat('YUN' if g=='Word Hunt' else 'HJK',' width: 16px; height: 11px'),when,chip,rank,DOWN if dropped else '',score,m,now)
 N_ALL=len(RECS); N_TOP=sum(1 for r in RECS if r[2]<=10); N_THR=sum(1 for r in RECS if r[2]==1); N_DROP=sum(1 for r in RECS if r[7])
-def chipb(key,label,n,on=False):
-    return '          <button type="button" role="tab" class="t-tab" data-rec-filter="%s" aria-selected="%s">%s<span class="t-tabn">%d</span></button>\n'%(key,'true' if on else 'false',label,n)
 OUT_BLOCK='''  <div data-acct-out hidden style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 72px 24px; display: flex; justify-content: center">
     <div style="width: 440px; max-width: 100%; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 28px; display: flex; flex-direction: column; gap: 14px">
       <h1 class="t-display" style="margin: 0; font-size: 26px; line-height: 1.1">Log in to see this page</h1>
@@ -1332,21 +1330,11 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
   <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main data-recs style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="border-bottom: 2px solid var(--ink)">
-        <div class="t-tabs" role="tablist" aria-label="Filter records">
-'''+chipb('all','All',N_ALL,True)+chipb('top10','Top 10',N_TOP)+chipb('out','Outside top 10',N_ALL-N_TOP)+chipb('dropped','Dropped lately',N_DROP)+'''        </div>
-      </div>
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
-        <label style="flex: 1 1 220px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
-          <input type="search" data-rec-search aria-label="Search your records by game" placeholder="Search your records by game" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
-        </label>
-        <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Sort
-          <select data-rec-sort class="t-input" style="height: 40px; font-size: 14px">
-            <option value="latest" selected>Latest play</option>
-            <option value="rank">Best rank</option>
-            <option value="name">Game, A to Z</option>
-          </select>
-        </label>
+        <div class="t-tabs" role="tablist" aria-label="Sort records">
+          <button type="button" role="tab" class="t-tab" data-rec-sort="latest" aria-selected="true">Recent</button>
+          <button type="button" role="tab" class="t-tab" data-rec-sort="rank" aria-selected="false">Best rank</button>
+          <button type="button" role="tab" class="t-tab" data-rec-sort="name" aria-selected="false">A–Z</button>
+        </div>
       </div>
       <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden">
         <div class="t-rec t-rec-head" style="height: 32px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)">
@@ -1354,10 +1342,6 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
         </div>
         <div data-rec-list>
 '''+''.join(rec_row(i,*r) for i,r in enumerate(RECS))+'''        </div>
-        <div data-rec-empty hidden style="padding: 28px 16px; border-top: 1px solid var(--line); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 10px">
-          <span style="font-weight: 700">No records match.</span>
-          <button type="button" class="t-chipbtn" data-rec-clear>Show all records</button>
-        </div>
       </div>
       <div style="display: flex; justify-content: center">
         <button type="button" class="t-btn t-btn-paper" data-rec-more style="height: 40px; padding: 0 18px; font-size: 14px">Show '''+str(min(PAGE_N,N_ALL-PAGE_N))+''' more</button>
