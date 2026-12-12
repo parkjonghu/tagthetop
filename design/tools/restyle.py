@@ -1529,9 +1529,9 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
       <div style="border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Sort items">
-          <button type="button" role="tab" class="t-tab" aria-selected="true">Newest</button>
-          <button type="button" role="tab" class="t-tab" aria-selected="false">Price, low to high</button>
-          <button type="button" role="tab" class="t-tab" aria-selected="false">Most bought</button>
+          <button type="button" role="tab" class="t-tab" aria-selected="true">New</button>
+          <button type="button" role="tab" class="t-tab" aria-selected="false">Price</button>
+          <button type="button" role="tab" class="t-tab" aria-selected="false">Popular</button>
         </div>
       </div>
       <div id="skins">
