@@ -326,33 +326,21 @@ body{margin:0}
 
 /* ---- Phone layout. Active only when <html class="m"> (see the script in each page's head). ---- */
 .ttt .m-ico{display:none}
-/* the header search is for the phone menu; on a PC the home page has it beside the sort tabs */
-.ttt .t-hsearch{display:none!important}
 html.m .ttt{min-width:0!important}
 html.m .ttt > header{position:sticky;top:0;z-index:30;border-bottom:2px solid var(--ink)}
 html.m .ttt > header > div{padding:0 8px 0 16px!important;min-height:56px!important;gap:4px!important;flex-wrap:nowrap!important}
 html.m .ttt > header > div > a:first-child{flex:1 1 0;min-width:0}
 html.m .ttt > header > div > a:first-child .t-display{font-size:22px!important}
-html.m .ttt > header .t-nav,html.m .ttt > header > div > label,html.m .ttt > header .t-guest,html.m .ttt > header .t-user{display:none!important}
+html.m .ttt > header .t-nav{display:none!important}
+html.m .ttt > header .t-guest{gap:12px!important;font-size:14px}
+html.m .ttt > header .t-guest .t-btn{height:34px;padding:0 14px;font-size:13px}
+html.m .ttt > header .t-avatar{height:34px;padding:0 12px}
 html.m .ttt .m-ico{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
-html.m .ttt > header.m-open{position:fixed;inset:0;z-index:60;overflow-y:auto;border-bottom:0}
-html.m .ttt > header.m-open > div{flex-wrap:wrap!important;align-content:flex-start;padding:0 16px 24px!important}
-html.m .ttt > header.m-open > div > a:first-child{height:56px;display:flex;align-items:center}
-html.m .ttt > header.m-open [data-m-search]{display:none}
-html.m .ttt > header.m-open [data-m-menu]{margin-right:-8px}
-html.m .ttt > header.m-open > div > label{display:flex!important;flex:0 0 100%;height:48px!important;box-sizing:border-box;margin-top:8px;background:var(--paper)!important}
-html.m .ttt > header.m-open > div > label input{width:100%!important;flex:1 1 0;font-size:16px!important}
-html.m .ttt > header.m-open .t-nav{display:flex!important;flex:0 0 100%;flex-direction:column;gap:0!important;margin-top:12px}
-html.m .ttt > header.m-open .t-nav a{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 4px;border-bottom:1px solid var(--line);font-size:18px;font-weight:700;color:var(--ink)}
-html.m .ttt > header.m-open .t-nav a::after{content:"\203A";color:var(--muted)}
-html.m .ttt > header.m-open .t-nav a[aria-current="page"]{box-shadow:inset 4px 0 0 var(--pink);padding-left:12px}
-html.m .ttt > header.m-open .t-guest:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;gap:10px!important;flex:0 0 100%;margin-top:20px}
-html.m .ttt > header.m-open .t-guest a{display:flex;align-items:center;justify-content:center;height:48px;box-sizing:border-box;border:2px solid var(--ink);border-radius:12px;font-size:16px;font-weight:800;box-shadow:none}
-html.m .ttt > header.m-open .t-user:not([hidden]){display:block!important;flex:0 0 100%;margin-top:8px}
-html.m .ttt > header.m-open .t-menu > summary{pointer-events:none;margin:8px 0;border:2px solid var(--ink)}
-html.m .ttt > header.m-open .t-menu > summary svg{display:none}
-html.m .ttt > header.m-open .t-menu-pop{position:static!important;display:block!important;width:auto!important;padding:0!important;border:0!important;box-shadow:none!important;background:none!important}
-html.m .ttt > header.m-open .t-menu-pop a,html.m .ttt > header.m-open .t-menu-pop button{display:flex;align-items:center;width:100%;height:48px;padding:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;font:inherit;font-size:16px;font-weight:600;color:var(--ink);text-align:left}
+/* the menu button drops Hall of Fame and Gift Shop down in the same box as the account menu */
+html.m .ttt > header.m-open .t-nav{display:flex!important;flex-direction:column;gap:0!important;position:absolute;z-index:40;top:calc(100% + 6px);right:8px;width:190px;box-sizing:border-box;padding:6px;background:var(--paper);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink)}
+html.m .ttt > header.m-open .t-nav a{display:flex;align-items:center;height:44px;padding:0 12px;border:0;border-radius:8px;font-size:15px;font-weight:600;color:var(--ink)}
+html.m .ttt > header.m-open .t-nav a[aria-current="page"]{background:var(--sun)}
+html.m .ttt > header .t-menu-pop a,html.m .ttt > header .t-menu-pop button{height:44px}
 html.m .ttt > footer{position:static!important}
 html.m .ttt > footer > div{min-height:48px;padding:0 16px!important;justify-content:center;gap:4px 20px!important;font-size:12px!important}
 html.m .ttt > footer > div > span:first-child{display:none}
@@ -470,4 +458,8 @@ html.m .ttt section[aria-label="Gift Shop"] h1{display:flex;align-items:center;g
 html.m .ttt .m-new{height:22px!important;padding:0 8px!important;border:0!important;background:var(--pink)!important;font-family:var(--font-ui);font-size:11px!important;line-height:1}
 /* account: no ad on a phone */
 html.m .ttt main:has([data-acct-leave-open]) ~ aside{display:none!important}
-html.m .ttt [data-home-find]{display:none!important}
+/* home: search under the sort tabs */
+html.m .ttt main#games > div:has(> [data-sorts]){flex-direction:column;align-items:stretch!important;gap:16px!important;border-bottom:0!important}
+html.m .ttt [data-sorts]{border-bottom:2px solid var(--ink)}
+html.m .ttt [data-home-find]{width:100%!important;height:44px!important;margin:0!important}
+html.m .ttt [data-home-find] input{font-size:16px!important}

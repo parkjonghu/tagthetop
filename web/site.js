@@ -1380,7 +1380,7 @@
       var noneNote = document.createElement('p');
       noneNote.style.cssText = 'margin: 0; color: var(--muted)'; noneNote.hidden = true;
       homeGrid.parentNode.insertBefore(noneNote, homeGrid);
-      // Search: beside the sort tabs on a PC, in the header menu on a phone.
+      // Search sits by the sort tabs (beside them on a PC, under them on a phone).
       var searchBoxes = Array.prototype.slice.call(document.querySelectorAll('input[placeholder="Search games"]'));
       var pageCards = function () {
         var q = searchBoxes.map(function (b) { return b.value.trim().toLowerCase(); }).filter(Boolean)[0] || '';
@@ -2658,20 +2658,18 @@
   if (bar) {
     var icon = function (d) { return '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>'; };
     var MENU = icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), CLOSE = icon('<path d="M6 6l12 12M18 6L6 18"/>');
-    var searchBtn = document.createElement('button'); searchBtn.type = 'button'; searchBtn.className = 'm-ico'; searchBtn.setAttribute('data-m-search', ''); searchBtn.setAttribute('aria-label', 'Search games');
-    searchBtn.innerHTML = icon('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/>');
     var menuBtn = document.createElement('button'); menuBtn.type = 'button'; menuBtn.className = 'm-ico'; menuBtn.setAttribute('data-m-menu', ''); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', 'Menu'); menuBtn.innerHTML = MENU;
-    bar.insertBefore(menuBtn, bar.children[1]); bar.insertBefore(searchBtn, menuBtn);
-    var setMenu = function (open, toSearch) {
+    bar.appendChild(menuBtn);
+    // The menu button drops the site links down; the account button beside it keeps its own menu, as on a PC.
+    var acct = head.querySelector('.t-menu');
+    var setMenu = function (open) {
       head.classList.toggle('m-open', open);
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); menuBtn.innerHTML = open ? CLOSE : MENU;
-      document.body.style.overflow = open ? 'hidden' : '';
-      var det = head.querySelector('.t-menu'); if (det) det.open = open;
-      if (open && toSearch) { var inp = bar.querySelector('label input'); if (inp) inp.focus(); }
+      if (open && acct) acct.open = false;
     };
-    menuBtn.addEventListener('click', function () { setMenu(!head.classList.contains('m-open')); });
-    searchBtn.addEventListener('click', function () { setMenu(true, true); });
-    head.addEventListener('click', function (e) { if (head.classList.contains('m-open') && e.target.closest('a, [data-auth-logout]')) setMenu(false); });
+    menuBtn.addEventListener('click', function (e) { e.stopPropagation(); setMenu(!head.classList.contains('m-open')); });
+    if (acct) acct.addEventListener('toggle', function () { if (acct.open) setMenu(false); });
+    document.addEventListener('click', function (e) { if (head.classList.contains('m-open') && (!e.target.closest('.t-nav') || e.target.closest('a'))) setMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && head.classList.contains('m-open')) setMenu(false); });
   }
   // Home: the Live records card moves under the games, and a one-line strip under the promo shows the latest record.

@@ -394,7 +394,8 @@ try {
     promo: Math.round(document.querySelector('.t-promo').getBoundingClientRect().height), cols: getComputedStyle(document.querySelector('[data-home-grid]')).gridTemplateColumns.split(' ').length, nav: getComputedStyle(document.querySelector('.t-nav')).display }));
   check('a phone gets the phone layout by itself, fitting 390px: 136px promo band, games two across, menu tucked away', phone.cls && phone.w === 390 && /device-width/.test(phone.vp) && phone.promo === 136 && phone.cols === 2 && phone.nav === 'none', phone);
   await php.locator('[data-m-menu]').click();
-  check('the phone menu button opens Hall of Fame and Gift Shop links', await php.locator('.t-nav a[href="hall-of-fame.html"]').isVisible() && await php.locator('.t-nav a[href="gift-shop.html"]').isVisible());
+  const drop = await php.evaluate(() => { const r = document.querySelector('.t-nav').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), guest: getComputedStyle(document.querySelector('header .t-guest')).display, find: Math.round(document.querySelector('[data-home-find]').getBoundingClientRect().width) }; });
+  check('the phone menu button drops Hall of Fame and Gift Shop down in a small box; Log in and Sign up stay in the header; search is under the tabs', await php.locator('.t-nav a[href="hall-of-fame.html"]').isVisible() && await php.locator('.t-nav a[href="gift-shop.html"]').isVisible() && drop.w === 190 && drop.h < 120 && drop.right <= 390 && drop.guest === 'flex' && drop.find === 358, drop);
   await php.goto(BASE + '/hall-of-fame'); await php.waitForTimeout(600);
   check('the preview stays on for the next page, and ?m=0 turns it off', await php.evaluate(() => document.documentElement.classList.contains('m')) && await (async () => { await php.goto(BASE + '/?m=0'); return php.evaluate(() => !document.documentElement.classList.contains('m') && /1128/.test(document.querySelector('meta[name=viewport]').content)); })());
   // Phone play screen: a cover with Play, then the game over the whole screen under a 48px bar; Back leaves it.
@@ -422,7 +423,7 @@ try {
   check('the flag of the record\'s country comes before the name', liveLook.flagFirst && liveLook.loaded && liveLook.flag === String(liveLook.here || 'zz').toLowerCase(), liveLook);
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
   await hp.fill('[data-home-find] input', 'hopper');
-  check('search beside the sort tabs narrows the list; the header has no search on a PC', (await hp.locator('a.t-game:visible').count()) === 1 && !(await hp.locator('header .t-hsearch').isVisible()));
+  check('search beside the sort tabs narrows the list; the header has no search on a PC', (await hp.locator('a.t-game:visible').count()) === 1 && (await hp.locator('header input[type=search]').count()) === 0);
   await hp.goto(BASE + '/hall-of-fame.html');
   await hp.waitForFunction(() => document.querySelectorAll('section[data-board] a[href^="game.html?g="]').length > 0, null, { timeout: 6000 }).catch(() => {});
   const hof = await hp.evaluate(() => { const bs = [...document.querySelectorAll('section[data-board]')]; const sky = bs.find((b) => /Sky Hopper/.test(b.textContent)); return { boards: bs.length, sky: sky ? sky.textContent.replace(/\s+/g, ' ') : '', all: document.body.textContent }; });

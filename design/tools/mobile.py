@@ -107,13 +107,27 @@ def name(ini):
 def chip(rank):
     return '<span class="m-chip%s">#%s</span>' % (' gold' if str(rank) == '1' else '', rank)
 
-def header(menu_open=False, back=None):
+POP = 'position: absolute; z-index: 6; top: 62px; width: 190px; box-sizing: border-box; padding: 6px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column'
+POPA = 'display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 600'
+
+def header(user=False, drop=None, back=None):
+    """Top bar like the PC header: Log in and Sign up (or the initials button), then the menu button.
+    drop='menu' shows the Hall of Fame / Gift Shop dropdown, drop='acct' the account dropdown."""
     left = ''
     if back:
         left = '<span class="m-ico" style="margin-left: -12px" aria-label="Back">%s</span>' % ico('back')
-    right = ('<span class="m-ico" aria-label="Close menu">%s</span>' % ico('close')) if menu_open else (
-        '<span class="m-ico" aria-label="Search games">%s</span><span class="m-ico" aria-label="Menu">%s</span>' % (ico('search'), ico('menu')))
-    return '<header class="m-head">%s<span class="m-logo">TagTheTop</span>%s</header>\n' % (left, right)
+    if user:
+        who = '<span aria-label="Account menu, signed in as HJK" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: %s; font-weight: 800; letter-spacing: .08em">HJK<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"%s><path d="M5 9l7 7 7-7"/></svg></span>' % (
+            ('var(--pink)', ' style="transform: rotate(180deg)"') if drop == 'acct' else ('var(--sun)', ''))
+    else:
+        who = '<span style="font-size: 14px; font-weight: 600">Log in</span><span style="display: inline-flex; align-items: center; height: 34px; margin-left: 8px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 800">Sign up</span>'
+    btn = '<span class="m-ico" aria-label="%s">%s</span>' % (('Close menu', ico('close')) if drop == 'menu' else ('Menu', ico('menu')))
+    pop = ''
+    if drop == 'menu':
+        pop = '<nav aria-label="Main menu" style="%s; right: 8px">%s</nav>' % (POP, ''.join('<a style="%s%s">%s</a>' % (POPA, '', l) for l in ['Hall of Fame', 'Gift Shop']))
+    elif drop == 'acct':
+        pop = '<div style="%s; right: 56px">%s<a style="%s; margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px">Log out</a></div>' % (POP, ''.join('<a style="%s">%s</a>' % (POPA, l) for l in ['My records', 'My items', 'Account']), POPA)
+    return '<header class="m-head">%s<span class="m-logo">TagTheTop</span>%s%s</header>\n%s' % (left, who, btn, pop)
 
 FOOT = '''<footer class="m-foot">
   <nav><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#ads">Advertise</a></nav></footer>
@@ -169,7 +183,7 @@ for gi, (g, genre, champ, score) in enumerate(GAMES):
         '<span style="font-size: 12px; font-weight: 700; color: var(--pink)">No champion yet</span>'
     games += '''<a class="t-game" style="display: flex; flex-direction: column; gap: 6px; min-width: 0"><span class="m-thumb">16:9</span>
       <span style="display: flex; align-items: center; gap: 6px"><span style="flex-grow: 1; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 3px; background: %s; border: 1.5px solid var(--ink)"></span></span>%s</a>''' % (g, DOTS[genre], tail)
-home = header() + '''
+HOME_BODY = '''
 <section aria-label="Promotions" style="position: relative; height: 136px; padding: 16px 16px 0; background: var(--sun)">
   <span style="display: inline-flex; height: 22px; padding: 0 10px; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 11px; font-weight: 700">Launch week</span>
   <b class="t-display" style="display: block; margin-top: 8px; font-size: 24px; font-weight: 400; line-height: 1.1">Every throne is empty</b>
@@ -184,6 +198,7 @@ home = header() + '''
 </a>
 <div class="m-tabs" role="tablist" aria-label="Sort games" style="margin: 12px 16px 0"><span role="tab" aria-selected="true" class="on">Popular</span><span role="tab" aria-selected="false">New</span><span role="tab" aria-selected="false">A–Z</span></div>
 <section style="padding: 16px 16px 20px">
+  <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); margin-bottom: 16px">''' + ico('search', 18) + '''<span style="color: #9b97ad; font-size: 16px">Search games</span></label>
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px">''' + games + '''</div>
 </section>
 <section style="padding: 0 16px 16px">
@@ -194,22 +209,12 @@ home = header() + '''
   </div>
 </section>
 ''' + FOOT
+home = header() + HOME_BODY
 boards['MobileHome'] = ('Phone home', home, 1760)
 
-# 2. Menu (guest and signed in) ------------------------------------------------------------
-def menu(user):
-    links = ''.join('<a style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px; border-bottom: 1px solid var(--line); font-size: 18px; font-weight: 700%s">%s<span aria-hidden="true" style="color: var(--muted)">›</span></a>' % (';color: var(--ink); box-shadow: inset 4px 0 0 var(--pink); padding-left: 12px' if l == 'Hall of Fame' else '', l) for l in ['Hall of Fame', 'Gift Shop'])
-    acct = ('''<div style="display: flex; align-items: center; gap: 12px; padding: 16px 0 8px"><span class="t-display" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 12px; background: var(--sun); font-size: 16px">HJK</span><span><b style="display: block; font-size: 16px">HJK</b><span style="font-size: 13px; color: var(--muted)">Signed in with Google</span></span></div>''' +
-            ''.join('<a style="display: flex; align-items: center; height: 48px; font-size: 16px; font-weight: 600; border-bottom: 1px solid var(--line)">%s</a>' % l for l in ['My records', 'My items', 'Account']) +
-            '<a style="display: flex; align-items: center; height: 48px; font-size: 16px; font-weight: 600; color: var(--muted)">Log out</a>') if user else \
-        '''<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-top: 20px"><span class="m-btn">Log in</span><span class="m-btn ink">Sign up</span></div>
-  <p class="m-note" style="margin: 12px 0 0">Play without an account. You sign up when you register a record.</p>'''
-    return header(menu_open=True) + '''<div style="padding: 16px">
-  <label style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">''' + ico('search', 18) + '''<span style="color: #9b97ad; font-size: 16px">Search games</span></label>
-  <nav style="margin-top: 12px">''' + links + '''</nav>''' + acct + '''
-</div>''' + FOOT
-boards['MobileMenu'] = ('Phone menu, guest', menu(False), 844)
-boards['MobileMenuUser'] = ('Phone menu, signed in', menu(True), 844)
+# 2. Menus: small dropdowns under the header, like the PC account menu -------------------------
+boards['MobileMenu'] = ('Phone menu dropdown: Hall of Fame and Gift Shop', None, 844)
+boards['MobileMenuUser'] = ('Phone account dropdown, signed in', None, 844)
 
 # 3. Game page ----------------------------------------------------------------------------
 game = header() + '''<section aria-label="Block Stack throne" style="height: 136px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--sun)">
@@ -370,14 +375,14 @@ RC = ['''<div class="m-card" style="margin-bottom: 12px; padding: 12px 14px%s"><
   <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px"><span style="flex-grow: 1; font-size: 12px; font-weight: 600; color: %s">%s</span><span class="m-btn sm" style="height: 32px; font-size: 13px">Play again</span></div></div>''' % (
     '; background: #fff8dc' if top else '', g, d, chip(r), s, m or 'No message', '#c2185b' if 'Dropped' in st else 'var(--muted)', st) for g, d, r, s, m, st, top in recs]
 rc = ''.join(RC[:3]) + '<div style="margin-bottom: 12px">' + AD + '</div>' + ''.join(RC[3:])
-myrec = header() + '''<div class="m-wrap"><h1 class="m-h1">My records</h1><p class="m-sub">Playing as HJK since Dec 8, 2026</p>
+myrec = header(user=True) + '''<div class="m-wrap"><h1 class="m-h1">My records</h1><p class="m-sub">Playing as HJK since Dec 8, 2026</p>
   <div style="display: flex; gap: 8px; margin-top: 16px"><div class="m-tile"><b>1</b><span style="font-size: 12px">throne now</span></div><div class="m-tile"><b>6</b><span style="font-size: 12px">in a top 10</span></div><div class="m-tile"><b>14</b><span style="font-size: 12px">games played</span></div></div>
   <div class="m-tabs" role="tablist" aria-label="Sort records" style="margin: 12px 0 16px"><span role="tab" aria-selected="true" class="on">Recent</span><span role="tab" aria-selected="false">Best rank</span><span role="tab" aria-selected="false">A–Z</span></div>
 ''' + rc + '''<div style="text-align: center; margin-top: 4px"><span class="m-btn" style="display: inline-flex; height: 44px; font-size: 15px">Show 9 more</span></div></div>''' + FOOT
 boards['MobileMyRecords'] = ('Phone my records', myrec, 1500)
 
 # 8. Account --------------------------------------------------------------------------------
-acct = header() + '''<div class="m-wrap"><h1 class="m-h1">Account</h1><p class="m-sub">Playing as HJK since Dec 8, 2026</p>
+acct = header(user=True) + '''<div class="m-wrap"><h1 class="m-h1">Account</h1><p class="m-sub">Playing as HJK since Dec 8, 2026</p>
   <div class="m-card" style="margin-top: 16px; padding: 16px">
     <span class="m-label">Profile picture</span>
     <div style="display: flex; align-items: center; gap: 14px"><span class="t-display" style="width: 64px; height: 64px; display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 14px; background: var(--sun); font-size: 20px">HJK</span><div style="display: flex; flex-direction: column; gap: 8px"><span class="m-btn sm">Upload a picture</span><span class="m-note">JPG, PNG or WebP, up to 5 MB</span></div></div>
@@ -418,7 +423,7 @@ boards['MobileGiftShop'] = ('Phone gift shop', shop, 1640)
 
 own = [('Classic', 'Owned', '#ffd23f', '#17142b', '#ff3d8b', 'Use'), ('Neon', 'In use', '#17142b', '#ff3d8b', '#2ee6d6', None), ('Gold', 'Owned', 'linear-gradient(135deg,#fff6cf,#ffd23f 42%,#d99a00)', '#17142b', '#17142b', 'Use'), ('Sweet', 'Owned', '#ffd6e7', '#17142b', '#ff3d8b', 'Use')]
 items_tiles = ''.join(tpl_tile(n, 'Owned', bg, fg, a, ('<span class="m-btn sm" style="height: 28px; font-size: 12px; padding: 0 10px">%s</span>' % act) if act else '<span style="font-size: 12px; font-weight: 800; color: #1a8f5a">In use</span>') for n, st, bg, fg, a, act in own)
-items = header() + '''<div class="m-wrap"><h1 class="m-h1">My items</h1><p class="m-sub">Your templates and stamps.</p>
+items = header(user=True) + '''<div class="m-wrap"><h1 class="m-h1">My items</h1><p class="m-sub">Your templates and stamps.</p>
   <div class="m-card" style="margin-top: 16px"><div class="m-cap"><span>Your card now</span><span>Neon template, GG stamp</span></div><div style="padding: 12px">''' + mini_card(msg='Beat this if you can GG', cls=' neon') + '''</div><div style="padding: 0 12px 12px"><span class="m-btn sm" style="display: inline-flex">Share my rank</span></div></div>
   <h2 class="m-h2" style="margin-top: 24px">Card templates</h2><p class="m-sub">One template is in use at a time</p>
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 12px">''' + items_tiles + '''</div>
@@ -437,6 +442,8 @@ record = header() + '''<div class="m-wrap">
   <span class="m-btn" style="margin-top: 10px">See the Block Stack ranking</span>
   <div class="m-card" style="margin-top: 24px"><div class="m-cap"><span>Block Stack now</span><span>Top 5</span></div>''' + rank_rows([(1, 'HJK', '215,800', '이 점수 넘으면 커피 삼', ''), (2, 'PHT', '212,300', '선영아 사랑해', ''), (3, 'KJW', '209,750', '', ''), (4, 'YUN', '198,400', '', ''), (5, 'LEE', '187,950', '', '')]) + '''</div>
   <div style="margin-top: 24px">''' + AD + '''</div></div>''' + FOOT
+boards['MobileMenu'] = (boards['MobileMenu'][0], '<div style="flex: none">' + header(drop='menu') + HOME_BODY + '</div>', 844)
+boards['MobileMenuUser'] = (boards['MobileMenuUser'][0], '<div style="flex: none">' + header(user=True, drop='acct') + HOME_BODY + '</div>', 844)
 boards['MobileRecord'] = ('Phone shared record page', record, 1320)
 
 # Board heights fit the content: MEASURE=1 writes the pages without a fixed height so a browser can
@@ -447,6 +454,6 @@ FIXED = ('MobileMenu', 'MobileMenuUser', 'MobilePlay', 'MobilePlayRotate', 'Mobi
 for k, (title, body, h) in boards.items():
     if k not in FIXED:
         h = 0 if os.environ.get('MEASURE') else FIT.get(k, h)
-    rel = k in ('MobileGameOver', 'MobileSignUp', 'MobileShare', 'MobileHallCountryPop')
+    rel = k in ('MobileGameOver', 'MobileSignUp', 'MobileShare', 'MobileHallCountryPop', 'MobileMenu', 'MobileMenuUser')
     open(os.path.join(P, k + '.dc.html'), 'w', encoding='utf-8').write(page(title, body, h, rel))
 print('written', len(boards))
