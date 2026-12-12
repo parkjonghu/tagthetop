@@ -1275,7 +1275,7 @@ def rec_row(i,g,genre,rank,score,msg,now,when,dropped):
 '''%(g.lower(),rank,i,' data-dropped' if dropped else '',' hidden' if i>=PAGE_N else '',GDOT[genre],g,nat('YUN' if g=='Word Hunt' else 'HJK',' width: 16px; height: 11px'),when,chip,rank,DOWN if dropped else '',score,m,now)
 N_ALL=len(RECS); N_TOP=sum(1 for r in RECS if r[2]<=10); N_THR=sum(1 for r in RECS if r[2]==1); N_DROP=sum(1 for r in RECS if r[7])
 def chipb(key,label,n,on=False):
-    return '          <button type="button" class="t-chipbtn" data-rec-filter="%s" aria-pressed="%s">%s<span>%d</span></button>\n'%(key,'true' if on else 'false',label,n)
+    return '          <button type="button" role="tab" class="t-tab" data-rec-filter="%s" aria-selected="%s">%s<span class="t-tabn">%d</span></button>\n'%(key,'true' if on else 'false',label,n)
 OUT_BLOCK='''  <div data-acct-out hidden style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 72px 24px; display: flex; justify-content: center">
     <div style="width: 440px; max-width: 100%; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 28px; display: flex; flex-direction: column; gap: 14px">
       <h1 class="t-display" style="margin: 0; font-size: 26px; line-height: 1.1">Log in to see this page</h1>
@@ -1332,8 +1332,8 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
         <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Rank records</h2>
         <span data-rec-count role="status" style="font-size: 13px; color: var(--muted)">Showing '''+str(PAGE_N)+''' of '''+str(N_ALL)+''', your best in each game</span>
       </div>
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
-        <div role="group" aria-label="Filter records" style="display: flex; flex-wrap: wrap; gap: 8px; flex-grow: 1">
+      <div style="border-bottom: 2px solid var(--ink)">
+        <div class="t-tabs" role="tablist" aria-label="Filter records">
 '''+chipb('all','All',N_ALL,True)+chipb('top10','Top 10',N_TOP)+chipb('out','Outside top 10',N_ALL-N_TOP)+chipb('dropped','Dropped lately',N_DROP)+'''        </div>
       </div>
       <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
@@ -1490,7 +1490,7 @@ def gsection(title,note,items):
         </section>
 """%(title,note,''.join(items))
 def gchip(label,n,on=False):
-    return '          <button type="button" class="t-chipbtn" aria-pressed="%s">%s<span>%d</span></button>\n'%('true' if on else 'false',label,n)
+    return '          <button type="button" role="tab" class="t-tab" aria-selected="%s">%s<span class="t-tabn">%d</span></button>\n'%('true' if on else 'false',label,n)
 SKINS=[gitem(gcard('classic'),'Classic','Card template','#ffd23f',None),
        gitem(gcard('neon'),'Neon','Card template','#ffd23f','$0.99'),
        gitem(gcard('gold'),'Gold','Card template','#ffd23f','$0.99'),
@@ -1529,8 +1529,8 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
 
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
-      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
-        <div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; gap: 8px">
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink)">
+        <div class="t-tabs" role="tablist" aria-label="Show">
 """+gchip('All',9,True)+gchip('Card templates',6)+gchip('Message stamps',3)+"""        </div>
         <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Sort<select class="t-input" style="width: 160px; height: 36px; padding: 0 10px; font-size: 13px"><option>Newest</option><option>Price, low to high</option><option>Most bought</option></select></label>
       </div>
@@ -1703,7 +1703,7 @@ def agrow(g):
           </div>
 '''%(gid,STRIPE,t,GDOT2[genre],genre,st,SLABEL[st],plays or '<span style="color: var(--muted); font-weight: 400">None</span>',avg or '<span style="color: var(--muted)">None</span>',one,dev,'70:30' if ex else '60:40')
 def fchip(key,label,n,on=False):
-    return '          <button type="button" class="t-chipbtn" data-gfilter="%s" aria-pressed="%s">%s<span>%d</span></button>\n'%(key,'true' if on else 'false',label,n)
+    return '          <button type="button" role="tab" class="t-tab" data-gfilter="%s" aria-selected="%s">%s<span class="t-tabn">%d</span></button>\n'%(key,'true' if on else 'false',label,n)
 GAMES_BODY='''        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
           <div>
             <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Games</h1>
@@ -1711,8 +1711,8 @@ GAMES_BODY='''        <div style="display: flex; align-items: flex-end; justify-
           </div>
           <a href="AdminGameEdit.dc.html" data-gadd class="t-btn t-btn-ink">Add a game</a>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
-          <div role="group" aria-label="Filter by status" style="display: flex; flex-wrap: wrap; gap: 8px; flex-grow: 1">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; border-bottom: 2px solid var(--ink)">
+          <div class="t-tabs" role="tablist" aria-label="Filter by status" style="flex-grow: 1">
 '''+fchip('all','All',len(SEED),True)+fchip('live','Live',acount('live'))+fchip('new','New',acount('new'))+fchip('draft','Draft',acount('draft'))+fchip('hidden','Hidden',acount('hidden'))+'''          </div>
           <label style="flex: 0 1 280px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
@@ -1914,15 +1914,15 @@ def mrow(i,m):
             </div>
 '''%(ini,'true' if i==2 else 'false',ini,nat(ini,admin=True),email,joined,seen,recs,('<span class="t-flag">%d</span>'%rep_) if rep_ else '<span style="color: var(--muted)">0</span>','<span class="t-pill" data-s="%s">%s</span>'%(st,'Muted' if st=='muted' else MLABEL[st]))
 def mchip(key,label,n,on=False):
-    return '          <button type="button" class="t-chipbtn" data-mfilter="%s" aria-pressed="%s">%s<span>%d</span></button>\n'%(key,'true' if on else 'false',label,n)
+    return '          <button type="button" role="tab" class="t-tab" data-mfilter="%s" aria-selected="%s">%s<span class="t-tabn">%d</span></button>\n'%(key,'true' if on else 'false',label,n)
 _y=MEM[2]
 OPT=lambda xs: ''.join('<option>%s</option>'%x for x in xs)
 MEM_BODY='''        <div>
           <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Members</h1>
           <p data-msummary style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">'''+'%d members: %d active, %d muted, %d suspended'%(len(MEM),mcount('active'),mcount('muted'),mcount('suspended'))+'''</p>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px">
-          <div role="group" aria-label="Filter members" style="display: flex; flex-wrap: wrap; gap: 8px; flex-grow: 1">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; border-bottom: 2px solid var(--ink)">
+          <div class="t-tabs" role="tablist" aria-label="Filter members" style="flex-grow: 1">
 '''+mchip('all','All',len(MEM),True)+mchip('reported','Reported',sum(1 for m in MEM if m[8]))+mchip('muted','Muted',mcount('muted'))+mchip('suspended','Suspended',mcount('suspended'))+'''          </div>
           <label style="flex: 0 1 280px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
