@@ -23,8 +23,8 @@ FORM = '''
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <form class="t-card" style="gap: 16px">
         <div style="display: flex; gap: 16px">
-          <label class="t-field" style="flex: 0 0 240px">What is it about?
-            <select class="t-input"><option>Choose one</option><option>A question</option><option selected>Something is not working</option><option>A record or a player</option><option>Putting my game on TagTheTop</option><option>Business or partnership</option></select>
+          <label class="t-field" style="flex: 0 0 240px">Topic
+            <select class="t-input"><option>Choose a topic</option><option>Question</option><option selected>Bug report</option><option>Record or player</option><option>Add my game</option><option>Business</option></select>
           </label>
           <label class="t-field" style="flex: 1 1 0; min-width: 0">Subject
             <input class="t-input" type="text" value="Sound keeps playing after I leave a game">
@@ -71,16 +71,16 @@ c = c.replace('<title>Account', '<title>Contact')
 wr('Contact.dc.html', c)
 
 MSGS = [
-    ('Something is not working', 'hjk@example.com', 'Member HJK', 'Dec 12, 5:44 PM', 'The sound in Block Stack keeps playing after I leave the game page. Chrome on Windows.', '/game?g=block-stack'),
-    ('Putting my game on TagTheTop', 'hello@pixelworks.dev', '', 'Dec 12, 2:10 PM', 'We made a small puzzle game in HTML5. Can it go on TagTheTop, and how do the rankings connect?', '/'),
-    ('A record or a player', 'mina.k@example.com', '', 'Dec 11, 9:03 PM', 'Someone in Brick Breaker has 9,999,999. That does not look possible.', '/hall-of-fame'),
+    ('Bug report', 'hjk@example.com', 'Member HJK', 'Dec 12, 5:44 PM', 'Sound keeps playing after I leave a game', 'The sound in Block Stack keeps playing after I leave the game page. Chrome on Windows.', '/game?g=block-stack'),
+    ('Add my game', 'hello@pixelworks.dev', '', 'Dec 12, 2:10 PM', 'Adding a puzzle game', 'We made a small puzzle game in HTML5. Can it go on TagTheTop, and how do the rankings connect?', '/'),
+    ('Record or player', 'mina.k@example.com', '', 'Dec 11, 9:03 PM', '', 'Someone in Brick Breaker has 9,999,999. That does not look possible.', '/hall-of-fame'),
 ]
 cards = ''.join('''        <article class="t-card">
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sun); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 800">%s</span><b style="font-size: 15px">%s</b>%s<span style="margin-left: auto; font-size: 13px; color: var(--muted)">%s</span></div>
-          <p style="white-space: pre-wrap; font-size: 14px; line-height: 1.55">%s</p>
+          %s<p style="white-space: pre-wrap; font-size: 14px; line-height: 1.55">%s</p>
           <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)"><span style="font-size: 13px; color: var(--muted)">Sent after visiting %s</span><span style="flex-grow: 1"></span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Reply by email</span><span class="t-btn t-btn-ink" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span></div>
         </article>
-''' % (t, e, ('<span style="font-size: 13px; color: var(--muted)">%s</span>' % m) if m else '', w, msg, pg) for t, e, m, w, msg, pg in MSGS)
+''' % (t, e, ('<span style="font-size: 13px; color: var(--muted)">%s</span>' % m) if m else '', w, ('<b style="font-size: 16px">%s</b>' % sub) if sub else '<b style="font-size: 16px; color: var(--muted); font-weight: 600">No subject</b>', msg, pg) for t, e, m, w, sub, msg, pg in MSGS)
 MAIN = '''    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
