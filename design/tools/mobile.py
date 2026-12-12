@@ -434,13 +434,13 @@ boards['MobileMyItems'] = ('Phone my items', items, 1500)
 
 contact = header() + '''<div class="m-wrap"><h1 class="m-h1">Contact</h1><p class="m-sub">Questions, problems or ideas. We read every message and reply by email.</p>
   <div class="m-card" style="margin-top: 16px; padding: 16px">
-    <label class="m-label">Topic</label>
+    <label class="m-label">Your email</label>
+    <div class="m-input" style="display: flex; align-items: center">hjk@example.com</div>
+    <p class="m-note" style="margin: 6px 0 0">We only use it to reply to you.</p>
+    <label class="m-label" style="margin-top: 14px">Topic</label>
     <div class="m-input" style="display: flex; align-items: center; justify-content: space-between">Bug report''' + ico('down', 18) + '''</div>
     <label class="m-label" style="margin-top: 14px">Subject</label>
     <div class="m-input" style="display: flex; align-items: center; overflow: hidden; white-space: nowrap">Sound keeps playing after I leave</div>
-    <label class="m-label" style="margin-top: 14px">Your email</label>
-    <div class="m-input" style="display: flex; align-items: center">hjk@example.com</div>
-    <p class="m-note" style="margin: 6px 0 0">We only use it to reply to you.</p>
     <label class="m-label" style="margin-top: 14px">Message</label>
     <div class="m-input" style="height: 160px; padding: 12px 14px; line-height: 1.5">The sound in Block Stack keeps playing after I leave the game page.</div>
     <p class="m-note" style="margin: 6px 0 0; text-align: right">66/2000</p>

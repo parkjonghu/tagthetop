@@ -22,18 +22,18 @@ FORM = '''
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <form class="t-card" style="gap: 16px">
+        <label class="t-field" style="width: 340px; max-width: 100%">Your email
+          <input class="t-input" type="email" value="hjk@example.com">
+          <span style="font-size: 12px; font-weight: 400; color: var(--muted)">We only use it to reply to you. Filled in for members.</span>
+        </label>
         <div style="display: flex; gap: 16px">
-          <label class="t-field" style="flex: 0 0 240px">Topic
+          <label class="t-field" style="flex: 0 0 180px">Topic
             <select class="t-input"><option>Choose a topic</option><option>Question</option><option selected>Bug report</option><option>Record or player</option><option>Add my game</option><option>Business</option></select>
           </label>
           <label class="t-field" style="flex: 1 1 0; min-width: 0">Subject
             <input class="t-input" type="text" value="Sound keeps playing after I leave a game">
           </label>
         </div>
-        <label class="t-field" style="width: 340px; max-width: 100%">Your email
-          <input class="t-input" type="email" value="hjk@example.com">
-          <span style="font-size: 12px; font-weight: 400; color: var(--muted)">We only use it to reply to you. Filled in for members.</span>
-        </label>
         <label class="t-field">Message
           <textarea class="t-input" rows="8" style="height: auto; min-height: 180px; padding: 12px 14px; line-height: 1.5; resize: vertical; font-weight: 400">The sound in Block Stack keeps playing after I leave the game page. Chrome on Windows.</textarea>
           <span style="align-self: flex-end; font-size: 12px; font-weight: 400; color: var(--muted)">86/2000</span>
