@@ -2734,6 +2734,9 @@
     };
     fillBand(); new MutationObserver(fillBand).observe(gCol, { childList: true, subtree: true, characterData: true });
   }
+  // Gift Shop: the New tag sits beside the title.
+  var shopHead = document.querySelector('section[aria-label="Gift Shop"] h1'), shopNew = shopHead && shopHead.previousElementSibling;
+  if (shopNew && shopNew.tagName === 'SPAN') { shopNew.className = 'm-new'; shopHead.appendChild(shopNew); }
   // One ad per page, 320x100.
   var ad = document.querySelector('.ttt [role="img"][aria-label^="Ad slot"]');
   if (ad) {

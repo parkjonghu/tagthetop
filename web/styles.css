@@ -464,3 +464,7 @@ html.m.m-playing .ttt #play form[data-popup] .t-input{font-size:16px}
 html.m .ttt #how{grid-template-columns:1fr!important}
 html.m .ttt #how > div{border-right:0!important;border-bottom:1px solid var(--line)}
 html.m .ttt #how > div:last-child{border-bottom:0}
+html.m .ttt section[aria-label="Gift Shop"] h1{display:flex;align-items:center;gap:8px}
+html.m .ttt .m-new{height:22px!important;padding:0 8px!important;border:0!important;background:var(--pink)!important;font-family:var(--font-ui);font-size:11px!important;line-height:1}
+/* account: no ad on a phone */
+html.m .ttt main:has([data-acct-leave-open]) ~ aside{display:none!important}

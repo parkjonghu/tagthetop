@@ -394,8 +394,7 @@ acct = header() + '''<div class="m-wrap"><h1 class="m-h1">Account</h1><p class="
     <div style="display: flex; align-items: center; gap: 12px"><span style="flex-grow: 1">When someone beats my record</span><span class="m-switch" role="switch" aria-checked="true"></span></div>
     <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px"><span style="flex-grow: 1">When a new game opens</span><span class="m-switch off" role="switch" aria-checked="false"></span></div>
   </div>
-  <span class="m-btn ink" style="margin-top: 16px">Save</span>
-  <div style="margin-top: 24px">''' + AD + '''</div></div>''' + FOOT
+  <span class="m-btn ink" style="margin-top: 16px">Save</span></div>''' + FOOT
 boards['MobileAccount'] = ('Phone account', acct, 1300)
 
 # 9. Gift shop and my items -------------------------------------------------------------------
@@ -405,8 +404,7 @@ TPL = [('Classic', 'Free for everyone', '#ffd23f', '#17142b', '#ff3d8b'), ('Neon
 def tpl_tile(n, sub, bg, fg, acc, action):
     return '''<div style="display: flex; flex-direction: column; gap: 6px"><div style="aspect-ratio: 1.91; border: 2px solid var(--ink); border-radius: 10px; background: %s; color: %s; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center"><span style="font-family: var(--display); font-size: 18px; line-height: 1">HJK</span><span style="height: 70%%; border-radius: 4px; background: %s"></span></div><div style="display: flex; align-items: center; gap: 6px; min-height: 28px"><b style="flex-grow: 1; font-size: 14px">%s</b>%s</div><span style="font-size: 12px; color: var(--muted)">%s</span></div>''' % (bg, fg, acc, n, action, sub)
 shop_tiles = ''.join(tpl_tile(n, p, bg, fg, a, '' if p.startswith('Free') else '<span class="m-btn sm" style="height: 28px; font-size: 12px; padding: 0 10px">Buy</span>') for n, p, bg, fg, a in TPL)
-shop = header() + '''<div class="m-wrap"><span style="display: inline-flex; height: 22px; padding: 0 8px; align-items: center; border-radius: 999px; background: var(--pink); font-size: 11px; font-weight: 800">New</span>
-  <h1 class="m-h1" style="margin-top: 6px">Gift Shop</h1><p class="m-sub">Templates and extras for the card you share when you take a rank. Buy once and keep it on your account.</p>
+shop = header() + '''<div class="m-wrap"><h1 class="m-h1" style="display: flex; align-items: center; gap: 8px">Gift Shop<span style="display: inline-flex; height: 22px; padding: 0 8px; align-items: center; border-radius: 999px; background: var(--pink); font-family: var(--font-ui); font-size: 11px; font-weight: 800">New</span></h1><p class="m-sub">Templates and extras for the card you share when you take a rank. Buy once and keep it on your account.</p>
   <div class="m-card" style="margin-top: 16px; padding: 16px; background: var(--sun); box-shadow: 4px 4px 0 var(--ink)"><b style="font-size: 13px">Launch pack</b><div class="t-display" style="font-size: 22px; margin-top: 2px">3 card templates</div><p style="margin: 4px 0 12px; font-size: 13px">Neon, Gold and Sweet</p><div style="display: flex; align-items: center; gap: 10px"><span class="m-btn ink sm">Buy the pack · $1.99</span><s style="font-size: 13px; color: var(--muted)">$2.97</s></div></div>
   <div class="m-tabs" role="tablist" aria-label="Sort items" style="margin: 12px 0 16px"><span role="tab" aria-selected="true" class="on">Popular</span><span role="tab" aria-selected="false">New</span></div>
   <h2 class="m-h2">Card templates</h2>
