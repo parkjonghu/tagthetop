@@ -35,8 +35,8 @@ MCSS = '''
 .m .m-input{width:100%;height:48px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font:inherit;font-size:16px;color:var(--ink)}
 .m .m-label{display:block;margin-bottom:6px;font-size:13px;font-weight:700}
 .m .m-ad{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:100px;border:2px dashed var(--line);border-radius:12px;background:var(--paper);font-size:12px;color:var(--muted)}
-.m .m-foot{margin-top:auto;padding:20px 16px 28px;background:var(--paper);border-top:2px solid var(--ink);font-size:13px;color:var(--muted)}
-.m .m-foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+.m .m-foot{margin-top:auto;padding:14px 16px 16px;background:var(--paper);border-top:2px solid var(--ink);font-size:12px;line-height:1.4;color:var(--muted)}
+.m .m-foot nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
 .m .m-tabs{display:flex;border-bottom:2px solid var(--ink)}
 .m .m-tabs>span{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;font-weight:500;color:var(--ink);border-bottom:4px solid transparent;margin-bottom:-2px}
 .m .m-tabs>span.on{font-weight:800;border-bottom-color:var(--ink)}
@@ -115,7 +115,7 @@ def header(menu_open=False, back=None):
         '<span class="m-ico" aria-label="Search games">%s</span><span class="m-ico" aria-label="Menu">%s</span>' % (ico('search'), ico('menu')))
     return '<header class="m-head">%s<span class="m-logo">TagTheTop</span>%s</header>\n' % (left, right)
 
-FOOT = '''<footer class="m-foot"><span class="t-display" style="font-size: 16px; color: var(--ink)">TagTheTop</span>&nbsp;&nbsp;Casual games, no install needed
+FOOT = '''<footer class="m-foot"><span class="t-display" style="font-size: 14px; color: var(--ink)">TagTheTop</span>&nbsp;&nbsp;Casual games, no install needed
   <nav><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#ads">Advertise</a></nav></footer>
 '''
 AD = '<div class="m-ad" role="img" aria-label="Ad slot 320×100"><b style="font-size: 13px">Advertisement</b>320×100</div>'
@@ -294,7 +294,7 @@ boards['MobileShare'] = ('Phone share sheet, after Register', share, 844)
 # 6. Hall of Fame ---------------------------------------------------------------------------
 def top5(game, rows):
     return '''<div class="m-card" style="margin-bottom: 12px"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line)"><span class="m-thumb" style="width: 64px; padding: 0; border-radius: 8px"></span><b style="flex-grow: 1; font-size: 15px">%s</b><span class="t-link" style="font-size: 13px">Play</span></div>%s</div>''' % (game, rank_rows(rows))
-hof = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1><p class="m-sub">The top 5 of every game, and the countries that hold the thrones.</p></div>
+hof = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1></div>
 <div class="m-tabs" style="margin: 12px 16px 0"><span class="on">By game <span class="m-count">17</span></span><span>By country <span class="m-count">6</span></span></div>
 <div class="m-wrap">
   <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); margin-bottom: 16px">''' + ico('search', 18) + '''<span style="color: #9b97ad; font-size: 16px">Find a game</span></label>
