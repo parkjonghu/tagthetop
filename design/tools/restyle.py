@@ -27,8 +27,9 @@ body{margin:0}
 .ttt .t-btn-sm{height:36px;padding:0 16px;font-size:14px;border-radius:999px;box-shadow:none}
 .ttt .t-btn-sm:hover{transform:none;box-shadow:none;background:var(--pink);border-color:var(--pink);color:var(--ink)}
 .ttt .t-link{font-weight:700;text-decoration:underline;text-underline-offset:3px}
-.ttt .t-tabs{display:flex;gap:28px}
-.ttt .t-tab{height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 2px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--ink);cursor:pointer}
+.ttt .t-tabs{display:flex}
+.ttt .t-tab{width:132px;height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 4px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:none;font:inherit;font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap;cursor:pointer}
+.ttt .t-tab:hover{font-weight:800;border-bottom-color:var(--pink)}
 .ttt .t-tab[aria-selected="true"]{font-weight:800;border-bottom-color:var(--ink)}
 .ttt .t-tabn{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;box-sizing:border-box;border:1.5px solid var(--line);border-radius:999px;font-size:12px;font-weight:700}
 .ttt .t-link:hover{color:var(--violet)}
@@ -1706,7 +1707,7 @@ GAMES_BODY='''        <div style="display: flex; align-items: flex-end; justify-
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; border-bottom: 2px solid var(--ink)">
           <div class="t-tabs" role="tablist" aria-label="Filter by status" style="flex-grow: 1">
 '''+fchip('all','All',len(SEED),True)+fchip('live','Live',acount('live'))+fchip('new','New',acount('new'))+fchip('draft','Draft',acount('draft'))+fchip('hidden','Hidden',acount('hidden'))+'''          </div>
-          <label style="flex: 0 1 280px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+          <label style="flex: 0 1 220px; min-width: 0; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
             <input type="search" data-gsearch aria-label="Search games or developers" placeholder="Search games or developers" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
           </label>
@@ -1916,7 +1917,7 @@ MEM_BODY='''        <div>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; border-bottom: 2px solid var(--ink)">
           <div class="t-tabs" role="tablist" aria-label="Filter members" style="flex-grow: 1">
 '''+mchip('all','All',len(MEM),True)+mchip('reported','Reported',sum(1 for m in MEM if m[8]))+mchip('muted','Muted',mcount('muted'))+mchip('suspended','Suspended',mcount('suspended'))+'''          </div>
-          <label style="flex: 0 1 280px; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
+          <label style="flex: 0 1 220px; min-width: 0; display: flex; align-items: center; height: 40px; padding: 0 14px; gap: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
             <input type="search" data-msearch aria-label="Search by initials or email" placeholder="Search by initials or email" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline-offset: 6px">
           </label>
