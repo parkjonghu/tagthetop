@@ -180,17 +180,17 @@ home = header() + '''
   <span style="flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden">''' + chip(1) + name('KJW') + '''<span style="overflow: hidden; text-overflow: ellipsis">Brick Breaker · 14 min</span></span>
   <span style="font-weight: 700">All ›</span>
 </a>
-<div class="m-tabs" role="tablist" aria-label="Sort games" style="margin: 8px 16px 0"><span role="tab" aria-selected="true" class="on">Popular</span><span role="tab" aria-selected="false">New</span><span role="tab" aria-selected="false">A–Z</span></div>
+<div class="m-tabs" role="tablist" aria-label="Sort games" style="margin: 12px 16px 0"><span role="tab" aria-selected="true" class="on">Popular</span><span role="tab" aria-selected="false">New</span><span role="tab" aria-selected="false">A–Z</span></div>
 <section style="padding: 16px 16px 20px">
-  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px 12px">''' + games + '''</div>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px">''' + games + '''</div>
 </section>
 <section style="padding: 0 16px 16px">
   <div class="m-card" style="box-shadow: 4px 4px 0 var(--ink)">
     <div style="display: flex; align-items: center; gap: 8px; padding: 12px 14px 10px"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: var(--pink)"></span><h2 class="m-h2" style="flex-grow: 1">Live records</h2><span style="font-size: 12px; color: var(--muted)">as they come in</span></div>
     <div style="border-top: 1px solid var(--line)">''' + live_rows(LIVE) + '''</div>
-    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: var(--mint); border-top: 2px solid var(--ink); font-size: 13px; font-weight: 700"><span>3 new games have no champion yet</span><span class="t-link">Set the first record</span></div>
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; background: var(--mint); border-top: 2px solid var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap"><span>3 new games have no champion yet</span><span class="t-link">Set the first record</span></div>
   </div>
-  <div style="margin-top: 20px">''' + AD + '''</div>
+  <div style="margin-top: 24px">''' + AD + '''</div>
 </section>
 ''' + FOOT
 boards['MobileHome'] = ('Phone home', home, 1760)
@@ -229,8 +229,8 @@ game = header() + '''<div class="m-wrap" style="padding-bottom: 8px">
 <section style="padding: 0 16px 16px">
   <div class="m-card"><div class="m-cap"><span>Block Stack ranking</span><span>1,284 challengers</span></div>''' + rank_rows(RANK, me=(12, '168,900', '43,400 points to the throne')) + '''
   <div style="padding: 12px 14px; text-align: center"><span class="t-link">Full ranking</span></div></div>
-  <div style="margin-top: 16px">''' + AD + '''</div>
-  <h2 class="m-h2" style="margin-top: 20px">How to play</h2>
+  <div style="margin-top: 24px">''' + AD + '''</div>
+  <h2 class="m-h2" style="margin-top: 24px">How to play</h2>
   <p style="margin: 6px 0 0; font-size: 14px">Tap to drop the block. Stack them straight to build higher. A clean drop gives a combo.</p>
 </section>
 ''' + FOOT
@@ -293,13 +293,14 @@ boards['MobileShare'] = ('Phone share sheet, after Register', share, 844)
 
 # 6. Hall of Fame ---------------------------------------------------------------------------
 def top5(game, rows):
-    return '''<div class="m-card" style="margin-bottom: 14px"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line)"><span class="m-thumb" style="width: 64px; padding: 0; border-radius: 8px"></span><b style="flex-grow: 1; font-size: 15px">%s</b><span class="t-link" style="font-size: 13px">Play</span></div>%s</div>''' % (game, rank_rows(rows))
+    return '''<div class="m-card" style="margin-bottom: 12px"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line)"><span class="m-thumb" style="width: 64px; padding: 0; border-radius: 8px"></span><b style="flex-grow: 1; font-size: 15px">%s</b><span class="t-link" style="font-size: 13px">Play</span></div>%s</div>''' % (game, rank_rows(rows))
 hof = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1><p class="m-sub">The top 5 of every game, and the countries that hold the thrones.</p></div>
-<div class="m-tabs" style="margin: 14px 16px 0"><span class="on">By game <span class="m-count">17</span></span><span>By country <span class="m-count">6</span></span></div>
+<div class="m-tabs" style="margin: 12px 16px 0"><span class="on">By game <span class="m-count">17</span></span><span>By country <span class="m-count">6</span></span></div>
 <div class="m-wrap">
-  <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); margin-bottom: 14px">''' + ico('search', 18) + '''<span style="color: #9b97ad; font-size: 16px">Find a game</span></label>
+  <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); margin-bottom: 16px">''' + ico('search', 18) + '''<span style="color: #9b97ad; font-size: 16px">Find a game</span></label>
 ''' + top5('Block Stack', RANK[:5]) + top5('Brick Breaker', [(1, 'KJW', '248,600', '이 점수 넘으면 커피 삼', ''), (2, 'LEE', '231,050', '', ''), (3, 'AAA', '219,800', '벽돌 장인', ''), (4, 'MIN', '204,300', '', ''), (5, 'YUN', '199,950', '', '')]) + '''
   <div style="text-align: center"><span class="m-btn" style="display: inline-flex; height: 44px; font-size: 15px">Show more games</span></div>
+  <div style="margin-top: 24px">''' + AD + '''</div>
 </div>''' + FOOT
 boards['MobileHallOfFame'] = ('Phone Hall of Fame, by game', hof, 1500)
 
@@ -332,11 +333,12 @@ clist = ''.join('''<div class="m-row" style="grid-template-columns: 30px minmax(
     '<span class="m-chip gold" style="min-width: 22px">1</span>' if i == 0 else '<span style="text-align: center; font-weight: 700">%d</span>' % (i + 1),
     '<span class="t-nat" style="margin: 0; background: #fff var(--f-%s) center / 100%% 100%% no-repeat"></span>' % cc, n, th, sp) for i, (cc, n, th, sp, pl) in enumerate(CTRY))
 country = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1></div>
-<div class="m-tabs" style="margin: 14px 16px 0"><span>By game <span class="m-count">17</span></span><span class="on">By country <span class="m-count">6</span></span></div>
+<div class="m-tabs" style="margin: 12px 16px 0"><span>By game <span class="m-count">17</span></span><span class="on">By country <span class="m-count">6</span></span></div>
 <div class="m-wrap">''' + map_card() + '''
   <p class="m-note" style="margin: 8px 2px 16px">The number on a flag is that country's thrones. Tap a flag or a country to see its best in each game.</p>
   <div class="m-card"><div class="m-cap" style="display: grid; grid-template-columns: 30px minmax(0,1fr) 54px 54px; column-gap: 10px"><span>#</span><span>Country</span><span style="text-align: right">Thrones</span><span style="text-align: right">Top 5</span></div>''' + clist + '''</div>
   <p class="m-note" style="margin: 10px 2px 0">A country holds a throne when a player from there is #1 in a game.</p>
+  <div style="margin-top: 24px">''' + AD + '''</div>
 </div>''' + FOOT
 boards['MobileHallCountry'] = ('Phone Hall of Fame, by country', country, 1180)
 
@@ -346,7 +348,7 @@ k2 = 2; ox2 = 0.5 - kr[0] / WM['W'] * k2; oy2 = 0.36 - kr[1] / WM['H'] * k2
 best = [('Maze Escape', 1, 'LEE', '8,240', '출구는 어디'), ('Brick Breaker', 1, 'KJW', '248,600', '이 점수 넘으면 커피 삼'), ('Minesweeper', 1, 'SSH', '9,870', '한 번도 안 찍고 깼음 진짜임'), ('Block Stack', 2, 'KJW', '209,750', '한 줄 차이로 졌다 곧 다시 온다'), ('Snake', 4, 'MIN', '4,310', '꼬리 조심')]
 rows = ''.join('''<div class="m-row" style="grid-template-columns: minmax(0,1fr) auto auto auto"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span>%s%s<span class="m-num">%s</span><span class="m-msg">%s</span></div>''' % (g, chip(r), name(i), s, m) for g, r, i, s, m in best)
 pop = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1></div>
-<div class="m-tabs" style="margin: 14px 16px 0"><span>By game <span class="m-count">17</span></span><span class="on">By country <span class="m-count">6</span></span></div>
+<div class="m-tabs" style="margin: 12px 16px 0"><span>By game <span class="m-count">17</span></span><span class="on">By country <span class="m-count">6</span></span></div>
 <div class="m-wrap">''' + map_card('kr', k2, max(1 - k2, min(0, ox2)), max(1 - k2, min(0, oy2))) + '''</div>
 <div class="m-dim" style="top: 400px; background: rgba(23,20,43,.25)"></div>
 <div class="m-sheet" style="padding: 10px 0 16px">
@@ -368,10 +370,10 @@ rc = ''.join('''<div class="m-card" style="margin-bottom: 12px; padding: 12px 14
   <div style="display: flex; align-items: center; gap: 10px; margin-top: 8px"><span style="flex-grow: 1; font-size: 12px; font-weight: 600; color: %s">%s</span><span class="m-btn sm" style="height: 32px; font-size: 13px">Play again</span></div></div>''' % (
     '; background: #fff8dc' if top else '', g, d, chip(r), s, m or 'No message', '#c2185b' if 'Dropped' in st else 'var(--muted)', st) for g, d, r, s, m, st, top in recs)
 myrec = header() + '''<div class="m-wrap"><h1 class="m-h1">My records</h1><p class="m-sub">Playing as HJK since Dec 8, 2026</p>
-  <div style="display: flex; gap: 8px; margin-top: 14px"><div class="m-tile"><b>1</b><span style="font-size: 12px">throne now</span></div><div class="m-tile"><b>6</b><span style="font-size: 12px">in a top 10</span></div><div class="m-tile"><b>14</b><span style="font-size: 12px">games played</span></div></div>
-  <div class="m-pills" style="margin: 18px 0 14px"><span class="on">All 14</span><span>Top 10 · 6</span><span>Outside top 10 · 8</span><span>Dropped · 3</span></div>
+  <div style="display: flex; gap: 8px; margin-top: 16px"><div class="m-tile"><b>1</b><span style="font-size: 12px">throne now</span></div><div class="m-tile"><b>6</b><span style="font-size: 12px">in a top 10</span></div><div class="m-tile"><b>14</b><span style="font-size: 12px">games played</span></div></div>
+  <div class="m-tabs" role="tablist" aria-label="Sort records" style="margin: 12px 0 16px"><span role="tab" aria-selected="true" class="on">Recent</span><span role="tab" aria-selected="false">Best rank</span><span role="tab" aria-selected="false">A–Z</span></div>
 ''' + rc + '''<div style="text-align: center; margin-top: 4px"><span class="m-btn" style="display: inline-flex; height: 44px; font-size: 15px">Show 9 more</span></div>
-  <div style="margin-top: 18px">''' + AD + '''</div></div>''' + FOOT
+  <div style="margin-top: 24px">''' + AD + '''</div></div>''' + FOOT
 boards['MobileMyRecords'] = ('Phone my records', myrec, 1500)
 
 # 8. Account --------------------------------------------------------------------------------
@@ -393,7 +395,7 @@ acct = header() + '''<div class="m-wrap"><h1 class="m-h1">Account</h1><p class="
     <div style="display: flex; align-items: center; gap: 12px; margin-top: 12px"><span style="flex-grow: 1">When a new game opens</span><span class="m-switch off" role="switch" aria-checked="false"></span></div>
   </div>
   <span class="m-btn ink" style="margin-top: 16px">Save</span>
-  <div style="margin-top: 18px">''' + AD + '''</div></div>''' + FOOT
+  <div style="margin-top: 24px">''' + AD + '''</div></div>''' + FOOT
 boards['MobileAccount'] = ('Phone account', acct, 1300)
 
 # 9. Gift shop and my items -------------------------------------------------------------------
@@ -401,39 +403,42 @@ TPL = [('Classic', 'Free for everyone', '#ffd23f', '#17142b', '#ff3d8b'), ('Neon
        ('Gold', '$0.99', 'linear-gradient(135deg,#fff6cf,#ffd23f 42%,#d99a00)', '#17142b', '#17142b'), ('Sweet', '$0.99', '#ffd6e7', '#17142b', '#ff3d8b'),
        ('Pixel', '$0.99', '#2ee6d6', '#17142b', '#7b5cff'), ('Comic', '$0.99', '#ffffff', '#17142b', '#ffd23f')]
 def tpl_tile(n, sub, bg, fg, acc, action):
-    return '''<div style="display: flex; flex-direction: column; gap: 6px"><div style="aspect-ratio: 1.91; border: 2px solid var(--ink); border-radius: 10px; background: %s; color: %s; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center"><span style="font-family: var(--display); font-size: 18px; line-height: 1">HJK</span><span style="height: 70%%; border-radius: 4px; background: %s"></span></div><div style="display: flex; align-items: center; gap: 6px"><b style="flex-grow: 1; font-size: 14px">%s</b>%s</div><span style="font-size: 12px; color: var(--muted)">%s</span></div>''' % (bg, fg, acc, n, action, sub)
-shop_tiles = ''.join(tpl_tile(n, 'Card template · ' + p, bg, fg, a, '' if p.startswith('Free') else '<span class="m-btn sm" style="height: 28px; font-size: 12px; padding: 0 10px">Buy</span>') for n, p, bg, fg, a in TPL)
+    return '''<div style="display: flex; flex-direction: column; gap: 6px"><div style="aspect-ratio: 1.91; border: 2px solid var(--ink); border-radius: 10px; background: %s; color: %s; padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; align-items: center"><span style="font-family: var(--display); font-size: 18px; line-height: 1">HJK</span><span style="height: 70%%; border-radius: 4px; background: %s"></span></div><div style="display: flex; align-items: center; gap: 6px; min-height: 28px"><b style="flex-grow: 1; font-size: 14px">%s</b>%s</div><span style="font-size: 12px; color: var(--muted)">%s</span></div>''' % (bg, fg, acc, n, action, sub)
+shop_tiles = ''.join(tpl_tile(n, p, bg, fg, a, '' if p.startswith('Free') else '<span class="m-btn sm" style="height: 28px; font-size: 12px; padding: 0 10px">Buy</span>') for n, p, bg, fg, a in TPL)
 shop = header() + '''<div class="m-wrap"><span style="display: inline-flex; height: 22px; padding: 0 8px; align-items: center; border-radius: 999px; background: var(--pink); font-size: 11px; font-weight: 800">New</span>
   <h1 class="m-h1" style="margin-top: 6px">Gift Shop</h1><p class="m-sub">Templates and extras for the card you share when you take a rank. Buy once and keep it on your account.</p>
   <div class="m-card" style="margin-top: 16px; padding: 16px; background: var(--sun); box-shadow: 4px 4px 0 var(--ink)"><b style="font-size: 13px">Launch pack</b><div class="t-display" style="font-size: 22px; margin-top: 2px">3 card templates</div><p style="margin: 4px 0 12px; font-size: 13px">Neon, Gold and Sweet</p><div style="display: flex; align-items: center; gap: 10px"><span class="m-btn ink sm">Buy the pack · $1.99</span><s style="font-size: 13px; color: var(--muted)">$2.97</s></div></div>
-  <div class="m-pills" style="margin: 18px 0 14px"><span class="on">All 9</span><span>Card templates 6</span><span>Message stamps 3</span></div>
-  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px">''' + shop_tiles + '''</div>
-  <h2 class="m-h2" style="margin-top: 22px">Message stamps</h2>
-  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px">''' + ''.join('<div class="m-card" style="padding: 10px; text-align: center"><span class="t-display" style="display: block; font-size: 18px">%s</span><span style="font-size: 12px; color: var(--muted)">$0.49</span></div>' % s for s in ['GG', 'Rematch', 'No. 1']) + '''</div>
-  <div style="margin-top: 18px">''' + AD + '''</div></div>''' + FOOT
+  <div class="m-tabs" role="tablist" aria-label="Sort items" style="margin: 12px 0 16px"><span role="tab" aria-selected="true" class="on">Popular</span><span role="tab" aria-selected="false">New</span></div>
+  <h2 class="m-h2">Card templates</h2>
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 12px">''' + shop_tiles + '''</div>
+  <h2 class="m-h2" style="margin-top: 24px">Message stamps</h2>
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px">''' + ''.join('<div class="m-card" style="padding: 10px; text-align: center"><span class="t-display" style="display: block; font-size: 18px">%s</span><span style="font-size: 12px; color: var(--muted)">$0.49</span></div>' % s for s in ['GG', 'Rematch', 'No. 1']) + '''</div>
+  <h2 class="m-h2" style="margin-top: 24px">Packs</h2>
+  <div style="margin-top: 12px; height: 88px; border: 2px dashed var(--line); border-radius: 16px; background: repeating-linear-gradient(45deg,#efecf9 0 10px,#e4e0f3 10px 20px); display: flex; align-items: center; justify-content: center"><span style="height: 30px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 14px; font-weight: 800">Coming soon</span></div>
+  <div style="margin-top: 24px">''' + AD + '''</div></div>''' + FOOT
 boards['MobileGiftShop'] = ('Phone gift shop', shop, 1640)
 
 own = [('Classic', 'Owned', '#ffd23f', '#17142b', '#ff3d8b', 'Use'), ('Neon', 'In use', '#17142b', '#ff3d8b', '#2ee6d6', None), ('Gold', 'Owned', 'linear-gradient(135deg,#fff6cf,#ffd23f 42%,#d99a00)', '#17142b', '#17142b', 'Use'), ('Sweet', 'Owned', '#ffd6e7', '#17142b', '#ff3d8b', 'Use')]
-items_tiles = ''.join(tpl_tile(n, 'Card template · ' + st, bg, fg, a, ('<span class="m-btn sm" style="height: 28px; font-size: 12px; padding: 0 10px">%s</span>' % act) if act else '<span style="font-size: 12px; font-weight: 800; color: #1a8f5a">In use</span>') for n, st, bg, fg, a, act in own)
+items_tiles = ''.join(tpl_tile(n, 'Owned', bg, fg, a, ('<span class="m-btn sm" style="height: 28px; font-size: 12px; padding: 0 10px">%s</span>' % act) if act else '<span style="font-size: 12px; font-weight: 800; color: #1a8f5a">In use</span>') for n, st, bg, fg, a, act in own)
 items = header() + '''<div class="m-wrap"><h1 class="m-h1">My items</h1><p class="m-sub">Templates and stamps you own. Choose what your rank card uses.</p>
   <div class="m-card" style="margin-top: 16px"><div class="m-cap"><span>Your card now</span><span>Neon template, GG stamp</span></div><div style="padding: 12px">''' + mini_card(msg='Beat this if you can GG', cls=' neon') + '''</div><div style="padding: 0 12px 12px"><span class="m-btn sm" style="display: inline-flex">Share my rank</span></div></div>
-  <h2 class="m-h2" style="margin-top: 22px">Card templates</h2><p class="m-sub">One template is in use at a time</p>
+  <h2 class="m-h2" style="margin-top: 24px">Card templates</h2><p class="m-sub">One template is in use at a time</p>
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px; margin-top: 12px">''' + items_tiles + '''</div>
-  <h2 class="m-h2" style="margin-top: 22px">Purchases</h2>
-  <div class="m-card" style="margin-top: 10px">''' + ''.join('<div class="m-row" style="grid-template-columns: minmax(0,1fr) auto"><span><b style="display: block; font-size: 14px">%s</b><span style="font-size: 12px; color: var(--muted)">%s</span></span><span class="m-num">%s</span></div>' % r for r in [('Rematch stamp', 'Dec 8, 2026', '$0.49'), ('GG stamp', 'Dec 5, 2026', '$0.49'), ('Launch pack', 'Dec 3, 2026', '$1.99')]) + '''</div>
-</div>''' + FOOT
+  <h2 class="m-h2" style="margin-top: 24px">Purchases</h2>
+  <div class="m-card" style="margin-top: 12px">''' + ''.join('<div class="m-row" style="grid-template-columns: minmax(0,1fr) auto"><span><b style="display: block; font-size: 14px">%s</b><span style="font-size: 12px; color: var(--muted)">%s</span></span><span class="m-num">%s</span></div>' % r for r in [('Rematch stamp', 'Dec 8, 2026', '$0.49'), ('GG stamp', 'Dec 5, 2026', '$0.49'), ('Launch pack', 'Dec 3, 2026', '$1.99')]) + '''</div>
+  <div style="margin-top: 24px">''' + AD + '''</div></div>''' + FOOT
 boards['MobileMyItems'] = ('Phone my items', items, 1500)
 
 # 10. Shared record page (/r/code) ----------------------------------------------------------
 record = header() + '''<div class="m-wrap">
-  <div style="border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink)">''' + mini_card(cta=True) + '''</div>
+  <div style="border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; box-shadow: 4px 4px 0 var(--ink)">''' + mini_card(cta=True) + '''</div>
   <div style="display: flex; align-items: center; gap: 8px; margin-top: 16px"><span class="m-chip gold">#1</span><b style="font-size: 16px">Block Stack champion</b></div>
   <div style="display: flex; align-items: center; gap: 12px; margin-top: 8px">''' + flag('HJK', 30, 22) + '''<span class="t-display" style="font-size: 36px; line-height: 1">HJK</span><span class="m-num" style="margin-left: auto; font-size: 20px">215,800</span></div>
   <p class="m-note" style="margin: 6px 0 0">Rank verified by tagthetop.com · set today at 14:20</p>
   <span class="m-btn ink" style="margin-top: 16px; background: var(--pink); color: var(--ink); box-shadow: 4px 4px 0 var(--ink)">Beat this record</span>
   <span class="m-btn" style="margin-top: 10px">See the Block Stack ranking</span>
-  <div class="m-card" style="margin-top: 18px"><div class="m-cap"><span>Block Stack now</span><span>Top 5</span></div>''' + rank_rows([(1, 'HJK', '215,800', '이 점수 넘으면 커피 삼', ''), (2, 'PHT', '212,300', '선영아 사랑해', ''), (3, 'KJW', '209,750', '', ''), (4, 'YUN', '198,400', '', ''), (5, 'LEE', '187,950', '', '')]) + '''</div>
-  <div style="margin-top: 18px">''' + AD + '''</div></div>''' + FOOT
+  <div class="m-card" style="margin-top: 24px"><div class="m-cap"><span>Block Stack now</span><span>Top 5</span></div>''' + rank_rows([(1, 'HJK', '215,800', '이 점수 넘으면 커피 삼', ''), (2, 'PHT', '212,300', '선영아 사랑해', ''), (3, 'KJW', '209,750', '', ''), (4, 'YUN', '198,400', '', ''), (5, 'LEE', '187,950', '', '')]) + '''</div>
+  <div style="margin-top: 24px">''' + AD + '''</div></div>''' + FOOT
 boards['MobileRecord'] = ('Phone shared record page', record, 1320)
 
 # Board heights fit the content: MEASURE=1 writes the pages without a fixed height so a browser can
