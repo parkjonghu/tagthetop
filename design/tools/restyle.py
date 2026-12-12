@@ -124,7 +124,7 @@ body{margin:0}
 .ttt .tp2:checked ~ .own2:not(:checked) ~ div .t-share-go,.ttt .tp3:checked ~ .own3:not(:checked) ~ div .t-share-go,.ttt .tp4:checked ~ .own4:not(:checked) ~ div .t-share-go{display:none}
 .ttt .tp2:checked ~ .own2:not(:checked) ~ div .t-unlock[data-tp="2"],.ttt .tp3:checked ~ .own3:not(:checked) ~ div .t-unlock[data-tp="3"],.ttt .tp4:checked ~ .own4:not(:checked) ~ div .t-unlock[data-tp="4"]{display:inline-flex}
 .ttt .tp2:checked ~ .own2:not(:checked) ~ div .t-save,.ttt .tp3:checked ~ .own3:not(:checked) ~ div .t-save,.ttt .tp4:checked ~ .own4:not(:checked) ~ div .t-save{opacity:.4;pointer-events:none}
-.ttt .t-buy{display:none;position:absolute;inset:0;z-index:5;border-radius:18px;background:rgba(23,20,43,.6);align-items:center;justify-content:center}
+.ttt .t-buy{display:none;position:absolute;inset:0;z-index:5;border-radius:20px;background:rgba(23,20,43,.6);align-items:center;justify-content:center}
 .ttt .buy2:checked ~ .own2:not(:checked) ~ .t-buy[data-tp="2"],.ttt .buy3:checked ~ .own3:not(:checked) ~ .t-buy[data-tp="3"],.ttt .buy4:checked ~ .own4:not(:checked) ~ .t-buy[data-tp="4"]{display:flex}
 .ttt .t-btn-sun{background:var(--sun)}
 .ttt [hidden]{display:none !important}
@@ -197,7 +197,7 @@ body{margin:0}
 .ttt .t-rgrid{display:grid;grid-template-columns:44px 70px 92px minmax(0,1.6fr) minmax(0,1.3fr) 190px;column-gap:14px;align-items:center;padding:0 16px}
 .ttt .t-qgrid{display:grid;grid-template-columns:minmax(0,1fr) 52px 66px 92px minmax(0,1.3fr) minmax(0,1.2fr) 236px;column-gap:14px;align-items:center;padding:0 16px}
 .ttt .t-acard{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
-.ttt .t-acard h2{margin:0;font-size:19px;line-height:1.1}
+.ttt .t-acard h2{margin:0;font-size:20px;line-height:1.1}
 .ttt .t-acard p{margin:0}
 .ttt .t-hint2{font-size:12px;font-weight:400;color:var(--muted)}
 .ttt .t-row2{display:grid;grid-template-columns:150px minmax(0,1fr) 36px;gap:8px;align-items:center}
@@ -272,7 +272,7 @@ def header(active):
     cur=lambda k: ' aria-current="page"' if k==active else ''
     home='#games' if active=='all' else 'Main.dc.html'
     return '''  <header style="background: var(--paper)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 10px 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 10px 24px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px">
       <a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px">
         <span class="t-display" style="font-size: 24px; line-height: 1">TagTheTop</span>
       </a>
@@ -303,7 +303,7 @@ def header(active):
   </header>
 '''
 FOOTER='''  <footer style="margin-top: auto; position: sticky; bottom: 0; z-index: 2; background: var(--paper); border-top: 2px solid var(--ink)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 13px; color: var(--muted)">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 18px 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 13px; color: var(--muted)">
       <span style="flex-grow: 1"><span class="t-display" style="font-size: 16px; color: var(--ink)">TagTheTop</span>&nbsp;&nbsp;Casual games, no install needed</span>
       <a href="#terms">Terms of Service</a>
       <a href="#privacy">Privacy Policy</a>
@@ -339,7 +339,7 @@ def hero_left(title, when, initials, msg, score, desc, buttons, tag='h1'):
 
         <div style="display: flex; align-items: center; gap: 24px">
           <span style="display: flex; align-items: center; gap: 14px; flex-shrink: 0">'''+nat(initials,' width: 54px; height: 38px; border-radius: 5px')+'''<span class="t-display" style="font-size: 72px; line-height: 1; letter-spacing: 0.03em">'''+initials+'''</span></span>
-          <span class="t-display" style="flex: 1 1 0; min-width: 0; height: 136px; box-sizing: border-box; padding: 10px 18px 12px; background: var(--pink); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 30px; line-height: 1.25; text-align: center; word-break: keep-all">'''+msg+'''</span>
+          <span class="t-display" style="flex: 1 1 0; min-width: 0; height: 136px; box-sizing: border-box; padding: 10px 18px 12px; background: var(--pink); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 30px; line-height: 1.25; text-align: center; word-break: keep-all">'''+msg+'''</span>
         </div>
 
         <div style="display: flex; align-items: baseline; gap: 12px">
@@ -378,7 +378,7 @@ def live_panel(last):
 '''
 def hero(label, left, right):
     return '''  <section id="hall" aria-label="'''+label+'''" style="background: var(--sun); color: var(--ink)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
 '''+left+'\n'+right+'''    </div>
   </section>
@@ -478,7 +478,7 @@ main_hero=('''  <section id="hall" class="t-promo" aria-label="Promotions and li
     <input class="t-pr" type="radio" name="promo" id="promo-3" aria-label="Show promotion 3 of 3">
     <div class="t-track">
 '''+SLIDES+'''    </div>
-    <div style="position: relative; z-index: 1; pointer-events: none; max-width: 1080px; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+    <div style="position: relative; z-index: 1; pointer-events: none; max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
       <div aria-hidden="true" style="flex: 999 1 440px; min-width: 0; min-height: 320px"></div>
 '''+live_panel(NEWROW('#games')).replace('<div style="flex: 1 1 500px; max-width: 500px;','<div style="pointer-events: auto; flex: 1 1 500px; max-width: 500px;',1)+'''    </div>
     <div class="t-arrows">
@@ -498,13 +498,13 @@ MAIN=head('TagTheTop Home',bundle=True)+ROOT_OPEN+'\n'+header('all')+'\n'+main_h
       <div style="border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Sort games"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span class="t-tabn">{{t.count}}</span></sc-if></button></sc-for></div>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px">
         <sc-for list="{{games}}" as="g" hint-placeholder-count="17">
 '''+game_card()+'''        </sc-for>
       </div>
     </main>
 
-    <aside aria-label="Sidebar" style="flex: 1 1 300px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+    <aside aria-label="Sidebar" style="flex: 1 1 300px; max-width: 300px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       '''+AD%'height: 250px; '+'''
     </aside>
   </div>
@@ -723,9 +723,9 @@ ctrl_html=''.join('            <span style="display: flex; gap: 4px">%s</span><s
 scoring=[('Clear 1 line','100'),('Clear 2 lines at once','300'),('Clear 3 lines at once','500'),('Clear 4 lines at once','800'),('Each back-to-back clear','+50'),('Hard drop, per cell','2')]
 sc_html=''.join('              <span>%s</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span>\n'%x for x in scoring)
 GAME=head('TagTheTop Play: Block Stack')+ROOT_OPEN.replace('class="ttt"','class="ttt t-share"')+'\n'+header('')+'\n'+game_hero+'''
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
-    <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+    <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div id="play" style="position: relative; aspect-ratio: 16 / 9; min-height: 440px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 16px; background: '''+STRIPE+'''; display: flex; align-items: center; justify-content: center; padding: 16px">
 
         <div class="t-pop" style="position: relative; max-width: 100%; max-height: 100%; display: flex; justify-content: center">
@@ -791,7 +791,7 @@ GAME=head('TagTheTop Play: Block Stack')+ROOT_OPEN.replace('class="ttt"','class=
         </section>
       </div>
       <h2 class="t-display" style="margin: 16px 0 0; padding-top: 24px; border-top: 2px solid var(--ink); font-size: 20px; line-height: 1.2">Similar games</h2>
-      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 18px">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px">
         <sc-for list="{{similar}}" as="g" hint-placeholder-count="3">
 '''+game_card()+'''        </sc-for>
       </div>
@@ -877,7 +877,7 @@ MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-r
               </sc-if>
             </sc-for>
             <sc-if value="{{pop.on}}" hint-placeholder-val="{{true}}">
-            <div role="dialog" aria-label="{{pop.name}}, best in each game" style="position: absolute; left: {{pop.left}}; top: {{pop.top}}; z-index: 1000; transform: {{pop.tf}}; width: 400px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--paper); box-shadow: 4px 4px 0 var(--ink); cursor: default">
+            <div role="dialog" aria-label="{{pop.name}}, best in each game" style="position: absolute; left: {{pop.left}}; top: {{pop.top}}; z-index: 1000; transform: {{pop.tf}}; width: 400px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 16px; overflow: hidden; background: var(--paper); box-shadow: 4px 4px 0 var(--ink); cursor: default">
               <div style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 8px 0 14px; border-bottom: 1px solid var(--line)">
                 <span class="t-nat" aria-hidden="true" style="width: 20px; height: 15px; background: #fff {{pop.img}} center / 100% 100% no-repeat"></span>
                 <span style="font-size: 14px; font-weight: 800">{{pop.name}}</span>
@@ -912,9 +912,9 @@ MAP_SECTION='''<section aria-label="World map" style="grid-column: 1 / 3; grid-r
         '''
 
 HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'+hero('Live records', LIVE_LEFT(BTN('t-btn-ink','Game.dc.html','Take the throne')).replace('<h1 ','<h2 ').replace('</h1>','</h2>'), live_panel(NEWROW('Main.dc.html'))).replace(' id="hall"','')+'''
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
-    <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+    <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Hall of Fame views"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{true}}"><span class="t-tabn">{{t.count}}</span></sc-if></button></sc-for></div>
         <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}">
@@ -1288,14 +1288,14 @@ OUT_BLOCK='''  <div data-acct-out hidden style="max-width: 1080px; width: 100%; 
   </div>
 '''
 def tile(px,fs,radius):
-    return '<span class="t-display t-face" data-acct-ini data-acct-photo aria-hidden="true" style="width: %dpx; height: %dpx; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--paper); border: 2px solid var(--ink); border-radius: %dpx; box-shadow: 5px 5px 0 var(--ink); font-size: %dpx; line-height: 1; letter-spacing: 0.03em">HJK</span>'%(px,px,radius,fs)
+    return '<span class="t-display t-face" data-acct-ini data-acct-photo aria-hidden="true" style="width: %dpx; height: %dpx; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: var(--paper); border: 2px solid var(--ink); border-radius: %dpx; box-shadow: 6px 6px 0 var(--ink); font-size: %dpx; line-height: 1; letter-spacing: 0.03em">HJK</span>'%(px,px,radius,fs)
 def stat(n,label,last=False):
     return '          <span style="flex: 1 1 0; min-width: 0; padding: 10px 16px;%s display: flex; align-items: baseline; gap: 8px"><span class="t-display" style="font-size: 26px; line-height: 1">%s</span><span style="font-size: 13px; font-weight: 600">%s</span></span>\n'%('' if last else ' border-right: 2px solid var(--ink);',n,label)
 MENU_CUR=lambda page,h: h.replace('<a href="%s.dc.html">'%page,'<a href="%s.dc.html" aria-current="page" style="background: var(--page)">'%page)
 RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header(''))+OUT_BLOCK+'''
   <section data-acct-in aria-label="My profile" style="background: var(--sun)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 36px 24px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px">
-      <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
+      <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; align-items: center; gap: 24px">
           '''+tile(112,42,24)+'''
           <div style="min-width: 0">
@@ -1303,7 +1303,7 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
             <p style="margin: 8px 0 0; font-size: 15px; font-weight: 600">Playing as '''+nat('HJK',' margin-right: 2px')+''' <span data-acct-ini>HJK</span> since <span data-acct-since>Dec 8, 2026</span></p>
           </div>
         </div>
-        <div style="display: flex; max-width: 520px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; overflow: hidden">
+        <div style="display: flex; max-width: 520px; background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden">
 '''+stat(N_THR,'throne now')+stat(N_TOP,'in a top 10')+stat(N_ALL,'games played',True)+'''        </div>
       </div>
 
@@ -1327,8 +1327,8 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
   </section>
 
   <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
-    <main data-recs style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 14px">
-      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px">
+    <main data-recs style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: -6px">
         <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Rank records</h2>
         <span data-rec-count role="status" style="font-size: 13px; color: var(--muted)">Showing '''+str(PAGE_N)+''' of '''+str(N_ALL)+''', your best in each game</span>
       </div>
@@ -1384,9 +1384,9 @@ open(os.path.join(P,'MyRecords.dc.html'),'w',encoding='utf-8').write(RECORDS)
 CHECK='''<label class="t-check" style="align-items: flex-start; font-size: 14px"><input type="checkbox" %s><span><span style="font-weight: 700">%s</span><br><span style="font-size: 13px; color: var(--muted)">%s</span></span></label>'''
 ACCOUNT=head('TagTheTop: account')+ROOT_OPEN+'\n'+MENU_CUR('Account',header(''))+OUT_BLOCK+'''
   <section data-acct-in aria-label="Account" style="background: var(--sun)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 28px 24px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 24px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
       <div style="flex: 1 1 240px; min-width: 0">
-        <h1 class="t-display" style="margin: 0; font-size: 36px; line-height: 1.05">Account</h1>
+        <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">Account</h1>
         <p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">Playing as '''+nat('HJK',' margin-right: 2px')+''' <span data-acct-ini>HJK</span> since <span data-acct-since>Dec 8, 2026</span></p>
       </div>
     </div>
@@ -1500,19 +1500,19 @@ STAMPS=[gitem(gstamp('GG','var(--lime)'),'GG stamp','Stamp','#ff3d8b','$0.49'),
         gitem(gstamp('No. 1','var(--mint)'),'No. 1 stamp','Stamp','#ff3d8b','$0.49')]
 SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
   <section aria-label="Gift Shop" style="background: var(--mint)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 40px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
       <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
         <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--sun); font-size: 13px; font-weight: 800">New</span>
-        <h1 class="t-display" style="margin: 0; font-size: 52px; line-height: 1.02">Gift Shop</h1>
+        <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">Gift Shop</h1>
         <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.5; font-weight: 600">Templates and extras for the card you share when you take a rank. Buy once and keep it on your account.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px">
           <a href="#skins" class="t-btn t-btn-ink">See card templates</a>
           <a href="#how" class="t-btn t-btn-paper">How it works</a>
         </div>
       </div>
-      <div style="flex: 1 1 400px; max-width: 420px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 14px">
+      <div style="flex: 1 1 400px; max-width: 420px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 20px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 14px">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Launch pack</h2>
+          <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Launch pack</h2>
           <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700">3 card templates</span>
         </div>
         <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
@@ -1525,9 +1525,9 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
     </div>
   </section>
 
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
-      <div style="border-bottom: 2px solid var(--ink)">
+      <div style="border-bottom: 2px solid var(--ink); margin-bottom: -12px">
         <div class="t-tabs" role="tablist" aria-label="Sort items">
           <button type="button" role="tab" class="t-tab" aria-selected="true">Popular</button>
           <button type="button" role="tab" class="t-tab" aria-selected="false">New</button>
@@ -1541,7 +1541,7 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
             <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Packs</h2>
             <span style="font-size: 13px; color: var(--muted)">Templates and stamps together</span>
           </div>
-          <div style="height: 120px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 14px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: center; justify-content: center"><span style="height: 32px; padding: 0 14px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 15px; font-weight: 800">Coming soon</span></div>
+          <div style="height: 120px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 16px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: center; justify-content: center"><span style="height: 32px; padding: 0 14px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 15px; font-weight: 800">Coming soon</span></div>
         </section>
       <section id="how" aria-label="How it works" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden">
         <div style="padding: 16px 18px; border-right: 2px solid var(--ink); display: flex; flex-direction: column; gap: 4px"><span style="font-size: 15px; font-weight: 800">Pick</span><span style="font-size: 13px; color: var(--muted)">Every item is shown on a sample record.</span></div>
@@ -1585,30 +1585,30 @@ OWNED_STAMPS=[gown(gstamp('GG','var(--lime)'),'GG stamp','Stamp','#ff3d8b',True)
               gown(gstamp('Rematch','var(--sun)'),'Rematch stamp','Stamp','#ff3d8b',False)]
 ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+OUT_BLOCK+"""
   <section data-acct-in aria-label="My items" style="background: var(--sun)">
-    <div style="max-width: 1080px; margin: 0 auto; padding: 36px 24px 40px; display: flex; flex-wrap: wrap; align-items: center; gap: 28px 40px">
-      <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
+      <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; align-items: center; gap: 24px">
           """+tile(112,34,24)+"""
           <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
-            <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.02">My items</h1>
+            <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">My items</h1>
             <p style="margin: 0; font-size: 15px; font-weight: 600">Templates and stamps you own. Choose what your rank card uses.</p>
           </div>
         </div>
-        <div style="display: flex; align-self: flex-start; border: 2px solid var(--ink); border-radius: 14px; background: var(--paper); overflow: hidden; min-width: 360px">
+        <div style="display: flex; align-self: flex-start; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden; min-width: 360px">
 """+stat(4,'card templates')+stat(2,'stamps',True)+"""        </div>
       </div>
-      <div style="flex: 1 1 380px; max-width: 400px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 12px">
+      <div style="flex: 1 1 380px; max-width: 400px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 20px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
           <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Your card now</h2>
           <span style="font-size: 13px; color: var(--muted)">Neon template, GG stamp</span>
         </div>
-        <span class="g-prev" role="img" aria-label="Your rank card with the Neon template and the GG stamp" style="overflow: visible"><span class="g-card" data-skin="neon" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">Block Stack champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">'''+nat('HJK',EM)+'''HJK</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span><span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can<span class="g-stamp" style="background: var(--lime); color: var(--ink); text-shadow: none; right: 10px; top: -16px">GG</span></span></span></span>
+        <span class="g-prev" role="img" aria-label="Your rank card with the Neon template and the GG stamp" style="overflow: visible"><span class="g-card" data-skin="neon" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">Block Stack champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">"""+nat('HJK',EM)+"""HJK</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span><span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can<span class="g-stamp" style="background: var(--lime); color: var(--ink); text-shadow: none; right: 10px; top: -16px">GG</span></span></span></span>
         <a href="Game.dc.html" class="t-btn t-btn-sm t-btn-ink" style="align-self: flex-start">Share my rank</a>
       </div>
     </div>
   </section>
 
-  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
 """+gsection('Card templates','One template is in use at a time',OWNED_SKINS)+gsection('Message stamps','Shown on the message you leave',OWNED_STAMPS)+"""
       <section style="display: flex; flex-direction: column; gap: 14px">
@@ -1658,7 +1658,7 @@ def ashell(active, title, body, h):
       <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
       <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
     </nav>
-    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
 '''+body+'''      </div>
     </main>
@@ -1712,7 +1712,7 @@ def fchip(key,label,n,on=False):
     return '          <button type="button" role="tab" class="t-tab" data-gfilter="%s" aria-selected="%s">%s<span class="t-tabn">%d</span></button>\n'%(key,'true' if on else 'false',label,n)
 GAMES_BODY='''        <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
           <div>
-            <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Games</h1>
+            <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Games</h1>
             <p data-gsummary style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">'''+'%d games: %d live, %d new, %d draft, %d hidden'%(len(SEED),acount('live'),acount('new'),acount('draft'),acount('hidden'))+'''</p>
           </div>
           <a href="AdminGameEdit.dc.html" data-gadd class="t-btn t-btn-ink">Add a game</a>
@@ -1749,7 +1749,7 @@ ABOUT='Rotate and move the falling blocks to stack them. Fill a horizontal line 
 CHECKS=[('title','Title and page address'),('genre','Genre and one-line description'),('thumb','Thumbnail'),('build','Game link opens'),('controls','At least one control'),('max','Review limit'),('dev','Developer and contact')]
 EDIT_BODY='''        <div style="display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600"><a href="AdminGames.dc.html" class="t-link">Games</a><span style="color: var(--muted)">/</span><span data-gcrumb>Block Stack</span></div>
         <div style="display: flex; align-items: center; gap: 14px">
-          <h1 class="t-display" data-gtitle style="margin: 0; font-size: 34px; line-height: 1.05">Block Stack</h1>
+          <h1 class="t-display" data-gtitle style="margin: 0; font-size: 30px; line-height: 1.05">Block Stack</h1>
           <span class="t-pill" data-s="live" data-gpill>Live</span>
         </div>
         <form data-gform novalidate style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start">
@@ -1848,7 +1848,7 @@ EDIT_BODY='''        <div style="display: flex; align-items: center; gap: 10px; 
           </aside>
         </form>
 '''
-open(os.path.join(P,'AdminGameEdit.dc.html'),'w',encoding='utf-8').write(ashell('games','TagTheTop admin: edit game',EDIT_BODY,2700))
+open(os.path.join(P,'AdminGameEdit.dc.html'),'w',encoding='utf-8').write(ashell('games','TagTheTop admin: edit game',EDIT_BODY,2710))
 
 # ---------- records (minimal)
 REVIEW=[('Pixel Racer',1,'ZZZ','9,999,999','ez','Above the believable score (40,000)','score'),
@@ -1864,24 +1864,24 @@ def qrow(g,rk,ini,sc,msg,why,kind):
 '''%(g,rk,nat(ini,admin=True),ini,sc,msg,why,acts)
 def brow(rk,ini,sc,msg):
     m=msg or '<span style="color: var(--muted)">No message</span>'
-    return '''            <div class="t-rgrid t-row" data-rrow style="min-height: 50px; border-top: 1px solid var(--line); font-size: 13px">
+    return '''            <div class="t-rgrid t-row" data-rrow style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="font-weight: 800">#%d</span><span style="display: flex; align-items: center; gap: 6px; font-weight: 800; letter-spacing: 0.04em">%s%s</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span><span data-msg style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span><span style="color: var(--muted)">%s</span><span style="display: flex; justify-content: flex-end; gap: 8px">%s<button type="button" class="t-chipbtn" data-rm-row>Remove</button></span>
             </div>
 '''%(rk,nat(ini,admin=True),ini,sc,m,['1 min ago','2 h ago','5 h ago','Yesterday','Yesterday','2 days ago','3 days ago','4 days ago','5 days ago','6 days ago'][rk-1],'<button type="button" class="t-chipbtn" data-hide-msg>Hide message</button>' if msg else '')
 REC_BODY='''        <div>
-          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Records</h1>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Records</h1>
           <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Check records that look wrong and messages players reported. A removed record can be restored for 30 days.</p>
         </div>
-        <section style="display: flex; flex-direction: column; gap: 12px">
-          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Needs review <span data-qcount style="font-family: var(--font-ui); font-size: 14px; color: var(--muted)">3</span></h2>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <h2 class="t-display" style="margin: 0 0 -6px; font-size: 24px; line-height: 1.1">Needs review <span data-qcount style="font-family: var(--font-ui); font-size: 14px; color: var(--muted)">3</span></h2>
           <div style="background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; overflow: hidden" data-queue>
             <div class="t-qgrid" style="height: 32px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--page)"><span>Game</span><span>Rank</span><span>Name</span><span style="text-align: right">Score</span><span>Message</span><span>Why</span><span></span></div>
 '''+''.join(qrow(*r) for r in REVIEW)+'''            <div data-qempty hidden style="padding: 22px 16px; border-top: 1px solid var(--line); text-align: center; font-weight: 700">Nothing to review.</div>
           </div>
         </section>
-        <section style="display: flex; flex-direction: column; gap: 12px">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
-            <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Top 10</h2>
+        <section style="display: flex; flex-direction: column; gap: 20px; margin-top: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: -6px">
+            <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Top 10</h2>
             <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Game
               <select class="t-input" data-bgame style="height: 40px; font-size: 14px">'''+''.join('<option%s>%s</option>'%(' selected' if g[1]=='Block Stack' else '',g[1]) for g in SEED if g[3] in ('live','new'))+'''</select>
             </label>
@@ -1914,7 +1914,7 @@ MLABEL={'active':'Active','muted':'Messages muted','suspended':'Suspended'}
 def mcount(st): return sum(1 for m in MEM if m[7]==st)
 def mrow(i,m):
     ini,email,how,joined,seen,recs,thr,st,rep_,_=m
-    return '''            <div class="t-mgrid t-row t-mrow" data-mrow="%s" role="button" tabindex="0" aria-selected="%s" style="min-height: 54px; border-top: 1px solid var(--line); font-size: 13px">
+    return '''            <div class="t-mgrid t-row t-mrow" data-mrow="%s" role="button" tabindex="0" aria-selected="%s" style="min-height: 56px; border-top: 1px solid var(--line); font-size: 13px">
               <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span class="t-display" aria-hidden="true" style="flex-shrink: 0; width: 44px; height: 30px; box-sizing: border-box; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--sun); display: flex; align-items: center; justify-content: center; font-size: 13px; letter-spacing: 0.03em">%s</span>%s<span style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span></span>
               <span style="color: var(--muted)">%s</span><span style="color: var(--muted)">%s</span><span style="text-align: right; font-weight: 700">%d</span><span style="text-align: right">%s</span><span style="display: flex; justify-content: flex-end">%s</span>
             </div>
@@ -1924,7 +1924,7 @@ def mchip(key,label,n,on=False):
 _y=MEM[2]
 OPT=lambda xs: ''.join('<option>%s</option>'%x for x in xs)
 MEM_BODY='''        <div>
-          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Members</h1>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Members</h1>
           <p data-msummary style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">'''+'%d members: %d active, %d muted, %d suspended'%(len(MEM),mcount('active'),mcount('muted'),mcount('suspended'))+'''</p>
         </div>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; border-bottom: 2px solid var(--ink)">
@@ -1999,7 +1999,7 @@ SM='height: 38px; font-size: 13px'
 def hslide(i,tag,hd,tx,btn,href,bg):
     return '''          <div class="t-acard" data-slide="%d" style="gap: 12px">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-              <h3 class="t-display" style="margin: 0; font-size: 17px; line-height: 1.1">Slide %d</h3>
+              <h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Slide %d</h3>
               <label class="t-check" style="font-size: 13px"><input type="checkbox" data-f="on" checked><span>Show this slide</span></label>
             </div>
             <div style="display: flex; align-items: center; gap: 16px">
@@ -2027,7 +2027,7 @@ STEP='width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: 
 def hslide1(i,tag,hd,tx,btn,href,bg):
     return """            <div data-slide="%d" style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line)">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-              <h3 class="t-display" style="margin: 0; font-size: 17px; line-height: 1.1">Slide %d</h3>
+              <h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Slide %d</h3>
               <button type="button" data-sdel aria-label="Delete slide %d" style="height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Delete</button>
             </div>
             <div style="display: flex; align-items: center; gap: 16px">
@@ -2065,7 +2065,7 @@ def hslides(items):
 def hbanner(key,name):
     return '''          <div class="t-acard" data-banner="%s" style="gap: 12px">
             <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-              <h3 class="t-display" style="margin: 0; font-size: 17px; line-height: 1.1">%s <span style="font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--muted)">300×250</span></h3>
+              <h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">%s <span style="font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--muted)">300×250</span></h3>
               <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Shows<select class="t-input" data-f="type" style="%s"><option value="network">Ad network</option><option value="image">My own banner</option><option value="off">Nothing</option></select></label>
             </div>
             <div data-b-network><label class="t-field" style="font-size: 13px">Ad code from the network<textarea class="t-input" data-f="code" rows="2" placeholder="Paste the code the ad network gave you" style="height: auto; padding: 8px 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.4; resize: vertical"></textarea></label></div>
@@ -2081,17 +2081,17 @@ def hbanner(key,name):
           </div>
 '''%(key,name,SM,STRIPE,SM,SM,SM)
 HOME_BODY='''        <div>
-          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Home page</h1>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Home page</h1>
           <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">The images at the top, how the game list is laid out, and the banners.</p>
         </div>
-        <div data-hform style="display: flex; flex-direction: column; gap: 20px">
-        <section style="display: flex; flex-direction: column; gap: 14px">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px">
-            <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Top images</h2>
+        <div data-hform style="display: flex; flex-direction: column; gap: 32px">
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: -6px">
+            <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Top images</h2>
           </div>
 '''+hslides(HSL)+'''        </section>
-        <section style="display: flex; flex-direction: column; gap: 14px">
-          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Game list</h2>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <h2 class="t-display" style="margin: 0 0 -6px; font-size: 24px; line-height: 1.1">Game list</h2>
           <div class="t-acard" style="gap: 12px">
             <div style="display: grid; grid-template-columns: 220px 280px minmax(0, 1fr); gap: 16px; align-items: end">
               <label class="t-field" style="font-size: 13px">Games on the first screen<select class="t-input" data-h="perPage" style="'''+SM+'''"><option>12</option><option selected>18</option><option>24</option><option>30</option></select></label>
@@ -2100,8 +2100,8 @@ HOME_BODY='''        <div>
             </div>
           </div>
         </section>
-        <section style="display: flex; flex-direction: column; gap: 14px">
-          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">Banners</h2>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <h2 class="t-display" style="margin: 0 0 -6px; font-size: 24px; line-height: 1.1">Banners</h2>
 '''+hbanner('home','Home page')+hbanner('game','Game pages')+hbanner('hof','Hall of Fame')+'''        </section>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
           <button type="button" class="t-btn t-btn-ink" data-hsave>Save</button>
@@ -2110,7 +2110,7 @@ HOME_BODY='''        <div>
         </div>
         </div>
 '''
-open(os.path.join(P,'AdminHome.dc.html'),'w',encoding='utf-8').write(ashell('home','TagTheTop admin: home page',HOME_BODY,2340))
+open(os.path.join(P,'AdminHome.dc.html'),'w',encoding='utf-8').write(ashell('home','TagTheTop admin: home page',HOME_BODY,2400))
 # ---------- settings: record rules and sharing
 NUM='width: 96px; height: 38px; font-size: 13px; text-align: right'
 TRASH='<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>'
@@ -2145,13 +2145,13 @@ def countryrow(codes,pick,last=False):
               <button type="button" aria-label="Delete this rule" style="%s">%s</button>
             </div>
 '''%('' if last else ' border-bottom: 1px solid var(--line);',codes,firstsel(pick),ICONBTN,TRASH)
-H2=lambda t: '          <h2 class="t-display" style="margin: 0; font-size: 22px; line-height: 1.1">%s</h2>\n'%t
-H3=lambda t,note='': '            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px"><h3 class="t-display" style="margin: 0; font-size: 17px; line-height: 1.1">%s</h3><span class="t-hint2">%s</span></div>\n'%(t,note)
+H2=lambda t: '          <h2 class="t-display" style="margin: 0 0 -6px; font-size: 24px; line-height: 1.1">%s</h2>\n'%t
+H3=lambda t,note='': '            <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px"><h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">%s</h3><span class="t-hint2">%s</span></div>\n'%(t,note)
 SETTINGS_BODY='''        <div>
-          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Settings</h1>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Settings</h1>
           <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Rules for records and how sharing works. They apply to the whole site.</p>
         </div>
-        <section style="display: flex; flex-direction: column; gap: 14px">
+        <section style="display: flex; flex-direction: column; gap: 20px">
 '''+H2('Records and fair play')+'''          <div class="t-acard" style="gap: 6px">
 '''+H3('Limits')+setrow('Scores a member can register in an hour','More than this is refused until the hour passes.','<input class="t-input" type="number" min="1" max="500" value="30" aria-label="Scores per hour" style="'+NUM+'">an hour')+setrow('Game starts from one connection in a minute','Stops a script from starting rounds over and over.','<input class="t-input" type="number" min="1" max="500" value="30" aria-label="Game starts per minute" style="'+NUM+'">a minute')+setrow('Shortest round that counts, for new games','A score that arrives sooner is refused. Each game can have its own below.','<input class="t-input" type="number" min="0" max="600" value="3" aria-label="Shortest round in seconds" style="'+NUM+'">sec',True)+'''          </div>
           <div class="t-acard" style="gap: 6px">
@@ -2170,7 +2170,7 @@ ADM</textarea></label>
             <p class="t-hint2" style="margin: 0">A record with a blocked word is registered without its message. Blocked initials are refused at sign-up and in Account. Capital and small letters count as the same.</p>
           </div>
         </section>
-        <section style="display: flex; flex-direction: column; gap: 14px">
+        <section style="display: flex; flex-direction: column; gap: 20px; margin-top: 12px">
 '''+H2('Sharing')+'''          <div class="t-acard" style="gap: 6px">
 '''+H3('Places to share','Shown in the Share to list')+placerow('X','1','Opens the post window with the text and the link')+placerow('Facebook','1','Opens the share window with the link')+placerow('WhatsApp','1','Opens the send window')+placerow('LINE','1','Opens the send window')+placerow('Telegram','1','Opens the send window')+placerow('KakaoTalk','','JavaScript key','<input class="t-input" placeholder="Paste the key from Kakao Developers" aria-label="Kakao JavaScript key" style="flex: 1 1 0; min-width: 0; height: 36px; font-size: 13px">')+placerow('Instagram','1','Saves the picture and copies the text')+placerow('TikTok','1','Saves the picture and copies the text',last=True)+'''          </div>
           <div class="t-acard" style="gap: 6px">

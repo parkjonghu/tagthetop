@@ -23,10 +23,10 @@ def bars(sample):
 
 def main(sample=True):
     S = sample
-    return '''    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 32px 40px 56px">
+    return '''    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div data-traffic style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
-          <h1 class="t-display" style="margin: 0; font-size: 34px; line-height: 1.05">Traffic</h1>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Traffic</h1>
           <p data-tsummary style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">''' + ('Last 7 days, Dec 5 to Dec 11. Days run on Korea time.' if S else 'Loading…') + '''</p>
         </div>
         <div role="group" aria-label="Time range" style="display: flex; flex-wrap: wrap; gap: 8px">
@@ -64,17 +64,17 @@ def main(sample=True):
     </main>
 '''
 
-CSS = '''.ttt .t-ttiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+CSS = '''.ttt .t-ttiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .ttt .t-ttile{display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:var(--paper);border:2px solid var(--ink);border-radius:16px}
 .ttt .t-ttile-l{font-size:13px;font-weight:700}
 .ttt .t-ttile-v{font-size:34px;line-height:1.05;font-variant-numeric:tabular-nums}
 .ttt .t-ttile-s{min-height:18px;font-size:12px;color:var(--muted)}
 .ttt .t-ttile[data-tt="shared"]{background:var(--mint)}
 .ttt .t-ttile[data-tt="shared"] .t-ttile-s{color:var(--ink)}
-.ttt .t-tbox{display:flex;flex-direction:column;gap:10px;padding:18px 20px;background:var(--paper);border:2px solid var(--ink);border-radius:16px;min-width:0}
+.ttt .t-tbox{display:flex;flex-direction:column;gap:10px;padding:20px 22px;background:var(--paper);border:2px solid var(--ink);border-radius:16px;min-width:0}
 .ttt .t-tbox h2{margin:0;font-size:16px;font-weight:800}
-.ttt .t-tgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:start}
-.ttt .t-tgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.ttt .t-tgrid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+.ttt .t-tgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
 .ttt .t-trow{display:grid;grid-template-columns:minmax(0,1fr) 64px;align-items:center;gap:8px;min-height:30px;border-top:1px solid var(--line);font-size:13px}
 .ttt .t-trow>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:8px}
 .ttt .t-trow>span:not(:first-child){justify-content:flex-end;font-weight:700;font-variant-numeric:tabular-nums}
