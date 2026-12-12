@@ -681,18 +681,19 @@
           if (m.member) top.append(iEl('span', 'font-size: 13px; color: var(--muted)', 'Member ' + m.member.initials));
           top.append(iEl('span', 'margin-left: auto; font-size: 13px; color: var(--muted)', iWhen(m.createdAt)));
           var body = iEl('p', 'white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55', m.message);
+          var subj = iEl('b', 'font-size: 16px; overflow-wrap: anywhere' + (m.subject ? '' : '; color: var(--muted); font-weight: 600'), m.subject || 'No subject');
           var low = iEl('div', 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)');
           if (m.page) low.append(iEl('span', 'font-size: 13px; color: var(--muted)', 'Sent after visiting ' + m.page));
           low.append(iEl('span', 'flex-grow: 1'));
           var reply = iEl('a', 'height: 36px; padding: 0 14px; font-size: 13px', 'Reply by email'); reply.className = 't-btn t-btn-paper';
-          reply.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent('Re: your message to TagTheTop') + '&body=' + encodeURIComponent('\n\n---\nYou wrote:\n' + m.message);
+          reply.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent('Re: ' + (m.subject || 'your message to TagTheTop')) + '&body=' + encodeURIComponent('\n\n---\nYou wrote:\n' + m.message);
           var flip = iEl('button', 'height: 36px; padding: 0 14px; font-size: 13px', m.status === 'new' ? 'Mark done' : 'Move back to new'); flip.type = 'button'; flip.className = 't-btn t-btn-ink'; flip.setAttribute('data-inbox-flip', '');
           flip.addEventListener('click', function () {
             flip.disabled = true;
             window.tttApi('PATCH', '/api/admin/messages/' + encodeURIComponent(m.id), { status: m.status === 'new' ? 'done' : 'new' }).then(iLoad, function (e) { flip.disabled = false; flip.textContent = e.message; });
           });
           low.append(reply, flip);
-          card.append(top, body, low);
+          card.append(top, subj, body, low);
           iList.append(card);
         });
       }, function () { iList.textContent = ''; iEmpty.hidden = false; iEmpty.textContent = 'The messages could not be loaded. Log in as an admin and reload the page.'; });
@@ -2712,11 +2713,12 @@
     e.preventDefault();
     var f = form.elements, email = f.email.value.trim(), msg = f.message.value.trim();
     err.textContent = ''; mark('');
-    if (!f.topic.value) { err.textContent = 'Choose what your message is about.'; mark('topic'); f.topic.focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Enter an email we can reply to.'; mark('email'); f.email.focus(); return; }
+    if (!f.topic.value) { err.textContent = 'Choose a topic.'; mark('topic'); f.topic.focus(); return; }
+    if (!f.subject.value.trim()) { err.textContent = 'Enter a subject.'; mark('subject'); f.subject.focus(); return; }
     if (Array.from(msg).length < 10) { err.textContent = 'Write a little more so we can help.'; mark('message'); f.message.focus(); return; }
     send.disabled = true; send.textContent = 'Sending…';
-    fetch('/api/contact', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: f.topic.value, email: email, message: msg, page: from || undefined, website: f.website.value }) })
+    fetch('/api/contact', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: f.topic.value, subject: f.subject.value.trim(), email: email, message: msg, page: from || undefined, website: f.website.value }) })
       .then(function (res) { return res.json().then(function (b) { if (!res.ok) throw (b && b.error) || {}; return b; }); })
       .then(function () {
         done.querySelector('[data-contact-to]').textContent = email;
@@ -2729,7 +2731,7 @@
       .then(function () { send.disabled = false; send.textContent = 'Send message'; });
   });
   done.querySelector('[data-contact-again]').addEventListener('click', function () {
-    form.elements.message.value = ''; sync(); form.hidden = false; done.hidden = true; form.elements.topic.focus();
+    form.elements.subject.value = ''; form.elements.message.value = ''; sync(); form.hidden = false; done.hidden = true; form.elements.topic.focus();
   });
 })();
 

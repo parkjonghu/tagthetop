@@ -4,21 +4,22 @@ import { currentMember, requireAdmin } from '../lib/session.js';
 import { sendEmail } from '../lib/email.js';
 
 export const TOPICS = {
-  question: 'A question',
-  problem: 'Something is not working',
-  record: 'A record or a player',
-  game: 'Putting my game on TagTheTop',
-  business: 'Business or partnership',
+  question: 'Question',
+  problem: 'Bug report',
+  record: 'Record or player',
+  game: 'Add my game',
+  business: 'Business',
 };
 
-// POST /api/contact  { topic, email, message, page?, website? }
+// POST /api/contact  { email, topic, subject, message, page?, website? }
 export async function sendContact({ env, request }) {
   const body = await readJson(request, 20_000);
   // "website" is a field people never see; only bots fill it in. They get a normal answer and nothing is kept.
   if (body.website) return json({ ok: true }, 201);
-  const topic = Object.hasOwn(TOPICS, body.topic) ? body.topic : fail(400, 'bad_topic', 'Choose what your message is about.', { field: 'topic' });
   let email;
   try { email = cleanEmail(body.email); } catch { fail(400, 'bad_email', 'Enter an email we can reply to.', { field: 'email' }); }
+  const topic = Object.hasOwn(TOPICS, body.topic) ? body.topic : fail(400, 'bad_topic', 'Choose a topic.', { field: 'topic' });
+  const subject = cleanText(String(body.subject ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' '), 120, { required: true, name: 'subject' });
   const message = cleanText(String(body.message ?? '').replace(/\u0000/g, ''), 2000, { required: true, name: 'message' });
   if ([...message].length < 10) fail(400, 'too_short', 'Write a little more so we can help.', { field: 'message' });
   const page = typeof body.page === 'string' && /^\/[\w\-./?=&%]{0,200}$/.test(body.page) ? body.page : null;
@@ -32,15 +33,15 @@ export async function sendContact({ env, request }) {
 
   const member = await currentMember(env, request);
   const id = uid();
-  await env.DB.prepare('INSERT INTO contact_messages (id, topic, email, message, member_id, page, ip_hash, created_at) VALUES (?,?,?,?,?,?,?,?)')
-    .bind(id, topic, email, message, member ? member.id : null, page, ipHash, t).run();
+  await env.DB.prepare('INSERT INTO contact_messages (id, topic, subject, email, message, member_id, page, ip_hash, created_at) VALUES (?,?,?,?,?,?,?,?,?)')
+    .bind(id, topic, subject, email, message, member ? member.id : null, page, ipHash, t).run();
 
   // A copy by email, only when a mail service and an inbox are set up (CONTACT_TO). It never blocks the answer.
   if (env.CONTACT_TO && env.EMAIL_MODE && env.EMAIL_MODE !== 'log') {
     try {
       await sendEmail(env, {
         to: env.CONTACT_TO,
-        subject: `[TagTheTop] ${TOPICS[topic]}`,
+        subject: `[TagTheTop] ${TOPICS[topic]}: ${subject}`,
         text: `From: ${email}${member ? ` (member ${member.initials})` : ''}\nTopic: ${TOPICS[topic]}\n\n${message}\n\nReply to the sender at ${email}. All messages: /admin-messages.html`,
       });
     } catch (err) { console.error('contact forward', err && err.message); }
@@ -49,7 +50,7 @@ export async function sendContact({ env, request }) {
 }
 
 const view = (r) => ({
-  id: r.id, topic: r.topic, topicName: TOPICS[r.topic] || r.topic, email: r.email, message: r.message,
+  id: r.id, topic: r.topic, topicName: TOPICS[r.topic] || r.topic, subject: r.subject || null, email: r.email, message: r.message,
   member: r.member_id && r.initials ? { id: r.member_id, initials: r.initials } : null,
   page: r.page, status: r.status, createdAt: r.created_at, doneAt: r.done_at,
 });

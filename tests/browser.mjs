@@ -428,9 +428,9 @@ try {
   await hp.goto(BASE + '/gift-shop.html'); await hp.click('footer a[href="contact.html"]'); await hp.waitForSelector('form[data-contact]');
   await hp.click('[data-contact-send]');
   const cErr = await hp.textContent('form[data-contact] .t-err');
-  await hp.selectOption('[data-contact-topic]', 'problem'); await hp.fill('form[data-contact] input[name=email]', 'reader@example.test'); await hp.fill('form[data-contact] textarea', 'The sound does not stop after I leave a game.');
+  await hp.selectOption('[data-contact-topic]', 'problem'); await hp.fill('form[data-contact] input[name=subject]', 'Sound keeps playing'); await hp.fill('form[data-contact] input[name=email]', 'reader@example.test'); await hp.fill('form[data-contact] textarea', 'The sound does not stop after I leave a game.');
   await hp.click('[data-contact-send]'); await hp.waitForSelector('[data-contact-done]:not([hidden])', { timeout: 6000 }).catch(() => {});
-  check('Contact in the footer opens a form that asks for a topic first and then sends', /Choose what/.test(cErr) && await hp.isVisible('[data-contact-done]') && (await hp.textContent('[data-contact-to]')) === 'reader@example.test', cErr);
+  check('Contact in the footer opens a form that asks for an email first and then sends', /Enter an email/.test(cErr) && await hp.isVisible('[data-contact-done]') && (await hp.textContent('[data-contact-to]')) === 'reader@example.test', cErr);
   await hp.goto(BASE + '/hall-of-fame.html');
   await hp.waitForFunction(() => document.querySelectorAll('section[data-board] a[href^="game.html?g="]').length > 0, null, { timeout: 6000 }).catch(() => {});
   const hof = await hp.evaluate(() => { const bs = [...document.querySelectorAll('section[data-board]')]; const sky = bs.find((b) => /Sky Hopper/.test(b.textContent)); return { boards: bs.length, sky: sky ? sky.textContent.replace(/\s+/g, ' ') : '', all: document.body.textContent }; });

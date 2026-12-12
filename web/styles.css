@@ -468,3 +468,5 @@ html.m .ttt main#games > div:has(> [data-sorts]){flex-direction:column;align-ite
 html.m .ttt [data-sorts]{border-bottom:2px solid var(--ink)}
 html.m .ttt [data-home-find]{width:100%!important;height:44px!important;margin:0!important}
 html.m .ttt [data-home-find] input{font-size:16px!important}
+html.m .ttt .t-crow{flex-direction:column}
+html.m .ttt .t-crow > label{flex:none!important}

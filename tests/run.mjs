@@ -383,23 +383,25 @@ async function main() {
   console.log('contact');
   const cGuest = browser();
   const cIp = { 'cf-connecting-ip': '203.0.113.7' };
-  const cSent = await cGuest('POST', '/api/contact', { topic: 'question', email: 'Reader@Example.test', message: 'How do I change my initials?', page: '/gift-shop.html' }, cIp);
+  const cSent = await cGuest('POST', '/api/contact', { topic: 'question', subject: '  Changing   initials ', email: 'Reader@Example.test', message: 'How do I change my initials?', page: '/gift-shop.html' }, cIp);
   check('a guest can send a message', cSent.status === 201, cSent.body);
-  check('a message needs a topic, an email and a few words', (await cGuest('POST', '/api/contact', { topic: 'nope', email: 'a@b.test', message: 'long enough text' }, cIp)).body.error.code === 'bad_topic'
-    && (await cGuest('POST', '/api/contact', { topic: 'question', email: 'nope', message: 'long enough text' }, cIp)).body.error.code === 'bad_email'
-    && (await cGuest('POST', '/api/contact', { topic: 'question', email: 'a@b.test', message: 'short' }, cIp)).body.error.code === 'too_short'
-    && (await cGuest('POST', '/api/contact', { topic: 'question', email: 'a@b.test', message: 'x'.repeat(2001) }, cIp)).body.error.code === 'too_long');
+  check('a message needs an email, a topic, a subject and a few words', (await cGuest('POST', '/api/contact', { topic: 'nope', subject: 'Hi', email: 'a@b.test', message: 'long enough text' }, cIp)).body.error.code === 'bad_topic'
+    && (await cGuest('POST', '/api/contact', { topic: 'question', subject: 'Hi', email: 'nope', message: 'long enough text' }, cIp)).body.error.code === 'bad_email'
+    && (await cGuest('POST', '/api/contact', { topic: 'question', subject: 'Hi', email: 'a@b.test', message: 'short' }, cIp)).body.error.code === 'too_short'
+    && (await cGuest('POST', '/api/contact', { topic: 'question', subject: 'Hi', email: 'a@b.test', message: 'x'.repeat(2001) }, cIp)).body.error.code === 'too_long'
+    && (await cGuest('POST', '/api/contact', { topic: 'question', subject: '   ', email: 'a@b.test', message: 'long enough text' }, cIp)).body.error.field === 'subject'
+    && (await cGuest('POST', '/api/contact', { topic: 'question', subject: 'y'.repeat(121), email: 'a@b.test', message: 'long enough text' }, cIp)).body.error.code === 'too_long');
   const cBot = await cGuest('POST', '/api/contact', { topic: 'question', email: 'bot@spam.test', message: 'buy cheap things now', website: 'http://spam.test' }, cIp);
   check('a form filled in by a bot looks sent but is not kept', cBot.status === 201);
-  await boss('POST', '/api/contact', { topic: 'game', email: 'dev@studio.test', message: 'I would like to add my puzzle game.' }, { 'cf-connecting-ip': '203.0.113.8' });
-  for (let i = 0; i < 4; i++) await cGuest('POST', '/api/contact', { topic: 'problem', email: 'reader@example.test', message: 'Message number ' + i + ' about a bug.' }, cIp);
-  const cFlood = await cGuest('POST', '/api/contact', { topic: 'problem', email: 'reader@example.test', message: 'One message too many.' }, cIp);
+  await boss('POST', '/api/contact', { topic: 'game', subject: 'My puzzle game', email: 'dev@studio.test', message: 'I would like to add my puzzle game.' }, { 'cf-connecting-ip': '203.0.113.8' });
+  for (let i = 0; i < 4; i++) await cGuest('POST', '/api/contact', { topic: 'problem', subject: 'Bug ' + i, email: 'reader@example.test', message: 'Message number ' + i + ' about a bug.' }, cIp);
+  const cFlood = await cGuest('POST', '/api/contact', { topic: 'problem', subject: 'Again', email: 'reader@example.test', message: 'One message too many.' }, cIp);
   check('one connection can send 5 messages an hour', cFlood.status === 429, cFlood.body);
   check('messages are for admins only', (await cGuest('GET', '/api/admin/messages')).status === 401 && (await ann('GET', '/api/admin/messages')).status === 403);
   const cInbox = await boss('GET', '/api/admin/messages');
   const cFirst = cInbox.body.messages.find((m) => m.message === 'How do I change my initials?');
   const cBoss = cInbox.body.messages.find((m) => m.topic === 'game');
-  check('admins see new messages, newest first, with the sender', cInbox.body.counts.new === 6 && cInbox.body.messages.length === 6 && cFirst && cFirst.email === 'reader@example.test' && cFirst.page === '/gift-shop.html' && cFirst.topicName === 'A question'
+  check('admins see new messages, newest first, with the sender', cInbox.body.counts.new === 6 && cInbox.body.messages.length === 6 && cFirst && cFirst.email === 'reader@example.test' && cFirst.page === '/gift-shop.html' && cFirst.topicName === 'Question' && cFirst.subject === 'Changing initials'
     && cBoss && cBoss.member && cBoss.member.initials === 'ADM' && !cInbox.body.messages.some((m) => m.email === 'bot@spam.test') && !('ip_hash' in cFirst) && !('ipHash' in cFirst), cInbox.body.counts);
   check('an admin marks a message done and it leaves the new list', (await boss('PATCH', '/api/admin/messages/' + cFirst.id, { status: 'done' })).status === 200
     && (await boss('GET', '/api/admin/messages')).body.counts.new === 5 && (await boss('GET', '/api/admin/messages?status=done')).body.messages[0].id === cFirst.id);

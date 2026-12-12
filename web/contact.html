@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=c230734739">
+<link rel="stylesheet" href="styles.css?v=fcaedbafdc">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -54,21 +54,25 @@
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <form class="t-card" data-contact novalidate style="gap: 16px">
-        <h2 class="t-display">Send us a message</h2>
-        <label class="t-field">What is it about?
-          <select class="t-input" name="topic" data-contact-topic>
-            <option value="">Choose one</option>
-            <option value="question">A question</option>
-            <option value="problem">Something is not working</option>
-            <option value="record">A record or a player</option>
-            <option value="game">Putting my game on TagTheTop</option>
-            <option value="business">Business or partnership</option>
-          </select>
-        </label>
-        <label class="t-field">Your email
+        <label class="t-field" style="width: 340px; max-width: 100%">Your email
           <input class="t-input" type="email" name="email" autocomplete="email" maxlength="254" placeholder="you@example.com">
           <span style="font-size: 12px; font-weight: 400; color: var(--muted)">We only use it to reply to you.</span>
         </label>
+        <div class="t-crow" style="display: flex; gap: 16px">
+          <label class="t-field" style="flex: 0 0 180px; min-width: 0">Topic
+            <select class="t-input" name="topic" data-contact-topic>
+              <option value="">Choose a topic</option>
+              <option value="question">Question</option>
+              <option value="problem">Bug report</option>
+              <option value="record">Record or player</option>
+              <option value="game">Add my game</option>
+              <option value="business">Business</option>
+            </select>
+          </label>
+          <label class="t-field" style="flex: 1 1 0; min-width: 0">Subject
+            <input class="t-input" type="text" name="subject" maxlength="120" placeholder="A few words about it">
+          </label>
+        </div>
         <label class="t-field">Message
           <textarea class="t-input" name="message" rows="8" maxlength="2000" placeholder="Tell us what happened, which game and which page if it helps." style="height: auto; min-height: 180px; padding: 12px 14px; line-height: 1.5; resize: vertical"></textarea>
           <span data-contact-count style="align-self: flex-end; font-size: 12px; font-weight: 400; color: var(--muted)">0/2000</span>
@@ -196,6 +200,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=352960fb93"></script>
+<script src="site.js?v=390fd53470"></script>
 </body>
 </html>
