@@ -1308,7 +1308,8 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
 '''+stat(N_THR,'throne now')+stat(N_TOP,'in a top 10')+stat(N_ALL,'games played',True)+'''        </div>
       </div>
 
-      <div style="flex: 1 1 400px; max-width: 440px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px">
+      <div style="flex: 1 1 400px; max-width: 440px; min-width: 0; box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--ink); overflow: hidden; display: flex; flex-direction: column">
+        <div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: center; gap: 10px">
           '''+crown(26,'flex-shrink: 0; transform: rotate(-8deg)')+'''
           <h2 class="t-display" style="margin: 0; flex-grow: 1; font-size: 20px; line-height: 1.1">Your throne</h2>
@@ -1323,6 +1324,11 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
           <a href="Game.dc.html" class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Share my rank</a>
           <a href="Game.dc.html" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Play again</a>
         </div>
+        </div>
+        <a href="Main.dc.html" style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 20px; background: var(--mint); font-size: 13px; font-weight: 700">
+          <span style="white-space: nowrap">3 new games have no champion yet</span>
+          <span style="white-space: nowrap; text-decoration: underline; text-underline-offset: 3px">Set the first record</span>
+        </a>
       </div>
     </div>
   </section>
@@ -1346,9 +1352,6 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
       <div style="display: flex; justify-content: center">
         <button type="button" class="t-btn t-btn-paper" data-rec-more style="height: 40px; padding: 0 18px; font-size: 14px">Show '''+str(min(PAGE_N,N_ALL-PAGE_N))+''' more</button>
       </div>
-      <a href="Main.dc.html" class="t-row" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 16px; background: var(--mint); border: 2px solid var(--ink); border-radius: 12px; font-size: 13px; font-weight: 600">
-        <span>3 new games have no champion yet</span><span style="font-weight: 800; text-decoration: underline; text-underline-offset: 3px">Set the first record</span>
-      </a>
     </main>
 
     <aside style="flex: 1 1 300px; max-width: 300px; min-width: 0">
