@@ -1294,7 +1294,7 @@ def stat(n,label,last=False):
 MENU_CUR=lambda page,h: h.replace('<a href="%s.dc.html">'%page,'<a href="%s.dc.html" aria-current="page" style="background: var(--page)">'%page)
 RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header(''))+OUT_BLOCK+'''
   <section data-acct-in aria-label="My profile" style="background: var(--sun)">
-    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; min-height: 400px; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
       <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; align-items: center; gap: 24px">
           '''+tile(112,42,24)+'''
@@ -1500,7 +1500,7 @@ STAMPS=[gitem(gstamp('GG','var(--lime)'),'GG stamp','Stamp','#ff3d8b','$0.49'),
         gitem(gstamp('No. 1','var(--mint)'),'No. 1 stamp','Stamp','#ff3d8b','$0.49')]
 SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
   <section aria-label="Gift Shop" style="background: var(--mint)">
-    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; min-height: 400px; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
       <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
         <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--sun); font-size: 13px; font-weight: 800">New</span>
         <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">Gift Shop</h1>
@@ -1585,7 +1585,7 @@ OWNED_STAMPS=[gown(gstamp('GG','var(--lime)'),'GG stamp','Stamp','#ff3d8b',True)
               gown(gstamp('Rematch','var(--sun)'),'Rematch stamp','Stamp','#ff3d8b',False)]
 ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+OUT_BLOCK+"""
   <section data-acct-in aria-label="My items" style="background: var(--sun)">
-    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; min-height: 400px; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
       <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; align-items: center; gap: 24px">
           """+tile(112,34,24)+"""
