@@ -1331,10 +1331,6 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
 
   <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main data-recs style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-      <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 16px; margin-bottom: -6px">
-        <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Rank records</h2>
-        <span data-rec-count role="status" style="font-size: 13px; color: var(--muted)">Showing '''+str(PAGE_N)+''' of '''+str(N_ALL)+''', your best in each game</span>
-      </div>
       <div style="border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Filter records">
 '''+chipb('all','All',N_ALL,True)+chipb('top10','Top 10',N_TOP)+chipb('out','Outside top 10',N_ALL-N_TOP)+chipb('dropped','Dropped lately',N_DROP)+'''        </div>
