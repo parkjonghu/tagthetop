@@ -2660,16 +2660,19 @@
     var MENU = icon('<path d="M4 7h16M4 12h16M4 17h16"/>'), CLOSE = icon('<path d="M6 6l12 12M18 6L6 18"/>');
     var menuBtn = document.createElement('button'); menuBtn.type = 'button'; menuBtn.className = 'm-ico'; menuBtn.setAttribute('data-m-menu', ''); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.setAttribute('aria-label', 'Menu'); menuBtn.innerHTML = MENU;
     bar.appendChild(menuBtn);
-    // The menu button drops the site links down; the account button beside it keeps its own menu, as on a PC.
-    var acct = head.querySelector('.t-menu');
+    // One dropdown under the menu button: the site links, then Log in and Sign up, or the member's name and account links.
+    var drop = document.createElement('div'); drop.className = 'm-drop';
+    ['.t-nav', '.t-guest', '.t-user'].forEach(function (q) { var el = bar.querySelector(q); if (el) drop.appendChild(el); });
+    bar.appendChild(drop);
+    var acct = drop.querySelector('.t-menu');
+    drop.addEventListener('click', function (e) { if (!e.target.closest('a, button')) e.stopPropagation(); });
     var setMenu = function (open) {
       head.classList.toggle('m-open', open);
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Menu'); menuBtn.innerHTML = open ? CLOSE : MENU;
-      if (open && acct) acct.open = false;
+      if (acct) acct.open = open;
     };
     menuBtn.addEventListener('click', function (e) { e.stopPropagation(); setMenu(!head.classList.contains('m-open')); });
-    if (acct) acct.addEventListener('toggle', function () { if (acct.open) setMenu(false); });
-    document.addEventListener('click', function (e) { if (head.classList.contains('m-open') && (!e.target.closest('.t-nav') || e.target.closest('a'))) setMenu(false); });
+    document.addEventListener('click', function (e) { if (head.classList.contains('m-open') && (!e.target.closest('.m-drop') || e.target.closest('a, button'))) setMenu(false); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && head.classList.contains('m-open')) setMenu(false); });
   }
   // Home: the Live records card moves under the games, and a one-line strip under the promo shows the latest record.

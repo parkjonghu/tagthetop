@@ -110,24 +110,23 @@ def chip(rank):
 POP = 'position: absolute; z-index: 6; top: 62px; width: 190px; box-sizing: border-box; padding: 6px; background: var(--paper); border: 2px solid var(--ink); border-radius: 14px; box-shadow: 5px 5px 0 var(--ink); display: flex; flex-direction: column'
 POPA = 'display: flex; align-items: center; height: 44px; padding: 0 12px; border-radius: 8px; font-size: 15px; font-weight: 600'
 
-def header(user=False, drop=None, back=None):
-    """Top bar like the PC header: Log in and Sign up (or the initials button), then the menu button.
-    drop='menu' shows the Hall of Fame / Gift Shop dropdown, drop='acct' the account dropdown."""
+def header(user=False, drop=False, back=None):
+    """Top bar: the logo and one menu button. drop=True shows its dropdown: the site links, then
+    Log in and Sign up for a guest, or the member's name and account links."""
     left = ''
     if back:
         left = '<span class="m-ico" style="margin-left: -12px" aria-label="Back">%s</span>' % ico('back')
-    if user:
-        who = '<span aria-label="Account menu, signed in as HJK" style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: %s; font-weight: 800; letter-spacing: .08em">HJK<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"%s><path d="M5 9l7 7 7-7"/></svg></span>' % (
-            ('var(--pink)', ' style="transform: rotate(180deg)"') if drop == 'acct' else ('var(--sun)', ''))
-    else:
-        who = '<span style="font-size: 14px; font-weight: 600">Log in</span><span style="display: inline-flex; align-items: center; height: 34px; margin-left: 8px; padding: 0 14px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 13px; font-weight: 800">Sign up</span>'
-    btn = '<span class="m-ico" aria-label="%s">%s</span>' % (('Close menu', ico('close')) if drop == 'menu' else ('Menu', ico('menu')))
+    btn = '<span class="m-ico" aria-label="%s">%s</span>' % (('Close menu', ico('close')) if drop else ('Menu', ico('menu')))
     pop = ''
-    if drop == 'menu':
-        pop = '<nav aria-label="Main menu" style="%s; right: 8px">%s</nav>' % (POP, ''.join('<a style="%s%s">%s</a>' % (POPA, '', l) for l in ['Hall of Fame', 'Gift Shop']))
-    elif drop == 'acct':
-        pop = '<div style="%s; right: 56px">%s<a style="%s; margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px">Log out</a></div>' % (POP, ''.join('<a style="%s">%s</a>' % (POPA, l) for l in ['My records', 'My items', 'Account']), POPA)
-    return '<header class="m-head">%s<span class="m-logo">TagTheTop</span>%s%s</header>\n%s' % (left, who, btn, pop)
+    if drop:
+        rows = ''.join('<a style="%s">%s</a>' % (POPA, l) for l in ['Hall of Fame', 'Gift Shop'])
+        line = '<span style="height: 1px; margin: 6px 0; background: var(--line)"></span>'
+        if user:
+            rows += line + '<span style="%s; font-weight: 800; letter-spacing: .08em">HJK</span>' % POPA + ''.join('<a style="%s">%s</a>' % (POPA, l) for l in ['My records', 'My items', 'Account']) + '<a style="%s; color: var(--muted)">Log out</a>' % POPA
+        else:
+            rows += line + '<a style="%s">Log in</a><a style="%s; font-weight: 800">Sign up</a>' % (POPA, POPA)
+        pop = '<nav aria-label="Menu" style="%s; right: 8px">%s</nav>' % (POP.replace('width: 190px', 'width: 200px'), rows)
+    return '<header class="m-head">%s<span class="m-logo">TagTheTop</span>%s</header>\n%s' % (left, btn, pop)
 
 FOOT = '''<footer class="m-foot">
   <nav><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#ads">Advertise</a></nav></footer>
@@ -213,8 +212,8 @@ home = header() + HOME_BODY
 boards['MobileHome'] = ('Phone home', home, 1760)
 
 # 2. Menus: small dropdowns under the header, like the PC account menu -------------------------
-boards['MobileMenu'] = ('Phone menu dropdown: Hall of Fame and Gift Shop', None, 844)
-boards['MobileMenuUser'] = ('Phone account dropdown, signed in', None, 844)
+boards['MobileMenu'] = ('Phone menu dropdown, guest', None, 844)
+boards['MobileMenuUser'] = ('Phone menu dropdown, signed in', None, 844)
 
 # 3. Game page ----------------------------------------------------------------------------
 game = header() + '''<section aria-label="Block Stack throne" style="height: 136px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 8px; background: var(--sun)">
@@ -442,8 +441,8 @@ record = header() + '''<div class="m-wrap">
   <span class="m-btn" style="margin-top: 10px">See the Block Stack ranking</span>
   <div class="m-card" style="margin-top: 24px"><div class="m-cap"><span>Block Stack now</span><span>Top 5</span></div>''' + rank_rows([(1, 'HJK', '215,800', '이 점수 넘으면 커피 삼', ''), (2, 'PHT', '212,300', '선영아 사랑해', ''), (3, 'KJW', '209,750', '', ''), (4, 'YUN', '198,400', '', ''), (5, 'LEE', '187,950', '', '')]) + '''</div>
   <div style="margin-top: 24px">''' + AD + '''</div></div>''' + FOOT
-boards['MobileMenu'] = (boards['MobileMenu'][0], '<div style="flex: none">' + header(drop='menu') + HOME_BODY + '</div>', 844)
-boards['MobileMenuUser'] = (boards['MobileMenuUser'][0], '<div style="flex: none">' + header(user=True, drop='acct') + HOME_BODY + '</div>', 844)
+boards['MobileMenu'] = (boards['MobileMenu'][0], '<div style="flex: none">' + header(drop=True) + HOME_BODY + '</div>', 844)
+boards['MobileMenuUser'] = (boards['MobileMenuUser'][0], '<div style="flex: none">' + header(user=True, drop=True) + HOME_BODY + '</div>', 844)
 boards['MobileRecord'] = ('Phone shared record page', record, 1320)
 
 # Board heights fit the content: MEASURE=1 writes the pages without a fixed height so a browser can

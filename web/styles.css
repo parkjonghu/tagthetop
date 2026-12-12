@@ -331,16 +331,21 @@ html.m .ttt > header{position:sticky;top:0;z-index:30;border-bottom:2px solid va
 html.m .ttt > header > div{padding:0 8px 0 16px!important;min-height:56px!important;gap:4px!important;flex-wrap:nowrap!important}
 html.m .ttt > header > div > a:first-child{flex:1 1 0;min-width:0}
 html.m .ttt > header > div > a:first-child .t-display{font-size:22px!important}
-html.m .ttt > header .t-nav{display:none!important}
-html.m .ttt > header .t-guest{gap:12px!important;font-size:14px}
-html.m .ttt > header .t-guest .t-btn{height:34px;padding:0 14px;font-size:13px}
-html.m .ttt > header .t-avatar{height:34px;padding:0 12px}
 html.m .ttt .m-ico{display:flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer}
-/* the menu button drops Hall of Fame and Gift Shop down in the same box as the account menu */
-html.m .ttt > header.m-open .t-nav{display:flex!important;flex-direction:column;gap:0!important;position:absolute;z-index:40;top:calc(100% + 6px);right:8px;width:190px;box-sizing:border-box;padding:6px;background:var(--paper);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink)}
-html.m .ttt > header.m-open .t-nav a{display:flex;align-items:center;height:44px;padding:0 12px;border:0;border-radius:8px;font-size:15px;font-weight:600;color:var(--ink)}
-html.m .ttt > header.m-open .t-nav a[aria-current="page"]{background:var(--sun)}
-html.m .ttt > header .t-menu-pop a,html.m .ttt > header .t-menu-pop button{height:44px}
+/* one menu button; its dropdown holds the site links, then Log in and Sign up or the member's name and account links */
+html.m .ttt > header .m-drop{display:none}
+html.m .ttt > header.m-open .m-drop{display:flex;flex-direction:column;position:absolute;z-index:40;top:calc(100% + 6px);right:8px;width:200px;box-sizing:border-box;padding:6px;background:var(--paper);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink)}
+html.m .ttt .m-drop .t-nav{display:flex!important;flex-direction:column;gap:0!important;font-size:15px!important}
+html.m .ttt .m-drop a,html.m .ttt .m-drop button{display:flex;align-items:center;justify-content:flex-start;width:100%;height:44px;box-sizing:border-box;margin:0;padding:0 12px;border:0;border-radius:8px;background:none;box-shadow:none;font:inherit;font-size:15px;font-weight:600;color:var(--ink);text-align:left;transform:none}
+html.m .ttt .m-drop .t-nav a[aria-current="page"]{background:var(--sun)}
+html.m .ttt .m-drop .t-guest:not([hidden]){display:flex!important;flex-direction:column;align-items:stretch!important;gap:0!important;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+html.m .ttt .m-drop .t-guest .t-btn{font-weight:800}
+html.m .ttt .m-drop .t-user:not([hidden]){display:block!important;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+html.m .ttt .m-drop .t-menu > summary{pointer-events:none;display:flex;justify-content:flex-start;height:44px;padding:0 12px;border:0;border-radius:0;background:none!important;font-size:15px}
+html.m .ttt .m-drop .t-menu > summary > svg{display:none}
+html.m .ttt .m-drop .t-menu > summary .t-face-sm{margin-left:0;margin-right:8px}
+html.m .ttt .m-drop .t-menu-pop{position:static!important;display:flex;width:auto!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+html.m .ttt .m-drop .t-menu-pop button{margin-top:0;border-top:0;color:var(--muted)}
 html.m .ttt > footer{position:static!important}
 html.m .ttt > footer > div{min-height:48px;padding:0 16px!important;justify-content:center;gap:4px 20px!important;font-size:12px!important}
 html.m .ttt > footer > div > span:first-child{display:none}
