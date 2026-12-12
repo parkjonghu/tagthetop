@@ -82,10 +82,12 @@ MSGS = [
 ]
 CHIP = 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sun); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 800; white-space: nowrap'
 CHEV = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"%s><path d="M6 9l6 6 6-6"/></svg>'
-GRID = 'display: grid; grid-template-columns: 136px minmax(0, 1fr) 200px 124px 20px; align-items: center; gap: 16px; padding: 0 20px'
+GRID = 'display: grid; grid-template-columns: 18px 136px minmax(0, 1fr) 200px 124px 20px; align-items: center; gap: 16px; padding: 0 20px'
+BOX = '<input type="checkbox" aria-label="Select"%s style="width: 18px; height: 18px; margin: 0; accent-color: #17142b">'
+PICKED = (1, 2)
 ELL = 'overflow: hidden; text-overflow: ellipsis; white-space: nowrap'
 REPLY = '''
-            <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 2px solid var(--ink); border-radius: 12px; background: var(--paper)">
+            <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 4px; padding: 16px 18px; border-radius: 12px; background: var(--paper)">
               <label class="t-field" style="width: 340px">Answers go to<input class="t-input" type="email" value="you@gmail.com" style="font-weight: 400"><span style="font-size: 12px; font-weight: 400; color: var(--muted)">The reply comes from the site's address. When they answer, it goes here. Remembered for next time.</span></label>
               <label class="t-field">Your reply to hjk@example.com<textarea class="t-input" rows="4" style="height: auto; min-height: 110px; padding: 12px 14px; line-height: 1.5; font-weight: 400">Thanks for telling us. The sound now stops when you leave the page. Try it again and let us know.</textarea><span style="font-size: 12px; font-weight: 400; color: var(--muted)">Their message is quoted under your reply.</span></label>
               <div style="display: flex; align-items: center; gap: 16px"><span class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Send reply</span><span style="font-size: 13px; font-weight: 600">Cancel</span></div>
@@ -94,20 +96,21 @@ REPLY = '''
 def row(k, t, e, m, w, sub, msg, pg):
     open_ = k == 0
     head = ('''          <div role="button" aria-expanded="%s" style="%s; height: 56px; %s">
+            %s
             <span><span style="%s">%s</span></span>
             <span style="%s"><b style="font-size: 14px">%s</b><span style="color: var(--muted)">&nbsp;&nbsp;%s</span></span>
             <span style="%s; font-size: 13px">%s</span>
             <span style="font-size: 13px; color: var(--muted); text-align: right">%s</span>
             %s
-          </div>''' % ('true' if open_ else 'false', GRID, 'border-top: 1px solid var(--line)' + ('; background: var(--page)' if open_ else ''),
-                     CHIP, t, ELL, sub, msg, ELL, e, w, CHEV % (' style="transform: rotate(180deg)"' if open_ else '')))
+          </div>''' % ('true' if open_ else 'false', GRID, 'border-top: 1px solid var(--line)' + ('; background: var(--page)' if open_ else ('; background: #fff8dc' if k in PICKED else '')),
+                     BOX % (' checked' if k in PICKED else ''), CHIP, t, ELL, sub, msg, ELL, e, w, CHEV % (' style="transform: rotate(180deg)"' if open_ else '')))
     if not open_:
         return head + '\n'
     body = '''
-          <div style="padding: 4px 20px 20px 172px; background: var(--page); display: flex; flex-direction: column; gap: 12px">
+          <div style="padding: 4px 20px 20px 206px; background: var(--page); display: flex; flex-direction: column; gap: 12px">
             <div style="font-size: 13px; color: var(--muted)"><b style="color: var(--ink)">%s</b>&nbsp;&nbsp;%s&nbsp;&nbsp;Sent after visiting %s</div>
             <p style="margin: 0; white-space: pre-wrap; font-size: 14px; line-height: 1.55">%s</p>
-            <div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Open in mail app</span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span></div>%s
+            <div style="display: flex; align-items: center; gap: 14px"><span style="font-size: 13px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px">Open in mail app</span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">On hold</span></div>%s
           </div>''' % (e, m, pg, msg, REPLY)
     return head + body + '\n'
 
@@ -116,13 +119,20 @@ MAIN = '''    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; p
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
           <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Messages</h1>
-          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Open a row to read and reply; a reply moves the message to Done.</p>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Open a row to read and reply; a reply moves the message to Done. Tick rows to act on several at once.</p>
         </div>
         <div style="border-bottom: 2px solid var(--ink)">
-          <div class="t-tabs" role="tablist" aria-label="Show messages"><button type="button" role="tab" class="t-tab" aria-selected="true">New<span class="t-tabn">8</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Done<span class="t-tabn">12</span></button></div>
+          <div class="t-tabs" role="tablist" aria-label="Show messages"><button type="button" role="tab" class="t-tab" aria-selected="true">New<span class="t-tabn">8</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Done<span class="t-tabn">12</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">On hold<span class="t-tabn">2</span></button></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 8px 0 20px; border-radius: 12px; background: var(--ink); color: var(--paper)">
+          <b style="font-size: 14px; flex-grow: 1">2 selected</b>
+          <span class="t-btn t-btn-paper" style="height: 34px; padding: 0 14px; font-size: 13px; box-shadow: none">Mark done</span>
+          <span class="t-btn t-btn-paper" style="height: 34px; padding: 0 14px; font-size: 13px; box-shadow: none">On hold</span>
+          <span class="t-btn" style="height: 34px; padding: 0 14px; font-size: 13px; box-shadow: none; background: #e5484d; border-color: #e5484d; color: #fff">Delete</span>
+          <span style="padding: 0 10px; font-size: 13px; font-weight: 600; color: #d8d4ea">Clear</span>
         </div>
         <div style="border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden">
-          <div style="''' + GRID + '''; height: 40px; font-size: 12px; font-weight: 700; color: var(--muted)"><span>Topic</span><span>Subject</span><span>From</span><span style="text-align: right">Received</span><span></span></div>
+          <div style="''' + GRID + '''; height: 40px; font-size: 12px; font-weight: 700; color: var(--muted)">''' + BOX % '' + '''<span>Topic</span><span>Subject</span><span>From</span><span style="text-align: right">Received</span><span></span></div>
 ''' + rows + '''        </div>
       </div>
     </main>
@@ -132,7 +142,7 @@ t = re.sub(r'\n\s*<a href="AdminMessages\.dc\.html"[^>]*>Messages</a>', '', t)  
 i = t.index('    <main style="flex-grow: 1;'); j = t.index('    </main>') + len('    </main>\n')
 m = t[:i] + MAIN + t[j:]
 m = m.replace('<a href="AdminTraffic.dc.html" aria-current="page">Traffic</a>', '<a href="AdminTraffic.dc.html">Traffic</a>\n      <a href="AdminMessages.dc.html" aria-current="page">Messages</a>')
-m = re.sub(r'"height":\d+\}', '"height":1330}', m, count=1)
+m = re.sub(r'"height":\d+\}', '"height":1400}', m, count=1)
 m = m.replace('<title>Traffic', '<title>Messages')
 # the tab styles live with the boards that have tabs; the Traffic board has none
 TABCSS = ''.join(re.findall(r'\.t-tabs\{[^}]*\}|\.t-tab(?::hover|\[aria-selected="true"\])?\{[^}]*\}|\.t-tabn\{[^}]*\}', rd('AdminMembers.dc.html'))[:5])
