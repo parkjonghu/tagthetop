@@ -95,6 +95,7 @@ def ico(name, size=22, color='#17142b'):
         'back': '<path d="M15 5l-7 7 7 7"/>',
         'play': '',
         'crown': '',
+        'down': '<path d="M6 9l6 6 6-6"/>',
     }[name]
     return '<svg aria-hidden="true" width="%d" height="%d" viewBox="0 0 24 24" fill="none" stroke="%s" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">%s</svg>' % (size, size, color, d)
 
@@ -129,7 +130,7 @@ def header(user=False, drop=False, back=None):
     return '<header class="m-head">%s<span class="m-logo">TagTheTop</span>%s</header>\n%s' % (left, btn, pop)
 
 FOOT = '''<footer class="m-foot">
-  <nav><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="#contact">Contact</a></nav></footer>
+  <nav><a href="#terms">Terms of Service</a><a href="#privacy">Privacy Policy</a><a href="MobileContact.dc.html">Contact</a></nav></footer>
 '''
 AD = '<div class="m-ad" role="img" aria-label="Ad slot 320×100"><b style="font-size: 13px">Advertisement</b>320×100</div>'
 
@@ -430,6 +431,28 @@ items = header(user=True) + '''<div class="m-wrap"><h1 class="m-h1">My items</h1
   <h2 class="m-h2" style="margin-top: 24px">Purchases</h2>
   <div class="m-card" style="margin-top: 12px">''' + ''.join('<div class="m-row" style="grid-template-columns: minmax(0,1fr) auto"><span><b style="display: block; font-size: 14px">%s</b><span style="font-size: 12px; color: var(--muted)">%s</span></span><span class="m-num">%s</span></div>' % r for r in [('Rematch stamp', 'Dec 8, 2026', '$0.49'), ('GG stamp', 'Dec 5, 2026', '$0.49'), ('Launch pack', 'Dec 3, 2026', '$1.99')]) + '''</div></div>''' + FOOT
 boards['MobileMyItems'] = ('Phone my items', items, 1500)
+
+contact = header() + '''<div class="m-wrap"><h1 class="m-h1">Contact</h1><p class="m-sub">Questions, problems or ideas. We read every message and reply by email.</p>
+  <div class="m-card" style="margin-top: 16px; padding: 16px">
+    <b class="t-display" style="display: block; margin-bottom: 14px; font-size: 20px; font-weight: 400">Send us a message</b>
+    <label class="m-label">What is it about?</label>
+    <div class="m-input" style="display: flex; align-items: center; justify-content: space-between">Something is not working''' + ico('down', 18) + '''</div>
+    <label class="m-label" style="margin-top: 14px">Your email</label>
+    <div class="m-input" style="display: flex; align-items: center">hjk@example.com</div>
+    <p class="m-note" style="margin: 6px 0 0">We only use it to reply to you.</p>
+    <label class="m-label" style="margin-top: 14px">Message</label>
+    <div class="m-input" style="height: 160px; padding: 12px 14px; line-height: 1.5">The sound in Block Stack keeps playing after I leave the game page.</div>
+    <p class="m-note" style="margin: 6px 0 0; text-align: right">66/2000</p>
+    <span class="m-btn ink" style="margin-top: 12px">Send message</span>
+    <p class="m-note" style="margin: 10px 0 0">Most replies go out within a few days.</p>
+  </div>
+  <div class="m-card" style="margin-top: 12px; padding: 16px; font-size: 14px; line-height: 1.5">
+    <b class="t-display" style="display: block; margin-bottom: 8px; font-size: 20px; font-weight: 400">Quicker ways</b>
+    <p style="margin: 0"><b>Lost your account?</b> Open <span class="t-link">Log in</span> and choose Find your account.</p>
+    <p style="margin: 8px 0 0"><b>A rude message or a strange score?</b> Report it from the record on its game's ranking.</p>
+  </div>
+</div>''' + FOOT
+boards['MobileContact'] = ('Phone contact', contact, 1200)
 
 # 10. Shared record page (/r/code) ----------------------------------------------------------
 record = header() + '''<div class="m-wrap">

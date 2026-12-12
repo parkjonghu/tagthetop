@@ -659,6 +659,48 @@
     adminQueue();
   }
 
+  // Admin: messages from the Contact page
+  var inbox = document.querySelector('[data-inbox]');
+  if (inbox) {
+    var iList = inbox.querySelector('[data-inbox-list]'), iEmpty = inbox.querySelector('[data-inbox-empty]'), iTab = 'new';
+    var iWhen = function (t) { var d = new Date(t * 1000); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); };
+    var iEl = function (tag, css, text) { var e = document.createElement(tag); if (css) e.style.cssText = css; if (text != null) e.textContent = text; return e; };
+    var iLoad = function () {
+      inbox.querySelectorAll('[data-inbox-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-inbox-tab') === iTab)); });
+      adminGet('/api/admin/messages?status=' + iTab).then(function (r) {
+        inbox.querySelector('[data-inbox-count="new"]').textContent = r.counts.new;
+        inbox.querySelector('[data-inbox-count="done"]').textContent = r.counts.done;
+        iList.textContent = '';
+        iEmpty.hidden = r.messages.length > 0;
+        iEmpty.textContent = iTab === 'new' ? 'No new messages.' : 'Nothing marked done yet.';
+        r.messages.forEach(function (m) {
+          var card = iEl('article', ''); card.className = 't-card'; card.setAttribute('data-inbox-msg', m.id);
+          var top = iEl('div', 'display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px');
+          top.append(iEl('span', 'display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sun); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 800', m.topicName));
+          var who = iEl('b', 'font-size: 15px', m.email); top.append(who);
+          if (m.member) top.append(iEl('span', 'font-size: 13px; color: var(--muted)', 'Member ' + m.member.initials));
+          top.append(iEl('span', 'margin-left: auto; font-size: 13px; color: var(--muted)', iWhen(m.createdAt)));
+          var body = iEl('p', 'white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.55', m.message);
+          var low = iEl('div', 'display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)');
+          if (m.page) low.append(iEl('span', 'font-size: 13px; color: var(--muted)', 'Sent after visiting ' + m.page));
+          low.append(iEl('span', 'flex-grow: 1'));
+          var reply = iEl('a', 'height: 36px; padding: 0 14px; font-size: 13px', 'Reply by email'); reply.className = 't-btn t-btn-paper';
+          reply.href = 'mailto:' + encodeURIComponent(m.email) + '?subject=' + encodeURIComponent('Re: your message to TagTheTop') + '&body=' + encodeURIComponent('\n\n---\nYou wrote:\n' + m.message);
+          var flip = iEl('button', 'height: 36px; padding: 0 14px; font-size: 13px', m.status === 'new' ? 'Mark done' : 'Move back to new'); flip.type = 'button'; flip.className = 't-btn t-btn-ink'; flip.setAttribute('data-inbox-flip', '');
+          flip.addEventListener('click', function () {
+            flip.disabled = true;
+            window.tttApi('PATCH', '/api/admin/messages/' + encodeURIComponent(m.id), { status: m.status === 'new' ? 'done' : 'new' }).then(iLoad, function (e) { flip.disabled = false; flip.textContent = e.message; });
+          });
+          low.append(reply, flip);
+          card.append(top, body, low);
+          iList.append(card);
+        });
+      }, function () { iList.textContent = ''; iEmpty.hidden = false; iEmpty.textContent = 'The messages could not be loaded. Log in as an admin and reload the page.'; });
+    };
+    inbox.querySelectorAll('[data-inbox-tab]').forEach(function (b) { b.addEventListener('click', function () { iTab = b.getAttribute('data-inbox-tab'); iLoad(); }); });
+    iLoad();
+  }
+
   // Admin: traffic, from the server's daily counts
   var tbox = document.querySelector('[data-traffic]');
   if (tbox) {
@@ -666,7 +708,7 @@
     var tDay = function (d) { var p = d.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+p[1] - 1] + ' ' + (+p[2]); };
     var tRatio = function (a, b) { return b ? (a / b).toFixed(1).replace(/\.0$/, '') : '0'; };
     var tPct = function (a, b) { return b ? Math.round(a * 100 / b) + '%' : '0%'; };
-    var PAGES = { home: 'Home', record: 'Record pages (shared links)', 'hall-of-fame': 'Hall of Fame', 'gift-shop': 'Gift Shop', 'my-records': 'My records', 'my-items': 'My items', account: 'Account', game: 'Game page', other: 'Other pages' };
+    var PAGES = { home: 'Home', record: 'Record pages (shared links)', 'hall-of-fame': 'Hall of Fame', 'gift-shop': 'Gift Shop', 'my-records': 'My records', 'my-items': 'My items', account: 'Account', contact: 'Contact', game: 'Game page', other: 'Other pages' };
     var SOURCES = { direct: 'Direct or unknown', 'shared record': 'Shared record links', 't.co': 't.co (X)', 'x.com': 'x.com (X)' };
     var cell = function (content) { var sp = document.createElement('span'); if (content && content.nodeType) sp.append(content); else sp.textContent = content; return sp; };
     var fillBox = function (name, rows, make) {
@@ -2649,6 +2691,46 @@
       window.tttApi('GET', '/api/records/code/' + encodeURIComponent(recData.code)).then(function (res) { recData = res.record; recShow(recData); }, function () {});
     });
   }
+})();
+
+// ---- Contact page: the form sends to /api/contact; admins read it under Messages ----
+(function () {
+  var form = document.querySelector('form[data-contact]');
+  if (!form) return;
+  var done = document.querySelector('[data-contact-done]'), err = form.querySelector('.t-err'), send = form.querySelector('[data-contact-send]');
+  var count = form.querySelector('[data-contact-count]'), text = form.elements.message;
+  var sync = function () { count.textContent = Array.from(text.value).length + '/2000'; };
+  text.addEventListener('input', sync); sync();
+  // ?topic=game picks the topic; a member's email is filled in for them.
+  var want = new URLSearchParams(location.search).get('topic');
+  if (want && form.elements.topic.querySelector('option[value="' + want.replace(/[^a-z]/g, '') + '"]')) form.elements.topic.value = want;
+  if (window.tttApi) window.tttApi('GET', '/api/me').then(function (res) { if (res.member && res.member.email && !form.elements.email.value) form.elements.email.value = res.member.email; }, function () {});
+  var from = '';
+  try { var r = new URL(document.referrer); if (r.origin === location.origin && r.pathname !== location.pathname) from = (r.pathname + r.search).slice(0, 200); } catch (e) {}
+  var mark = function (name) { Array.prototype.forEach.call(form.elements, function (el) { if (el.name) el.setAttribute('aria-invalid', el.name === name ? 'true' : 'false'); }); };
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = form.elements, email = f.email.value.trim(), msg = f.message.value.trim();
+    err.textContent = ''; mark('');
+    if (!f.topic.value) { err.textContent = 'Choose what your message is about.'; mark('topic'); f.topic.focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { err.textContent = 'Enter an email we can reply to.'; mark('email'); f.email.focus(); return; }
+    if (Array.from(msg).length < 10) { err.textContent = 'Write a little more so we can help.'; mark('message'); f.message.focus(); return; }
+    send.disabled = true; send.textContent = 'Sending…';
+    fetch('/api/contact', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ topic: f.topic.value, email: email, message: msg, page: from || undefined, website: f.website.value }) })
+      .then(function (res) { return res.json().then(function (b) { if (!res.ok) throw (b && b.error) || {}; return b; }); })
+      .then(function () {
+        done.querySelector('[data-contact-to]').textContent = email;
+        form.hidden = true; done.hidden = false;
+        var h = done.querySelector('h2'); h.setAttribute('tabindex', '-1'); h.focus();
+      }, function (e2) {
+        err.textContent = (e2 && !(e2 instanceof Error) && e2.message) || 'The message could not be sent. Check your connection and try again.';
+        if (e2 && e2.field) mark(e2.field);
+      })
+      .then(function () { send.disabled = false; send.textContent = 'Send message'; });
+  });
+  done.querySelector('[data-contact-again]').addEventListener('click', function () {
+    form.elements.message.value = ''; sync(); form.hidden = false; done.hidden = true; form.elements.topic.focus();
+  });
 })();
 
 // ---- Phone layout (only when <html class="m">): header buttons, the menu, the ad slot ----

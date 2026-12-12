@@ -1,0 +1,114 @@
+# Contact page boards for the layout canvas, built from boards that are already there.
+#   python3 design/tools/contact_boards.py <canvas project dir>
+# Contact.dc.html        from Account.dc.html (same header, band and footer), with the form filled in as an example
+# AdminMessages.dc.html  from AdminTraffic.dc.html (same admin frame), with three sample messages
+# Also points every footer Contact link at the Contact board and adds Messages to the admin menus.
+# The phone board (MobileContact) comes from mobile.py.
+import glob, os, re, sys
+P = sys.argv[1]
+rd = lambda n: open(os.path.join(P, n), encoding='utf-8').read()
+wr = lambda n, s: open(os.path.join(P, n), 'w', encoding='utf-8').write(s)
+
+FORM = '''
+  <section aria-label="Contact" style="background: var(--sun)">
+    <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
+      <div style="flex: 1 1 240px; min-width: 0">
+        <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">Contact</h1>
+        <p style="margin: 6px 0 0; font-size: 15px; font-weight: 600">Questions, problems or ideas. We read every message and reply by email.</p>
+      </div>
+    </div>
+  </section>
+
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+    <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+      <form class="t-card" style="gap: 16px">
+        <h2 class="t-display">Send us a message</h2>
+        <label class="t-field">What is it about?
+          <select class="t-input"><option>Choose one</option><option>A question</option><option selected>Something is not working</option><option>A record or a player</option><option>Putting my game on TagTheTop</option><option>Business or partnership</option></select>
+        </label>
+        <label class="t-field">Your email
+          <input class="t-input" type="email" value="hjk@example.com">
+          <span style="font-size: 12px; font-weight: 400; color: var(--muted)">We only use it to reply to you. Filled in for members.</span>
+        </label>
+        <label class="t-field">Message
+          <textarea class="t-input" rows="8" style="height: auto; min-height: 180px; padding: 12px 14px; line-height: 1.5; resize: vertical; font-weight: 400">The sound in Block Stack keeps playing after I leave the game page. Chrome on Windows.</textarea>
+          <span style="align-self: flex-end; font-size: 12px; font-weight: 400; color: var(--muted)">86/2000</span>
+        </label>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
+          <span class="t-btn t-btn-ink">Send message</span>
+          <span style="font-size: 13px; color: var(--muted)">Most replies go out within a few days.</span>
+        </div>
+      </form>
+      <div class="t-card">
+        <h2 class="t-display">Message sent</h2>
+        <p>Thanks. We will reply to <b>hjk@example.com</b>. Look in spam if nothing arrives.</p>
+        <div><span class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Send another message</span></div>
+        <p style="font-size: 12px; color: var(--muted)">Shown in place of the form after Send.</p>
+      </div>
+    </main>
+
+    <aside style="flex: 1 1 300px; max-width: 300px; min-width: 0">
+      <div class="t-card">
+        <h2 class="t-display">Quicker ways</h2>
+        <p style="font-size: 14px"><b>Lost your account?</b> Open <a href="#login" style="text-decoration: underline; text-underline-offset: 3px">Log in</a> and choose Find your account.</p>
+        <p style="font-size: 14px"><b>A rude message or a strange score?</b> Report it from the record on its game's ranking. It reaches us with the record attached.</p>
+      </div>
+    </aside>
+  </div>
+
+'''
+
+a = rd('Account.dc.html')
+i = a.index('</header>') + len('</header>')
+j = a.index('  <footer style="margin-top: auto')
+c = a[:i] + FORM + a[j:]
+c = c.replace(' aria-current="page" style="background: var(--page)">Account</a>', '>Account</a>')
+c = c.replace('<title>Account', '<title>Contact')
+wr('Contact.dc.html', c)
+
+MSGS = [
+    ('Something is not working', 'hjk@example.com', 'Member HJK', 'Dec 12, 5:44 PM', 'The sound in Block Stack keeps playing after I leave the game page. Chrome on Windows.', '/game?g=block-stack'),
+    ('Putting my game on TagTheTop', 'hello@pixelworks.dev', '', 'Dec 12, 2:10 PM', 'We made a small puzzle game in HTML5. Can it go on TagTheTop, and how do the rankings connect?', '/'),
+    ('A record or a player', 'mina.k@example.com', '', 'Dec 11, 9:03 PM', 'Someone in Brick Breaker has 9,999,999. That does not look possible.', '/hall-of-fame'),
+]
+cards = ''.join('''        <article class="t-card">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px"><span style="display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--sun); border: 1.5px solid var(--ink); font-size: 12px; font-weight: 800">%s</span><b style="font-size: 15px">%s</b>%s<span style="margin-left: auto; font-size: 13px; color: var(--muted)">%s</span></div>
+          <p style="white-space: pre-wrap; font-size: 14px; line-height: 1.55">%s</p>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-top: 12px; border-top: 1px solid var(--line)"><span style="font-size: 13px; color: var(--muted)">Sent after visiting %s</span><span style="flex-grow: 1"></span><span class="t-btn t-btn-paper" style="height: 36px; padding: 0 14px; font-size: 13px">Reply by email</span><span class="t-btn t-btn-ink" style="height: 36px; padding: 0 14px; font-size: 13px">Mark done</span></div>
+        </article>
+''' % (t, e, ('<span style="font-size: 13px; color: var(--muted)">%s</span>' % m) if m else '', w, msg, pg) for t, e, m, w, msg, pg in MSGS)
+MAIN = '''    <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
+      <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
+        <div>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Messages</h1>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">Sent from the Contact page. Reply from your own email; mark a message done when it is handled.</p>
+        </div>
+        <div style="border-bottom: 2px solid var(--ink)">
+          <div class="t-tabs" role="tablist" aria-label="Show messages"><button type="button" role="tab" class="t-tab" aria-selected="true">New<span class="t-tabn">3</span></button><button type="button" role="tab" class="t-tab" aria-selected="false">Done<span class="t-tabn">12</span></button></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 20px">
+''' + cards + '''        </div>
+      </div>
+    </main>
+'''
+t = rd('AdminTraffic.dc.html')
+t = re.sub(r'\n\s*<a href="AdminMessages\.dc\.html"[^>]*>Messages</a>', '', t)  # added by an earlier run
+i = t.index('    <main style="flex-grow: 1;'); j = t.index('    </main>') + len('    </main>\n')
+m = t[:i] + MAIN + t[j:]
+m = m.replace('<a href="AdminTraffic.dc.html" aria-current="page">Traffic</a>', '<a href="AdminTraffic.dc.html">Traffic</a>\n      <a href="AdminMessages.dc.html" aria-current="page">Messages</a>')
+m = re.sub(r'"height":\d+\}', '"height":900}', m, count=1)
+m = m.replace('<title>Traffic', '<title>Messages')
+# the tab styles live with the boards that have tabs; the Traffic board has none
+TABCSS = ''.join(re.findall(r'\.t-tabs\{[^}]*\}|\.t-tab(?::hover|\[aria-selected="true"\])?\{[^}]*\}|\.t-tabn\{[^}]*\}', rd('AdminMembers.dc.html'))[:5])
+if '.t-tab{' not in m:
+    k = m.index('</style>')
+    m = m[:k] + TABCSS + '\n' + m[k:]
+wr('AdminMessages.dc.html', m)
+
+for f in glob.glob(os.path.join(P, '*.dc.html')):
+    n = os.path.basename(f); s = rd(n); s0 = s
+    s = s.replace('<a href="#contact">Contact</a>', '<a href="Contact.dc.html"%s>Contact</a>' % (' aria-current="page"' if n == 'Contact.dc.html' else ''))
+    if n.startswith('Admin') and n != 'AdminMessages.dc.html' and 'AdminMessages.dc.html' not in s:
+        s = re.sub(r'(<a href="AdminTraffic\.dc\.html"( aria-current="page")?>Traffic</a>)', r'\1\n      <a href="AdminMessages.dc.html">Messages</a>', s, count=1)
+    if s != s0: wr(n, s)
+print('ok')

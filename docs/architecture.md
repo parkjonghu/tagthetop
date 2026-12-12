@@ -43,6 +43,7 @@
 | `SESSION_SECRET` | 32자 이상 무작위 문자. 서명과 해시에 사용 |
 | `ADMIN_EMAILS` | 관리자 이메일(쉼표 구분). 이 주소로 로그인하면 관리자가 됩니다 |
 | `RESEND_API_KEY` | 메일 발송 서비스 키 (`EMAIL_MODE`가 `resend`일 때) |
+| `CONTACT_TO` | (선택) 문의 메시지 사본을 받을 주소. 메일 발송이 켜져 있을 때만 보냄 |
 
 공개해도 되는 값은 `wrangler.jsonc`의 `vars`: `EMAIL_MODE`, `EMAIL_FROM`, `GOOGLE_CLIENT_ID`, `APPLE_CLIENT_ID`.
 
@@ -151,3 +152,12 @@ While the record popup is still open, the owner can fix a typo in the message: c
 - Play screen: on a phone the game is not loaded with the page. `#play` shows a cover with a Play button; Play adds `m-playing` to `<html>`, which pins `#play` over the whole screen under a 48px bar (Close, title, #1 score), and only then mounts the game frame. Close or the Back button leaves the screen and pauses the game; the cover then says Resume. The record and share popups are sheets across the bottom while `m-playing` is set.
 - Not done: a "turn your phone" hint for landscape games. It needs an orientation setting per game, which does not exist yet.
 - Admin pages are PC only.
+
+## Contact page
+
+- `web/contact.html`, linked as Contact in every footer. A visitor picks a topic (question, problem, record, game, business), gives an email to reply to and writes 10 to 2,000 characters. A member's email is filled in.
+- `POST /api/contact` keeps it in `contact_messages` (migration `0014_contact.sql`) with the page they came from. A hidden "website" field catches bots: they get a normal answer and nothing is kept. One connection can send 5 messages an hour (by a keyed hash of the address, never the address itself), all visitors together 500 a day.
+- Admins read them under Messages (`web/admin-messages.html`, `GET /api/admin/messages?status=new|done|all`, `PATCH /api/admin/messages/:id`). Reply by email opens the admin's own mail app; Mark done moves a message to Done. Both changes go in `admin_log`.
+- A copy by email goes to `CONTACT_TO` only when that secret is set and `EMAIL_MODE` is not `log`. Until then the admin list is the only place messages show up.
+- Deleting an account keeps the message but drops the link to the member.
+

@@ -7,6 +7,7 @@ import * as admin from './routes/admin.js';
 import * as shop from './routes/shop.js';
 import * as share from './routes/share.js';
 import * as traffic from './routes/traffic.js';
+import * as contact from './routes/contact.js';
 
 // method, path pattern (":name" captures one segment), handler
 const ROUTES = [
@@ -35,6 +36,9 @@ const ROUTES = [
   // gift shop
   ['GET', '/api/shop', shop.listShop],
   ['POST', '/api/shop/orders', shop.buy],
+
+  // the Contact page
+  ['POST', '/api/contact', contact.sendContact],
 
   // games and rankings
   ['POST', '/api/hit', traffic.hit],
@@ -75,6 +79,8 @@ const ROUTES = [
   ['PATCH', '/api/admin/members/:id', admin.updateMember],
   ['DELETE', '/api/admin/members/:id', admin.deleteMember],
   ['GET', '/api/admin/log', admin.listLog],
+  ['GET', '/api/admin/messages', contact.listMessages],
+  ['PATCH', '/api/admin/messages/:id', contact.updateMessage],
 ].map(([method, pattern, handler]) => ({ method, parts: pattern.split('/'), handler }));
 
 function match(method, pathname) {
