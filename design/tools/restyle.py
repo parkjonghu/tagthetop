@@ -1491,7 +1491,7 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
       <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 16px">
         <span style="height: 28px; padding: 0 12px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--sun); font-size: 13px; font-weight: 800">New</span>
         <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">Gift Shop</h1>
-        <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.5; font-weight: 600">Templates and extras for the card you share when you take a rank. Buy once and keep it on your account.</p>
+        <p style="margin: 0; max-width: 440px; font-size: 16px; line-height: 1.5; font-weight: 600">Dress up your rank card. Buy once, keep forever.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px">
           <a href="#skins" class="t-btn t-btn-ink">See card templates</a>
           <a href="#how" class="t-btn t-btn-paper">How it works</a>
@@ -1578,7 +1578,7 @@ ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+
           """+tile(112,34,24)+"""
           <div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
             <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">My items</h1>
-            <p style="margin: 0; font-size: 15px; font-weight: 600">Templates and stamps you own. Choose what your rank card uses.</p>
+            <p style="margin: 0; font-size: 15px; font-weight: 600">Your templates and stamps.</p>
           </div>
         </div>
         <div style="display: flex; align-self: flex-start; border: 2px solid var(--ink); border-radius: 16px; background: var(--paper); overflow: hidden; min-width: 360px">
