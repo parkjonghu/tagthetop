@@ -265,8 +265,9 @@ body{margin:0}
 .ttt [data-find-row]{display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink)}
 .ttt .t-find-btn{flex:none;width:44px;height:44px;margin-left:auto;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink);cursor:pointer}
 .ttt .t-find-btn[hidden]{display:none}
-.ttt .t-find{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;height:38px;margin-bottom:3px;padding:0 6px 0 14px;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
+.ttt .t-find{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;height:38px;margin-bottom:3px;padding:0 6px 0 12px;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
 .ttt .t-find[hidden]{display:none}
+.ttt .t-find > svg{flex:none}
 .ttt .t-find input{flex:1 1 0;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink)}
 .ttt .t-find input::-webkit-search-cancel-button{display:none}
 .ttt .t-find input:focus-visible{outline:none}
