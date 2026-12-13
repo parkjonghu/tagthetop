@@ -300,9 +300,8 @@ boards['MobileShare'] = ('Phone share sheet, after Register', share, 844)
 def top5(game, rows):
     return '''<div class="m-card" style="margin-bottom: 12px"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line)"><span class="m-thumb" style="width: 64px; padding: 0; border-radius: 8px"></span><b style="flex-grow: 1; font-size: 15px">%s</b><span class="t-link" style="font-size: 13px">Play</span></div>%s</div>''' % (game, rank_rows(rows))
 hof = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1></div>
-<div class="m-tabs" style="margin: 12px 16px 0"><span class="on">By game <span class="m-count">17</span></span><span>By country <span class="m-count">6</span></span></div>
+<div class="m-tabs" style="margin: 12px 16px 0"><span class="on" style="flex: none; width: 132px">By game <span class="m-count">17</span></span><span style="flex: none; width: 132px">By country <span class="m-count">6</span></span><a role="button" aria-label="Find a game" style="flex: none; width: 44px; height: 44px; margin-left: auto; display: flex; align-items: center; justify-content: center">''' + ico('search', 20) + '''</a></div>
 <div class="m-wrap">
-  <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); margin-bottom: 16px">''' + ico('search', 18) + '''<span style="color: #9b97ad; font-size: 16px">Find a game</span></label>
 ''' + top5('Block Stack', RANK[:5]) + '<div style="margin-bottom: 12px">' + AD + '</div>' + top5('Brick Breaker', [(1, 'KJW', '248,600', '이 점수 넘으면 커피 삼', ''), (2, 'LEE', '231,050', '', ''), (3, 'AAA', '219,800', '벽돌 장인', ''), (4, 'MIN', '204,300', '', ''), (5, 'YUN', '199,950', '', '')]) + '''
   <div style="text-align: center"><span class="m-btn" style="display: inline-flex; height: 44px; font-size: 15px">Show more games</span></div>
 </div>''' + FOOT
