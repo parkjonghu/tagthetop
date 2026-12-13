@@ -300,7 +300,7 @@ boards['MobileShare'] = ('Phone share sheet, after Register', share, 844)
 def top5(game, rows):
     return '''<div class="m-card" style="margin-bottom: 12px"><div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line)"><span class="m-thumb" style="width: 64px; padding: 0; border-radius: 8px"></span><b style="flex-grow: 1; font-size: 15px">%s</b><span class="t-link" style="font-size: 13px">Play</span></div>%s</div>''' % (game, rank_rows(rows))
 hof = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1></div>
-<div class="m-tabs" style="margin: 12px 16px 0"><span class="on" style="flex: none; width: 132px">By game <span class="m-count">17</span></span><span style="flex: none; width: 132px">By country <span class="m-count">6</span></span><a role="button" aria-label="Find a game" style="flex: none; width: 44px; height: 44px; margin-left: auto; display: flex; align-items: center; justify-content: center">''' + ico('search', 20) + '''</a></div>
+<div class="m-tabs" style="margin: 12px 16px 0"><span class="on" style="flex: none; width: 92px">By game</span><span style="flex: none; width: 92px">By country</span><a role="button" aria-label="Find a game" style="flex: none; width: 44px; height: 44px; margin-left: auto; display: flex; align-items: center; justify-content: center">''' + ico('search', 20) + '''</a></div>
 <div class="m-wrap">
 ''' + top5('Block Stack', RANK[:5]) + '<div style="margin-bottom: 12px">' + AD + '</div>' + top5('Brick Breaker', [(1, 'KJW', '248,600', '이 점수 넘으면 커피 삼', ''), (2, 'LEE', '231,050', '', ''), (3, 'AAA', '219,800', '벽돌 장인', ''), (4, 'MIN', '204,300', '', ''), (5, 'YUN', '199,950', '', '')]) + '''
   <div style="text-align: center"><span class="m-btn" style="display: inline-flex; height: 44px; font-size: 15px">Show more games</span></div>
@@ -336,7 +336,7 @@ clist = ''.join('''<div class="m-row" style="grid-template-columns: 30px minmax(
     '<span class="m-chip gold" style="min-width: 22px">1</span>' if i == 0 else '<span style="text-align: center; font-weight: 700">%d</span>' % (i + 1),
     '<span class="t-nat" style="margin: 0; background: #fff var(--f-%s) center / 100%% 100%% no-repeat"></span>' % cc, n, th, sp) for i, (cc, n, th, sp, pl) in enumerate(CTRY))
 country = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1></div>
-<div class="m-tabs" style="margin: 12px 16px 0"><span>By game <span class="m-count">17</span></span><span class="on">By country <span class="m-count">6</span></span></div>
+<div class="m-tabs" style="margin: 12px 16px 0"><span style="flex: none; width: 92px">By game</span><span class="on" style="flex: none; width: 92px">By country</span></div>
 <div class="m-wrap">''' + map_card() + '''
   <p class="m-note" style="margin: 8px 2px 12px">The number on a flag is that country's thrones. Tap a flag or a country to see its best in each game.</p>
   ''' + AD + '''
@@ -351,7 +351,7 @@ k2 = 2; ox2 = 0.5 - kr[0] / WM['W'] * k2; oy2 = 0.36 - kr[1] / WM['H'] * k2
 best = [('Maze Escape', 1, 'LEE', '8,240', '출구는 어디'), ('Brick Breaker', 1, 'KJW', '248,600', '이 점수 넘으면 커피 삼'), ('Minesweeper', 1, 'SSH', '9,870', '한 번도 안 찍고 깼음 진짜임'), ('Block Stack', 2, 'KJW', '209,750', '한 줄 차이로 졌다 곧 다시 온다'), ('Snake', 4, 'MIN', '4,310', '꼬리 조심')]
 rows = ''.join('''<div class="m-row" style="grid-template-columns: minmax(0,1fr) auto auto auto"><span style="font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">%s</span>%s%s<span class="m-num">%s</span><span class="m-msg">%s</span></div>''' % (g, chip(r), name(i), s, m) for g, r, i, s, m in best)
 pop = header() + '''<div class="m-wrap" style="padding-bottom: 0"><h1 class="m-h1">Hall of Fame</h1></div>
-<div class="m-tabs" style="margin: 12px 16px 0"><span>By game <span class="m-count">17</span></span><span class="on">By country <span class="m-count">6</span></span></div>
+<div class="m-tabs" style="margin: 12px 16px 0"><span style="flex: none; width: 92px">By game</span><span class="on" style="flex: none; width: 92px">By country</span></div>
 <div class="m-wrap">''' + map_card('kr', k2, max(1 - k2, min(0, ox2)), max(1 - k2, min(0, oy2))) + '''</div>
 <div class="m-dim" style="top: 400px; background: rgba(23,20,43,.25)"></div>
 <div class="m-sheet" style="padding: 10px 0 16px">
