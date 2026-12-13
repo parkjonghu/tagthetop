@@ -489,7 +489,7 @@ main_hero=('''  <section id="hall" class="t-promo" aria-label="Promotions and li
 ''')
 assert 'pointer-events: auto; flex: 1 1 500px' in main_hero
 MAIN=head('TagTheTop Home',bundle=True)+ROOT_OPEN+'\n'+header('all')+'\n'+main_hero+'''
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
     <main id="games" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
@@ -558,7 +558,7 @@ _h=_h.replace('Show promotion 1 of 3','Show promotion 1 of 1').replace(SLIDES,SL
 _h=_cut(_h,'    <div class="t-arrows">','  </section>')
 assert 'promo-2' not in _h and 't-dots' not in _h and _h.count('class="t-slide"')==1
 _m=MAIN.replace(main_hero,_h)
-_m=_cut(_m,'\n  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px;',TAIL)
+_m=_cut(_m,'\n  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px;',TAIL)
 assert 'min-height: 1700px' in _m and '"height":1700' in _m
 _m=_m.replace('min-height: 1700px','min-height: 0').replace('"height":1700','"height":480')
 open(os.path.join(P,'MainTop1.dc.html'),'w',encoding='utf-8').write(_m)
@@ -721,7 +721,7 @@ ctrl_html=''.join('            <span style="display: flex; gap: 4px">%s</span><s
 scoring=[('Clear 1 line','100'),('Clear 2 lines at once','300'),('Clear 3 lines at once','500'),('Clear 4 lines at once','800'),('Each back-to-back clear','+50'),('Hard drop, per cell','2')]
 sc_html=''.join('              <span>%s</span><span style="text-align: right; font-weight: 700; font-variant-numeric: tabular-nums">%s</span>\n'%x for x in scoring)
 GAME=head('TagTheTop Play: Block Stack')+ROOT_OPEN.replace('class="ttt"','class="ttt t-share"')+'\n'+header('')+'\n'+game_hero+'''
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
     <main style="flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div id="play" style="position: relative; aspect-ratio: 16 / 9; min-height: 440px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 16px; background: '''+STRIPE+'''; display: flex; align-items: center; justify-content: center; padding: 16px">
@@ -910,7 +910,7 @@ MAP_SECTION='''<section aria-label="World map" style="border: 2px solid var(--in
         '''
 
 HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'+hero('Live records', LIVE_LEFT(BTN('t-btn-ink','Game.dc.html','Take the throne')).replace('<h1 ','<h2 ').replace('</h1>','</h2>'), live_panel(NEWROW('Main.dc.html'))).replace(' id="hall"','')+'''
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
 
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
@@ -1328,7 +1328,7 @@ RECORDS=head('TagTheTop: my records')+ROOT_OPEN+'\n'+MENU_CUR('MyRecords',header
     </div>
   </section>
 
-  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main data-recs style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="border-bottom: 2px solid var(--ink)">
         <div class="t-tabs" role="tablist" aria-label="Sort records">
@@ -1373,7 +1373,7 @@ ACCOUNT=head('TagTheTop: account')+ROOT_OPEN+'\n'+MENU_CUR('Account',header(''))
     </div>
   </section>
 
-  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div class="t-card" data-acct-picture>
         <h2 class="t-display">Profile picture</h2>
@@ -1506,7 +1506,7 @@ SHOP=head('TagTheTop: gift shop')+ROOT_OPEN+'\n'+header('shop')+"""
     </div>
   </section>
 
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
       <div style="border-bottom: 2px solid var(--ink); margin-bottom: -12px">
         <div class="t-tabs" role="tablist" aria-label="Sort items">
@@ -1589,7 +1589,7 @@ ITEMS=head('TagTheTop: my items')+ROOT_OPEN+'\n'+MENU_CUR('MyItems',header(''))+
     </div>
   </section>
 
-  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
 """+gsection('Card templates','One template is in use at a time',OWNED_SKINS)+gsection('Message stamps','Shown on the message you leave',OWNED_STAMPS)+"""
       <section style="display: flex; flex-direction: column; gap: 14px">

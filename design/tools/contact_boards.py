@@ -19,7 +19,7 @@ FORM = '''
     </div>
   </section>
 
-  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
+  <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <form class="t-card" style="gap: 16px">
         <label class="t-field" style="width: 340px; max-width: 100%">Your email

@@ -196,7 +196,7 @@ HOME_BODY = '''
   <span style="flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden">''' + chip(1) + name('KJW') + '''<span style="overflow: hidden; text-overflow: ellipsis">Brick Breaker · 14 min</span></span>
   <span style="font-weight: 700">All ›</span>
 </a>
-<div class="m-tabs" role="tablist" aria-label="Sort games" style="margin: 12px 16px 0"><span role="tab" aria-selected="true" class="on" style="flex: none; width: 92px">Popular</span><span role="tab" aria-selected="false" style="flex: none; width: 92px">New</span><span role="tab" aria-selected="false" style="flex: none; width: 92px">A–Z</span><a role="button" aria-label="Search games" style="flex: none; width: 44px; height: 44px; margin-left: auto; display: flex; align-items: center; justify-content: center">''' + ico('search', 20) + '''</a></div>
+<div class="m-tabs" role="tablist" aria-label="Sort games" style="margin: 4px 16px 0"><span role="tab" aria-selected="true" class="on" style="flex: none; width: 92px">Popular</span><span role="tab" aria-selected="false" style="flex: none; width: 92px">New</span><span role="tab" aria-selected="false" style="flex: none; width: 92px">A–Z</span><a role="button" aria-label="Search games" style="flex: none; width: 44px; height: 44px; margin-left: auto; display: flex; align-items: center; justify-content: center">''' + ico('search', 20) + '''</a></div>
 <section style="padding: 16px 16px 20px">
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px">''' + games + '''</div>
 </section>
@@ -223,7 +223,7 @@ game = header() + '''<section aria-label="Block Stack throne" style="height: 136
 <div aria-label="The record on the throne" style="height: 44px; padding: 0 16px; display: flex; align-items: center; gap: 8px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 13px; white-space: nowrap">
   ''' + chip(1) + name('PHT') + '''<span class="m-num">212,300</span><span style="margin-left: auto; font-size: 12px; color: var(--muted)">On the throne for 2 h 6 m</span>
 </div>
-<div class="m-wrap" style="padding-bottom: 12px">
+<div class="m-wrap" style="padding-top: 8px; padding-bottom: 12px">
   <div class="m-card m-hatch" style="position: relative; aspect-ratio: 3 / 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; border-radius: 16px">
     <span style="position: absolute; top: 12px; left: 12px; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700"><span style="width: 9px; height: 9px; border-radius: 3px; background: #2ee6d6; border: 1.5px solid var(--ink)"></span>Puzzle</span>
     <span style="font-size: 12px; font-weight: 600">Game cover</span>
