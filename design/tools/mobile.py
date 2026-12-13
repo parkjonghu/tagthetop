@@ -196,9 +196,8 @@ HOME_BODY = '''
   <span style="flex-grow: 1; min-width: 0; display: flex; align-items: center; gap: 6px; overflow: hidden">''' + chip(1) + name('KJW') + '''<span style="overflow: hidden; text-overflow: ellipsis">Brick Breaker · 14 min</span></span>
   <span style="font-weight: 700">All ›</span>
 </a>
-<div class="m-tabs" role="tablist" aria-label="Sort games" style="margin: 12px 16px 0"><span role="tab" aria-selected="true" class="on">Popular</span><span role="tab" aria-selected="false">New</span><span role="tab" aria-selected="false">A–Z</span></div>
+<div class="m-tabs" role="tablist" aria-label="Sort games" style="margin: 12px 16px 0"><span role="tab" aria-selected="true" class="on">Popular</span><span role="tab" aria-selected="false">New</span><span role="tab" aria-selected="false">A–Z</span><a role="button" aria-label="Search games" style="flex: none; width: 48px; height: 44px; display: flex; align-items: center; justify-content: center; border-left: 1px solid var(--line)">''' + ico('search', 20) + '''</a></div>
 <section style="padding: 16px 16px 20px">
-  <label style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 14px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); margin-bottom: 16px">''' + ico('search', 18) + '''<span style="color: #9b97ad; font-size: 16px">Search games</span></label>
   <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 12px">''' + games + '''</div>
 </section>
 <section style="padding: 0 16px 16px">
