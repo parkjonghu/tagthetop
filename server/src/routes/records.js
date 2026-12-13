@@ -42,7 +42,7 @@ export function recordView(r) {
     initials: r.initials,
     score: r.score,
     message: r.message_hidden ? null : r.message,
-    photoUrl: r.photo_url || null,
+    avatar: r.avatar || null,
     country: shownCountry(r.country, r.hide_country),
     at: r.created_at,
   };
@@ -136,7 +136,7 @@ export async function ranking({ env, request, url, params }) {
   const limit = intIn(url.searchParams.get('limit'), 1, 100, 20);
   const offset = intIn(url.searchParams.get('offset'), 0, 1_000_000, 0);
   const rows = await env.DB.prepare(
-    `SELECT r.*, m.photo_url, m.hide_country FROM records r JOIN members m ON m.id = r.member_id
+    `SELECT r.*, m.avatar, m.hide_country FROM records r JOIN members m ON m.id = r.member_id
      WHERE r.game_id = ? AND r.is_best = 1 AND r.status = 'public'
      ORDER BY r.score ${better(game.rank_order)}, r.created_at ASC LIMIT ? OFFSET ?`
   ).bind(game.id, limit, offset).all();
@@ -146,7 +146,7 @@ export async function ranking({ env, request, url, params }) {
   const member = await currentMember(env, request);
   if (member) {
     const best = await env.DB.prepare("SELECT * FROM records WHERE game_id = ? AND member_id = ? AND is_best = 1 AND status = 'public'").bind(game.id, member.id).first();
-    if (best) mine = { ...recordView({ ...best, hide_country: member.hide_country }), rank: await rankOf(env, game, best.score, best.created_at) };
+    if (best) mine = { ...recordView({ ...best, hide_country: member.hide_country, avatar: member.avatar }), rank: await rankOf(env, game, best.score, best.created_at) };
   }
   return json({
     game: { slug: game.slug, title: game.title, rankOrder: game.rank_order, scoreUnit: game.score_unit },
@@ -165,7 +165,7 @@ export async function hallOfFame({ env }) {
   ).all();
   const rows = await env.DB.prepare(
     `SELECT * FROM (
-       SELECT r.*, m.photo_url, m.hide_country,
+       SELECT r.*, m.avatar, m.hide_country,
               ROW_NUMBER() OVER (PARTITION BY r.game_id
                 ORDER BY CASE WHEN g.rank_order = 'low' THEN r.score ELSE -r.score END, r.created_at) AS place
        FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id

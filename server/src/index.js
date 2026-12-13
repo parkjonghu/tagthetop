@@ -26,8 +26,6 @@ const ROUTES = [
   ['GET', '/api/me', auth.me],
   ['PATCH', '/api/me', auth.updateMe],
   ['DELETE', '/api/me', auth.deleteMe],
-  ['PUT', '/api/me/photo', auth.setPhoto],
-  ['DELETE', '/api/me/photo', auth.removePhoto],
   ['GET', '/api/me/records', records.myRecords],
   ['GET', '/api/me/items', shop.myItems],
   ['PUT', '/api/me/items', shop.useItems],

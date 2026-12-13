@@ -50,16 +50,51 @@ try {
   check('account page loads the member from the server', (await page.inputValue('#acct-initials')) === 'KIM' && /kim@example\.test/.test(await page.locator('[data-acct-method]').first().textContent()));
   await page.fill('#acct-initials', 'k2m');
   await page.locator('[data-acct-pref="newGames"]').check();
-  await page.setInputFiles('[data-acct-file]', { name: 'p.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') });
-  await page.waitForTimeout(400);
   await page.locator('[data-acct-save]').click();
   await page.waitForFunction(() => document.querySelector('[data-acct-status]').textContent === 'Saved', null, { timeout: 5000 }).catch(() => {});
   check('account saved', (await page.locator('[data-acct-status]').textContent()) === 'Saved');
   await page.reload();
   await page.waitForTimeout(600);
   const me = await page.evaluate(() => fetch('/api/me').then((r) => r.json()));
-  check('saved values come back after reload', (await page.inputValue('#acct-initials')) === 'K2M' && me.member.newGames === true && /^\/api\/photos\//.test(me.member.photoUrl || ''), me);
-  check('photo shown from the server', /api\/photos/.test(await page.locator('[data-acct-picture] [data-acct-photo]').evaluate((el) => el.style.backgroundImage)));
+  check('saved values come back after reload', (await page.inputValue('#acct-initials')) === 'K2M' && me.member.newGames === true, me);
+  // Avatar: the tile shows the initials until one is picked; Change avatar opens the picker, Save keeps it.
+  check('no avatar yet: the tile shows the initials', (await page.locator('[data-acct-avatar] [data-acct-photo]').textContent()) === 'K2M' && !(await page.locator('[data-acct-avatar] [data-acct-photo]').evaluate((el) => el.style.backgroundImage)));
+  check('no photo upload any more', (await page.locator('input[type="file"]').count()) === 0);
+  await page.locator('[data-avatar-open]').click();
+  const pick = page.locator('.t-auth[data-avatar-pick]');
+  check('picker opens with the initials tile chosen and 17 tiles', await pick.isVisible() && (await pick.locator('[data-av]').count()) === 17 && (await pick.locator('[aria-checked="true"]').getAttribute('data-av')) === '');
+  const pickRow = await pick.locator('[data-av]').evaluateAll((els) => els.slice(0, 8).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
+  check('PC picker: 7 tiles of 64px a row, 8px apart', pickRow[6][1] === pickRow[0][1] && pickRow[7][1] > pickRow[0][1] && pickRow[0][2] === 64 && pickRow[1][0] - pickRow[0][0] === 72, pickRow);
+  check('Shop avatars goes to the Gift Shop', (await pick.locator('.t-av-shop').getAttribute('href')) === 'gift-shop.html#avatars');
+  await pick.locator('[data-av="owl"]').click();
+  check('only the check marks the choice', (await pick.locator('[aria-checked="true"]').getAttribute('data-av')) === 'owl');
+  await pick.locator('.t-av-foot [data-avatar-close]').click();
+  check('Cancel keeps the old choice', (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.avatar === null);
+  await page.locator('[data-avatar-open]').click();
+  await pick.locator('[data-av="owl"]').click();
+  await pick.locator('[data-avatar-save]').click();
+  await page.waitForFunction(() => document.querySelector('.t-auth[data-avatar-pick]').hidden, null, { timeout: 5000 }).catch(() => {});
+  check('Save keeps the avatar and closes the picker', (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.avatar === 'owl' && await pick.isHidden());
+  check('the avatar fills the account tile and the header', /avatars\/owl\.svg/.test(await page.locator('[data-acct-avatar] [data-acct-photo]').evaluate((el) => el.style.backgroundImage)) && await page.locator('summary .t-face-sm').first().isVisible());
+  check('the avatar picture is served', (await page.evaluate(() => fetch('/avatars/owl.svg').then((r) => r.status))) === 200);
+  // On a phone the picker is a bottom sheet: 6 tiles of 52px a row, Shop avatars and Save side by side, no Cancel.
+  const pcSize = page.viewportSize();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(BASE + '/account.html?m=1');
+  await page.waitForTimeout(600);
+  await page.locator('[data-avatar-open]').click();
+  const mPick = await page.evaluate(() => {
+    const box = document.querySelector('[data-avatar-pick] .t-auth-box').getBoundingClientRect(), grid = document.querySelector('[data-avatar-pick] .t-av-grid');
+    const tiles = [...grid.querySelectorAll('[data-av]')].slice(0, 7).map((b) => Math.round(b.getBoundingClientRect().top));
+    const shop = document.querySelector('[data-avatar-pick] .t-av-shop').getBoundingClientRect(), save = document.querySelector('[data-avatar-pick] [data-avatar-save]').getBoundingClientRect();
+    return { w: Math.round(box.width), bottom: Math.round(box.bottom), perRow: tiles.filter((t) => t === tiles[0]).length, tile: Math.round(grid.querySelector('[data-av]').getBoundingClientRect().width),
+      side: Math.round(shop.top) === Math.round(save.top) && Math.round(shop.width) === Math.round(save.width), cancel: getComputedStyle(document.querySelector('[data-avatar-pick] .t-av-foot [data-avatar-close]')).display, chosen: document.querySelector('[data-avatar-pick] [aria-checked="true"]').getAttribute('data-av') };
+  });
+  check('phone picker is a bottom sheet: 6 tiles of 52px a row, shop and save side by side, no Cancel', mPick.w === 390 && mPick.bottom === 844 && mPick.perRow === 6 && mPick.tile === 52 && mPick.side && mPick.cancel === 'none' && mPick.chosen === 'owl', mPick);
+  await page.keyboard.press('Escape');
+  await page.goto(BASE + '/account.html?m=0');
+  await page.setViewportSize(pcSize);
+  await page.waitForTimeout(400);
 
   await page.locator('details.t-menu summary').first().click();
   await page.locator('[data-auth-logout]').first().click();
@@ -281,8 +316,8 @@ try {
   // ---- gift shop as a guest ----
   await vpage.goto(BASE + '/gift-shop');
   await vpage.waitForFunction(() => document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length === 6, null, { timeout: 6000 }).catch(() => {});
-  const shopV = await vpage.evaluate(() => ({ skins: document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length, stamps: document.querySelectorAll('[data-shop-kind="stamp"] .g-item[data-item]').length, tabs: [...document.querySelectorAll('[data-shop-sort]')].map((c) => c.textContent).join(), packs: !!document.querySelector('#packs') && /Coming soon/.test(document.querySelector('#packs').textContent), text: document.body.textContent, nav: !!document.querySelector('.t-nav a[href="gift-shop.html"][aria-current="page"]'), buys: document.querySelectorAll('[data-shop] [data-buy]').length }));
-  check('the Gift Shop lists 6 skins and 3 stamps from the server, without name plates or Your items', shopV.skins === 6 && shopV.stamps === 3 && shopV.tabs === 'Popular,New' && shopV.packs && !/Name plate|Your items/.test(shopV.text) && shopV.nav && shopV.buys === 8, { ...shopV, text: undefined });
+  const shopV = await vpage.evaluate(() => ({ skins: document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length, stamps: document.querySelectorAll('[data-shop-kind="stamp"] .g-item[data-item]').length, avatars: [...document.querySelectorAll('[data-shop-kind="avatar"] .g-item[data-item] img.g-avatar')].map((i) => i.getAttribute('src')).join(), tabs: [...document.querySelectorAll('[data-shop-sort]')].map((c) => c.textContent).join(), packs: !!document.querySelector('#packs') && /Coming soon/.test(document.querySelector('#packs').textContent), text: document.body.textContent, nav: !!document.querySelector('.t-nav a[href="gift-shop.html"][aria-current="page"]'), buys: document.querySelectorAll('[data-shop] [data-buy]').length }));
+  check('the Gift Shop lists 6 skins, 3 stamps and 3 avatars from the server, without name plates or Your items', shopV.skins === 6 && shopV.stamps === 3 && shopV.avatars === '/avatars/champ.svg,/avatars/astro.svg,/avatars/ninja.svg' && shopV.tabs === 'Popular,New' && shopV.packs && !/Name plate|Your items/.test(shopV.text) && shopV.nav && shopV.buys === 11, { ...shopV, text: undefined });
   await vpage.locator('[data-shop-sort="new"]').click();
   check('the New tab is picked and both kinds stay on the page', (await vpage.locator('[data-shop-sort="new"]').getAttribute('aria-selected')) === 'true' && await vpage.locator('[data-shop-kind="skin"]').isVisible() && await vpage.locator('[data-shop-kind="stamp"]').isVisible());
   await vpage.locator('[data-shop-sort="popular"]').click();

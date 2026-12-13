@@ -15,7 +15,7 @@ async function findRecord(env, code) {
   if (!CODE.test(String(code || ''))) return null;
   return env.DB.prepare(
     `SELECT r.*, g.slug, g.title, g.rank_order, g.score_unit, g.status AS game_status,
-       m.card_skin, m.card_stamp, m.status AS member_status, m.hide_country
+       m.card_skin, m.card_stamp, m.avatar, m.status AS member_status, m.hide_country
      FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
      WHERE r.code = ?`
   ).bind(code).first();
@@ -25,7 +25,7 @@ async function findRecord(env, code) {
 async function publicRecord(env, r, viewer) {
   const open = r.status === 'public';
   const rankNow = open && r.is_best ? await rankOf(env, { id: r.game_id, rank_order: r.rank_order }, r.score, r.created_at) : null;
-  const look = { skin: 'classic', stamp: null };
+  const look = { skin: 'classic', stamp: null, avatar: r.avatar || null };
   const ids = [r.card_skin, r.card_stamp].filter(Boolean);
   if (ids.length) {
     const items = await env.DB.prepare(`SELECT id, kind, slug, name, details FROM items WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
@@ -41,7 +41,7 @@ async function publicRecord(env, r, viewer) {
     initials: r.initials, score: r.score,
     message: open && !r.message_hidden ? r.message : null,
     at: r.created_at, rankAt: r.rank_at, rankNow, best: !!r.is_best,
-    look, lookKey: `${look.skin}|${look.stamp ? look.stamp.text : ''}|${r.initials}|${rankNow ?? ''}|${country || ''}|${r.message_hidden ? '' : (r.message || '')}`,
+    look, lookKey: `${look.skin}|${look.stamp ? look.stamp.text : ''}|${r.initials}|${rankNow ?? ''}|${country || ''}|${r.message_hidden ? '' : (r.message || '')}|${look.avatar || ''}`,
     hasCard: !!r.card_image, cardLook: r.card_look,
     mine: !!viewer && viewer.id === r.member_id,
     views: viewer && viewer.id === r.member_id ? r.link_views : undefined,

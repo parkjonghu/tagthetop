@@ -1,12 +1,13 @@
 // Sign-up, log-in, log-out, and the member's own account.
 import {
   now, uid, json, readJson, fail, keyedHash, signTicket, readTicket, randomCode,
-  cleanEmail, cleanInitials, clientIp, b64urlDecode,
+  cleanEmail, cleanInitials, clientIp,
 } from '../lib/core.js';
 import { startSession, endSession, endAllSessions, currentMember, requireMember, memberView } from '../lib/session.js';
 import { PROVIDERS, verifyIdToken } from '../lib/oidc.js';
 import { sendEmail, codeEmail } from '../lib/email.js';
 import { recomputeBest } from './records.js';
+import { cleanAvatar, ownedAvatars } from '../lib/avatars.js';
 
 const CODE_TTL = 600;        // a code works for 10 minutes
 const RESEND_AFTER = 30;     // seconds before another code may be requested
@@ -195,7 +196,7 @@ export async function me({ env, request }) {
   const member = await currentMember(env, request);
   if (!member) return json({ member: null });
   const methods = await env.DB.prepare('SELECT provider FROM member_identities WHERE member_id = ? ORDER BY created_at').bind(member.id).all();
-  return json({ member: { ...memberView(member), methods: methods.results.map((r) => r.provider) } });
+  return json({ member: { ...memberView(member), methods: methods.results.map((r) => r.provider), avatarsOwned: await ownedAvatars(env, member.id) } });
 }
 
 export async function updateMe({ env, request }) {
@@ -211,6 +212,7 @@ export async function updateMe({ env, request }) {
   if (body.alerts !== undefined) { sets.push('alerts_rank = ?'); binds.push(body.alerts ? 1 : 0); }
   if (body.newGames !== undefined) { sets.push('alerts_new_games = ?'); binds.push(body.newGames ? 1 : 0); }
   if (body.hideCountry !== undefined) { sets.push('hide_country = ?'); binds.push(body.hideCountry ? 1 : 0); }
+  if (body.avatar !== undefined) { sets.push('avatar = ?'); binds.push(await cleanAvatar(env, member.id, body.avatar)); }
   if (sets.length) {
     sets.push('updated_at = ?'); binds.push(now(), member.id);
     await env.DB.prepare(`UPDATE members SET ${sets.join(', ')} WHERE id = ?`).bind(...binds).run();
@@ -224,32 +226,6 @@ export async function updateMe({ env, request }) {
   }
   const fresh = await env.DB.prepare('SELECT * FROM members WHERE id = ?').bind(member.id).first();
   return json({ member: memberView(fresh), recordsUpdated });
-}
-
-export async function setPhoto({ env, request }) {
-  const member = await requireMember(env, request);
-  const body = await readJson(request);
-  const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(body.dataUrl || ''));
-  if (!match) fail(400, 'bad_photo', 'Use a PNG, JPG or WebP image.');
-  const bytes = b64urlDecode(match[2].replace(/=+$/, ''));
-  if (bytes.length > 150_000) fail(413, 'photo_too_large', 'That photo is too large.');
-  const t = now();
-  const url = `/api/photos/${member.id}?v=${t}`;
-  await env.DB.batch([
-    env.DB.prepare('INSERT INTO member_photos (member_id, mime, data, updated_at) VALUES (?,?,?,?) ON CONFLICT(member_id) DO UPDATE SET mime = excluded.mime, data = excluded.data, updated_at = excluded.updated_at')
-      .bind(member.id, match[1], bytes, t),
-    env.DB.prepare('UPDATE members SET photo_url = ?, updated_at = ? WHERE id = ?').bind(url, t, member.id),
-  ]);
-  return json({ photoUrl: url });
-}
-
-export async function removePhoto({ env, request }) {
-  const member = await requireMember(env, request);
-  await env.DB.batch([
-    env.DB.prepare('DELETE FROM member_photos WHERE member_id = ?').bind(member.id),
-    env.DB.prepare('UPDATE members SET photo_url = NULL, updated_at = ? WHERE id = ?').bind(now(), member.id),
-  ]);
-  return json({ photoUrl: null });
 }
 
 export async function getPhoto({ env, params }) {
@@ -274,7 +250,7 @@ export async function eraseMember(env, memberId) {
     env.DB.prepare('UPDATE contact_messages SET member_id = NULL WHERE member_id = ?').bind(memberId),
     env.DB.prepare('UPDATE contact_replies SET admin_id = NULL WHERE admin_id = ?').bind(memberId),
     env.DB.prepare(
-      `UPDATE members SET status = 'deleted', email = NULL, photo_url = NULL, role = 'member', card_skin = NULL, card_stamp = NULL,
+      `UPDATE members SET status = 'deleted', email = NULL, photo_url = NULL, avatar = NULL, role = 'member', card_skin = NULL, card_stamp = NULL,
        status_reason = NULL, status_until = NULL, deleted_at = ?, updated_at = ? WHERE id = ?`
     ).bind(t, t, memberId),
   ]);

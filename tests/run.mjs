@@ -309,11 +309,22 @@ async function main() {
   const upd = await ann('PATCH', '/api/me', { initials: 'ann', alerts: false, updatePastRecords: false });
   check('account saved, earlier records kept when asked', upd.body.member.initials === 'ANN' && upd.body.member.alerts === false && upd.body.recordsUpdated === 0, upd.body);
   check('bad initials not saved', (await ann('PATCH', '/api/me', { initials: 'toolong' })).status === 400);
-  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
-  const photo = await ann('PUT', '/api/me/photo', { dataUrl: png });
-  const served = await ann('GET', photo.body.photoUrl);
-  check('photo saved and served', photo.status === 200 && served.status === 200 && served.body.byteLength > 50, photo.body);
-  check('non-image refused', (await ann('PUT', '/api/me/photo', { dataUrl: 'data:text/html;base64,PGI+' })).status === 400);
+  // avatars: 16 free ones, paid ones only when owned; photos can no longer be uploaded
+  const pick = await ann('PATCH', '/api/me', { avatar: 'owl' });
+  check('free avatar saved', pick.status === 200 && pick.body.member.avatar === 'owl', pick.body);
+  check('unknown avatar refused', (await ann('PATCH', '/api/me', { avatar: 'nope' })).status === 400);
+  check('paid avatar refused until owned', (await ann('PATCH', '/api/me', { avatar: 'champ' })).status === 403);
+  const meAv = (await ann('GET', '/api/me')).body.member;
+  check('account says which paid avatars are owned', meAv.avatar === 'owl' && Array.isArray(meAv.avatarsOwned) && meAv.avatarsOwned.length === 0, meAv);
+  const avRow = (await ann('GET', '/api/games/block-stack/ranking')).body.records.find((r) => r.score === 500);
+  check('the board row carries the avatar', avRow && avRow.avatar === 'owl', avRow);
+  const avRec = (await ann('GET', '/api/records/code/' + avRow.code)).body.record;
+  check('the record page card uses the avatar', avRec.look.avatar === 'owl' && /\|owl$/.test(avRec.lookKey), avRec);
+  check('photo upload is gone', (await ann('PUT', '/api/me/photo', { dataUrl: 'data:image/png;base64,iVBO' })).status === 404);
+  const shopAv = (await ann('GET', '/api/shop')).body.items.filter((i) => i.kind === 'avatar');
+  check('Gift Shop sells the paid avatars', shopAv.map((i) => i.slug).join() === 'champ,astro,ninja' && shopAv.every((i) => i.price === 99 && !i.owned), shopAv);
+  check('avatar back to the initials tile', (await ann('PATCH', '/api/me', { avatar: null })).body.member.avatar === null);
+  await ann('PATCH', '/api/me', { avatar: 'owl' });
   await ann('POST', '/api/auth/logout');
   check('logged out', (await ann('GET', '/api/me')).body.member === null);
   const back = await join(ann, 'ann@example.test', 'ZZZ');

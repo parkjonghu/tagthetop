@@ -217,6 +217,14 @@
   var adminGet = function (path) { return fetch(path, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error('load'); return r.json(); }); };
   // Safe inside text and inside quoted attributes.
   var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
+  // Avatars: a picture before the initials. The free ones (same list as server/src/lib/avatars.js), then the
+  // paid ones the Gift Shop sells. Pictures are /avatars/<slug>.svg (design/tools/avatars.py).
+  var AVATARS = [['blob', 'Blob'], ['bot', 'Bot'], ['kit', 'Kit'], ['boo', 'Boo'], ['zip', 'Zip'], ['bun', 'Bun'], ['chick', 'Chick'], ['cube', 'Cube'],
+    ['star', 'Star'], ['drop', 'Drop'], ['moon', 'Moon'], ['spike', 'Spike'], ['frog', 'Frog'], ['owl', 'Owl'], ['rock', 'Rock'], ['mush', 'Mush']];
+  var AVATAR_FREE = {}, AVATAR_NAMES = { champ: 'Champ', astro: 'Astro', ninja: 'Ninja' };
+  AVATARS.forEach(function (v) { AVATAR_FREE[v[0]] = true; AVATAR_NAMES[v[0]] = v[1]; });
+  function avatarOk(v) { return typeof v === 'string' && /^[a-z0-9]{2,20}$/.test(v); }
+  function avatarSrc(v) { return '/avatars/' + v + '.svg'; }
   var stat = function (g) { return g.status === 'new' && g.newUntil && Date.now() > g.newUntil ? 'live' : g.status; };
   var slugify = function (t) { return String(t).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); };
   var flash = function (m) { try { sessionStorage.setItem('ttt-admin-flash', m); } catch (e) {} };
@@ -1052,7 +1060,7 @@
     recs.__set([]);
   }
   // Accounts: sign-up, log-in and the account page talk to the server under /api/.
-  var auth = document.querySelector('.t-auth:not([data-leave])');
+  var auth = document.querySelector('.t-auth:not([data-leave]):not([data-avatar-pick])');
   if (auth) {
     var acct = null, cfg = { google: null, apple: null, email: true };
     // A note in this browser that someone was signed in last time, so pages draw the signed-in view at once
@@ -1061,14 +1069,14 @@
     var HINT = 'ttt-signed-in';
     var hintSave = function (a) {
       try {
-        if (a && a.signedIn) localStorage.setItem(HINT, JSON.stringify({ initials: a.initials, photo: a.photo && a.photo.length < 400 ? a.photo : '', role: a.role, since: a.since, method: a.method === 'Email' ? '' : a.method, alerts: a.alerts, newGames: a.newGames, hideCountry: a.hideCountry }));
+        if (a && a.signedIn) localStorage.setItem(HINT, JSON.stringify({ initials: a.initials, avatar: a.avatar || '', role: a.role, since: a.since, method: a.method === 'Email' ? '' : a.method, alerts: a.alerts, newGames: a.newGames, hideCountry: a.hideCountry }));
         else localStorage.removeItem(HINT);
       } catch (e) {}
     };
     if (!adminPage) {
       try {
         var hint = JSON.parse(localStorage.getItem(HINT) || 'null');
-        if (hint && /^[A-Z0-9]{3}$/.test(hint.initials || '')) acct = { id: '', initials: hint.initials, email: '', method: hint.method || '', alerts: !!hint.alerts, newGames: !!hint.newGames, hideCountry: !!hint.hideCountry, photo: typeof hint.photo === 'string' && /^\/api\//.test(hint.photo) ? hint.photo : '', role: hint.role === 'admin' ? 'admin' : 'member', status: 'active', signedIn: true, since: String(hint.since || '').slice(0, 20), fromHint: true };
+        if (hint && /^[A-Z0-9]{3}$/.test(hint.initials || '')) acct = { id: '', initials: hint.initials, email: '', method: hint.method || '', alerts: !!hint.alerts, newGames: !!hint.newGames, hideCountry: !!hint.hideCountry, avatar: avatarOk(hint.avatar) ? hint.avatar : '', avatarsOwned: [], role: hint.role === 'admin' ? 'admin' : 'member', status: 'active', signedIn: true, since: String(hint.since || '').slice(0, 20), fromHint: true };
       } catch (e) { acct = null; }
     }
     var api = function (method, path, body) {
@@ -1095,7 +1103,7 @@
       var label = method ? LABEL[method] || method : (m.methods && m.methods.length ? LABEL[m.methods[0]] || m.methods[0] : '');
       return {
         id: m.id, initials: m.initials, email: m.email || '', method: label, alerts: !!m.alerts, newGames: !!m.newGames, hideCountry: !!m.hideCountry,
-        photo: m.photoUrl || '', role: m.role, status: m.status, statusReason: m.statusReason, signedIn: true,
+        avatar: avatarOk(m.avatar) ? m.avatar : '', avatarsOwned: (m.avatarsOwned || []).filter(avatarOk), role: m.role, status: m.status, statusReason: m.statusReason, signedIn: true,
         since: new Date(m.since * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
       };
     };
@@ -1141,13 +1149,13 @@
         setTimeout(function () { showMine(); var L = window.tttLocale; if (L && L.ready) L.ready.then(showMine, function () {}); }, 0);
         document.querySelectorAll('[data-acct-since]').forEach(function (el) { el.textContent = a.since || 'today'; });
         document.querySelectorAll('[data-acct-method]').forEach(function (el) { el.textContent = a.method === 'Email' ? 'Email, ' + a.email : a.method; });
+        // The avatar fills every face tile; without one the big tiles show the initials and the small one hides.
         document.querySelectorAll('[data-acct-photo]').forEach(function (el) {
           var small = el.classList.contains('t-face-sm');
-          el.style.backgroundImage = a.photo ? 'url(' + a.photo + ')' : '';
-          el.classList.toggle('t-has-photo', !!a.photo);
-          if (small) el.hidden = !a.photo;
+          el.style.backgroundImage = a.avatar ? 'url(' + avatarSrc(a.avatar) + ')' : '';
+          el.classList.toggle('t-has-photo', !!a.avatar);
+          if (small) el.hidden = !a.avatar;
         });
-        document.querySelectorAll('[data-acct-photo-remove]').forEach(function (el) { el.hidden = !a.photo; });
         document.querySelectorAll('[data-acct-pref]').forEach(function (el) { el.checked = !!a[el.getAttribute('data-acct-pref')]; });
         document.querySelectorAll('[data-acct-initials] input[name="initials"]').forEach(function (el) { el.value = a.initials; });
       }
@@ -1399,39 +1407,9 @@
     if (saveBtn) {
       var statusEl = document.querySelector('[data-acct-status]');
       var iniEl = document.querySelector('#acct-initials'), iniErr = document.querySelector('[data-acct-initials] .t-err');
-      var picCard = document.querySelector('[data-acct-picture]');
-      var fileEl = picCard.querySelector('[data-acct-file]'), picErr = picCard.querySelector('.t-err');
-      var picTile = picCard.querySelector('[data-acct-photo]'), picRemove = picCard.querySelector('[data-acct-photo-remove]');
-      var draft = { touched: false, photo: '' };
       var dirty = function () { statusEl.style.color = 'var(--muted)'; statusEl.textContent = 'Unsaved changes'; };
-      var preview = function (data) {
-        draft.touched = true; draft.photo = data;
-        picTile.style.backgroundImage = data ? 'url(' + data + ')' : '';
-        picTile.classList.toggle('t-has-photo', !!data);
-        picRemove.hidden = !data;
-        dirty();
-      };
       iniEl.addEventListener('input', dirty);
       document.querySelectorAll('[data-acct-pref]').forEach(function (box) { box.addEventListener('change', dirty); });
-      fileEl.addEventListener('change', function () {
-        var f = fileEl.files && fileEl.files[0];
-        fileEl.value = '';
-        if (!f) return;
-        if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { picErr.textContent = 'That file is not a JPG, PNG or WebP picture.'; return; }
-        if (f.size > 5 * 1024 * 1024) { picErr.textContent = 'That picture is over 5 MB. Pick a smaller one.'; return; }
-        var url = URL.createObjectURL(f), img = new Image();
-        img.onload = function () {
-          var side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas');
-          c.width = c.height = 256;
-          c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 256, 256);
-          URL.revokeObjectURL(url);
-          picErr.textContent = '';
-          preview(c.toDataURL('image/jpeg', 0.85));
-        };
-        img.onerror = function () { URL.revokeObjectURL(url); picErr.textContent = 'That picture could not be opened. Try another file.'; };
-        img.src = url;
-      });
-      picRemove.addEventListener('click', function () { picErr.textContent = ''; preview(''); });
       saveBtn.addEventListener('click', function () {
         var a = load(), v = iniEl.value.trim().toUpperCase();
         if (!a) return;
@@ -1441,19 +1419,57 @@
         var body = { initials: v };
         document.querySelectorAll('[data-acct-pref]').forEach(function (box) { body[box.getAttribute('data-acct-pref')] = box.checked; });
         saveBtn.disabled = true; statusEl.style.color = 'var(--muted)'; statusEl.textContent = 'Saving…';
-        var photoStep = !draft.touched ? Promise.resolve(null)
-          : draft.photo ? api('PUT', '/api/me/photo', { dataUrl: draft.photo }) : api('DELETE', '/api/me/photo');
-        photoStep.then(function (p) {
-          return api('PATCH', '/api/me', body).then(function (res) {
-            var method = a.method;
-            acct = fromMember(res.member); acct.method = method;
-            if (p) acct.photo = p.photoUrl || '';
-            draft.touched = false;
-            saveBtn.disabled = false;
-            paint();
-            statusEl.style.color = 'var(--ink)'; statusEl.textContent = 'Saved';
-          });
+        api('PATCH', '/api/me', body).then(function (res) {
+          acct = fromMember(res.member); acct.method = a.method; acct.avatarsOwned = a.avatarsOwned;
+          saveBtn.disabled = false;
+          paint();
+          statusEl.style.color = 'var(--ink)'; statusEl.textContent = 'Saved';
         }).catch(function (e2) { saveBtn.disabled = false; notSaved('Not saved. ' + e2.message); });
+      });
+    }
+    // Account page: Change avatar opens a picker (a bottom sheet on a phone). The first tile is the initials,
+    // then the free avatars, then the paid ones this member owns. Nothing changes until Save.
+    var avBox = document.querySelector('.t-auth[data-avatar-pick]'), avOpen = document.querySelector('[data-avatar-open]');
+    if (avBox && avOpen) {
+      var avGrid = avBox.querySelector('[data-avatar-grid]'), avErr = avBox.querySelector('.t-err'), avSave = avBox.querySelector('[data-avatar-save]');
+      var avChoice = '';
+      var avMark = function () {
+        avGrid.querySelectorAll('[data-av]').forEach(function (b) { var on = b.getAttribute('data-av') === avChoice; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
+      };
+      var avDraw = function (a) {
+        var list = [''].concat(AVATARS.map(function (v) { return v[0]; }), (a.avatarsOwned || []).filter(function (v) { return AVATAR_NAMES[v] && !AVATAR_FREE[v]; }));
+        if (a.avatar && list.indexOf(a.avatar) === -1) list.push(a.avatar);
+        avGrid.innerHTML = list.map(function (v) {
+          return v ? '<button type="button" role="radio" class="t-av" data-av="' + v + '" aria-label="' + esc(AVATAR_NAMES[v] || v) + '"><img src="' + avatarSrc(v) + '" alt="" width="64" height="64"></button>'
+            : '<button type="button" role="radio" class="t-av" data-av="" aria-label="No avatar, use my initials"><span class="t-av-ini">' + esc(a.initials) + '</span></button>';
+        }).join('');
+        avMark();
+      };
+      var avShut = function () { avBox.hidden = true; avOpen.focus(); };
+      avOpen.addEventListener('click', function () {
+        var a = load(); if (!a) return;
+        avChoice = a.avatar || ''; avErr.textContent = ''; avSave.disabled = false;
+        avDraw(a); avBox.hidden = false;
+        var on = avGrid.querySelector('[aria-checked="true"]'); if (on) on.focus();
+      });
+      avGrid.addEventListener('click', function (e) { var b = e.target.closest('[data-av]'); if (!b) return; avChoice = b.getAttribute('data-av'); avMark(); });
+      avGrid.addEventListener('keydown', function (e) {
+        var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+        if (!step) return;
+        e.preventDefault();
+        var all = Array.prototype.slice.call(avGrid.querySelectorAll('[data-av]')), i = all.indexOf(document.activeElement);
+        var next = all[(i + step + all.length) % all.length]; avChoice = next.getAttribute('data-av'); avMark(); next.focus();
+      });
+      avBox.querySelectorAll('[data-avatar-close]').forEach(function (b) { b.addEventListener('click', avShut); });
+      avBox.addEventListener('mousedown', function (e) { if (e.target === avBox) avShut(); });
+      document.addEventListener('keydown', function (e) { if (!avBox.hidden && e.key === 'Escape') avShut(); });
+      avSave.addEventListener('click', function () {
+        var a = load(); if (!a) return;
+        avSave.disabled = true; avErr.textContent = '';
+        api('PATCH', '/api/me', { avatar: avChoice || null }).then(function (res) {
+          a.avatar = res.member.avatar || '';
+          paint(); avShut();
+        }, function (err) { avSave.disabled = false; avErr.textContent = err.message; });
       });
     }
     // Account page: Delete account opens its own dialog, and nothing is deleted until it is confirmed there.
@@ -2341,17 +2357,18 @@
     return '<span class="g-stamp" style="background: ' + gAttr(/^(var\(--[a-z]+\)|#[0-9a-f]{3,8})$/i.test(d.bg || '') ? d.bg : 'var(--sun)') + (extra || '') + '">' + esc(d.text || item.name) + '</span>';
   };
   var gPreview = function (item, ini) {
+    if (item.kind === 'avatar') return '<span class="g-stage">' + (avatarOk(item.slug) ? '<img class="g-avatar" src="' + avatarSrc(item.slug) + '" alt="" width="84" height="84">' : '') + '</span>';
     return item.kind === 'stamp'
       ? '<span class="g-stage"><span class="g-bubble">Beat this if you can' + gStampMark(item) + '</span></span>'
       : gSkinCard(item.slug, ini);
   };
   var gItemHtml = function (item, foot, used) {
-    var skin = item.kind === 'skin';
+    var skin = item.kind === 'skin', kindName = { skin: 'Card template', stamp: 'Stamp', avatar: 'Avatar' }[item.kind] || '', kindColor = { skin: '#ffd23f', stamp: '#ff3d8b', avatar: '#7b5cff' }[item.kind] || '#ffffff';
     return '<div class="g-item" data-item="' + gAttr(item.id) + '" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">' +
       '<span class="g-prev" role="img" aria-label="' + gAttr(item.name) + ' preview"' + (used ? ' style="box-shadow: 4px 4px 0 var(--pink)"' : '') + '>' + gPreview(item, gIni) + '</span>' +
       '<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">' +
         '<span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">' + esc(item.name) + '</span>' +
-        '<span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: ' + (skin ? '#ffd23f' : '#ff3d8b') + '; border: 1.5px solid var(--ink); box-sizing: border-box"></span>' + (skin ? 'Card template' : 'Stamp') + '</span>' +
+        '<span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: ' + kindColor + '; border: 1.5px solid var(--ink); box-sizing: border-box"></span>' + kindName + '</span>' +
       '</span>' +
       '<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px">' + foot + '</span>' +
     '</div>';
@@ -2365,7 +2382,7 @@
     var shopSay = function (text) { shopStatus.textContent = text; shopStatus.hidden = !text; };
     var shopDraw = function () {
       if (!shopItems) return;
-      ['skin', 'stamp'].forEach(function (kind) {
+      ['skin', 'stamp', 'avatar'].forEach(function (kind) {
         var list = shopItems.filter(function (i) { return i.kind === kind; });
         // Popular: most bought first (ties keep the shop's own order). New: newest first.
         list = list.map(function (it, n) { return { it: it, n: n }; }).sort(function (a, b) {
@@ -2376,7 +2393,7 @@
         sec.hidden = !list.length;
         sec.querySelector('[data-shop-grid]').innerHTML = list.map(function (item) {
           var foot = item.price === 0 ? '<span class="g-free">Free for everyone</span>'
-            : item.owned ? '<span class="g-price">' + gMoney(item.price) + '</span><a href="my-items.html" class="g-used">Owned</a>'
+            : item.owned ? '<span class="g-price">' + gMoney(item.price) + '</span><a href="' + (kind === 'avatar' ? 'account.html' : 'my-items.html') + '" class="g-used">Owned</a>'
             : '<span class="g-price">' + gMoney(item.price) + '</span><button type="button" class="g-buy" data-buy="' + gAttr(item.id) + '">Buy</button>';
           return gItemHtml(item, foot, false);
         }).join('');
@@ -2597,7 +2614,25 @@
       });
     }).catch(function () { flagPics[code] = null; return null; });
   };
-  var cardFonts = function (rec) { return Promise.all([cardFonts0(rec), loadFlag(rec.country)]).then(function () {}); };
+  // The member's avatar for the card, loaded the same way as the flags.
+  var avatarPics = {};
+  var loadAvatar = function (slug) {
+    if (!avatarOk(slug)) return Promise.resolve(null);
+    if (avatarPics[slug] !== undefined) return Promise.resolve(avatarPics[slug]);
+    return fetch(avatarSrc(slug)).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (text) {
+      return new Promise(function (res) {
+        var im = new Image();
+        im.onload = function () {
+          try { var t = document.createElement('canvas'); t.width = t.height = 4; t.getContext('2d').drawImage(im, 0, 0, 4, 4); t.toDataURL(); avatarPics[slug] = im; } catch (e) { avatarPics[slug] = null; }
+          res(avatarPics[slug]);
+        };
+        im.onerror = function () { avatarPics[slug] = null; res(null); };
+        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text.replace('<svg ', '<svg width="480" height="480" '));
+      });
+    }).catch(function () { avatarPics[slug] = null; return null; });
+  };
+  var cardAvatar = function (rec) { return rec.look && avatarOk(rec.look.avatar) ? rec.look.avatar : ''; };
+  var cardFonts = function (rec) { return Promise.all([cardFonts0(rec), loadFlag(rec.country), loadAvatar(cardAvatar(rec))]).then(function () {}); };
   var cardFit = function (ctx, text, font, size, max) {
     do { ctx.font = font.replace('SIZE', size + 'px'); if (ctx.measureText(text).width <= max) break; size -= 2; } while (size > 12);
     return size;
@@ -2629,15 +2664,32 @@
     iniSize = cardFit(ctx, rec.initials, iniFont, iniSize, textW);
     // the flag goes before the initials; both must fit the same width
     var flagPic = flagPics[flagCode(rec.country)] || null, flagW = 0, flagH = 0, flagGap = 0;
-    if (flagPic) {
+    // With an avatar it goes before the initials and the flag becomes a badge on its lower right corner.
+    var avPic = avatarPics[cardAvatar(rec)] || null, avS = 0, avGap = 0;
+    if (avPic) {
+      var avFit = function () { avS = Math.round(iniSize * 0.9); avGap = Math.round(iniSize * 0.16); return ctx.measureText(rec.initials).width + avS + avGap; };
+      while (iniSize > 40 && avFit() > textW) { iniSize -= 4; ctx.font = iniFont.replace('SIZE', iniSize + 'px'); }
+      avFit();
+    }
+    if (flagPic && !avPic) {
       while (iniSize > 40 && ctx.measureText(rec.initials).width + iniSize * 0.86 > textW) { iniSize -= 4; ctx.font = iniFont.replace('SIZE', iniSize + 'px'); }
       flagH = Math.round(iniSize * 0.54); flagW = Math.round(flagH * 4 / 3); flagGap = Math.round(iniSize * 0.14);
     }
-    var iniY = wide ? H * 0.745 : top + iniSize * 1.12;
+    var iniY = wide ? H * (avPic ? 0.715 : 0.745) : top + iniSize * 1.12;
     if (skin.iniGlow) { ctx.shadowColor = skin.iniGlow; ctx.shadowBlur = 44; }
-    ctx.fillStyle = skin.ini; ctx.fillText(rec.initials, pad - 4 + (flagPic ? flagW + flagGap + 4 : 0), iniY);
+    ctx.fillStyle = skin.ini; ctx.fillText(rec.initials, pad - 4 + (avPic ? avS + avGap + 4 : flagPic ? flagW + flagGap + 4 : 0), iniY);
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-    if (flagPic) {
+    if (avPic) {
+      var ay = Math.round(iniY - iniSize * 0.36 - avS / 2);
+      ctx.drawImage(avPic, pad, ay, avS, avS);
+      if (flagPic) {
+        var bw = Math.round(avS * 0.44), bh = Math.round(bw * 3 / 4), bx = pad + avS - Math.round(bw * 0.78), by = ay + avS - Math.round(bh * 0.78), br = Math.max(4, Math.round(bh * 0.14));
+        var badge = function () { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, br); else ctx.rect(bx, by, bw, bh); };
+        ctx.save(); badge(); ctx.clip(); ctx.drawImage(flagPic, bx, by, bw, bh); ctx.restore();
+        badge();
+        ctx.strokeStyle = '#17142b'; ctx.lineWidth = Math.max(3, Math.round(avS * 0.035)); ctx.stroke();
+      }
+    } else if (flagPic) {
       var fy = Math.round(iniY - iniSize * 0.36 - flagH / 2), fr = Math.max(4, Math.round(flagH * 0.08));
       ctx.save(); ctx.beginPath();
       ctx.moveTo(pad + fr, fy); ctx.arcTo(pad + flagW, fy, pad + flagW, fy + flagH, fr); ctx.arcTo(pad + flagW, fy + flagH, pad, fy + flagH, fr); ctx.arcTo(pad, fy + flagH, pad, fy, fr); ctx.arcTo(pad, fy, pad + flagW, fy, fr); ctx.closePath();
@@ -2647,7 +2699,7 @@
     ctx.fillStyle = skin.ink;
     var scoreText = Number(rec.score).toLocaleString('en-US') + (rec.game.scoreUnit ? ' ' + rec.game.scoreUnit : '');
     cardFit(ctx, scoreText, '800 SIZE ' + CARD_UI, wide ? 58 : sq ? 70 : 84, textW);
-    ctx.fillText(scoreText, pad, wide ? H - pad : iniY + (sq ? 92 : 110));
+    ctx.fillText(scoreText, pad, wide ? H - pad : iniY + (sq ? 92 : 110) + (avPic ? Math.round(avS * 0.2) : 0));
     // the box
     var radius = skin.mono ? 0 : 46;
     if (skin.boxGlow) { ctx.shadowColor = skin.boxGlow; ctx.shadowBlur = 60; }
@@ -2778,7 +2830,14 @@
       if (!rec) return;
       var rank = rec.rankNow || rec.rankAt, put = function (k, v) { recPage.querySelectorAll('[data-rec="' + k + '"]').forEach(function (el) { el.textContent = v; }); };
       put('head', rec.status !== 'public' ? rec.initials + ' in ' + rec.game.title : rec.rankNow === 1 ? rec.initials + ' holds #1 in ' + rec.game.title : rank ? rec.initials + ' is #' + rank + ' in ' + rec.game.title : rec.initials + ' in ' + rec.game.title);
-      recPage.querySelectorAll('[data-rec="head"]').forEach(function (el) { el.insertBefore(flagEl(rec.country, 't-nat-head'), el.firstChild); });
+      var av = rec.look && avatarOk(rec.look.avatar) ? rec.look.avatar : '';
+      recPage.querySelectorAll('[data-rec="head"]').forEach(function (el) {
+        if (!av) { el.insertBefore(flagEl(rec.country, 't-nat-head'), el.firstChild); return; }
+        // with an avatar, the flag becomes a badge on its corner, as on the rank card
+        var box = document.createElement('span'), im = document.createElement('img');
+        box.className = 't-avhead'; im.src = avatarSrc(av); im.alt = (AVATAR_NAMES[av] || 'Avatar') + ' avatar';
+        box.appendChild(im); box.appendChild(flagEl(rec.country)); el.insertBefore(box, el.firstChild);
+      });
       put('score', Number(rec.score).toLocaleString('en-US')); put('unit', rec.game.scoreUnit || 'points');
       var msg = recPage.querySelector('[data-rec="msg"]'); msg.textContent = rec.message || ''; msg.hidden = !rec.message;
       var day = new Date(rec.at * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });

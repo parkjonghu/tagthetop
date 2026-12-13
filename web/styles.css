@@ -211,8 +211,23 @@ body{margin:0}
 .ttt .t-chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
 .ttt .t-chipbtn span{font-weight:600;opacity:.75}
 .ttt .t-face{background-size:cover !important;background-position:center !important}
-.ttt .t-face.t-has-photo{color:transparent !important}
+.ttt .t-face.t-has-photo{color:transparent !important;border-color:transparent !important;background-color:transparent !important;background-origin:border-box !important}
 .ttt .t-face-sm{flex-shrink:0;width:24px;height:24px;margin-left:-6px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%}
+.ttt .t-face-sm.t-has-photo{border-radius:6px}
+/* avatar picker (Account): a dialog on a PC, a bottom sheet on a phone */
+.ttt .t-av-box{width:560px}
+.ttt .t-av-grid{display:grid;grid-template-columns:repeat(7,64px);gap:8px;margin-top:6px}
+.ttt .t-av{position:relative;width:64px;height:64px;padding:0;border:0;border-radius:16px;background:none;cursor:pointer}
+.ttt .t-av img,.ttt .t-av .t-av-ini{display:block;width:100%;height:100%}
+.ttt .t-av .t-av-ini{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:15px;background:var(--sun);font-family:var(--display);font-size:17px;line-height:1;color:var(--ink)}
+.ttt .t-av:hover img,.ttt .t-av:hover .t-av-ini{transform:translate(-1px,-1px)}
+.ttt .t-av[aria-checked="true"]::after{content:"";position:absolute;right:-7px;top:-7px;width:22px;height:22px;box-sizing:border-box;border:2px solid var(--ink);border-radius:50%;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317142b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/12px no-repeat}
+.ttt .t-av-foot{display:flex;align-items:center;gap:12px;margin-top:6px}
+.ttt .t-auth-box a.t-av-shop{display:inline-flex;align-items:center;gap:6px;margin-right:auto;font-size:15px}
+/* record page: the avatar before the initials, the flag as a badge on its corner */
+.ttt .t-avhead{position:relative;display:inline-block;width:1.15em;height:1.15em;margin-right:.3em;vertical-align:-.2em}
+.ttt .t-avhead > img:first-child{display:block;width:100%;height:100%}
+.ttt .t-avhead .t-nat{position:absolute;right:-.12em;bottom:-.1em;width:.5em;height:.375em;margin:0;border:2px solid var(--ink);border-radius:.08em;box-sizing:border-box;box-shadow:none}
 .ttt label.t-btn:focus-within{outline:3px solid var(--violet);outline-offset:2px}
 .ttt .t-card{background:var(--paper);border:2px solid var(--ink);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
 .ttt .t-card h2{margin:0;font-size:20px;line-height:1.1}
@@ -302,6 +317,7 @@ body{margin:0}
 .ttt .g-card[data-skin="pixel"]{background:#b6f23a;color:#17142b}.ttt .g-card[data-skin="pixel"] .g-ini,.ttt .g-card[data-skin="pixel"] .g-msg{font-family:ui-monospace,"Courier New",monospace;font-weight:800;letter-spacing:.04em}.ttt .g-card[data-skin="pixel"] .g-msg{background:#17142b;color:#b6f23a;border-radius:0;font-size:12px}
 .ttt .g-card[data-skin="comic"]{background:#fff radial-gradient(#d9d5ea 1.4px,transparent 1.5px) 0 0 / 9px 9px}.ttt .g-card[data-skin="comic"] .g-ini{color:#7b5cff}.ttt .g-card[data-skin="comic"] .g-msg{background:#ffd23f;border:2.5px solid #17142b;border-right:0}
 .ttt .g-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 14px;background:var(--page)}
+.ttt .g-avatar{display:block;width:84px;height:84px}
 .ttt .g-row{width:100%;box-sizing:border-box;height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:12px;font-weight:800}
 .ttt .g-bubble{position:relative;margin-right:12px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--pink);font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:15px;line-height:18px}
 .ttt .g-stamp{position:absolute;right:-22px;top:-20px;min-width:34px;height:34px;padding:0 8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:999px;font-family:var(--font-ui);font-size:11px;font-weight:800}
@@ -389,6 +405,18 @@ html.m .ttt [data-view-box="game"]{grid-template-columns:minmax(0,1fr)!important
 /* popups come up from the bottom as sheets */
 html.m .ttt .t-auth{align-items:flex-end;padding:0}
 html.m .ttt .t-auth-box{width:100%;margin:auto 0 0;border-width:2px 0 0;border-radius:20px 20px 0 0;box-shadow:none;padding:20px 16px 24px}
+html.m .ttt .g-avatar{width:64px;height:64px}
+html.m .ttt [data-acct-avatar] > div{flex-wrap:nowrap!important;gap:14px!important}
+html.m .ttt [data-acct-avatar] .t-face{width:64px!important;height:64px!important;border-radius:15px!important;font-size:22px!important}
+html.m .ttt [data-acct-avatar] > div > div{flex:1 1 auto!important;flex-direction:column-reverse!important;gap:8px!important}
+html.m .ttt [data-acct-avatar] p{font-size:13px}
+html.m .ttt .t-av-grid{grid-template-columns:repeat(6,52px);justify-content:space-between}
+html.m .ttt .t-av{width:52px;height:52px;border-radius:13px}
+html.m .ttt .t-av .t-av-ini{border-radius:12px;font-size:14px}
+html.m .ttt .t-av-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html.m .ttt .t-av-foot [data-avatar-close]{display:none}
+html.m .ttt .t-av-foot .t-btn{height:48px}
+html.m .ttt .t-auth-box a.t-av-shop{justify-content:center;height:48px;box-sizing:border-box;margin:0;border:2px solid var(--ink);border-radius:12px;background:var(--paper);text-decoration:none}
 /* home: a 136px promo band, a one-line live strip, games two across, Live records at the end */
 html.m .ttt .t-promo{height:136px}
 html.m .ttt .t-promo > div[style*="max-width: 1080px"]{display:none!important}

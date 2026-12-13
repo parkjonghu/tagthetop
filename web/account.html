@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=6832af5d90">
+<link rel="stylesheet" href="styles.css?v=7089ad29ce">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -64,19 +64,15 @@
 
   <div data-acct-in style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 24px 56px; display: flex; flex-wrap: wrap; gap: 32px 40px; align-items: flex-start">
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-      <div class="t-card" data-acct-picture>
-        <h2 class="t-display">Profile picture</h2>
+      <div class="t-card" data-acct-avatar>
+        <h2 class="t-display">Avatar</h2>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px">
           <span class="t-display t-face" data-acct-ini data-acct-photo aria-hidden="true" style="width: 84px; height: 84px; flex-shrink: 0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background-color: var(--sun); border: 2px solid var(--ink); border-radius: 20px; font-size: 30px; line-height: 1; letter-spacing: 0.03em">HJK</span>
           <div style="flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
-            <p style="color: var(--muted)">Shown on your pages and in the menu instead of the plain tile. JPG, PNG or WebP, up to 5 MB. We crop it to a square.</p>
-            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
-              <label class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px"><input class="t-pr" type="file" accept="image/png,image/jpeg,image/webp" data-acct-file>Upload a picture</label>
-              <button type="button" class="t-textbtn" data-acct-photo-remove hidden>Remove picture</button>
-            </div>
+            <p style="color: var(--muted)">Shown before your initials on your rank cards and record pages, and in the menu.</p>
+            <span><button type="button" class="t-btn t-btn-paper" data-avatar-open style="height: 40px; padding: 0 16px; font-size: 14px">Change avatar</button></span>
           </div>
         </div>
-        <span class="t-err" role="alert"></span>
       </div>
 
       <div data-acct-initials class="t-card">
@@ -130,6 +126,19 @@
       <a href="contact.html">Contact</a>
     </div>
   </footer>
+<div class="t-auth" data-avatar-pick hidden>
+<section class="t-auth-box t-av-box" role="dialog" aria-modal="true" aria-labelledby="av-h">
+  <button type="button" class="t-x" data-avatar-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 id="av-h" class="t-display">Choose your avatar</h2>
+  <div class="t-av-grid" role="radiogroup" aria-labelledby="av-h" data-avatar-grid></div>
+  <div class="t-err" role="alert"></div>
+  <div class="t-av-foot">
+    <a href="gift-shop.html#avatars" class="t-av-shop"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>Shop avatars</a>
+    <button type="button" class="t-btn t-btn-paper" data-avatar-close>Cancel</button>
+    <button type="button" class="t-btn t-btn-ink" data-avatar-save>Save</button>
+  </div>
+</section>
+</div>
 <div class="t-auth" data-leave hidden>
 <section class="t-auth-box" role="dialog" aria-modal="true" aria-labelledby="leave-h">
   <button type="button" class="t-x" data-leave-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -137,7 +146,7 @@
   <p>This removes your account <b data-leave-ini></b> for good.</p>
   <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5">
     <li>Your records and messages leave every board.</li>
-    <li>Your email, picture and settings are erased.</li>
+    <li>Your email, avatar and settings are erased.</li>
     <li>It cannot be undone. You can sign up again later, but you start with no records.</li>
   </ul>
   <form data-leave-form novalidate>
@@ -241,6 +250,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=349c827174"></script>
+<script src="site.js?v=ab254be459"></script>
 </body>
 </html>

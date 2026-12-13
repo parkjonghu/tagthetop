@@ -22,9 +22,9 @@
 ## 표
 | 표 | 내용 |
 |---|---|
-| `members` | 회원 (이니셜, 연락 이메일, 알림 설정, 역할, 상태) |
+| `members` | 회원 (이니셜, 아바타, 연락 이메일, 알림 설정, 역할, 상태) |
 | `member_identities` | 로그인 수단 (회원 1명에 여러 개) |
-| `member_photos` | 프로필 사진 (추후 파일 저장소로 이전) |
+| `member_photos` | 예전 프로필 사진. 0018부터 올리지 않음, 남은 사진을 지우면 표도 없앰 |
 | `sessions` | 로그인 유지 |
 | `email_codes` | 이메일 6자리 코드 |
 | `genres` | 장르 |
@@ -63,10 +63,18 @@ DEV_SHOW_CODES=1
 
 ## Gift Shop and My items
 
-- Tables (migration `0005_shop.sql`): `items` (kind `skin`, `stamp` or `pack`; `slug` is the key the styles use), `orders` (one row per payment attempt, for when payments open), `member_items` (what a member owns; free items have no row), and `members.card_skin` / `members.card_stamp` (what the rank card uses now).
+- Tables (migration `0005_shop.sql`): `items` (kind `skin`, `stamp`, `pack`, or `avatar` from `0018_avatars.sql`; `slug` is the key the styles use), `orders` (one row per payment attempt, for when payments open), `member_items` (what a member owns; free items have no row), and `members.card_skin` / `members.card_stamp` (what the rank card uses now).
 - API: `GET /api/shop`, `POST /api/shop/orders` (answers `shop_closed` until a payment provider is connected), `GET /api/me/items`, `PUT /api/me/items`.
 - Pages: `gift-shop.html` and `my-items.html`. Both are drawn from the API, so a new item is a new row in `items` plus, for a skin, a `.g-card[data-skin=…]` style.
 - To open payments: create the order as `pending`, send the member to the provider, and on the provider's confirmation mark it `paid` and insert the `member_items` rows (every item of a pack).
+
+## Avatars
+
+- A picture before the initials, in place of the old profile photo (no more uploads; `member_photos` and `members.photo_url` stay until the old photos are removed). Pictures: `web/avatars/<slug>.svg`, drawn for the site by `design/tools/avatars.py` (all original).
+- 16 free avatars, listed in `server/src/lib/avatars.js` (`FREE_AVATARS`) and in `AVATARS` in `site.js`; keep the two lists the same. Paid ones are Gift Shop items of kind `avatar` (Champ, Astro, Ninja at $0.99, migration `0018_avatars.sql`), shown in the shop's Avatars section (`#avatars`).
+- `members.avatar` holds the slug; NULL is the initials tile. `PATCH /api/me { avatar }` takes a free slug, a paid one the member owns (else `not_owned`), or null. `GET /api/me` adds `avatarsOwned`.
+- Account: the Avatar card shows the avatar (or the initials) and Change avatar. The picker is a dialog on a PC (7 tiles of 64px a row) and a bottom sheet on a phone (6 tiles of 52px); the first tile is the initials, then the free ones, then owned paid ones. Only a check marks the choice. Shop avatars goes to the Gift Shop; nothing changes until Save.
+- Where it shows: every face tile (`[data-acct-photo]`: the header chip, the phone menu, Account, My records, My items), the record page heading (flag as a badge on its corner, `.t-avhead`), and the rank card (`drawCard`: avatar before the initials, flag as a badge; the look key ends with the avatar). Boards and the Live list keep flag and initials only.
 
 ## Home page games and menu
 
@@ -94,7 +102,7 @@ DEV_SHOW_CODES=1
 ## Record links and sharing
 
 - Every record has a short code and its own page, `/r/<code>` (made by the worker from `web/record.html`, with the link-preview tags filled in). `/r/<code>/card.jpg` is the share picture.
-- The rank card is drawn in the browser (`drawCard` in `site.js`, three sizes: link 1200×630, square 1080, story 1080×1920) from the record and the member's skin and stamp. The record's owner sends the link-sized JPG to the server (`PUT /api/records/:id/card`); it is redrawn when the skin, stamp, initials or rank change (`records.card_look`). The free plan's CPU limit rules out drawing it on the server; the picture's address stays the same if that changes later.
+- The rank card is drawn in the browser (`drawCard` in `site.js`, three sizes: link 1200×630, square 1080, story 1080×1920) from the record and the member's skin, stamp and avatar. The record's owner sends the link-sized JPG to the server (`PUT /api/records/:id/card`); it is redrawn when the skin, stamp, avatar, initials or rank change (`records.card_look`). The free plan's CPU limit rules out drawing it on the server; the picture's address stays the same if that changes later.
 - Share controls (game popup after Register, and the record page): X and Facebook open their post window with the link; Instagram and TikTok save the picture and copy the text; Save image; Copy link; Copy text and link. Nothing is posted for the player.
 - Counted: `records.link_views` (people opening the page, link-preview robots left out) and `plays.ref_code` (plays started from a record page via `?from=<code>`).
 

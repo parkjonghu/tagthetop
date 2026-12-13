@@ -81,7 +81,7 @@ export function memberView(m) {
     id: m.id,
     initials: m.initials,
     email: m.email,
-    photoUrl: m.photo_url,
+    avatar: m.avatar || null,
     alerts: !!m.alerts_rank,
     newGames: !!m.alerts_new_games,
     hideCountry: !!m.hide_country,
