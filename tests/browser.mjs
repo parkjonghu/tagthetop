@@ -423,12 +423,12 @@ try {
   check('Live records reads Game, Rank, flag and Name, Message, Score, When', liveLook.order.every((v, i, a) => i === 0 || v > a[i - 1]), liveLook.order);
   check('the flag of the record\'s country comes before the name', liveLook.flagFirst && liveLook.loaded && liveLook.flag === String(liveLook.here || 'zz').toLowerCase(), liveLook);
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
-  const findAt = async () => hp.evaluate(() => { const r = document.querySelector('[data-find-open]').getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); });
+  const findAt = async () => hp.evaluate(() => { const r = document.querySelector('[data-find-open] svg').getBoundingClientRect(); return Math.round(r.left + r.width / 2) + ',' + Math.round(r.top + r.height / 2); });
   const iconShut = await findAt();
   check('the home search starts as an icon at the end of the sort tabs', await hp.isVisible('[data-find-open]') && !(await hp.isVisible('[data-home-find]')) && await hp.isVisible('[data-sorts]'));
   await hp.click('[data-find-open]');
   const iconOpen = await findAt();
-  check('the icon opens the search field where the tabs were; the icon stays put', await hp.isVisible('[data-home-find] input') && !(await hp.isVisible('[data-sorts]')) && iconShut === iconOpen && await hp.evaluate(() => document.activeElement === document.querySelector('[data-home-find] input')), [iconShut, iconOpen]);
+  check('the icon opens the search field where the tabs were; the icon stays put as the field\'s right end', await hp.isVisible('[data-home-find] input') && !(await hp.isVisible('[data-sorts]')) && Math.abs(iconShut.split(',')[0] - iconOpen.split(',')[0]) <= 1 && iconShut.split(',')[1] === iconOpen.split(',')[1] && await hp.evaluate(() => { const f = document.querySelector('[data-home-find]').getBoundingClientRect(), b = document.querySelector('[data-find-open]').getBoundingClientRect(); return Math.abs(f.right - b.left) < 1 && Math.abs(f.top - b.top) < 1 && Math.abs(f.bottom - b.bottom) < 1; }) && await hp.evaluate(() => document.activeElement === document.querySelector('[data-home-find] input')), [iconShut, iconOpen]);
   await hp.fill('[data-home-find] input', 'hopper');
   check('search beside the sort tabs narrows the list; the header has no search on a PC', (await hp.locator('a.t-game:visible').count()) === 1 && (await hp.locator('header input[type=search]').count()) === 0);
   await hp.click('[data-find-close]');
