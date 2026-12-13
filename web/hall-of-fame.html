@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=ced4d44e81">
+<link rel="stylesheet" href="styles.css?v=23fadebef9">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -134,12 +134,13 @@
 
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <h1 class="t-sr">Hall of Fame rankings</h1>
-      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
-        <div class="t-tabs" role="tablist" aria-label="Sort the rankings" data-views><button type="button" role="tab" aria-selected="true" data-view="game">By game<span class="t-count" data-view-count="game"></span></button><button type="button" role="tab" aria-selected="false" data-view="country">By country<span class="t-count" data-view-count="country"></span></button></div>
-        <label data-game-find style="display: flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" aria-label="Find a game" placeholder="Find a game" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink)">
+      <div data-find-row>
+        <div class="t-tabs" role="tablist" aria-label="Sort the rankings" data-views><button type="button" role="tab" aria-selected="true" data-view="game">By game</button><button type="button" role="tab" aria-selected="false" data-view="country">By country</button></div>
+        <label data-game-find class="t-find" hidden>
+          <input type="search" aria-label="Find a game" placeholder="Find a game">
+          <button type="button" class="t-find-x" data-find-close aria-label="Close search"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </label>
+        <button type="button" class="t-find-btn" data-find-open aria-label="Find a game" aria-expanded="false"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       </div>
       <p data-game-none hidden style="margin: 0; padding: 12px 0; font-size: 14px; color: var(--muted)"></p>
 
@@ -1064,6 +1065,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=8eaa4f0f3e"></script>
+<script src="site.js?v=9d22b8ff29"></script>
 </body>
 </html>

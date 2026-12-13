@@ -29,6 +29,22 @@
       location.reload();
     }).catch(function () {});
   }
+  // Tab rows with a search icon at the end (home, Hall of Fame): the icon stays where it is and the search field
+  // opens in place of the tabs. The x in the field (or Escape) clears it and brings the tabs back.
+  document.querySelectorAll('[data-find-row]').forEach(function (row) {
+    var tabs = row.querySelector('.t-tabs'), box = row.querySelector('.t-find'), btn = row.querySelector('[data-find-open]'), x = row.querySelector('[data-find-close]');
+    if (!tabs || !box || !btn) return;
+    var input = box.querySelector('input');
+    var open = function () { tabs.hidden = true; box.hidden = false; btn.setAttribute('aria-expanded', 'true'); input.focus(); };
+    var close = function () {
+      if (input.value) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); }
+      box.hidden = true; tabs.hidden = false; btn.setAttribute('aria-expanded', 'false');
+    };
+    btn.addEventListener('click', function () { if (box.hidden) open(); else input.focus(); });
+    if (x) x.addEventListener('click', function () { close(); btn.focus(); });
+    input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); btn.focus(); } });
+    row.tttCloseFind = close;
+  });
   // Share screen: card format tabs (visual only)
   document.querySelectorAll('.t-tabs:not([data-views])').forEach(function (tabs) {
     tabs.addEventListener('click', function (e) {
@@ -1661,7 +1677,6 @@
           boardsBox.appendChild(b);
         });
         oldBoards.forEach(function (b) { b.remove(); });
-        var gc = document.querySelector('[data-view-count="game"]'); if (gc) gc.textContent = res.games.length;
         findGames();
       }, function () {});
     }
@@ -1895,7 +1910,6 @@
       var drawCountries = function (res) {
         cData = res;
         var list = res.countries, me = here();
-        var cc = document.querySelector('[data-view-count="country"]'); if (cc) cc.textContent = list.length;
         cRows.textContent = '';
         document.querySelector('[data-country-empty]').hidden = list.length > 0;
         document.querySelector('[data-country-few]').hidden = !(list.length > 0 && list.length < 3);
@@ -1925,15 +1939,14 @@
       var showView = function (view) {
         viewTabs.querySelectorAll('button[role="tab"]').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-view') === view ? 'true' : 'false'); });
         document.querySelectorAll('[data-view-box]').forEach(function (box) { box.hidden = box.getAttribute('data-view-box') !== view; });
-        if (findBox) findBox.style.visibility = view === 'game' ? 'visible' : 'hidden';
+        var findRow = findBox && findBox.closest('[data-find-row]'), findBtn = findRow && findRow.querySelector('[data-find-open]');
+        if (findBtn) { if (view !== 'game' && findRow.tttCloseFind) findRow.tttCloseFind(); findBtn.hidden = view !== 'game'; }
         if (findNone && view !== 'game') findNone.hidden = true; else findGames();
         if (view === 'country') loadCountries();
         try { if (history.replaceState) history.replaceState(null, '', view === 'country' ? '#by-country' : location.pathname + location.search); } catch (e) {}
       };
       viewTabs.addEventListener('click', function (e) { var t = e.target.closest('button[role="tab"]'); if (t) showView(t.getAttribute('data-view')); });
       showView(location.hash === '#by-country' ? 'country' : 'game');
-      // the tab count shows before the view is opened
-      gApi('GET', '/api/rankings/countries').then(function (res) { var cc = document.querySelector('[data-view-count="country"]'); if (cc) cc.textContent = res.countries.length; }, function () {});
     }
 
     // My records: the member's best record in each game, from the server.

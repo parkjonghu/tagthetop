@@ -260,6 +260,18 @@ body{margin:0}
 .ttt .t-tabs button{width:132px;height:44px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 4px;border:0;border-bottom:4px solid transparent;margin-bottom:-2px;background:transparent;font:inherit;font-size:16px;font-weight:500;color:var(--ink);white-space:nowrap;cursor:pointer;white-space:nowrap}
 .ttt .t-tabs button:hover{font-weight:800;border-bottom-color:var(--pink)}
 .ttt .t-tabs button[aria-selected="true"]{font-weight:800;border-bottom-color:var(--ink)}
+.ttt .t-tabs[hidden]{display:none}
+/* Tab row with a search icon at its end: the icon stays put; the search field opens where the tabs were. */
+.ttt [data-find-row]{display:flex;align-items:flex-end;gap:12px;border-bottom:2px solid var(--ink)}
+.ttt .t-find-btn{flex:none;width:44px;height:44px;margin-left:auto;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.ttt .t-find-btn[hidden]{display:none}
+.ttt .t-find{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:8px;height:38px;margin-bottom:3px;padding:0 6px 0 14px;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--paper)}
+.ttt .t-find[hidden]{display:none}
+.ttt .t-find input{flex:1 1 0;min-width:0;border:0;background:transparent;font:inherit;font-size:14px;color:var(--ink)}
+.ttt .t-find input::-webkit-search-cancel-button{display:none}
+.ttt .t-find input:focus-visible{outline:none}
+
+.ttt .t-find-x{flex:none;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--line);color:var(--ink);cursor:pointer}
 .ttt .t-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--page);border:1.5px solid var(--line);font-size:12px;font-weight:700}
 .ttt [hidden]{display:none !important}
 .t-stage{min-height:100vh;box-sizing:border-box;padding:32px 16px;background:#f5f3fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow-x:auto;font-family:var(--font-ui)}
@@ -403,10 +415,6 @@ html.m .ttt .t-slide > div[aria-hidden="true"]{display:none}
 /* Hall of Fame: title and tabs, search under them, one board per row */
 html.m .ttt section[aria-label="Live records"]{display:none}
 html.m .ttt .m-title{margin:0;font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1}
-html.m .ttt main > div:has(> [data-views]){flex-direction:column;align-items:stretch!important;gap:16px!important;border-bottom:0!important}
-html.m .ttt [data-views]{border-bottom:2px solid var(--ink)}
-html.m .ttt main > div:has(> [data-views]) label{width:100%!important;height:44px!important;margin:0!important;box-sizing:border-box}
-html.m .ttt main > div:has(> [data-views]) label input{font-size:16px!important}
 /* member pages: no colour band, the title sits on the page */
 html.m .ttt > section:not(.t-promo):not(.m-gband){background:none!important}
 html.m .ttt > section:not(.t-promo) > div[style*="max-width: 1080px"]{padding-bottom:0!important}
@@ -464,10 +472,6 @@ html.m .ttt .m-new{height:22px!important;padding:0 8px!important;border:0!import
 /* account: no ad on a phone */
 html.m .ttt main:has([data-acct-leave-open]) ~ aside{display:none!important}
 /* home: search under the sort tabs */
-html.m .ttt main#games > div:has(> [data-sorts]){flex-direction:column;align-items:stretch!important;gap:16px!important;border-bottom:0!important}
-html.m .ttt [data-sorts]{border-bottom:2px solid var(--ink)}
-html.m .ttt [data-home-find]{width:100%!important;height:44px!important;margin:0!important}
-html.m .ttt [data-home-find] input{font-size:16px!important}
 html.m .ttt .t-crow{flex-direction:column}
 html.m .ttt .t-crow > label{flex:none!important}
 /* admin Messages: one list; rows open in place; tick rows for the bar above */
@@ -488,3 +492,10 @@ html.m .ttt .t-crow > label{flex:none!important}
 .ttt .t-mbar{display:flex;align-items:center;gap:10px;height:48px;padding:0 8px 0 20px;border-radius:12px;background:var(--ink);color:var(--paper)}
 .ttt .t-mbar .t-btn{height:34px;padding:0 14px;font-size:13px;box-shadow:none}
 .ttt .t-mbar .t-mdel{background:#e5484d;border-color:#e5484d;color:#fff}
+
+/* Phone: the tabs with a search icon are 92px each, so the icon stands apart at the end of the row. */
+html.m .ttt [data-find-row]{gap:4px}
+html.m .ttt [data-find-row] .t-tabs{width:auto}
+html.m .ttt [data-find-row] .t-tabs button{flex:none;width:92px}
+html.m .ttt .t-find{height:36px;margin-bottom:4px}
+html.m .ttt .t-find input{font-size:16px}

@@ -395,8 +395,8 @@ try {
     promo: Math.round(document.querySelector('.t-promo').getBoundingClientRect().height), cols: getComputedStyle(document.querySelector('[data-home-grid]')).gridTemplateColumns.split(' ').length, nav: getComputedStyle(document.querySelector('.m-drop')).display }));
   check('a phone gets the phone layout by itself, fitting 390px: 136px promo band, games two across, menu tucked away', phone.cls && phone.w === 390 && /device-width/.test(phone.vp) && phone.promo === 136 && phone.cols === 2 && phone.nav === 'none', phone);
   await php.locator('[data-m-menu]').click();
-  const drop = await php.evaluate(() => { const r = document.querySelector('.m-drop').getBoundingClientRect(), bar = document.querySelector('header > div'); return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), inBar: [...bar.children].map((c) => c.tagName + (c.className ? '.' + c.className : '')).join(' '), rows: [...document.querySelectorAll('.m-drop a, .m-drop button')].filter((e) => e.offsetParent).map((e) => e.textContent.trim()).join('|'), find: Math.round(document.querySelector('[data-home-find]').getBoundingClientRect().width) }; });
-  check('the phone header has only the menu button; its dropdown lists Hall of Fame, Gift Shop, Log in and Sign up; search is under the tabs', drop.w === 200 && drop.h < 240 && drop.right <= 390 && drop.inBar === 'A BUTTON.m-ico DIV.m-drop' && drop.rows === 'Hall of Fame|Gift Shop|Log in|Sign up' && drop.find === 358, drop);
+  const drop = await php.evaluate(() => { const r = document.querySelector('.m-drop').getBoundingClientRect(), bar = document.querySelector('header > div'); return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), inBar: [...bar.children].map((c) => c.tagName + (c.className ? '.' + c.className : '')).join(' '), rows: [...document.querySelectorAll('.m-drop a, .m-drop button')].filter((e) => e.offsetParent).map((e) => e.textContent.trim()).join('|'), find: (() => { const t = document.querySelector('[data-sorts]').getBoundingClientRect(), i = document.querySelector('[data-find-open]').getBoundingClientRect(), b = document.querySelector('[data-sorts] button').getBoundingClientRect(); return Math.round(b.width) + '|' + (Math.abs(i.bottom - t.bottom) < 4) + '|' + Math.round(i.right) + '|' + document.querySelector('[data-home-find]').hidden; })() }; });
+  check('the phone header has only the menu button; its dropdown lists Hall of Fame, Gift Shop, Log in and Sign up; search is an icon at the end of the 92px tabs', drop.w === 200 && drop.h < 240 && drop.right <= 390 && drop.inBar === 'A BUTTON.m-ico DIV.m-drop' && drop.rows === 'Hall of Fame|Gift Shop|Log in|Sign up' && drop.find === '92|true|374|true', drop);
   await php.goto(BASE + '/hall-of-fame'); await php.waitForTimeout(600);
   check('the preview stays on for the next page, and ?m=0 turns it off', await php.evaluate(() => document.documentElement.classList.contains('m')) && await (async () => { await php.goto(BASE + '/?m=0'); return php.evaluate(() => !document.documentElement.classList.contains('m') && /1128/.test(document.querySelector('meta[name=viewport]').content)); })());
   // Phone play screen: a cover with Play, then the game over the whole screen under a 48px bar; Back leaves it.
@@ -423,8 +423,16 @@ try {
   check('Live records reads Game, Rank, flag and Name, Message, Score, When', liveLook.order.every((v, i, a) => i === 0 || v > a[i - 1]), liveLook.order);
   check('the flag of the record\'s country comes before the name', liveLook.flagFirst && liveLook.loaded && liveLook.flag === String(liveLook.here || 'zz').toLowerCase(), liveLook);
   await hp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home.png', clip: { x: 0, y: 0, width: 1280, height: 900 } });
+  const findAt = async () => hp.evaluate(() => { const r = document.querySelector('[data-find-open]').getBoundingClientRect(); return Math.round(r.left) + ',' + Math.round(r.top); });
+  const iconShut = await findAt();
+  check('the home search starts as an icon at the end of the sort tabs', await hp.isVisible('[data-find-open]') && !(await hp.isVisible('[data-home-find]')) && await hp.isVisible('[data-sorts]'));
+  await hp.click('[data-find-open]');
+  const iconOpen = await findAt();
+  check('the icon opens the search field where the tabs were; the icon stays put', await hp.isVisible('[data-home-find] input') && !(await hp.isVisible('[data-sorts]')) && iconShut === iconOpen && await hp.evaluate(() => document.activeElement === document.querySelector('[data-home-find] input')), [iconShut, iconOpen]);
   await hp.fill('[data-home-find] input', 'hopper');
   check('search beside the sort tabs narrows the list; the header has no search on a PC', (await hp.locator('a.t-game:visible').count()) === 1 && (await hp.locator('header input[type=search]').count()) === 0);
+  await hp.click('[data-find-close]');
+  check('the x clears the search and brings the tabs back', await hp.isVisible('[data-sorts]') && !(await hp.isVisible('[data-home-find]')) && (await hp.locator('a.t-game:visible').count()) > 1);
   // Contact: the footer link opens the form; a sent message shows the thank-you card.
   await hp.goto(BASE + '/gift-shop.html'); await hp.click('footer a[href="contact.html"]'); await hp.waitForSelector('form[data-contact]');
   await hp.click('[data-contact-send]');
@@ -441,11 +449,13 @@ try {
   const hofAll = await hp.evaluate(() => document.querySelector('main') ? document.body.textContent.replace(/\s+/g, ' ') : '');
   check('Hall of Fame shows real records only', /ADM 777 first!/.test(hof.sky) && /1 player/.test(hof.sky) && /New #1 in Sky Hopper/.test(hofAll) && !/KJW|HJS|DKN|2,311/.test(hofAll), hof.sky.slice(0, 160));
   check('Hall of Fame has no genre tabs and opens on By game', await hp.evaluate(() => !document.querySelector('[data-genre="Arcade"][role="tab"]') && document.querySelector('[data-view="game"]').getAttribute('aria-selected') === 'true' && !document.querySelector('[data-view-box="game"]').hidden && document.querySelector('[data-view-box="country"]').hidden));
+  check('Hall of Fame tabs show no counts', await hp.evaluate(() => [...document.querySelectorAll('[data-views] button')].every((b) => /^By (game|country)$/.test(b.textContent.trim()))));
+  await hp.click('[data-find-open]');
   await hp.fill('[data-game-find] input', 'hopper');
   check('Find a game narrows the boards', (await hp.locator('section[data-board]:visible').count()) === 1);
   await hp.fill('[data-game-find] input', 'zzzz');
   check('a search with no match says so', await hp.locator('[data-game-none]').isVisible() && (await hp.locator('section[data-board]:visible').count()) === 0);
-  await hp.fill('[data-game-find] input', '');
+  await hp.click('[data-game-find] [data-find-close]');
   await hp.locator('[data-view="country"]').click();
   await hp.waitForFunction(() => document.querySelectorAll('[data-country-rows] button').length > 0 && document.querySelectorAll('[data-map-pins] .t-map-pin').length > 0, null, { timeout: 8000 }).catch(() => {});
   const byC = await hp.evaluate(() => {
@@ -454,7 +464,7 @@ try {
     return { rows: rows.map((r) => r.textContent.replace(/\s+/g, ' ').trim()), picked: rows.filter((r) => r.getAttribute('aria-pressed') === 'true').length, flag: !!(rows[0] && rows[0].querySelector('img.t-nat')), rowH: rows[0] && Math.round(rows[0].getBoundingClientRect().height),
       land: !!document.querySelector('[data-map-layer] svg path'), pins: document.querySelectorAll('[data-map-pins] .t-map-pin').length, num: pin && (pin.querySelector('.t-map-num') || {}).textContent, pinLabel: pin && pin.getAttribute('aria-label'),
       popHidden: document.querySelector('[data-map-pop]').hidden, best: !!document.querySelector('[data-country-best]'), level: document.querySelector('[data-map-level]').textContent,
-      gameHidden: document.querySelector('[data-view-box="game"]').hidden, findHidden: getComputedStyle(document.querySelector('[data-game-find]')).visibility === 'hidden', hash: location.hash };
+      gameHidden: document.querySelector('[data-view-box="game"]').hidden, findHidden: document.querySelector('[data-find-open]').hidden && document.querySelector('[data-game-find]').hidden, hash: location.hash };
   });
   check('By country shows a world map with a flag pin per country, its throne count, and rows sized like Live records', byC.rows.length >= 1 && byC.flag && byC.picked === 0 && byC.rowH === 38 && byC.land && byC.pins === byC.rows.length && byC.num === '1' && /, 1 throne$/.test(byC.pinLabel) && byC.popHidden && !byC.best && byC.level === '1×' && byC.gameHidden && byC.findHidden && byC.hash === '#by-country', byC);
   await hp.locator('[data-map-pins] .t-map-pin').first().click();

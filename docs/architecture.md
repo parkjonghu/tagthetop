@@ -144,6 +144,11 @@ While the record popup is still open, the owner can fix a typo in the message: c
 - The home page draws a slot as an empty card that cannot be opened, after the real games; search skips slots; the Hall of Fame, the game page, game starts and rankings treat a slot as not found. "N games have no champion yet" leaves slots out.
 - To fill a slot, edit it in the admin: give it a title, game link and the rest, and it becomes a real game.
 
+## Search in a tab row
+
+- The home sort tabs and the Hall of Fame view tabs end in a search icon (`[data-find-row]`, `[data-find-open]`). The icon never moves: pressing it hides the tabs and opens the search field where they were (`.t-find`, kept as `[data-home-find]` / `[data-game-find]`). The x in the field or Escape clears the search and brings the tabs back. On Hall of Fame the icon only shows in By game. The tabs carry no counts.
+- On a phone those tabs are 92px each, so the icon stands apart at the end of the same row.
+
 ## Phone layout
 
 - Every public page carries a small script in its `<head>`. On a phone-sized screen (shorter side of the screen 600px or less) it adds the class `m` to `<html>` and sets the viewport to the device width; other screens keep the fixed 1128px PC page. `?m=1` on any address forces the phone layout in that browser and `?m=0` forces the PC page (kept in `localStorage` as `ttt_m`).
