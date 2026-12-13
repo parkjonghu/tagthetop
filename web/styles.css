@@ -370,6 +370,9 @@ html.m .ttt > footer > div > span:first-child{display:none}
 /* page frame */
 html.m .ttt div[style*="max-width: 1080px"]{padding-left:16px!important;padding-right:16px!important}
 html.m .ttt > div[style*="max-width: 1080px"]{padding-top:16px!important;padding-bottom:24px!important;gap:16px!important}
+/* Under the home Live strip the sort tabs start 4px down; under the game page strip, 8px. */
+html.m .ttt > a.m-live + div[style*="max-width: 1080px"]{padding-top:4px!important}
+html.m .ttt > div.m-live ~ div[style*="max-width: 1080px"]{padding-top:8px!important}
 html.m .ttt main{flex:1 1 100%!important;gap:16px!important}
 html.m .ttt aside{flex:1 1 100%!important;max-width:none!important}
 html.m .ttt [role="img"][aria-label^="Ad slot"]{flex:none!important;align-self:stretch;max-width:none!important;box-sizing:border-box;width:100%!important;height:100px!important;min-height:0!important}
