@@ -146,7 +146,7 @@ While the record popup is still open, the owner can fix a typo in the message: c
 
 ## Search in a tab row
 
-- The home sort tabs and the Hall of Fame view tabs end in a search icon (`[data-find-row]`, `[data-find-open]`). The icon never moves: pressing it hides the tabs and opens the search field where they were, with the same icon as the right end of the field (`.is-open` on the row) (`.t-find`, kept as `[data-home-find]` / `[data-game-find]`). The x in the field or Escape clears the search and brings the tabs back. On Hall of Fame the icon only shows in By game. The tabs carry no counts.
+- The home sort tabs and the Hall of Fame view tabs end in a search icon (`[data-find-row]`, `[data-find-open]`). The icon never moves: pressing it opens the search field (`.t-find`, kept as `[data-home-find]` / `[data-game-find]`) with the same icon as the field's right end (`.is-open` on the row). On a PC the tabs stay and the field is 240px beside them; on a phone the field takes the tabs' place. Pressing the icon again clears and closes the search; an empty field also closes when you leave it, and Escape closes it. There is no close button. On Hall of Fame the icon only shows in By game. The tabs carry no counts.
 - On a phone those tabs are 92px each, so the icon stands apart at the end of the same row.
 
 ## Phone layout

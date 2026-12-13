@@ -428,11 +428,14 @@ try {
   check('the home search starts as an icon at the end of the sort tabs', await hp.isVisible('[data-find-open]') && !(await hp.isVisible('[data-home-find]')) && await hp.isVisible('[data-sorts]'));
   await hp.click('[data-find-open]');
   const iconOpen = await findAt();
-  check('the icon opens the search field where the tabs were; the icon stays put as the field\'s right end', await hp.isVisible('[data-home-find] input') && !(await hp.isVisible('[data-sorts]')) && Math.abs(iconShut.split(',')[0] - iconOpen.split(',')[0]) <= 1 && iconShut.split(',')[1] === iconOpen.split(',')[1] && await hp.evaluate(() => { const f = document.querySelector('[data-home-find]').getBoundingClientRect(), b = document.querySelector('[data-find-open]').getBoundingClientRect(); return Math.abs(f.right - b.left) < 1 && Math.abs(f.top - b.top) < 1 && Math.abs(f.bottom - b.bottom) < 1; }) && await hp.evaluate(() => document.activeElement === document.querySelector('[data-home-find] input')), [iconShut, iconOpen]);
+  check('on a PC the icon opens a 240px field beside the tabs, which stay; the icon stays put as the field\'s right end', await hp.isVisible('[data-home-find] input') && await hp.isVisible('[data-sorts]') && await hp.evaluate(() => { const f = document.querySelector('[data-home-find]').getBoundingClientRect(), t = document.querySelector('[data-sorts]').getBoundingClientRect(); return Math.round(f.width) === 240 && f.left >= t.right; }) && Math.abs(iconShut.split(',')[0] - iconOpen.split(',')[0]) <= 1 && iconShut.split(',')[1] === iconOpen.split(',')[1] && await hp.evaluate(() => { const f = document.querySelector('[data-home-find]').getBoundingClientRect(), b = document.querySelector('[data-find-open]').getBoundingClientRect(); return Math.abs(f.right - b.left) < 1 && Math.abs(f.top - b.top) < 1 && Math.abs(f.bottom - b.bottom) < 1; }) && await hp.evaluate(() => document.activeElement === document.querySelector('[data-home-find] input')), [iconShut, iconOpen]);
   await hp.fill('[data-home-find] input', 'hopper');
   check('search beside the sort tabs narrows the list; the header has no search on a PC', (await hp.locator('a.t-game:visible').count()) === 1 && (await hp.locator('header input[type=search]').count()) === 0);
-  await hp.click('[data-find-close]');
-  check('the x clears the search and brings the tabs back', await hp.isVisible('[data-sorts]') && !(await hp.isVisible('[data-home-find]')) && (await hp.locator('a.t-game:visible').count()) > 1);
+  check('there is no close button in the field', (await hp.locator('[data-home-find] button').count()) === 0);
+  await hp.click('[data-find-open]');
+  check('the icon again clears the search and closes the field', !(await hp.isVisible('[data-home-find]')) && (await hp.locator('a.t-game:visible').count()) > 1 && (await hp.getAttribute('[data-find-open]', 'aria-label')) === 'Search games');
+  await hp.click('[data-find-open]'); await hp.mouse.click(5, 400); await hp.waitForTimeout(100);
+  check('an empty field closes when you click elsewhere', !(await hp.isVisible('[data-home-find]')));
   // Contact: the footer link opens the form; a sent message shows the thank-you card.
   await hp.goto(BASE + '/gift-shop.html'); await hp.click('footer a[href="contact.html"]'); await hp.waitForSelector('form[data-contact]');
   await hp.click('[data-contact-send]');
@@ -455,7 +458,7 @@ try {
   check('Find a game narrows the boards', (await hp.locator('section[data-board]:visible').count()) === 1);
   await hp.fill('[data-game-find] input', 'zzzz');
   check('a search with no match says so', await hp.locator('[data-game-none]').isVisible() && (await hp.locator('section[data-board]:visible').count()) === 0);
-  await hp.click('[data-game-find] [data-find-close]');
+  await hp.click('[data-find-open]');
   await hp.locator('[data-view="country"]').click();
   await hp.waitForFunction(() => document.querySelectorAll('[data-country-rows] button').length > 0 && document.querySelectorAll('[data-map-pins] .t-map-pin').length > 0, null, { timeout: 8000 }).catch(() => {});
   const byC = await hp.evaluate(() => {

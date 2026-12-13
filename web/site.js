@@ -29,20 +29,23 @@
       location.reload();
     }).catch(function () {});
   }
-  // Tab rows with a search icon at the end (home, Hall of Fame): the icon stays where it is and the search field
-  // opens in place of the tabs, with the icon as its right end. The x in the field (or Escape) clears it and brings the tabs back.
+  // Tab rows with a search icon at the end (home, Hall of Fame). The icon never moves: it opens the search field
+  // with itself as the field's right end, and pressing it again clears and closes the search. An empty field also
+  // closes when you leave it, and Escape closes it. On a PC the tabs stay beside the field; on a phone the field
+  // takes their place (styles.css).
   document.querySelectorAll('[data-find-row]').forEach(function (row) {
-    var tabs = row.querySelector('.t-tabs'), box = row.querySelector('.t-find'), btn = row.querySelector('[data-find-open]'), x = row.querySelector('[data-find-close]');
-    if (!tabs || !box || !btn) return;
-    var input = box.querySelector('input');
-    var open = function () { tabs.hidden = true; box.hidden = false; row.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); input.focus(); };
+    var box = row.querySelector('.t-find'), btn = row.querySelector('[data-find-open]');
+    if (!box || !btn) return;
+    var input = box.querySelector('input'), label = btn.getAttribute('aria-label'), onBtn = false;
+    var open = function () { box.hidden = false; row.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); btn.setAttribute('aria-label', 'Close search'); input.focus(); };
     var close = function () {
       if (input.value) { input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true })); }
-      box.hidden = true; tabs.hidden = false; row.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false');
+      box.hidden = true; row.classList.remove('is-open'); btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-label', label);
     };
-    btn.addEventListener('click', function () { if (box.hidden) open(); else input.focus(); });
-    if (x) x.addEventListener('click', function () { close(); btn.focus(); });
+    btn.addEventListener('pointerdown', function () { onBtn = true; });
+    btn.addEventListener('click', function () { onBtn = false; if (box.hidden) open(); else close(); });
     input.addEventListener('keydown', function (e) { if (e.key === 'Escape') { close(); btn.focus(); } });
+    input.addEventListener('blur', function () { setTimeout(function () { if (!onBtn && !input.value && !box.hidden) close(); }, 0); });
     row.tttCloseFind = close;
   });
   // Share screen: card format tabs (visual only)

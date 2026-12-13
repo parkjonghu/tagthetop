@@ -271,11 +271,13 @@ body{margin:0}
 .ttt .t-find input::-webkit-search-cancel-button{display:none}
 .ttt .t-find input:focus-visible{outline:none}
 
-.ttt .t-find-x{flex:none;width:26px;height:26px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:50%;background:var(--line);color:var(--ink);cursor:pointer}
 /* Open: the icon stays put and becomes the right end of the field. */
 .ttt [data-find-row].is-open{gap:0}
 .ttt [data-find-row].is-open .t-find{border-right:0;border-radius:999px 0 0 999px}
 .ttt [data-find-row].is-open .t-find-btn{height:38px;margin-bottom:3px;box-sizing:border-box;border:2px solid var(--ink);border-left:0;border-radius:0 999px 999px 0;background:var(--paper)}
+/* PC: the tabs stay; the field is 240px and sits against the icon, clear of the tabs. */
+.ttt [data-find-row].is-open .t-find{flex:none;width:240px;margin-left:auto}
+.ttt [data-find-row].is-open .t-find-btn{margin-left:0}
 .ttt .t-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:var(--page);border:1.5px solid var(--line);font-size:12px;font-weight:700}
 .ttt [hidden]{display:none !important}
 .t-stage{min-height:100vh;box-sizing:border-box;padding:32px 16px;background:#f5f3fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;overflow-x:auto;font-family:var(--font-ui)}
@@ -503,5 +505,7 @@ html.m .ttt [data-find-row] .t-tabs{width:auto}
 html.m .ttt [data-find-row] .t-tabs button{flex:none;width:92px}
 html.m .ttt .t-find{height:36px;margin-bottom:4px}
 html.m .ttt [data-find-row].is-open{gap:0}
+html.m .ttt [data-find-row].is-open .t-tabs{display:none}
+html.m .ttt [data-find-row].is-open .t-find{flex:1 1 auto;width:auto;margin-left:0}
 html.m .ttt [data-find-row].is-open .t-find-btn{height:36px;margin-bottom:4px}
 html.m .ttt .t-find input{font-size:16px}
