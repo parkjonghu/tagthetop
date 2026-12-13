@@ -493,11 +493,8 @@ MAIN=head('TagTheTop Home',bundle=True)+ROOT_OPEN+'\n'+header('all')+'\n'+main_h
 
     <main id="games" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
-        <div class="t-tabs" role="tablist" aria-label="Sort games"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{false}}"><span class="t-tabn">{{t.count}}</span></sc-if></button></sc-for></div>
-        <label style="display: flex; align-items: center; gap: 8px; width: 260px; max-width: 100%; height: 38px; margin-bottom: 8px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-          <input type="search" aria-label="Search games" placeholder="Search games" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink)">
-        </label>
+        <div class="t-tabs" role="tablist" aria-label="Sort games"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}</button></sc-for></div>
+        <button type="button" aria-label="Search games" style="flex: none; width: 44px; height: 44px; margin-bottom: 2px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
       </div>
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px">
         <sc-for list="{{games}}" as="g" hint-placeholder-count="17">
@@ -917,12 +914,9 @@ HOF=head('TagTheTop Hall of Fame',bundle=True)+ROOT_OPEN+'\n'+header('hof')+'\n'
 
     <main style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
       <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; border-bottom: 2px solid var(--ink)">
-        <div class="t-tabs" role="tablist" aria-label="Hall of Fame views"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}<sc-if value="{{t.hasCount}}" hint-placeholder-val="{{true}}"><span class="t-tabn">{{t.count}}</span></sc-if></button></sc-for></div>
+        <div class="t-tabs" role="tablist" aria-label="Hall of Fame views"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="2"><button type="button" role="tab" class="t-tab" aria-selected="{{t.sel}}" on-click="{{t.pick}}">{{t.label}}</button></sc-for></div>
         <sc-if value="{{byGame}}" hint-placeholder-val="{{true}}">
-          <label style="display: flex; align-items: center; gap: 8px; width: 260px; height: 38px; margin-bottom: 8px; padding: 0 12px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper)">
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input type="search" aria-label="Find a game" placeholder="Find a game" value="{{q}}" on-input="{{setQ}}" style="flex: 1 1 0; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 14px; color: var(--ink)">
-          </label>
+          <button type="button" aria-label="Find a game" style="flex: none; width: 44px; height: 44px; margin-bottom: 2px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; background: transparent; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button>
         </sc-if>
       </div>
 
