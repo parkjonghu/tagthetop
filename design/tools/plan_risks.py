@@ -27,5 +27,10 @@ s = sub(s, '<span style="padding: 7px 0; border-top: 1px solid var(--border-subt
         '<span style="padding: 7px 0; border-top: 1px solid var(--border); font-weight: 600">수익 규모</span><span style="padding: 7px 0; border-top: 1px solid var(--border); ">')
 i = s.index('>수익 규모</span>'); j = s.index('\n', i)
 s = s[:i] + s[i:j].replace('border-top: 1px solid var(--border-subtle)', 'border-top: 1px solid var(--border)') + s[j:]
+# 2026-12-14: "revenue size" moves to page 12 (plan_5y.py); the next row takes the strong top line
+row = re.search(r'<span style="padding: 7px 0; border-top: 1px solid var\(--border\); font-weight: 600">수익 규모</span>.*?\n', s).group(0)
+s = sub(s, row, '')
+i = s.index('>브랜드 챌린지 계약</span>'); i = s.rfind('<span', 0, i); j = s.index('\n', i)
+s = s[:i] + s[i:j].replace('border-top: 1px solid var(--border-subtle)', 'border-top: 1px solid var(--border)') + s[j:]
 wr('Plan06.dc.html', s)
 print('done')

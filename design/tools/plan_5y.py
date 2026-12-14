@@ -81,6 +81,8 @@ right = f'''    <section>
       <div style="display: grid; grid-template-columns: 92px minmax(0, 1fr); column-gap: 14px; font-size: 13px; line-height: 1.5">
         <span style="padding: 3px 0; border-top: 1px solid var(--border); font-weight: 600">광고</span><span style="padding: 3px 0; border-top: 1px solid var(--border)">월 이용자 1명당 연 0.28달러, 그중 우리 몫 약 52%(개발사 분배 뒤)</span><span style="padding: 3px 0; border-top: 1px solid var(--border-subtle); font-weight: 600">상점</span><span style="padding: 3px 0; border-top: 1px solid var(--border-subtle)">월 이용자의 0.5%(보수) · 1%(기준) · 3%(낙관)가 0.99달러짜리를 한 해 2개 산다</span><span style="padding: 3px 0; border-top: 1px solid var(--border-subtle); font-weight: 600">브랜드 챌린지</span><span style="padding: 3px 0; border-top: 1px solid var(--border-subtle)">3년차부터 건수 × 단가. 단가는 연말 월 이용자 × 1.5원(100만 명이면 150만 원). 3~5년차 건수 기준 {deal_txt('기준')}, 보수 {deal_txt('보수')}, 낙관 {deal_txt('낙관')}</span><span style="padding: 3px 0; border-top: 1px solid var(--border-subtle); font-weight: 600">4~5년차</span><span style="padding: 3px 0; border-top: 1px solid var(--border-subtle)">이용자 증가는 3년차보다 느리게 잡았다(기준 2배, 1.75배). 1명당 광고 수익은 그대로 둔다</span>
       </div>
+      <h2 style="margin: 12px 0 4px; font-size: 19px; font-weight: 600">광고만으로는 작다</h2>
+      <div style="font-size: 13px; line-height: 1.6">광고의 우리 몫은 1명당 연 0.15달러라, 광고만으로 연 100만 달러를 벌려면 월 이용자 약 690만 명이 필요하다. 그래서 운영비를 낮게 유지하고, 1명당 수익을 올리는 상점과 이용자가 늘수록 단가가 오르는 브랜드 챌린지(11-2쪽)로 보완한다.</div>
       <p style="margin: 8px 0 0; font-size: 12px; line-height: 1.5; color: var(--text-secondary)">모든 기능이 출시 때부터 동작한다고 전제한다. 이용자 수는 목표 시나리오이고 구매율, 챌린지 건수와 단가는 근거 없는 가정이다. 1달러 1,315원. 결제 수수료와 비용은 빼지 않았다. 출시 후 3개월의 실제 수치로 다시 계산한다.</p>
     </section>
 '''
