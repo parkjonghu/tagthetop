@@ -1,7 +1,7 @@
 """TagTheTop avatars, drawn for the site (all original).
 
-16 free ones (FREE) and the paid ones sold in the Gift Shop (PAID). Each is one SVG with its own
-rounded tile (no outline), viewBox 120. Writes web/avatars/<slug>.svg; run again after a change:
+16 free ones (FREE) and the paid ones sold in the Gift Shop (PAID). Each is one SVG with a
+transparent background, viewBox 120. Writes web/avatars/<slug>.svg; run again after a change:
     python3 design/tools/avatars.py
 The free list must match FREE_AVATARS in server/src/lib/avatars.js and AVATARS in web/site.js.
 """
@@ -124,10 +124,10 @@ add('mush', 'Mush', MINT_L,
 
 
 def svg(a, size=None):
-    # The tile has no outline (2026-12-14); the character keeps its ink lines.
+    # No tile behind the character (2026-12-14): the background is transparent, so the avatar sits on
+    # whatever it is placed on (card templates, menus). 'bg' is kept only as the colour the tile had.
     sz = f' width="{size}" height="{size}"' if size else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"{sz}>'
-            f'<rect width="120" height="120" rx="30" fill="{a["bg"]}"/>'
             f'{a["body"]}</svg>')
 
 
