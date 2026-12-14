@@ -9,7 +9,7 @@ BW, BH = 200, 90   # step boxes sit just outside the circle, so the whole circle
 BG, ACCENT = 'var(--bg-panel, #ffffff)', 'var(--accent)'
 STEPS = [  # angle on the ellipse (deg, clockwise from the right), number, title, text
     (-90, '1', '바로 한 판', '설치도 가입도 없이 브라우저에서 시작한다.'),
-    (-18, '2', '순위에 이름을 남긴다', '이니셜 3자와 메시지, 이름 앞에는 국기. 기록을 남길 때만 가입한다.'),
+    (-18, '2', '순위에 이름과 메시지를 남긴다', '이니셜 3자와 메시지, 이름 앞에는 국기. 기록을 남길 때만 가입한다.'),
     (54, '3', '기록을 공유한다', '기록마다 고유 링크와 카드 이미지가 생긴다. X, Facebook, LINE 등으로 보낸다.'),
     (126, '4', '친구가 도전한다', '링크를 열면 기록과 「Beat this」 버튼이 보인다. 가입 없이 바로 플레이.'),
     (198, '5', '밀리면 돌아온다', '순위를 빼앗기면 알리고, 되찾는 데 필요한 점수를 보여 준다.'),
@@ -38,7 +38,7 @@ for a, n, title, text in STEPS:
 center = (f'<div style="position: absolute; left: {CX}px; top: {CY}px; transform: translate(-50%, -50%); width: 190px; text-align: center">'
           '<div style="font-size: 21px; font-weight: 700; line-height: 1.35">5에서 다시 1로</div>'
           '<div style="margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--text-secondary)">광고비 없이 도는 이 고리가 사업의 엔진이다</div></div>')
-loop = (f'  <section role="img" aria-label="1 바로 한 판, 2 순위에 이름을 남긴다, 3 기록을 공유한다, 4 친구가 도전한다, 5 밀리면 돌아온다가 고리를 따라 시계 방향으로 이어지고, 5에서 다시 1로 돌아간다." style="position: relative; width: {W}px; height: {H}px">\n'
+loop = (f'  <section role="img" aria-label="1 바로 한 판, 2 순위에 이름과 메시지를 남긴다, 3 기록을 공유한다, 4 친구가 도전한다, 5 밀리면 돌아온다가 고리를 따라 시계 방향으로 이어지고, 5에서 다시 1로 돌아간다." style="position: relative; width: {W}px; height: {H}px">\n'
         f'    {svg}{nodes}{center}\n  </section>\n')
 
 f = os.path.join(P, 'PlanSolution.dc.html'); s = open(f, encoding='utf-8').read()
