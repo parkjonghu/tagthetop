@@ -370,6 +370,7 @@ try {
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/shop.png', fullPage: true });
   await page.goto(BASE + '/my-items');
   await page.waitForFunction(() => document.querySelectorAll('[data-mi-grid="skin"] .g-item').length === 1, null, { timeout: 6000 }).catch(() => {});
+  check('My items has no avatar tile at the top', (await page.locator('section[data-acct-in] .t-face').count()) === 0);
   let mi = await page.evaluate(() => ({ skins: document.querySelectorAll('[data-mi-grid="skin"] .g-item').length, used: document.querySelector('[data-mi-grid="skin"] .g-used')?.textContent, now: document.querySelector('[data-mi-now]').textContent, noStamp: !document.querySelector('[data-mi-none="stamp"], [data-mi-grid="stamp"], [data-mi-nstamp]') && !/stamp/i.test(document.body.textContent), noBuys: !document.querySelector('[data-mi-nobuys]').hidden, card: document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin'), n: document.querySelector('[data-mi-nskin]').textContent, cur: !!document.querySelector('.t-menu-pop a[href="my-items.html"][aria-current="page"]') }));
   check('My items starts with the Classic skin in use and nothing bought', mi.skins === 1 && mi.used === 'In use' && mi.now === 'Classic template' && mi.noStamp && mi.noBuys && mi.card === 'classic' && mi.n === '1' && mi.cur, mi);
   const meId = (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.id;
@@ -864,6 +865,7 @@ try {
   check('the owner sees how often the link was opened', /Your link was opened \d+ times?\./.test(await page.locator('[data-rec-views]').textContent()) && (await page.locator('[data-rec-play]').textContent()) === 'Play again', await page.locator('[data-rec-views]').textContent());
   await page.goto(BASE + '/my-records');
   await page.waitForFunction((c) => !!document.querySelector('a[href="r/' + c + '"]'), recCode, { timeout: 8000 }).catch(() => {});
+  check('My records has no avatar tile at the top', (await page.locator('section[data-acct-in] .t-face').count()) === 0);
   check('My records links Share my rank to the record page', (await page.locator('a[href="r/' + recCode + '"]').count()) >= 1);
   await page.goto(BASE + '/game?g=number-merge');
   await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});
