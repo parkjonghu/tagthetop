@@ -1616,8 +1616,8 @@
       var drawGames = function (res) {
         cardsAll.forEach(function (c) { c.remove(); });
         cardsNow.forEach(function (c) { c.remove(); });
-        cardsNow = res.games.map(function (g) {
-          // A slot (an open game with no game link yet) is an empty card that cannot be opened.
+        // Slots (open games with no game link yet) are not shown on the home page.
+        cardsNow = res.games.filter(function (g) { return !g.slot; }).map(function (g) {
           if (g.slot) {
             var sc = emptyTpl.cloneNode(true);
             sc.hidden = false; sc.removeAttribute('href'); sc.classList.add('t-slot'); sc.setAttribute('data-slot', ''); sc.setAttribute('data-title', '');

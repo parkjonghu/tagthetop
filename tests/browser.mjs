@@ -431,9 +431,11 @@ try {
   await hp.waitForFunction(() => !!document.querySelector('a.t-game[href="game.html?g=sky-hopper"]'), null, { timeout: 6000 }).catch(() => {});
   const card = await hp.evaluate(() => { const c = document.querySelector('a.t-game[href="game.html?g=sky-hopper"]'); return c ? { text: c.textContent.replace(/\s+/g, ' '), bg: c.querySelector('.t-thumb').style.backgroundImage, cards: document.querySelectorAll('a.t-game').length } : null; });
   check('visitors see the new game on the home page with its champion', card && /Sky Hopper/.test(card.text) && /ADM/.test(card.text) && /777/.test(card.text) && /api\/images/.test(card.bg), card);
-  check('home lists only open games from the database', card && card.cards === 26, card && card.cards);
+  check('home lists only open games from the database, without empty slots', card && card.cards === 12, card && card.cards);
   const slotLook = await hp.evaluate(() => { const sl = Array.from(document.querySelectorAll('#games .t-game.t-slot')); return { n: sl.length, linked: sl.filter((c) => c.hasAttribute('href')).length, names: Array.from(new Set(sl.map((c) => c.querySelector('span[style*="font-size: 15px"]').textContent))), last: !!document.querySelector('#games .t-game:last-of-type.t-slot') || sl.length === 0 }; });
-  check('sample slots are empty Coming soon cards that cannot be opened, after the real games', slotLook.n === 14 && slotLook.linked === 0 && slotLook.names.length === 1 && slotLook.names[0] === 'Coming soon', slotLook);
+  check('no Coming soon cards for games without a link yet, and no Show more button with 12 games', slotLook.n === 0 && !(await hp.evaluate(() => [...document.querySelectorAll('button')].some((b) => !b.hidden && /more games/.test(b.textContent)))), slotLook);
+  const strip = await hp.evaluate(() => [...document.querySelectorAll('a')].filter((a) => /no champion yet|has a champion/.test(a.textContent)).map((a) => a.textContent.trim().replace(/\s+/g, ' ')));
+  check('the mint strip says how many games have no champion yet, without a Set the first record link', strip.length >= 1 && strip.every((t) => /^(\d+ games? (have|has) no champion yet|Every game has a champion)$/.test(t)), strip);
   const realTitles = () => hp.evaluate(() => [...document.querySelectorAll('[data-home-grid] a.t-game:not(.t-slot)')].map((c) => c.getAttribute('data-title')));
   const sortLook = await hp.evaluate(() => ({ tabs: [...document.querySelectorAll('[data-sorts] [role=tab]')].map((t) => t.textContent + (t.getAttribute('aria-selected') === 'true' ? '*' : '')).join(','), menu: [...document.querySelectorAll('.t-nav a')].map((a) => a.textContent.trim()).join(',') }));
   await hp.locator('[data-sort="az"]').click();
