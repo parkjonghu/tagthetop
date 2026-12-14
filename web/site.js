@@ -219,7 +219,7 @@
   var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   // Avatars: a picture before the initials. The free ones (same list as server/src/lib/avatars.js), then the
   // paid ones the Gift Shop sells. Pictures are /avatars/<slug>.svg (design/tools/avatars.py).
-  var AVATARS = [['bravo', 'Bravo'], ['blob', 'Blob'], ['bot', 'Bot'], ['kit', 'Kit'], ['boo', 'Boo'], ['zip', 'Zip'], ['bun', 'Bun'], ['chick', 'Chick'], ['cube', 'Cube'],
+  var AVATARS = [['bravo', 'Bravo'], ['brava', 'Brava'], ['blob', 'Blob'], ['bot', 'Bot'], ['kit', 'Kit'], ['boo', 'Boo'], ['zip', 'Zip'], ['bun', 'Bun'], ['chick', 'Chick'], ['cube', 'Cube'],
     ['star', 'Star'], ['drop', 'Drop'], ['moon', 'Moon'], ['spike', 'Spike'], ['frog', 'Frog'], ['owl', 'Owl'], ['rock', 'Rock'], ['mush', 'Mush']];
   var AVATAR_FREE = {}, AVATAR_NAMES = { champ: 'Champ', astro: 'Astro', ninja: 'Ninja' };
   AVATARS.forEach(function (v) { AVATAR_FREE[v[0]] = true; AVATAR_NAMES[v[0]] = v[1]; });
@@ -1428,11 +1428,32 @@
       });
     }
     // Account page: Change avatar opens a picker (a bottom sheet on a phone). The first tile is the initials,
-    // then the free avatars, then the paid ones this member owns, each with its name under it. Nothing changes until Save.
+    // then the free avatars, then the paid ones this member owns, each with its name under it; the chosen one has a
+    // check mark and a pink backdrop. Nothing changes until Save; the X closes without saving.
     var avBox = document.querySelector('.t-auth[data-avatar-pick]'), avOpen = document.querySelector('[data-avatar-open]');
     if (avBox && avOpen) {
       var avGrid = avBox.querySelector('[data-avatar-grid]'), avErr = avBox.querySelector('.t-err'), avSave = avBox.querySelector('[data-avatar-save]');
+      var avView = avBox.querySelector('[data-av-view]'), avUp = avBox.querySelector('[data-av-up]'), avDown = avBox.querySelector('[data-av-down]');
       var avChoice = '';
+      // Two rows show at a time. The arrows move one row; a swipe or the keyboard also moves it, and the
+      // arrows grey out at the top and the bottom.
+      var avRow = function () {
+        var t = avGrid.querySelectorAll('[data-av]'), top = t.length ? t[0].offsetTop : 0;
+        for (var i = 1; i < t.length; i++) if (t[i].offsetTop > top) return t[i].offsetTop - top;
+        return avView.clientHeight;
+      };
+      var avArrows = function () {
+        var max = avView.scrollHeight - avView.clientHeight;
+        avUp.hidden = avDown.hidden = max <= 1;
+        avUp.disabled = avView.scrollTop <= 1; avDown.disabled = avView.scrollTop >= max - 1;
+      };
+      var avMove = function (dir) {
+        var smooth = !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        avView.scrollBy({ top: dir * avRow(), behavior: smooth ? 'smooth' : 'auto' });
+      };
+      avUp.addEventListener('click', function () { avMove(-1); });
+      avDown.addEventListener('click', function () { avMove(1); });
+      avView.addEventListener('scroll', avArrows);
       var avMark = function () {
         avGrid.querySelectorAll('[data-av]').forEach(function (b) { var on = b.getAttribute('data-av') === avChoice; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; });
       };
@@ -1450,7 +1471,11 @@
         var a = load(); if (!a) return;
         avChoice = a.avatar || ''; avErr.textContent = ''; avSave.disabled = false;
         avDraw(a); avBox.hidden = false;
-        var on = avGrid.querySelector('[aria-checked="true"]'); if (on) on.focus();
+        var on = avGrid.querySelector('[aria-checked="true"]'), first = avGrid.querySelector('[data-av]');
+        // open on the rows that hold the current choice
+        avView.scrollTop = on && first ? Math.floor((on.offsetTop - first.offsetTop) / avRow()) * avRow() : 0;
+        avArrows();
+        if (on) on.focus({ preventScroll: true });
       });
       avGrid.addEventListener('click', function (e) { var b = e.target.closest('[data-av]'); if (!b) return; avChoice = b.getAttribute('data-av'); avMark(); });
       avGrid.addEventListener('keydown', function (e) {
@@ -1458,7 +1483,7 @@
         if (!step) return;
         e.preventDefault();
         var all = Array.prototype.slice.call(avGrid.querySelectorAll('[data-av]')), i = all.indexOf(document.activeElement);
-        var next = all[(i + step + all.length) % all.length]; avChoice = next.getAttribute('data-av'); avMark(); next.focus();
+        var next = all[(i + step + all.length) % all.length]; avChoice = next.getAttribute('data-av'); avMark(); next.focus({ preventScroll: true }); next.scrollIntoView({ block: 'nearest' });
       });
       avBox.querySelectorAll('[data-avatar-close]').forEach(function (b) { b.addEventListener('click', avShut); });
       avBox.addEventListener('mousedown', function (e) { if (e.target === avBox) avShut(); });

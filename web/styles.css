@@ -195,7 +195,7 @@ body{margin:0}
 .ttt .t-perks svg{flex-shrink:0;margin-top:2px}
 .ttt .t-x{position:absolute;top:12px;right:12px;width:32px;height:32px;padding:0;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ttt .t-x:hover{background:var(--sun)}
-.ttt .t-avatar{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--sun);font-weight:800;letter-spacing:.08em}
+.ttt .t-avatar{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 14px;box-sizing:border-box;border:3px solid var(--ink);border-radius:999px;background:var(--sun);font-weight:800;letter-spacing:.08em}
 .ttt .t-menu{position:relative}
 .ttt .t-menu summary{list-style:none;gap:6px;cursor:pointer;user-select:none}
 .ttt .t-menu summary::-webkit-details-marker{display:none}
@@ -214,17 +214,29 @@ body{margin:0}
 .ttt .t-face.t-has-photo{color:transparent !important;border-color:transparent !important;background-color:transparent !important;background-origin:border-box !important}
 .ttt .t-face-sm{flex-shrink:0;width:24px;height:24px;margin-left:-6px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%}
 .ttt .t-face-sm.t-has-photo{border-radius:6px}
+/* the menu button: a bigger avatar that covers the button's border at the top, the bottom and the left */
+.ttt .t-menu > summary .t-face-sm.t-has-photo{width:70px;height:70px;margin:-20px -6px -20px -35px;border-radius:0}
 /* avatar picker (Account): a dialog on a PC, a bottom sheet on a phone */
 .ttt .t-av-box{width:560px}
-.ttt .t-av-grid{display:grid;grid-template-columns:repeat(7,64px);column-gap:8px;row-gap:14px;margin-top:6px}
-.ttt .t-av{position:relative;width:64px;padding:0;border:0;border-radius:16px;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--ink)}
+/* two rows show at a time; the arrows above and below (or a swipe) move a row at a time */
+.ttt .t-av-scroll{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px}
+.ttt .t-av-view{position:relative;align-self:stretch;height:190px;margin:-8px -8px 0;padding:8px 8px 0;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;scroll-snap-type:y mandatory;scroll-padding-top:8px;overscroll-behavior:contain}
+.ttt .t-av-view::-webkit-scrollbar{display:none}
+.ttt .t-av-arrow{width:32px;height:32px;padding:0;box-sizing:border-box;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ttt .t-av-arrow:hover:not(:disabled){background:var(--sun)}
+.ttt .t-av-arrow:disabled{opacity:.3;cursor:default}
+.ttt .t-av-arrow[hidden]{display:none}
+.ttt .t-av-grid{display:grid;grid-template-columns:repeat(7,64px);column-gap:8px;row-gap:14px}
+.ttt .t-av{position:relative;width:64px;padding:0;border:0;border-radius:16px;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--ink);scroll-snap-align:start}
 .ttt .t-av img,.ttt .t-av .t-av-ini{display:block;width:64px;height:64px}
-.ttt .t-av-name{font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap}
+.ttt .t-av-name{font-size:12px;font-weight:700;line-height:15px;white-space:nowrap}
+.ttt .t-av[aria-checked="true"] img{background:#ffc2dc;border-radius:16px}
 .ttt .t-av .t-av-ini{box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:15px;background:var(--sun);font-family:var(--display);font-size:17px;line-height:1;color:var(--ink)}
 .ttt .t-av:hover img,.ttt .t-av:hover .t-av-ini{transform:translate(-1px,-1px)}
 .ttt .t-av[aria-checked="true"]::after{content:"";position:absolute;right:-7px;top:-7px;width:22px;height:22px;box-sizing:border-box;border:2px solid var(--ink);border-radius:50%;background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317142b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E") center/12px no-repeat}
-.ttt .t-av-foot{display:flex;align-items:center;gap:12px;margin-top:6px}
-.ttt .t-auth-box a.t-av-shop{display:inline-flex;align-items:center;gap:6px;margin-right:auto;font-size:15px}
+.ttt .t-av-foot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.ttt .t-av-foot .t-btn{height:48px}
+.ttt .t-auth-box a.t-av-shop{display:flex;align-items:center;justify-content:center;gap:6px;height:48px;box-sizing:border-box;margin:0;border:2px solid var(--ink);border-radius:12px;background:var(--paper);font-size:16px;font-weight:800;text-decoration:none}
 /* record page: the avatar before the initials, the flag as a badge on its corner */
 .ttt .t-avhead{position:relative;display:inline-block;width:1.15em;height:1.15em;margin-right:.3em;vertical-align:-.2em}
 .ttt .t-avhead > img:first-child{display:block;width:100%;height:100%}
@@ -377,6 +389,7 @@ html.m .ttt .m-drop .t-user:not([hidden]){display:block!important;margin-top:6px
 html.m .ttt .m-drop .t-menu > summary{pointer-events:none;display:flex;justify-content:flex-start;height:44px;padding:0 12px;border:0;border-radius:0;background:none!important;font-size:15px}
 html.m .ttt .m-drop .t-menu > summary > svg{display:none}
 html.m .ttt .m-drop .t-menu > summary .t-face-sm{margin-left:0;margin-right:8px}
+html.m .ttt .m-drop .t-menu > summary .t-face-sm.t-has-photo{width:52px;height:52px;margin:-4px -2px -4px -8px}
 html.m .ttt .m-drop .t-menu-pop{position:static!important;display:flex;width:auto!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
 html.m .ttt .m-drop .t-menu-pop button{margin-top:0;border-top:0;color:var(--muted)}
 html.m .ttt > footer{position:static!important}
@@ -412,12 +425,11 @@ html.m .ttt [data-acct-avatar] p{font-size:13px}
 html.m .ttt .t-av-grid{grid-template-columns:repeat(6,52px);justify-content:space-between}
 html.m .ttt .t-av{width:52px;border-radius:13px}
 html.m .ttt .t-av img,html.m .ttt .t-av .t-av-ini{width:52px;height:52px}
-html.m .ttt .t-av-name{font-size:11px}
+html.m .ttt .t-av-name{font-size:11px;line-height:14px}
+html.m .ttt .t-av-view{height:164px}
+html.m .ttt .t-av[aria-checked="true"] img{border-radius:13px}
 html.m .ttt .t-av .t-av-ini{border-radius:12px;font-size:14px}
-html.m .ttt .t-av-foot{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-html.m .ttt .t-av-foot [data-avatar-close]{display:none}
-html.m .ttt .t-av-foot .t-btn{height:48px}
-html.m .ttt .t-auth-box a.t-av-shop{justify-content:center;height:48px;box-sizing:border-box;margin:0;border:2px solid var(--ink);border-radius:12px;background:var(--paper);text-decoration:none}
+html.m .ttt .t-av-foot{gap:10px}
 /* home: a 136px promo band, a one-line live strip, games two across, Live records at the end */
 html.m .ttt .t-promo{height:136px}
 html.m .ttt .t-promo > div[style*="max-width: 1080px"]{display:none!important}

@@ -71,21 +71,36 @@ try {
   check('no photo upload any more', (await page.locator('input[type="file"]').count()) === 0);
   await page.locator('[data-avatar-open]').click();
   const pick = page.locator('.t-auth[data-avatar-pick]');
-  check('picker opens with the initials tile chosen and 18 tiles', await pick.isVisible() && (await pick.locator('[data-av]').count()) === 18 && (await pick.locator('[aria-checked="true"]').getAttribute('data-av')) === '');
+  check('picker opens with the initials tile chosen and 19 tiles', await pick.isVisible() && (await pick.locator('[data-av]').count()) === 19 && (await pick.locator('[aria-checked="true"]').getAttribute('data-av')) === '');
   const pickRow = await pick.locator('[data-av]').evaluateAll((els) => els.slice(0, 8).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
   check('PC picker: 7 tiles of 64px a row, 8px apart', pickRow[6][1] === pickRow[0][1] && pickRow[7][1] > pickRow[0][1] && pickRow[0][2] === 64 && pickRow[1][0] - pickRow[0][0] === 72, pickRow);
   const avNames = await pick.locator('[data-av]').evaluateAll((els) => els.slice(0, 4).map((b) => { const n = b.querySelector('.t-av-name'); return n && n.getBoundingClientRect().top > b.querySelector('img,.t-av-ini').getBoundingClientRect().bottom ? n.textContent : '?'; }));
-  check('each tile has its name under it, Bravo right after the initials', avNames.join() === 'Initials,Bravo,Blob,Bot', avNames);
+  check('each tile has its name under it, Bravo and Brava right after the initials', avNames.join() === 'Initials,Bravo,Brava,Blob', avNames);
   check('Shop avatars goes to the Gift Shop', (await pick.locator('.t-av-shop').getAttribute('href')) === 'gift-shop.html#avatars');
+  const rows = async () => pick.evaluate((box) => {
+    const v = box.querySelector('[data-av-view]').getBoundingClientRect(), seen = [...box.querySelectorAll('[data-av]')].filter((b) => { const r = b.getBoundingClientRect(); return r.top >= v.top - 1 && r.bottom <= v.bottom + 1; });
+    const up = box.querySelector('[data-av-up]'), down = box.querySelector('[data-av-down]');
+    return { seen: seen.length, first: seen[0] && seen[0].getAttribute('data-av'), up: up.disabled, down: down.disabled, above: up.getBoundingClientRect().bottom <= v.top + 9, below: down.getBoundingClientRect().top >= v.bottom - 1 };
+  });
+  const r0 = await rows();
+  check('PC picker shows two rows, an arrow above (greyed at the top) and one below', r0.seen === 14 && r0.first === '' && r0.up && !r0.down && r0.above && r0.below, r0);
+  await pick.locator('[data-av-down]').click(); await page.waitForTimeout(700);
+  const r1 = await rows();
+  check('the down arrow moves one row and greys out at the bottom', r1.seen === 12 && r1.first === 'zip' && !r1.up && r1.down, r1);
+  const foot = await pick.evaluate((box) => { const s = box.querySelector('.t-av-shop').getBoundingClientRect(), v = box.querySelector('[data-avatar-save]').getBoundingClientRect(); return { side: Math.round(s.top) === Math.round(v.top) && Math.round(s.width) === Math.round(v.width), cancel: box.querySelectorAll('.t-av-foot [data-avatar-close]').length }; });
+  check('PC footer like the phone: Shop avatars and Save side by side, no Cancel', foot.side && foot.cancel === 0, foot);
   await pick.locator('[data-av="owl"]').click();
   check('only the check marks the choice', (await pick.locator('[aria-checked="true"]').getAttribute('data-av')) === 'owl');
-  await pick.locator('.t-av-foot [data-avatar-close]').click();
-  check('Cancel keeps the old choice', (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.avatar === null);
+  check('the chosen avatar gets a pink backdrop', (await pick.locator('[data-av="owl"] img').evaluate((el) => getComputedStyle(el).backgroundColor)) === 'rgb(255, 194, 220)');
+  await pick.locator('.t-x[data-avatar-close]').click();
+  check('closing keeps the old choice', (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.avatar === null);
   await page.locator('[data-avatar-open]').click();
   await pick.locator('[data-av="owl"]').click();
   await pick.locator('[data-avatar-save]').click();
   await page.waitForFunction(() => document.querySelector('.t-auth[data-avatar-pick]').hidden, null, { timeout: 5000 }).catch(() => {});
   check('Save keeps the avatar and closes the picker', (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.avatar === 'owl' && await pick.isHidden());
+  const menuFace = await page.evaluate(() => { const s = document.querySelector('summary.t-avatar'), f = s.querySelector('.t-face-sm'); const a = s.getBoundingClientRect(), b = f.getBoundingClientRect(); return { size: Math.round(b.width), out: b.top < a.top && b.bottom > a.bottom && b.left < a.left, line: getComputedStyle(s).borderTopWidth }; });
+  check('menu button: a 70px avatar covers its border at the top, bottom and left; the line is 3px', menuFace.size === 70 && menuFace.out && menuFace.line === '3px', menuFace);
   check('the avatar fills the account tile and the header', /avatars\/owl\.svg/.test(await page.locator('[data-acct-avatar] [data-acct-photo]').evaluate((el) => el.style.backgroundImage)) && await page.locator('summary .t-face-sm').first().isVisible());
   check('the avatar picture is served', (await page.evaluate(() => fetch('/avatars/owl.svg').then((r) => r.status))) === 200);
   // On a phone the picker is a bottom sheet: 6 tiles of 52px a row, Shop avatars and Save side by side, no Cancel.
@@ -99,9 +114,9 @@ try {
     const tiles = [...grid.querySelectorAll('[data-av]')].slice(0, 7).map((b) => Math.round(b.getBoundingClientRect().top));
     const shop = document.querySelector('[data-avatar-pick] .t-av-shop').getBoundingClientRect(), save = document.querySelector('[data-avatar-pick] [data-avatar-save]').getBoundingClientRect();
     return { w: Math.round(box.width), bottom: Math.round(box.bottom), perRow: tiles.filter((t) => t === tiles[0]).length, tile: Math.round(grid.querySelector('[data-av]').getBoundingClientRect().width),
-      side: Math.round(shop.top) === Math.round(save.top) && Math.round(shop.width) === Math.round(save.width), cancel: getComputedStyle(document.querySelector('[data-avatar-pick] .t-av-foot [data-avatar-close]')).display, chosen: document.querySelector('[data-avatar-pick] [aria-checked="true"]').getAttribute('data-av') };
+      side: Math.round(shop.top) === Math.round(save.top) && Math.round(shop.width) === Math.round(save.width), cancel: document.querySelectorAll('[data-avatar-pick] .t-av-foot [data-avatar-close]').length, rows: [...grid.querySelectorAll('[data-av]')].filter((b) => { const r = b.getBoundingClientRect(), v = document.querySelector('[data-avatar-pick] [data-av-view]').getBoundingClientRect(); return r.top >= v.top - 1 && r.bottom <= v.bottom + 1; }).length, chosen: document.querySelector('[data-avatar-pick] [aria-checked="true"]').getAttribute('data-av') };
   });
-  check('phone picker is a bottom sheet: 6 tiles of 52px a row, shop and save side by side, no Cancel', mPick.w === 390 && mPick.bottom === 844 && mPick.perRow === 6 && mPick.tile === 52 && mPick.side && mPick.cancel === 'none' && mPick.chosen === 'owl', mPick);
+  check('phone picker is a bottom sheet: 6 tiles of 52px a row, two rows at a time (opened on the chosen owl), shop and save side by side, no Cancel', mPick.w === 390 && mPick.bottom === 844 && mPick.perRow === 6 && mPick.tile === 52 && mPick.rows === 7 && mPick.side && mPick.cancel === 0 && mPick.chosen === 'owl', mPick);
   await page.keyboard.press('Escape');
   await page.goto(BASE + '/account.html?m=0');
   await page.setViewportSize(pcSize);
