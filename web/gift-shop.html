@@ -8,7 +8,7 @@
 <meta name="description" content="Card templates and avatars for the rank card you share on TagTheTop.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css?v=2431b906e3">
-<link rel="stylesheet" href="styles.css?v=cb10ee9c9c">
+<link rel="stylesheet" href="styles.css?v=5536bdd90f">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -51,19 +51,15 @@
           <a href="#how" class="t-btn t-btn-paper">How it works</a>
         </div>
       </div>
-      <div data-shop-pack style="flex: 1 1 400px; max-width: 420px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 20px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 14px">
+      <div data-shop-hero style="flex: 1 1 400px; max-width: 420px; min-width: 0; box-sizing: border-box; padding: 18px 20px 20px; border: 2px solid var(--ink); border-radius: 20px; background: var(--paper); box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 14px">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Launch pack</h2>
-          <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700">3 card templates</span>
+          <h2 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">New avatars</h2>
+          <span style="height: 26px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 12px; font-weight: 700">Next to your initials</span>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
-          <span class="g-prev" role="img" aria-label="Neon skin preview" style="border-radius: 10px"><span class="g-card" data-skin="neon" style="padding: 8px 0 8px 8px"><span class="g-left"><span class="g-ini" style="font-size: 18px; line-height: 18px">YOU</span><span class="g-score" style="font-size: 9px">215,800</span></span><span class="g-msg" style="font-size: 9px; line-height: 11px; padding: 3px">Beat this</span></span></span>
-          <span class="g-prev" role="img" aria-label="Gold skin preview" style="border-radius: 10px"><span class="g-card" data-skin="gold" style="padding: 8px 0 8px 8px"><span class="g-left"><span class="g-ini" style="font-size: 18px; line-height: 18px">YOU</span><span class="g-score" style="font-size: 9px">215,800</span></span><span class="g-msg" style="font-size: 9px; line-height: 11px; padding: 3px">Beat this</span></span></span>
-          <span class="g-prev" role="img" aria-label="Sweet skin preview" style="border-radius: 10px"><span class="g-card" data-skin="sweet" style="padding: 8px 0 8px 8px"><span class="g-left"><span class="g-ini" style="font-size: 18px; line-height: 18px">YOU</span><span class="g-score" style="font-size: 9px">215,800</span></span><span class="g-msg" style="font-size: 9px; line-height: 11px; padding: 3px">Beat this</span></span></span>
-        </div>
+        <div class="g-hero-avs"><span class="g-hero-av"><img src="/avatars/champ.svg" alt="" width="72" height="72"><b>Champ</b></span><span class="g-hero-av"><img src="/avatars/astro.svg" alt="" width="72" height="72"><b>Astro</b></span><span class="g-hero-av"><img src="/avatars/ninja.svg" alt="" width="72" height="72"><b>Ninja</b></span></div>
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-          <span style="display: flex; align-items: baseline; gap: 8px"><span class="t-display" data-pack-price style="font-size: 30px; line-height: 1">$1.99</span><span data-pack-list style="font-size: 13px; color: var(--muted); text-decoration: line-through">$2.97</span></span>
-          <button type="button" class="t-btn t-btn-sun" data-buy="pack_launch">Buy the pack</button>
+          <span style="display: flex; align-items: baseline; gap: 8px"><span class="t-display" data-hero-price style="font-size: 30px; line-height: 1">$0.99</span><span style="font-size: 13px; color: var(--muted)">each</span></span>
+          <a href="#avatars" class="t-btn t-btn-sun">See avatars</a>
         </div>
       </div>
     </div>
@@ -77,7 +73,6 @@
           <button type="button" role="tab" aria-selected="false" data-shop-sort="new">New</button>
         </div>
       </div>
-      <p data-shop-status role="status" hidden style="margin: -12px 0 0; padding: 10px 14px; border: 2px solid var(--ink); border-radius: 12px; background: var(--sun); font-size: 13px; font-weight: 700"></p>
       <div id="skins">
         <section data-shop-kind="skin" style="display: flex; flex-direction: column; gap: 14px">
           <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
@@ -139,7 +134,7 @@
         <section id="avatars" data-shop-kind="avatar" style="display: flex; flex-direction: column; gap: 14px">
           <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
             <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Avatars</h2>
-            <span style="font-size: 13px; color: var(--muted)">Next to your initials on rank cards. 16 are free in Account</span>
+            <span style="font-size: 13px; color: var(--muted)">Next to your initials on rank cards. 18 are free in Account</span>
           </div>
           <div data-shop-grid style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px">
           <div class="g-item" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
@@ -288,6 +283,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=746c190d8c"></script>
+<script src="site.js?v=8fb9b64670"></script>
 </body>
 </html>

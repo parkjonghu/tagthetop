@@ -349,7 +349,7 @@ try {
   await vpage.locator('[data-shop-sort="popular"]').click();
   await vpage.locator('[data-buy="skin_neon"]').click();
   await vpage.waitForTimeout(400);
-  check('a guest who presses Buy is asked to log in', await vpage.locator('.t-auth [data-step="login"], .t-auth [data-step="method"]').first().isVisible() && /Log in to buy/.test(await vpage.locator('[data-shop-status]').textContent()));
+  check('a guest who presses Buy is asked to log in', await vpage.locator('.t-auth [data-step="login"], .t-auth [data-step="method"]').first().isVisible() && /Log in to buy/.test(await vpage.locator('.g-tip').textContent()));
   await vpage.goto(BASE + '/my-items');
   await vpage.waitForTimeout(700);
   check('My items asks a guest to log in', await vpage.locator('[data-acct-out]').isVisible() && !(await vpage.locator('[data-myitems]').isVisible()));
@@ -360,11 +360,13 @@ try {
   check('the account menu has My items', await page.locator('.t-menu-pop a[href="my-items.html"]').first().isVisible());
   await page.locator('details.t-menu summary').first().click();
   await page.locator('[data-buy="avatar_champ"]').click();
-  await page.waitForFunction(() => !document.querySelector('[data-shop-status]').hidden, null, { timeout: 5000 }).catch(() => {});
-  check('Buy tells a member that buying is not open yet', /not open yet/.test(await page.locator('[data-shop-status]').textContent()), await page.locator('[data-shop-status]').textContent());
-  await page.locator('[data-buy="pack_launch"]').click();
-  await page.waitForTimeout(500);
-  check('the pack button answers the same way', /not open yet/.test(await page.locator('[data-shop-status]').textContent()));
+  await page.waitForSelector('.g-tip', { timeout: 5000 }).catch(() => {});
+  const tip = await page.evaluate(() => { const t = document.querySelector('.g-tip'), b = document.querySelector('[data-buy="avatar_champ"]'); if (!t) return null; const a = t.getBoundingClientRect(), r = b.getBoundingClientRect(); return { text: t.textContent, under: a.top >= r.bottom && a.top - r.bottom < 16 && Math.abs(a.right - r.right) < 2, bars: document.querySelectorAll('[data-shop-status]').length }; });
+  check('Buy answers in a bubble right under the pressed button that buying is not open yet', !!tip && /not open yet/.test(tip.text) && tip.under && tip.bars === 0, tip);
+  await page.waitForTimeout(4300);
+  check('the bubble goes away by itself', (await page.locator('.g-tip').count()) === 0);
+  const hero = await page.evaluate(() => { const h = document.querySelector('[data-shop-hero]'); return { pack: !!document.querySelector('[data-shop-pack], [data-buy^="pack_"]'), avs: [...h.querySelectorAll('.g-hero-av img')].map((i) => i.getAttribute('src')).join(), price: h.querySelector('[data-hero-price]').textContent, link: h.querySelector('a.t-btn').getAttribute('href') }; });
+  check('the top card shows the new avatars (no launch pack) and links down to them', !hero.pack && hero.avs === '/avatars/champ.svg,/avatars/astro.svg,/avatars/ninja.svg' && hero.price === '$0.99' && hero.link === '#avatars', hero);
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/shop.png', fullPage: true });
   await page.goto(BASE + '/my-items');
   await page.waitForFunction(() => document.querySelectorAll('[data-mi-grid="skin"] .g-item').length === 1, null, { timeout: 6000 }).catch(() => {});

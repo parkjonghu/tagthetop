@@ -338,6 +338,14 @@ body{margin:0}
 .ttt .g-free{height:24px;padding:0 10px;display:inline-flex;align-items:center;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:999px;background:var(--lime);font-size:12px;font-weight:700}
 .ttt button.g-buy{font-family:inherit;color:var(--ink)}
 .ttt .g-buy[disabled]{opacity:.45;cursor:default;background:var(--paper)}
+/* Gift Shop top card: the new avatars */
+.ttt .g-hero-avs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ttt .g-hero-av{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border:2px solid var(--ink);border-radius:12px;background:var(--page)}
+.ttt .g-hero-av img{display:block;width:72px;height:72px}
+.ttt .g-hero-av b{font-size:13px;font-weight:800}
+/* a short answer under the Buy button that was pressed (buying not open yet, log in first) */
+.ttt .g-tip{position:fixed;z-index:40;width:max-content;max-width:240px;box-sizing:border-box;padding:8px 12px;border:2px solid #17142b;border-radius:10px;background:#fff;box-shadow:3px 3px 0 #17142b;font-size:13px;font-weight:700;line-height:1.35;color:#17142b}
+.ttt .g-tip::before{content:"";position:absolute;right:var(--ax,16px);top:-7px;width:10px;height:10px;box-sizing:border-box;background:#fff;border-left:2px solid #17142b;border-top:2px solid #17142b;transform:rotate(45deg)}
 .ttt .g-used{height:26px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;background:var(--ink);color:var(--paper);font-size:12px;font-weight:700}
 .ttt .t-ttiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .ttt .t-ttile{display:flex;flex-direction:column;gap:4px;padding:16px 18px;background:var(--paper);border:2px solid var(--ink);border-radius:16px}
@@ -471,7 +479,8 @@ html.m .ttt > section:not(.t-promo) > div[style*="max-width: 1080px"]{padding-bo
 html.m .ttt > section .t-face:not(.t-face-sm){display:none!important}
 html.m .ttt > section:not(.t-promo) h1 + p{margin-top:4px!important;font-size:13px!important;font-weight:400!important;color:var(--muted)}
 html.m .ttt section[aria-label="My profile"] > div > div:nth-child(2){display:none!important}
-html.m .ttt [data-shop-pack]{background:var(--sun)!important;box-shadow:4px 4px 0 var(--ink)!important;border-radius:16px!important}
+html.m .ttt [data-shop-hero]{background:var(--sun)!important;box-shadow:4px 4px 0 var(--ink)!important;border-radius:16px!important}
+html.m .ttt .g-hero-av img{width:56px;height:56px}
 /* my records: one card per record */
 html.m .ttt .t-rec-head{display:none!important}
 html.m .ttt main[data-recs] > div:has(> [data-rec-list]){background:none!important;border:0!important;border-radius:0!important;overflow:visible!important}

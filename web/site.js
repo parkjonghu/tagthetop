@@ -2396,9 +2396,23 @@
   var shopMain = document.querySelector('[data-shop]');
   if (shopMain) {
     var shopItems = null, shopSigned = false, shopOrder = 'popular';
-    var shopStatus = shopMain.querySelector('[data-shop-status]'), shopSorts = shopMain.querySelectorAll('[data-shop-sort]');
-    var shopPack = document.querySelector('[data-shop-pack]');
-    var shopSay = function (text) { shopStatus.textContent = text; shopStatus.hidden = !text; };
+    var shopSorts = shopMain.querySelectorAll('[data-shop-sort]'), shopHero = document.querySelector('[data-shop-hero]');
+    // A short answer shows in a bubble under the Buy button that was pressed, and goes away after a few
+    // seconds, on the next click, or when the page scrolls.
+    var shopTipEl = null, shopTipTimer = 0;
+    var shopTipOff = function () { if (shopTipEl) { shopTipEl.remove(); shopTipEl = null; } clearTimeout(shopTipTimer); };
+    var shopTip = function (btn, text) {
+      shopTipOff();
+      var r = btn.getBoundingClientRect(), el = document.createElement('span');
+      el.className = 'g-tip'; el.setAttribute('role', 'status'); el.textContent = text;
+      (btn.closest('.ttt') || document.body).appendChild(el);
+      var w = el.offsetWidth, left = Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8));
+      el.style.left = left + 'px'; el.style.top = (r.bottom + 10) + 'px';
+      el.style.setProperty('--ax', Math.max(8, Math.round(left + w - (r.left + r.width / 2) - 7)) + 'px');
+      shopTipEl = el; shopTipTimer = setTimeout(shopTipOff, 4000);
+    };
+    window.addEventListener('scroll', shopTipOff, { passive: true });
+    window.addEventListener('resize', shopTipOff);
     var shopDraw = function () {
       if (!shopItems) return;
       ['skin', 'avatar'].forEach(function (kind) {
@@ -2418,16 +2432,9 @@
         }).join('');
       });
       Array.prototype.forEach.call(shopSorts, function (b) { b.setAttribute('aria-selected', b.getAttribute('data-shop-sort') === shopOrder ? 'true' : 'false'); });
-      var pack = shopItems.filter(function (i) { return i.kind === 'pack'; })[0];
-      if (shopPack) {
-        shopPack.hidden = !pack;
-        if (pack) {
-          shopPack.querySelector('[data-pack-price]').textContent = gMoney(pack.price);
-          var was = shopPack.querySelector('[data-pack-list]'); was.textContent = pack.listPrice ? gMoney(pack.listPrice) : ''; was.hidden = !pack.listPrice;
-          var pb = shopPack.querySelector('[data-buy]'); pb.setAttribute('data-buy', pack.id); pb.disabled = !!pack.owned; pb.textContent = pack.owned ? 'Owned' : 'Buy the pack';
-          shopPack.querySelectorAll('.g-ini').forEach(function (el) { el.textContent = gIni; });
-        }
-      }
+      // the top card's price: what the paid avatars cost
+      var paid = shopItems.filter(function (i) { return i.kind === 'avatar' && i.price > 0; });
+      if (shopHero && paid.length) shopHero.querySelector('[data-hero-price]').textContent = gMoney(Math.min.apply(null, paid.map(function (i) { return i.price; })));
     };
     var shopLoad = function () {
       return fetch('/api/shop', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (res) {
@@ -2440,23 +2447,23 @@
     });
     document.addEventListener('click', function (e) {
       var bt = e.target.closest('[data-buy]');
-      if (!bt || bt.disabled) return;
+      if (!bt || bt.disabled) { shopTipOff(); return; }
       if (!shopSigned) {
-        shopSay('Log in to buy. Your items stay on your account.');
         var opener = document.querySelector('[data-auth-open="login"]'); if (opener) opener.click();
+        shopTip(bt, 'Log in to buy. Your items stay on your account.');
         return;
       }
       bt.disabled = true;
       window.tttApi('POST', '/api/shop/orders', { itemId: bt.getAttribute('data-buy') }).then(function () {
-        shopSay(''); shopLoad();
-      }, function (err) { bt.disabled = false; shopSay(err.message); shopStatus.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+        shopTipOff(); shopLoad();
+      }, function (err) { bt.disabled = false; shopTip(bt, err.message); });
     });
     var shopWas = null;
     document.addEventListener('tagthetop:account', function (e) {
       var who = e.detail ? e.detail.initials : '';
       if (who === shopWas) return;
       shopWas = who; gIni = who || 'YOU';
-      if (who) shopSay('');
+      if (who) shopTipOff();
       shopLoad();
     });
     shopLoad();

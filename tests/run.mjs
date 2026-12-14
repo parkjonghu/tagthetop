@@ -145,7 +145,7 @@ async function main() {
 
   // gift shop
   const shopGuest = await browser()('GET', '/api/shop');
-  check('shop lists skins, avatars and the pack; no stamps or name plates', shopGuest.status === 200 && shopGuest.body.items.filter((i) => i.kind === 'skin').length === 6 && shopGuest.body.items.filter((i) => i.kind === 'stamp').length === 0 && shopGuest.body.items.filter((i) => i.kind === 'avatar').length === 3 && shopGuest.body.items.filter((i) => i.kind === 'pack').length === 1 && shopGuest.body.signedIn === false, shopGuest.body);
+  check('shop lists skins and avatars; no pack (not sold yet), stamps or name plates', shopGuest.status === 200 && shopGuest.body.items.filter((i) => i.kind === 'skin').length === 6 && shopGuest.body.items.filter((i) => i.kind === 'stamp').length === 0 && shopGuest.body.items.filter((i) => i.kind === 'avatar').length === 3 && shopGuest.body.items.filter((i) => i.kind === 'pack').length === 0 && shopGuest.body.signedIn === false, shopGuest.body);
   check('only the free skin is owned at first', shopGuest.body.items.filter((i) => i.owned).map((i) => i.id).join() === 'skin_classic');
   check('guests cannot buy or see items', (await browser()('POST', '/api/shop/orders', { itemId: 'skin_neon' })).status === 401 && (await browser()('GET', '/api/me/items')).status === 401);
   const buyTry = await ann('POST', '/api/shop/orders', { itemId: 'skin_neon' });
