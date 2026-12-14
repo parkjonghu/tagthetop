@@ -4,8 +4,8 @@
 import json, math, os, sys
 P = sys.argv[1]
 
-W, H, CX, CY, RX, RY = 1136, 456, 568, 226, 120, 120   # a round circle (2026-12-14); was an ellipse 430 x 158
-BW, BH = 200, 90   # step boxes sit just outside the circle, so the whole circle shows
+W, H, CX, CY, RX, RY = 1136, 456, 568, 220, 120, 120   # a round circle (2026-12-14); was an ellipse 430 x 158
+BW, BH = 220, 90   # step boxes sit just outside the circle, so the whole circle shows
 BG, ACCENT = 'var(--bg-panel, #ffffff)', 'var(--accent)'
 STEPS = [  # angle on the ellipse (deg, clockwise from the right), number, title, text
     (-90, '1', '바로 한 판', '설치도 가입도 없이 브라우저에서 시작한다.'),
