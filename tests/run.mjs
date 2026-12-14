@@ -145,17 +145,19 @@ async function main() {
 
   // gift shop
   const shopGuest = await browser()('GET', '/api/shop');
-  check('shop lists skins, stamps and the pack; no name plates', shopGuest.status === 200 && shopGuest.body.items.filter((i) => i.kind === 'skin').length === 6 && shopGuest.body.items.filter((i) => i.kind === 'stamp').length === 3 && shopGuest.body.items.filter((i) => i.kind === 'pack').length === 1 && shopGuest.body.signedIn === false, shopGuest.body);
+  check('shop lists skins, avatars and the pack; no stamps or name plates', shopGuest.status === 200 && shopGuest.body.items.filter((i) => i.kind === 'skin').length === 6 && shopGuest.body.items.filter((i) => i.kind === 'stamp').length === 0 && shopGuest.body.items.filter((i) => i.kind === 'avatar').length === 3 && shopGuest.body.items.filter((i) => i.kind === 'pack').length === 1 && shopGuest.body.signedIn === false, shopGuest.body);
   check('only the free skin is owned at first', shopGuest.body.items.filter((i) => i.owned).map((i) => i.id).join() === 'skin_classic');
   check('guests cannot buy or see items', (await browser()('POST', '/api/shop/orders', { itemId: 'skin_neon' })).status === 401 && (await browser()('GET', '/api/me/items')).status === 401);
   const buyTry = await ann('POST', '/api/shop/orders', { itemId: 'skin_neon' });
   check('buying says it is not open yet', buyTry.status === 503 && buyTry.body.error.code === 'shop_closed', buyTry.body);
   check('unknown item cannot be bought', (await ann('POST', '/api/shop/orders', { itemId: 'nope' })).status === 404);
   const mine0 = await ann('GET', '/api/me/items');
-  check('a member starts with the Classic skin in use', mine0.status === 200 && mine0.body.items.length === 1 && mine0.body.using.skin === 'skin_classic' && mine0.body.using.stamp === null && mine0.body.purchases.length === 0, mine0.body);
+  check('a member starts with the Classic skin in use', mine0.status === 200 && mine0.body.items.length === 1 && mine0.body.using.skin === 'skin_classic' && !('stamp' in mine0.body.using) && mine0.body.purchases.length === 0, mine0.body);
   check('an item that is not owned cannot be used', (await ann('PUT', '/api/me/items', { skin: 'skin_neon' })).status === 403);
   check('a stamp cannot be used as a skin', (await ann('PUT', '/api/me/items', { skin: 'stamp_gg' })).status === 400);
-  check('the free skin can be chosen and the stamp taken off', (await ann('PUT', '/api/me/items', { skin: 'skin_classic', stamp: null })).status === 200);
+  check('a stamp cannot be bought any more', (await ann('POST', '/api/shop/orders', { itemId: 'stamp_gg' })).status === 404);
+  check('the free skin can be chosen', (await ann('PUT', '/api/me/items', { skin: 'skin_classic' })).status === 200);
+  check('stamps can no longer be put on the card', (await ann('PUT', '/api/me/items', { stamp: 'stamp_gg' })).status === 400);
   check('list follows the saved order', (await ann('GET', '/api/games')).body.sort === 'popular');
   await boss('PUT', '/api/admin/home', { home: null });
   check('back to defaults clears the settings', (await ann('GET', '/api/home')).body.home === null);

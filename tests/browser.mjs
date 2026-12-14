@@ -316,10 +316,10 @@ try {
   // ---- gift shop as a guest ----
   await vpage.goto(BASE + '/gift-shop');
   await vpage.waitForFunction(() => document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length === 6, null, { timeout: 6000 }).catch(() => {});
-  const shopV = await vpage.evaluate(() => ({ skins: document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length, stamps: document.querySelectorAll('[data-shop-kind="stamp"] .g-item[data-item]').length, avatars: [...document.querySelectorAll('[data-shop-kind="avatar"] .g-item[data-item] img.g-avatar')].map((i) => i.getAttribute('src')).join(), tabs: [...document.querySelectorAll('[data-shop-sort]')].map((c) => c.textContent).join(), packs: !!document.querySelector('#packs') && /Coming soon/.test(document.querySelector('#packs').textContent), text: document.body.textContent, nav: !!document.querySelector('.t-nav a[href="gift-shop.html"][aria-current="page"]'), buys: document.querySelectorAll('[data-shop] [data-buy]').length }));
-  check('the Gift Shop lists 6 skins, 3 stamps and 3 avatars from the server, without name plates or Your items', shopV.skins === 6 && shopV.stamps === 3 && shopV.avatars === '/avatars/champ.svg,/avatars/astro.svg,/avatars/ninja.svg' && shopV.tabs === 'Popular,New' && shopV.packs && !/Name plate|Your items/.test(shopV.text) && shopV.nav && shopV.buys === 11, { ...shopV, text: undefined });
+  const shopV = await vpage.evaluate(() => ({ skins: document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length, stamps: document.querySelectorAll('[data-shop-kind="stamp"]').length + (/stamp/i.test(document.body.textContent) ? 1 : 0), avatars: [...document.querySelectorAll('[data-shop-kind="avatar"] .g-item[data-item] img.g-avatar')].map((i) => i.getAttribute('src')).join(), tabs: [...document.querySelectorAll('[data-shop-sort]')].map((c) => c.textContent).join(), packs: !!document.querySelector('#packs') && /Coming soon/.test(document.querySelector('#packs').textContent), text: document.body.textContent, nav: !!document.querySelector('.t-nav a[href="gift-shop.html"][aria-current="page"]'), buys: document.querySelectorAll('[data-shop] [data-buy]').length }));
+  check('the Gift Shop lists 6 skins and 3 avatars from the server, without stamps, name plates or Your items', shopV.skins === 6 && shopV.stamps === 0 && shopV.avatars === '/avatars/champ.svg,/avatars/astro.svg,/avatars/ninja.svg' && shopV.tabs === 'Popular,New' && shopV.packs && !/Name plate|Your items/.test(shopV.text) && shopV.nav && shopV.buys === 8, { ...shopV, text: undefined });
   await vpage.locator('[data-shop-sort="new"]').click();
-  check('the New tab is picked and both kinds stay on the page', (await vpage.locator('[data-shop-sort="new"]').getAttribute('aria-selected')) === 'true' && await vpage.locator('[data-shop-kind="skin"]').isVisible() && await vpage.locator('[data-shop-kind="stamp"]').isVisible());
+  check('the New tab is picked and both kinds stay on the page', (await vpage.locator('[data-shop-sort="new"]').getAttribute('aria-selected')) === 'true' && await vpage.locator('[data-shop-kind="skin"]').isVisible() && await vpage.locator('[data-shop-kind="avatar"]').isVisible());
   await vpage.locator('[data-shop-sort="popular"]').click();
   await vpage.locator('[data-buy="skin_neon"]').click();
   await vpage.waitForTimeout(400);
@@ -333,7 +333,7 @@ try {
   await page.locator('details.t-menu summary').first().click();
   check('the account menu has My items', await page.locator('.t-menu-pop a[href="my-items.html"]').first().isVisible());
   await page.locator('details.t-menu summary').first().click();
-  await page.locator('[data-buy="stamp_gg"]').click();
+  await page.locator('[data-buy="avatar_champ"]').click();
   await page.waitForFunction(() => !document.querySelector('[data-shop-status]').hidden, null, { timeout: 5000 }).catch(() => {});
   check('Buy tells a member that buying is not open yet', /not open yet/.test(await page.locator('[data-shop-status]').textContent()), await page.locator('[data-shop-status]').textContent());
   await page.locator('[data-buy="pack_launch"]').click();
@@ -342,8 +342,8 @@ try {
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/shop.png', fullPage: true });
   await page.goto(BASE + '/my-items');
   await page.waitForFunction(() => document.querySelectorAll('[data-mi-grid="skin"] .g-item').length === 1, null, { timeout: 6000 }).catch(() => {});
-  let mi = await page.evaluate(() => ({ skins: document.querySelectorAll('[data-mi-grid="skin"] .g-item').length, used: document.querySelector('[data-mi-grid="skin"] .g-used')?.textContent, now: document.querySelector('[data-mi-now]').textContent, noStamp: !document.querySelector('[data-mi-none="stamp"]').hidden, noBuys: !document.querySelector('[data-mi-nobuys]').hidden, card: document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin'), n: document.querySelector('[data-mi-nskin]').textContent + document.querySelector('[data-mi-nstamp]').textContent, cur: !!document.querySelector('.t-menu-pop a[href="my-items.html"][aria-current="page"]') }));
-  check('My items starts with the Classic skin in use and nothing bought', mi.skins === 1 && mi.used === 'In use' && mi.now === 'Classic template, no stamp' && mi.noStamp && mi.noBuys && mi.card === 'classic' && mi.n === '10' && mi.cur, mi);
+  let mi = await page.evaluate(() => ({ skins: document.querySelectorAll('[data-mi-grid="skin"] .g-item').length, used: document.querySelector('[data-mi-grid="skin"] .g-used')?.textContent, now: document.querySelector('[data-mi-now]').textContent, noStamp: !document.querySelector('[data-mi-none="stamp"], [data-mi-grid="stamp"], [data-mi-nstamp]') && !/stamp/i.test(document.body.textContent), noBuys: !document.querySelector('[data-mi-nobuys]').hidden, card: document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin'), n: document.querySelector('[data-mi-nskin]').textContent, cur: !!document.querySelector('.t-menu-pop a[href="my-items.html"][aria-current="page"]') }));
+  check('My items starts with the Classic skin in use and nothing bought', mi.skins === 1 && mi.used === 'In use' && mi.now === 'Classic template' && mi.noStamp && mi.noBuys && mi.card === 'classic' && mi.n === '1' && mi.cur, mi);
   const meId = (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.id;
   await page.evaluate(() => 0);
   execSync(`npx wrangler d1 execute tagthetop --local --command "INSERT INTO orders (id, member_id, item_id, price_cents, currency, status, created_at, paid_at) VALUES ('o1', '${meId}', 'skin_neon', 99, 'USD', 'paid', 1796774400, 1796774400); INSERT INTO member_items (member_id, item_id, source, order_id, acquired_at) VALUES ('${meId}', 'skin_neon', 'purchase', 'o1', 1796774400), ('${meId}', 'stamp_gg', 'grant', NULL, 1796774400);"`, { stdio: 'ignore' });
@@ -351,16 +351,11 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('[data-mi-grid="skin"] .g-item').length === 2, null, { timeout: 6000 }).catch(() => {});
   await page.locator('[data-mi-use="skin_neon"]').click();
   await page.waitForFunction(() => document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin') === 'neon', null, { timeout: 6000 }).catch(() => {});
-  await page.locator('[data-mi-use="stamp_gg"]').click();
-  await page.waitForFunction(() => !!document.querySelector('[data-mi-card] .g-stamp'), null, { timeout: 6000 }).catch(() => {});
-  mi = await page.evaluate(() => ({ now: document.querySelector('[data-mi-now]').textContent, card: document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin'), stamp: document.querySelector('[data-mi-card] .g-stamp')?.textContent, total: document.querySelector('[data-mi-total]').textContent, rows: document.querySelectorAll('[data-mi-buyrows] > div').length, n: document.querySelector('[data-mi-nskin]').textContent + document.querySelector('[data-mi-nstamp]').textContent }));
+  mi = await page.evaluate(() => ({ now: document.querySelector('[data-mi-now]').textContent, card: document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin'), stamp: document.querySelectorAll('[data-mi-use="stamp_gg"], .g-stamp').length, total: document.querySelector('[data-mi-total]').textContent, rows: document.querySelectorAll('[data-mi-buyrows] > div').length, n: document.querySelector('[data-mi-nskin]').textContent }));
   const meItems = await page.evaluate(() => fetch('/api/me/items').then((r) => r.json()));
-  check('Use puts an owned skin and stamp on the card, and it is saved', mi.card === 'neon' && mi.stamp === 'GG' && mi.now === 'Neon template, GG stamp' && mi.n === '21' && meItems.using.skin === 'skin_neon' && meItems.using.stamp === 'stamp_gg', mi);
+  check('Use puts an owned skin on the card and it is saved; a granted old stamp is not shown', mi.card === 'neon' && mi.stamp === 0 && mi.now === 'Neon template' && mi.n === '2' && meItems.using.skin === 'skin_neon' && !meItems.items.some((i) => i.kind === 'stamp'), mi);
   check('a paid order shows under Purchases', mi.rows === 1 && mi.total === '1 purchase, $0.99 in total', mi);
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/my-items.png', fullPage: true });
-  await page.locator('[data-mi-off]').click();
-  await page.waitForFunction(() => !document.querySelector('[data-mi-card] .g-stamp'), null, { timeout: 6000 }).catch(() => {});
-  check('Take off removes the stamp', (await page.evaluate(() => fetch('/api/me/items').then((r) => r.json()))).using.stamp === null);
   await page.goto(BASE + '/gift-shop');
   await page.waitForFunction(() => !!document.querySelector('[data-item="skin_neon"] .g-used'), null, { timeout: 6000 }).catch(() => {});
   check('the shop marks an owned item as Owned', (await page.locator('[data-item="skin_neon"] .g-used').count()) === 1 && (await page.locator('[data-buy="skin_neon"]').count()) === 0);

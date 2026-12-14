@@ -319,8 +319,6 @@ body{margin:0}
 .ttt .g-stage{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 14px;background:var(--page)}
 .ttt .g-avatar{display:block;width:84px;height:84px}
 .ttt .g-row{width:100%;box-sizing:border-box;height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:12px;font-weight:800}
-.ttt .g-bubble{position:relative;margin-right:12px;padding:10px 14px;border:2px solid var(--ink);border-radius:12px;background:var(--pink);font-family:"Bagel Fat One","Pretendard",sans-serif;font-size:15px;line-height:18px}
-.ttt .g-stamp{position:absolute;right:-22px;top:-20px;min-width:34px;height:34px;padding:0 8px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);border-radius:999px;font-family:var(--font-ui);font-size:11px;font-weight:800}
 .ttt .g-price{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
 .ttt .g-buy{height:30px;padding:0 14px;display:inline-flex;align-items:center;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--sun);font-size:13px;font-weight:800;cursor:pointer}
 .ttt .g-buy:hover{background:var(--pink)}

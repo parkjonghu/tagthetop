@@ -2352,18 +2352,12 @@
   var gSkinCard = function (slug, ini) {
     return '<span class="g-card" data-skin="' + gAttr(slug) + '"><span class="g-left"><span class="g-brand">tagthetop.com</span><span class="g-game">2048 champion</span><span><span class="g-ini">' + esc(ini) + '</span><br><span class="g-score">215,800</span></span></span><span class="g-msg">Beat this<br>if you can</span></span>';
   };
-  var gStampMark = function (item, extra) {
-    var d = item.details || {};
-    return '<span class="g-stamp" style="background: ' + gAttr(/^(var\(--[a-z]+\)|#[0-9a-f]{3,8})$/i.test(d.bg || '') ? d.bg : 'var(--sun)') + (extra || '') + '">' + esc(d.text || item.name) + '</span>';
-  };
   var gPreview = function (item, ini) {
     if (item.kind === 'avatar') return '<span class="g-stage">' + (avatarOk(item.slug) ? '<img class="g-avatar" src="' + avatarSrc(item.slug) + '" alt="" width="84" height="84">' : '') + '</span>';
-    return item.kind === 'stamp'
-      ? '<span class="g-stage"><span class="g-bubble">Beat this if you can' + gStampMark(item) + '</span></span>'
-      : gSkinCard(item.slug, ini);
+    return gSkinCard(item.slug, ini);
   };
   var gItemHtml = function (item, foot, used) {
-    var skin = item.kind === 'skin', kindName = { skin: 'Card template', stamp: 'Stamp', avatar: 'Avatar' }[item.kind] || '', kindColor = { skin: '#ffd23f', stamp: '#ff3d8b', avatar: '#7b5cff' }[item.kind] || '#ffffff';
+    var skin = item.kind === 'skin', kindName = { skin: 'Card template', avatar: 'Avatar' }[item.kind] || '', kindColor = { skin: '#ffd23f', avatar: '#7b5cff' }[item.kind] || '#ffffff';
     return '<div class="g-item" data-item="' + gAttr(item.id) + '" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">' +
       '<span class="g-prev" role="img" aria-label="' + gAttr(item.name) + ' preview"' + (used ? ' style="box-shadow: 4px 4px 0 var(--pink)"' : '') + '>' + gPreview(item, gIni) + '</span>' +
       '<span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">' +
@@ -2382,7 +2376,7 @@
     var shopSay = function (text) { shopStatus.textContent = text; shopStatus.hidden = !text; };
     var shopDraw = function () {
       if (!shopItems) return;
-      ['skin', 'stamp', 'avatar'].forEach(function (kind) {
+      ['skin', 'avatar'].forEach(function (kind) {
         var list = shopItems.filter(function (i) { return i.kind === kind; });
         // Popular: most bought first (ties keep the shop's own order). New: newest first.
         list = list.map(function (it, n) { return { it: it, n: n }; }).sort(function (a, b) {
@@ -2450,25 +2444,25 @@
     var miDraw = function (res) {
       var using = res.using || {};
       var byId = {}; res.items.forEach(function (i) { byId[i.id] = i; });
-      ['skin', 'stamp'].forEach(function (kind) {
+      ['skin'].forEach(function (kind) {
         var list = res.items.filter(function (i) { return i.kind === kind; });
         miBox.querySelector('[data-mi-grid="' + kind + '"]').innerHTML = list.map(function (item) {
           var used = using[kind] === item.id;
           var foot = used
-            ? '<span class="g-used">In use</span>' + (kind === 'stamp' ? '<button type="button" class="t-textbtn" data-mi-off style="font-size: 13px">Take off</button>' : '')
+            ? '<span class="g-used">In use</span>'
             : '<span style="font-size: 13px; color: var(--muted)">Owned</span><button type="button" class="g-buy" data-mi-use="' + gAttr(item.id) + '" data-mi-kind="' + kind + '" style="background: var(--paper)">Use</button>';
           return gItemHtml(item, foot, used);
         }).join('');
         var none = miBox.querySelector('[data-mi-none="' + kind + '"]'); none.hidden = list.length > 0 || !none.textContent;
         var n = document.querySelector('[data-mi-n' + kind + ']'); if (n) n.textContent = list.length;
       });
-      var skin = byId[using.skin] || { slug: 'classic', name: 'Classic' }, stamp = byId[using.stamp] || null;
-      var now = document.querySelector('[data-mi-now]'); if (now) now.textContent = skin.name + ' template, ' + (stamp ? stamp.name : 'no stamp');
+      var skin = byId[using.skin] || { slug: 'classic', name: 'Classic' };
+      var now = document.querySelector('[data-mi-now]'); if (now) now.textContent = skin.name + ' template';
       var card = document.querySelector('[data-mi-card]');
       if (card) {
-        card.innerHTML = '<span class="g-prev" role="img" aria-label="Your rank card with the ' + gAttr(skin.name) + ' template' + (stamp ? ' and the ' + gAttr(stamp.name) : '') + '" style="overflow: visible">' +
+        card.innerHTML = '<span class="g-prev" role="img" aria-label="Your rank card with the ' + gAttr(skin.name) + ' template" style="overflow: visible">' +
           '<span class="g-card" data-skin="' + gAttr(skin.slug) + '" style="padding: 18px 0 18px 20px; border-radius: 10px"><span class="g-left"><span class="g-brand" style="font-size: 11px; line-height: 14px">tagthetop.com</span><span class="g-game" style="font-size: 14px; line-height: 17px">2048 champion</span><span><span class="g-ini" style="font-size: 44px; line-height: 44px">' + esc(gIni) + '</span><br><span class="g-score" style="font-size: 16px; line-height: 19px">215,800</span></span></span>' +
-          '<span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can' + (stamp ? gStampMark(stamp, '; color: var(--ink); text-shadow: none; right: 10px; top: -16px') : '') + '</span></span></span>';
+          '<span class="g-msg" style="position: relative; font-size: 20px; line-height: 23px">Beat this<br>if you can</span></span></span>';
       }
       var buys = res.purchases || [];
       miBox.querySelector('[data-mi-buys]').hidden = !buys.length; miBox.querySelector('[data-mi-nobuys]').hidden = buys.length > 0;
@@ -2482,12 +2476,12 @@
       return window.tttApi('GET', '/api/me/items').then(function (res) { miSay(''); miDraw(res); }, function (err) { miSay(err.message); });
     };
     miBox.addEventListener('click', function (e) {
-      var use = e.target.closest('[data-mi-use]'), off = e.target.closest('[data-mi-off]');
-      if (!use && !off) return;
+      var use = e.target.closest('[data-mi-use]');
+      if (!use) return;
       var change = {};
-      if (use) change[use.getAttribute('data-mi-kind')] = use.getAttribute('data-mi-use'); else change.stamp = null;
-      (use || off).disabled = true;
-      window.tttApi('PUT', '/api/me/items', change).then(miLoad, function (err) { (use || off).disabled = false; miSay(err.message); });
+      change[use.getAttribute('data-mi-kind')] = use.getAttribute('data-mi-use');
+      use.disabled = true;
+      window.tttApi('PUT', '/api/me/items', change).then(miLoad, function (err) { use.disabled = false; miSay(err.message); });
     });
     var miWas = null;
     document.addEventListener('tagthetop:account', function (e) {
@@ -2555,7 +2549,7 @@
   window.tttLocale = tttLocale; window.tttText = tttText;
 
   // ---------- Rank card picture and sharing. The card is drawn here, in the browser, from the record
-  // and the member's skin and stamp; the record's owner sends the link-sized one to the server so
+  // and the member's skin and avatar; the record's owner sends the link-sized one to the server so
   // link previews can show it.
   var CARD_SIZE = { link: [1200, 630], square: [1080, 1080], story: [1080, 1920] };
   var CARD_SKIN = {
@@ -2566,7 +2560,6 @@
     pixel: { bg: '#b6f23a', ink: '#17142b', brand: 'rgba(23,20,43,0.75)', ini: '#17142b', box: '#17142b', boxInk: '#b6f23a', mono: true },
     comic: { bg: '#ffffff', dots: '#d9d5ea', ink: '#17142b', brand: 'rgba(23,20,43,0.75)', ini: '#7b5cff', box: '#ffd23f', boxLine: '#17142b', boxInk: '#17142b' }
   };
-  var CARD_VAR = { 'var(--lime)': '#b6f23a', 'var(--sun)': '#ffd23f', 'var(--mint)': '#2ee6d6', 'var(--pink)': '#ff3d8b', 'var(--violet)': '#7b5cff', 'var(--paper)': '#ffffff' };
   var CARD_UI = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
   var CARD_FAT = "'Bagel Fat One', " + CARD_UI, CARD_MONO = "ui-monospace, 'Courier New', monospace";
   var cardRankLine = function (rec) {
@@ -2721,16 +2714,6 @@
     var lh = msgSize * 1.16, y0 = box.y + box.h / 2 - (lines.length * lh) / 2 + msgSize * 0.88;
     lines.forEach(function (ln, i) { ctx.fillText(ln, box.x + box.w / 2, y0 + i * lh); });
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-    // the stamp, on the corner of the box
-    var stamp = rec.look && rec.look.stamp;
-    if (stamp && stamp.text) {
-      ctx.font = '800 ' + (wide ? 30 : 38) + 'px ' + CARD_UI;
-      var sh = wide ? 84 : 104, sw = Math.max(sh, ctx.measureText(stamp.text).width + 48), sx = box.x - 34, sy = box.y - sh * 0.45;
-      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx, sy, sw, sh, sh / 2) : ctx.rect(sx, sy, sw, sh);
-      ctx.fillStyle = CARD_VAR[stamp.bg] || (/^#[0-9a-f]{3,8}$/i.test(stamp.bg || '') ? stamp.bg : '#ffd23f'); ctx.fill();
-      ctx.strokeStyle = '#17142b'; ctx.lineWidth = 5; ctx.stroke();
-      ctx.fillStyle = '#17142b'; ctx.textBaseline = 'middle'; ctx.fillText(stamp.text, sx + sw / 2, sy + sh / 2 + 2);
-    }
     return c;
   };
   window.tttCard = { draw: drawCard, fonts: cardFonts };
@@ -2740,7 +2723,7 @@
     var rank = rec.rankNow || rec.rankAt, score = Number(rec.score).toLocaleString('en-US') + (rec.game.scoreUnit ? ' ' + rec.game.scoreUnit : '');
     return (rank === 1 ? '👑 #1 in ' + rec.game.title : rank ? '#' + rank + ' in ' + rec.game.title : rec.game.title) + ', ' + score + '. Beat this if you can.';
   };
-  // The record's owner keeps the link picture on the server up to date (skin, stamp, initials or rank changed).
+  // The record's owner keeps the link picture on the server up to date (skin, avatar, initials or rank changed).
   var cardKeep = function (rec) {
     if (!rec || !rec.mine || rec.status !== 'public' || rec.cardLook === rec.lookKey || !window.tttApi) return Promise.resolve(false);
     return cardFonts(rec).then(function () {
@@ -2783,7 +2766,7 @@
       set('game', cardRankLine(r)); set('who', r.initials + ', ' + Number(r.score).toLocaleString('en-US')); set('msg', r.message || 'Beat this if you can');
       var a = set('link', recLink(r).replace(/^https?:\/\//, '')); if (a) a.setAttribute('href', recLink(r));
       var skinNote = box.querySelector('[data-sh-skin]');
-      if (skinNote) { skinNote.hidden = !r.mine; skinNote.firstChild.nodeValue = 'Card template: ' + (r.look.skin.charAt(0).toUpperCase() + r.look.skin.slice(1)) + (r.look.stamp ? ', ' + (r.look.stamp.name || r.look.stamp.text) : '') + '. Change it in '; }
+      if (skinNote) { skinNote.hidden = !r.mine; skinNote.firstChild.nodeValue = 'Card template: ' + (r.look.skin.charAt(0).toUpperCase() + r.look.skin.slice(1)) + '. Change it in '; }
       say('');
     };
     paint();
@@ -3006,12 +2989,12 @@
     ad.setAttribute('aria-label', 'Ad slot 320×100');
     var size = ad.querySelectorAll('span')[1]; if (size && /300/.test(size.textContent)) size.textContent = '320×100';
     // Where the content breaks, not at the very end of the page.
-    var homeGrid = document.querySelector('[data-home-grid]'), shopStamps = document.querySelector('[data-shop-kind="stamp"]');
+    var homeGrid = document.querySelector('[data-home-grid]'), shopAvatars = document.querySelector('[data-shop-kind="avatar"]');
     var recList = document.querySelector('[data-rec-list]'), boards = document.querySelector('[data-view-box="game"]'), byCountry = document.querySelector('[data-view-box="country"]');
     var miBuys = document.querySelector('[data-mi-buys]');
     if (gPlay && gPlay.parentNode) gPlay.parentNode.insertBefore(ad, gPlay.nextSibling);
     else if (homeGrid) { ad.classList.add('m-ad-in-grid'); ad.style.gridRow = '3'; homeGrid.appendChild(ad); }
-    else if (shopStamps) shopStamps.parentNode.insertBefore(ad, shopStamps);
+    else if (shopAvatars) shopAvatars.parentNode.insertBefore(ad, shopAvatars);
     else if (miBuys && miBuys.closest('section')) miBuys.closest('section').parentNode.insertBefore(ad, miBuys.closest('section'));
     else if (recList) {
       // after the third record on the page (or after the last one when there are fewer)

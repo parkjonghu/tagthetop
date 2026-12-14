@@ -63,7 +63,7 @@ DEV_SHOW_CODES=1
 
 ## Gift Shop and My items
 
-- Tables (migration `0005_shop.sql`): `items` (kind `skin`, `stamp`, `pack`, or `avatar` from `0018_avatars.sql`; `slug` is the key the styles use), `orders` (one row per payment attempt, for when payments open), `member_items` (what a member owns; free items have no row), and `members.card_skin` / `members.card_stamp` (what the rank card uses now).
+- Tables (migration `0005_shop.sql`): `items` (kind `skin`, `pack`, or `avatar` from `0018_avatars.sql`; `slug` is the key the styles use), `orders` (one row per payment attempt, for when payments open), `member_items` (what a member owns; free items have no row), and `members.card_skin` (the template the rank card uses now). Message stamps were taken out in `0019_no_stamps.sql`: the three `stamp` items are switched off (kept, not deleted) and `members.card_stamp` is cleared and no longer read.
 - API: `GET /api/shop`, `POST /api/shop/orders` (answers `shop_closed` until a payment provider is connected), `GET /api/me/items`, `PUT /api/me/items`.
 - Pages: `gift-shop.html` and `my-items.html`. Both are drawn from the API, so a new item is a new row in `items` plus, for a skin, a `.g-card[data-skin=…]` style.
 - To open payments: create the order as `pending`, send the member to the provider, and on the provider's confirmation mark it `paid` and insert the `member_items` rows (every item of a pack).
@@ -102,7 +102,7 @@ DEV_SHOW_CODES=1
 ## Record links and sharing
 
 - Every record has a short code and its own page, `/r/<code>` (made by the worker from `web/record.html`, with the link-preview tags filled in). `/r/<code>/card.jpg` is the share picture.
-- The rank card is drawn in the browser (`drawCard` in `site.js`, three sizes: link 1200×630, square 1080, story 1080×1920) from the record and the member's skin, stamp and avatar. The record's owner sends the link-sized JPG to the server (`PUT /api/records/:id/card`); it is redrawn when the skin, stamp, avatar, initials or rank change (`records.card_look`). The free plan's CPU limit rules out drawing it on the server; the picture's address stays the same if that changes later.
+- The rank card is drawn in the browser (`drawCard` in `site.js`, three sizes: link 1200×630, square 1080, story 1080×1920) from the record and the member's skin and avatar. The record's owner sends the link-sized JPG to the server (`PUT /api/records/:id/card`); it is redrawn when the skin, avatar, initials or rank change (`records.card_look`). The free plan's CPU limit rules out drawing it on the server; the picture's address stays the same if that changes later.
 - Share controls (game popup after Register, and the record page): X and Facebook open their post window with the link; Instagram and TikTok save the picture and copy the text; Save image; Copy link; Copy text and link. Nothing is posted for the player.
 - Counted: `records.link_views` (people opening the page, link-preview robots left out) and `plays.ref_code` (plays started from a record page via `?from=<code>`).
 

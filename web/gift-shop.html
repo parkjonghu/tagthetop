@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=1128">
 <script>/* Phone layout: on by default on phone-sized screens. ?m=1 forces it on in this browser, ?m=0 forces the desktop page. */(function(){var s=null;try{var q=/[?&]m=([01])(?:&|$)/.exec(location.search);if(q)localStorage.setItem('ttt_m',q[1]);s=q?q[1]:localStorage.getItem('ttt_m');}catch(e){}if(s==='1'||(s!=='0'&&Math.min(screen.width,screen.height)<=600)){document.documentElement.className+=' m';document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1');}})();</script>
 <title>Gift Shop on TagTheTop</title>
-<meta name="description" content="Card templates and message stamps for the rank card you share on TagTheTop.">
+<meta name="description" content="Card templates and avatars for the rank card you share on TagTheTop.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="styles.css?v=7089ad29ce">
+<link rel="stylesheet" href="styles.css?v=50e03439a3">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -139,39 +139,6 @@
           </div>
         </section>
       </div>
-        <section data-shop-kind="stamp" style="display: flex; flex-direction: column; gap: 14px">
-          <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
-            <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Message stamps</h2>
-            <span style="font-size: 13px; color: var(--muted)">A stamp on the message you leave</span>
-          </div>
-          <div data-shop-grid style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 18px">
-          <div class="g-item" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-            <span class="g-prev" role="img" aria-label="GG stamp preview"><span class="g-stage"><span class="g-bubble">Beat this if you can<span class="g-stamp" style="background: var(--lime)">GG</span></span></span></span>
-            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-              <span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">GG stamp</span>
-              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ff3d8b; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Stamp</span>
-            </span>
-            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px"><span class="g-price">$0.49</span><button type="button" class="g-buy" data-buy>Buy</button></span>
-          </div>
-          <div class="g-item" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-            <span class="g-prev" role="img" aria-label="Rematch stamp preview"><span class="g-stage"><span class="g-bubble">Beat this if you can<span class="g-stamp" style="background: var(--sun)">Rematch</span></span></span></span>
-            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-              <span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">Rematch stamp</span>
-              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ff3d8b; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Stamp</span>
-            </span>
-            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px"><span class="g-price">$0.49</span><button type="button" class="g-buy" data-buy>Buy</button></span>
-          </div>
-          <div class="g-item" style="display: flex; flex-direction: column; gap: 10px; min-width: 0">
-            <span class="g-prev" role="img" aria-label="No. 1 stamp preview"><span class="g-stage"><span class="g-bubble">Beat this if you can<span class="g-stamp" style="background: var(--mint)">No. 1</span></span></span></span>
-            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
-              <span style="font-size: 15px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">No. 1 stamp</span>
-              <span style="display: flex; align-items: center; gap: 6px; flex-shrink: 0; font-size: 12px; color: var(--muted)"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 3px; background: #ff3d8b; border: 1.5px solid var(--ink); box-sizing: border-box"></span>Stamp</span>
-            </span>
-            <span style="display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 30px"><span class="g-price">$0.49</span><button type="button" class="g-buy" data-buy>Buy</button></span>
-          </div>
-          </div>
-        </section>
-
         <section id="avatars" data-shop-kind="avatar" style="display: flex; flex-direction: column; gap: 14px">
           <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
             <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Avatars</h2>
@@ -208,7 +175,7 @@
       <section id="packs" data-shop-kind="pack" style="display: flex; flex-direction: column; gap: 14px">
         <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
           <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Packs</h2>
-          <span style="font-size: 13px; color: var(--muted)">Templates and stamps together</span>
+          <span style="font-size: 13px; color: var(--muted)">Several templates together</span>
         </div>
         <div style="height: 120px; box-sizing: border-box; border: 2px dashed var(--line); border-radius: 16px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); display: flex; align-items: center; justify-content: center"><span style="height: 32px; padding: 0 14px; display: inline-flex; align-items: center; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: 15px; font-weight: 800">Coming soon</span></div>
       </section>
@@ -324,6 +291,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=ab254be459"></script>
+<script src="site.js?v=e52196e891"></script>
 </body>
 </html>

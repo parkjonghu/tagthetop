@@ -50,32 +50,30 @@ export async function myItems({ env, request }) {
   const member = await requireMember(env, request);
   const rows = await env.DB.prepare(
     `SELECT i.*, mi.acquired_at FROM items i LEFT JOIN member_items mi ON mi.item_id = i.id AND mi.member_id = ?
-     WHERE i.kind != 'pack' AND (mi.member_id IS NOT NULL OR (i.price_cents = 0 AND i.status = 'on'))
+     WHERE i.kind IN ('skin', 'avatar') AND (mi.member_id IS NOT NULL OR (i.price_cents = 0 AND i.status = 'on'))
      ORDER BY i.sort, i.id`
   ).bind(member.id).all();
   const items = rows.results.map((row) => ({ ...itemView(row), acquiredAt: row.acquired_at || null }));
   const has = (id) => items.some((i) => i.id === id);
   const skin = member.card_skin && has(member.card_skin) ? member.card_skin : 'skin_classic';
-  const stamp = member.card_stamp && has(member.card_stamp) ? member.card_stamp : null;
   const orders = await env.DB.prepare(
     `SELECT o.id, o.price_cents, o.currency, o.paid_at, i.name, i.kind, i.details FROM orders o JOIN items i ON i.id = o.item_id
      WHERE o.member_id = ? AND o.status = 'paid' ORDER BY o.paid_at DESC LIMIT 100`
   ).bind(member.id).all();
   return json({
-    items, using: { skin, stamp },
+    items, using: { skin },
     purchases: orders.results.map((o) => ({ id: o.id, name: o.name, price: o.price_cents, currency: o.currency, paidAt: o.paid_at })),
   });
 }
 
-// body: { skin: item id } and/or { stamp: item id | null }. Only owned items can be put on the card.
+// body: { skin: item id }. Only owned items can be put on the card.
 export async function useItems({ env, request }) {
   const member = await requireMember(env, request);
   const body = await readJson(request);
   const owned = await ownedIds(env, member.id);
   const sets = [], binds = [];
-  for (const kind of ['skin', 'stamp']) {
+  for (const kind of ['skin']) {
     if (body[kind] === undefined) continue;
-    if (body[kind] === null && kind === 'stamp') { sets.push('card_stamp = NULL'); continue; }
     const item = await env.DB.prepare('SELECT id, kind, price_cents FROM items WHERE id = ?').bind(String(body[kind] || '')).first();
     if (!item || item.kind !== kind) fail(400, 'bad_item', 'That item cannot be used there.');
     if (item.price_cents !== 0 && !owned.has(item.id)) fail(403, 'not_owned', 'You do not own that item yet.');

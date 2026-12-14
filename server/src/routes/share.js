@@ -15,7 +15,7 @@ async function findRecord(env, code) {
   if (!CODE.test(String(code || ''))) return null;
   return env.DB.prepare(
     `SELECT r.*, g.slug, g.title, g.rank_order, g.score_unit, g.status AS game_status,
-       m.card_skin, m.card_stamp, m.avatar, m.status AS member_status, m.hide_country
+       m.card_skin, m.avatar, m.status AS member_status, m.hide_country
      FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
      WHERE r.code = ?`
   ).bind(code).first();
@@ -25,14 +25,10 @@ async function findRecord(env, code) {
 async function publicRecord(env, r, viewer) {
   const open = r.status === 'public';
   const rankNow = open && r.is_best ? await rankOf(env, { id: r.game_id, rank_order: r.rank_order }, r.score, r.created_at) : null;
-  const look = { skin: 'classic', stamp: null, avatar: r.avatar || null };
-  const ids = [r.card_skin, r.card_stamp].filter(Boolean);
-  if (ids.length) {
-    const items = await env.DB.prepare(`SELECT id, kind, slug, name, details FROM items WHERE id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all();
-    for (const it of items.results) {
-      if (it.kind === 'skin') look.skin = it.slug;
-      if (it.kind === 'stamp') { try { look.stamp = { ...JSON.parse(it.details || '{}'), name: it.name }; } catch { look.stamp = null; } }
-    }
+  const look = { skin: 'classic', avatar: r.avatar || null };
+  if (r.card_skin) {
+    const it = await env.DB.prepare("SELECT slug FROM items WHERE id = ? AND kind = 'skin'").bind(r.card_skin).first();
+    if (it) look.skin = it.slug;
   }
   const country = shownCountry(r.country, r.hide_country);
   return {
@@ -41,7 +37,7 @@ async function publicRecord(env, r, viewer) {
     initials: r.initials, score: r.score,
     message: open && !r.message_hidden ? r.message : null,
     at: r.created_at, rankAt: r.rank_at, rankNow, best: !!r.is_best,
-    look, lookKey: `${look.skin}|${look.stamp ? look.stamp.text : ''}|${r.initials}|${rankNow ?? ''}|${country || ''}|${r.message_hidden ? '' : (r.message || '')}|${look.avatar || ''}`,
+    look, lookKey: `${look.skin}|${r.initials}|${rankNow ?? ''}|${country || ''}|${r.message_hidden ? '' : (r.message || '')}|${look.avatar || ''}`,
     hasCard: !!r.card_image, cardLook: r.card_look,
     mine: !!viewer && viewer.id === r.member_id,
     views: viewer && viewer.id === r.member_id ? r.link_views : undefined,
