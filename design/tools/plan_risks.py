@@ -19,5 +19,13 @@ row = (f'<span style="padding: 7px 0; {T}; font-weight: 600">브랜드 챌린지
 s = sub(s, f'<span style="padding: 7px 0; {T}; font-weight: 600">점수 조작</span>', row + f'<span style="padding: 7px 0; {T}; font-weight: 600">점수 조작</span>')
 s = sub(s, '>공급은 넘친다(4쪽). 체크리스트로 골라 받고, 연동은 파일 하나로 끝낸다.<',
         '>공급은 넘친다(4쪽). 한계는 골라 받는 속도라, 체크리스트로 골라 받고 연동은 파일 하나로 끝낸다.<')
+# 2026-12-14: "the share loop does not turn" is dropped from the investor deck (user's call)
+import re
+row = re.search(r'<span style="padding: 7px 0; border-top: 1px solid var\(--border\); font-weight: 600">공유 고리가 돌지 않는다</span>.*?\n', s).group(0)
+s = sub(s, row, '')
+s = sub(s, '<span style="padding: 7px 0; border-top: 1px solid var(--border-subtle); font-weight: 600">수익 규모</span><span style="padding: 7px 0; border-top: 1px solid var(--border-subtle); ">',
+        '<span style="padding: 7px 0; border-top: 1px solid var(--border); font-weight: 600">수익 규모</span><span style="padding: 7px 0; border-top: 1px solid var(--border); ">')
+i = s.index('>수익 규모</span>'); j = s.index('\n', i)
+s = s[:i] + s[i:j].replace('border-top: 1px solid var(--border-subtle)', 'border-top: 1px solid var(--border)') + s[j:]
 wr('Plan06.dc.html', s)
 print('done')
