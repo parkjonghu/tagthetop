@@ -10,3 +10,9 @@
 /games/*
   Access-Control-Allow-Origin: *
   Content-Security-Policy: sandbox allow-scripts allow-pointer-lock
+
+# Our own web fonts: games are sandboxed (another site to the browser), so they need the
+# Access-Control header too. fonts.css is linked with ?v=<hash>; the font pieces never change.
+/fonts/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000

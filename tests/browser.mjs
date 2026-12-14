@@ -17,8 +17,17 @@ try {
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.route('https://accounts.google.com/**', (r) => r.abort());
+  // fonts come from our own server: no request to Google Fonts or jsDelivr on any page or game
+  const fontHosts = [];
+  page.on('request', (r) => { if (/fonts\.googleapis|fonts\.gstatic|jsdelivr/.test(r.url())) fontHosts.push(r.url()); });
   await page.goto(BASE + '/');
   await page.waitForTimeout(500);
+  const ownFonts = await page.evaluate(async () => {
+    const got = await Promise.all([document.fonts.load("100px 'Bagel Fat One'", 'ABC 1위'), document.fonts.load("800 40px 'Pretendard Variable'", 'Hello 안녕')]);
+    const css = await fetch('/fonts/fonts.css').then((r) => r.ok && r.headers.get('access-control-allow-origin'));
+    return { bagel: got[0].length, pretendard: got[1].length, cors: css };
+  });
+  check('the site fonts load from tagthetop.com itself, Korean pieces too, open to the sandboxed games', ownFonts.bagel >= 2 && ownFonts.pretendard >= 2 && ownFonts.cors === '*', ownFonts);
   check('guest sees Log in and Sign up', await page.locator('.t-guest').first().isVisible() && !(await page.locator('.t-user').first().isVisible()));
 
   await page.locator('[data-auth-open="signup"]').first().click();
@@ -716,6 +725,8 @@ try {
   await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowLeft');
   const before2048 = Number(await fr.evaluate(() => document.querySelector('.score-container').firstChild.textContent));
   check('2048 opens on a start screen in the site look and waits for PLAY', startScreen.shown && startScreen.title === '2048' && /Bagel Fat One/.test(startScreen.font) && before2048 === 0, { startScreen, before2048 });
+  const gameFont = await fr.evaluate(() => document.fonts.load('44px "Bagel Fat One"', '2048').then((f) => f.length, () => -1));
+  check('the sandboxed game gets the display font from our server', gameFont >= 1, gameFont);
   await fr.locator('[data-ttt-play]').click();
   await page.waitForTimeout(300);
   const keys = ['ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight'];
@@ -877,6 +888,7 @@ try {
   check('a stale note is corrected by the server and removed', stale.out && stale.note === null, stale);
   await page.goto(BASE + '/my-records'); await page.waitForTimeout(300);
   check('after that the signed-out view comes first', await page.evaluate(() => !document.querySelector('[data-acct-out]').hidden));
+  check('no page or game asked Google Fonts or jsDelivr for a font', fontHosts.length === 0, fontHosts.slice(0, 3));
   await browser.close();
 } catch (err) { failed++; console.error(err); } finally { try { process.kill(-server.pid); } catch {} }
 console.log(`\n${passed} passed, ${failed} failed`);

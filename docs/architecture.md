@@ -3,6 +3,7 @@
 ## 한눈에
 - 화면은 `web/`의 정적 파일, 데이터는 전부 `/api/` 를 거칩니다. 브라우저는 DB에 직접 닿지 않습니다.
 - 서버는 Cloudflare Workers 하나, DB는 Cloudflare D1(SQLite) 하나입니다.
+- 글꼴(Pretendard, Bagel Fat One)은 `web/fonts/`에서 직접 내보냅니다. 방문자 IP가 Google Fonts나 jsDelivr로 가지 않게 하려는 것입니다. 다시 만들 때는 `design/tools/self_host_fonts.py`, 라이선스는 각 폴더의 `OFL.txt`, 2048의 Clear Sans는 `web/games/2048/style/fonts/LICENSE-ClearSans.txt`.
 - 서버 코드는 `server/src/routes/`(주소별 처리)와 `server/src/lib/`(공용)로 나뉩니다.
 
 ## 나중에 바꾸기 어려워서 미리 정한 것
