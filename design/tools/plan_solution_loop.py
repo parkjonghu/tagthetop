@@ -42,6 +42,9 @@ f = os.path.join(P, 'PlanSolution.dc.html'); s = open(f, encoding='utf-8').read(
 a = s.index('  <section>\n      <div style="display: grid; grid-template-columns: repeat(5'); b = s.index('  </section>\n', a) + len('  </section>\n')
 s = s[:a] + loop + s[b:]
 s = s.replace('display: flex; flex-direction: column; gap: 20px">', 'display: flex; flex-direction: column; gap: 14px">', 1)
+# 2026-12-14: the line under the headline, in the user's words
+s = s.replace('1등 자리에 이니셜 3자와 메시지를 남기고, 그 기록이 링크가 되어 퍼진다. 플레이어가 자기 기록을 스스로 퍼뜨릴 이유를 만든다.',
+              '자신의 순위에 이니셜과 메시지를 보드에 남긴다. 메시지는 도발이 될 수도, 고백이 될 수도 있다.')
 open(f, 'w', encoding='utf-8').write(s)
 
 # page 03-1 goes away again; later boards move back up one slot
