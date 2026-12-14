@@ -2621,25 +2621,8 @@
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.lineTo(x + r, y + h);
     ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
   };
-  // Flag pictures for the card. The SVG is given a size and loaded as a data address, so every browser can
-  // draw it on a canvas; a flag that would stop the canvas being saved is left off.
-  var flagPics = {};
-  var loadFlag = function (cc) {
-    var code = flagCode(cc);
-    if (flagPics[code] !== undefined) return Promise.resolve(flagPics[code]);
-    return fetch('/flags/' + code + '.svg').then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (text) {
-      return new Promise(function (res) {
-        var im = new Image();
-        im.onload = function () {
-          try { var t = document.createElement('canvas'); t.width = 4; t.height = 3; t.getContext('2d').drawImage(im, 0, 0, 4, 3); t.toDataURL(); flagPics[code] = im; } catch (e) { flagPics[code] = null; }
-          res(flagPics[code]);
-        };
-        im.onerror = function () { flagPics[code] = null; res(null); };
-        im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(text.replace('<svg ', '<svg width="640" height="480" '));
-      });
-    }).catch(function () { flagPics[code] = null; return null; });
-  };
-  // The member's avatar for the card, loaded the same way as the flags.
+  // The member's avatar for the card. The SVG is given a size and loaded as a data address, so every browser
+  // can draw it on a canvas; one that would stop the canvas being saved is left off.
   var avatarPics = {};
   var loadAvatar = function (slug) {
     if (!avatarOk(slug)) return Promise.resolve(null);
@@ -2657,7 +2640,7 @@
     }).catch(function () { avatarPics[slug] = null; return null; });
   };
   var cardAvatar = function (rec) { return rec.look && avatarOk(rec.look.avatar) ? rec.look.avatar : ''; };
-  var cardFonts = function (rec) { return Promise.all([cardFonts0(rec), loadFlag(rec.country), loadAvatar(cardAvatar(rec))]).then(function () {}); };
+  var cardFonts = function (rec) { return Promise.all([cardFonts0(rec), loadAvatar(cardAvatar(rec))]).then(function () {}); };
   var cardFit = function (ctx, text, font, size, max) {
     do { ctx.font = font.replace('SIZE', size + 'px'); if (ctx.measureText(text).width <= max) break; size -= 2; } while (size > 12);
     return size;
@@ -2687,39 +2670,20 @@
     var iniSize = wide ? 170 : Math.round(W * (sq ? 0.22 : 0.26));
     var iniFont = (skin.mono ? '800 SIZE ' + CARD_MONO : 'SIZE ' + CARD_FAT);
     iniSize = cardFit(ctx, rec.initials, iniFont, iniSize, textW);
-    // the flag goes before the initials; both must fit the same width
-    var flagPic = flagPics[flagCode(rec.country)] || null, flagW = 0, flagH = 0, flagGap = 0;
-    // With an avatar it goes before the initials and the flag becomes a badge on its lower right corner.
+    // The rank card shows no flag (2026-12-14). With an avatar it goes before the initials; both must fit the same width.
     var avPic = avatarPics[cardAvatar(rec)] || null, avS = 0, avGap = 0;
     if (avPic) {
       var avFit = function () { avS = Math.round(iniSize * 0.9); avGap = Math.round(iniSize * 0.16); return ctx.measureText(rec.initials).width + avS + avGap; };
       while (iniSize > 40 && avFit() > textW) { iniSize -= 4; ctx.font = iniFont.replace('SIZE', iniSize + 'px'); }
       avFit();
     }
-    if (flagPic && !avPic) {
-      while (iniSize > 40 && ctx.measureText(rec.initials).width + iniSize * 0.86 > textW) { iniSize -= 4; ctx.font = iniFont.replace('SIZE', iniSize + 'px'); }
-      flagH = Math.round(iniSize * 0.54); flagW = Math.round(flagH * 4 / 3); flagGap = Math.round(iniSize * 0.14);
-    }
     var iniY = wide ? H * (avPic ? 0.715 : 0.745) : top + iniSize * 1.12;
     if (skin.iniGlow) { ctx.shadowColor = skin.iniGlow; ctx.shadowBlur = 44; }
-    ctx.fillStyle = skin.ini; ctx.fillText(rec.initials, pad - 4 + (avPic ? avS + avGap + 4 : flagPic ? flagW + flagGap + 4 : 0), iniY);
+    ctx.fillStyle = skin.ini; ctx.fillText(rec.initials, pad - 4 + (avPic ? avS + avGap + 4 : 0), iniY);
     ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
     if (avPic) {
       var ay = Math.round(iniY - iniSize * 0.36 - avS / 2);
       ctx.drawImage(avPic, pad, ay, avS, avS);
-      if (flagPic) {
-        var bw = Math.round(avS * 0.44), bh = Math.round(bw * 3 / 4), bx = pad + avS - Math.round(bw * 0.78), by = ay + avS - Math.round(bh * 0.78), br = Math.max(4, Math.round(bh * 0.14));
-        var badge = function () { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by, bw, bh, br); else ctx.rect(bx, by, bw, bh); };
-        ctx.save(); badge(); ctx.clip(); ctx.drawImage(flagPic, bx, by, bw, bh); ctx.restore();
-        badge();
-        ctx.strokeStyle = '#17142b'; ctx.lineWidth = Math.max(3, Math.round(avS * 0.035)); ctx.stroke();
-      }
-    } else if (flagPic) {
-      var fy = Math.round(iniY - iniSize * 0.36 - flagH / 2), fr = Math.max(4, Math.round(flagH * 0.08));
-      ctx.save(); ctx.beginPath();
-      ctx.moveTo(pad + fr, fy); ctx.arcTo(pad + flagW, fy, pad + flagW, fy + flagH, fr); ctx.arcTo(pad + flagW, fy + flagH, pad, fy + flagH, fr); ctx.arcTo(pad, fy + flagH, pad, fy, fr); ctx.arcTo(pad, fy, pad + flagW, fy, fr); ctx.closePath();
-      ctx.clip(); ctx.drawImage(flagPic, pad, fy, flagW, flagH); ctx.restore();
-      ctx.strokeStyle = 'rgba(23,20,43,.35)'; ctx.lineWidth = 2; ctx.strokeRect(pad + 1, fy + 1, flagW - 2, flagH - 2);
     }
     ctx.fillStyle = skin.ink;
     var scoreText = Number(rec.score).toLocaleString('en-US') + (rec.game.scoreUnit ? ' ' + rec.game.scoreUnit : '');

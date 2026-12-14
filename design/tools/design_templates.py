@@ -32,9 +32,6 @@ g = ''
 g += f'<rect x="0.25" y="0.25" width="119.5" height="119.5" fill="none" stroke="{GUIDE}" stroke-width="0.5"/>'
 g += f'<rect x="10" y="10" width="100" height="100" fill="none" stroke="{GUIDE}" stroke-width="0.5" stroke-dasharray="2 1.5"/>'
 g += f'<path d="M60 0 V120 M0 60 H120" stroke="{GUIDE}" stroke-width="0.3" stroke-dasharray="1 1"/>'
-# where the flag badge covers the avatar on rank cards (badge 44% wide, 3:4, 78% of it inside the corner)
-g += f'<rect x="78.8" y="89.1" width="41.2" height="30.9" fill="{GUIDE}" fill-opacity="0.12" stroke="{GUIDE}" stroke-width="0.5" stroke-dasharray="2 1.5"/>'
-g += f'<text x="80.5" y="97" font-family="Pretendard, sans-serif" font-size="4.2" font-weight="700" fill="{GUIDE}">카드에서 국기</text><text x="80.5" y="102" font-family="Pretendard, sans-serif" font-size="4.2" font-weight="700" fill="{GUIDE}">배지가 덮는 곳</text>'
 g += f'<text x="11.5" y="15.5" font-family="Pretendard, sans-serif" font-size="4.2" font-weight="700" fill="{GUIDE}">안전 영역 100×100</text>'
 avatar = (f'<svg xmlns="http://www.w3.org/2000/svg" {LAYER} viewBox="0 0 120 120" width="480" height="480">\n'
           '<!-- TagTheTop avatar template. 120x120, transparent background. Draw in the layer "디자인", delete the guide and example layers before sending. -->\n'
@@ -115,7 +112,7 @@ README = '''# TagTheTop 아바타·카드·슬라이드 템플릿 디자인 가�
 - 크기: 120×120, **배경 투명**. 바탕 타일이나 바깥 테두리를 넣지 않는다(2026-12-14 결정).
 - 선: 두께 5, 색 #17142b, 끝과 모서리는 둥글게(round). 눈 하이라이트 같은 작은 점은 선 없이 채우기만.
 - 안전 영역: 가장자리에서 10씩 안쪽(100×100)에 캐릭터를 둔다. 반짝임 같은 장식만 밖으로 나가도 된다.
-- 오른쪽 아래 모서리(가이드의 하늘색 칸)는 카드에서 **국기 배지가 덮는다**. 얼굴이나 중요한 부분을 두지 않는다.
+- 랭크 카드에는 국기를 넣지 않는다(2026-12-14 결정). 사이트의 기록 페이지 제목에서만 아바타 오른쪽 아래에 작은 국기 배지가 붙는다.
 - 아주 작게도 쓰인다: 메뉴 24px, 고르기 창 52~64px, 기프트 숍 84px, 카드 150~250px. 24px에서도 알아볼 수 있게 형태를 단순하게.
 - 바탕이 노랑, 분홍, 흰색, 남색(Neon)처럼 여러 색이다. 남색 바탕에서는 #17142b 외곽선이 묻히므로, 몸 색이 바탕과 구분되게 고른다.
 - 쓰는 색(사이트 팔레트):

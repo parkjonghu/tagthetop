@@ -37,7 +37,7 @@ async function publicRecord(env, r, viewer) {
     initials: r.initials, score: r.score,
     message: open && !r.message_hidden ? r.message : null,
     at: r.created_at, rankAt: r.rank_at, rankNow, best: !!r.is_best,
-    look, lookKey: `${look.skin}|${r.initials}|${rankNow ?? ''}|${country || ''}|${r.message_hidden ? '' : (r.message || '')}|${look.avatar ? look.avatar + '.t' : ''}`,   // '.t': avatars lost their tile (2026-12-14), so old card pictures are drawn again
+    look, lookKey: `nf|${look.skin}|${r.initials}|${rankNow ?? ''}|${r.message_hidden ? '' : (r.message || '')}|${look.avatar ? look.avatar + '.t' : ''}`,   // the card has no flag (2026-12-14, 'nf' redraws older pictures); '.t': avatars lost their tile
     hasCard: !!r.card_image, cardLook: r.card_look,
     mine: !!viewer && viewer.id === r.member_id,
     views: viewer && viewer.id === r.member_id ? r.link_views : undefined,

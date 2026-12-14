@@ -324,6 +324,7 @@ async function main() {
   check('the board row carries the avatar', avRow && avRow.avatar === 'owl', avRow);
   const avRec = (await ann('GET', '/api/records/code/' + avRow.code)).body.record;
   check('the record page card uses the avatar', avRec.look.avatar === 'owl' && /\|owl\.t$/.test(avRec.lookKey), avRec);
+  check('the card has no flag: its look key leaves the country out', /^nf\|/.test(avRec.lookKey) && avRec.lookKey.split('|').length === 6, avRec.lookKey);
   check('photo upload is gone', (await ann('PUT', '/api/me/photo', { dataUrl: 'data:image/png;base64,iVBO' })).status === 404);
   const shopAv = (await ann('GET', '/api/shop')).body.items.filter((i) => i.kind === 'avatar');
   check('Gift Shop sells the paid avatars', shopAv.map((i) => i.slug).join() === 'champ,astro,ninja' && shopAv.every((i) => i.price === 99 && !i.owned), shopAv);
