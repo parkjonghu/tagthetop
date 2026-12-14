@@ -32,6 +32,7 @@ for a, n, title, text in STEPS:
     t = math.radians(a); nx, ny = math.cos(t), math.sin(t)
     d = RX + 14 + abs(nx) * BW / 2 + abs(ny) * BH / 2      # from the centre to the box centre, along the outward line
     x, y = CX + d * nx, CY + d * ny
+    y += {'2': 34, '5': 34}.get(n, 0)   # 2 and 5 sit a little lower than the circle's own angle (2026-12-14)
     nodes += (f'<div style="position: absolute; left: {x:.0f}px; top: {y:.0f}px; transform: translate(-50%, -50%); width: {BW}px; box-sizing: border-box; padding: 10px 12px 12px; border: 1px solid var(--border); background: {BG}; display: flex; flex-direction: column; gap: 5px">'
               f'<div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: var(--font-mono); font-size: 20px; font-weight: 700; line-height: 1; color: {ACCENT}">{n}</span><span style="font-size: 16px; font-weight: 600">{title}</span></div>'
               f'<span style="font-size: 13px; line-height: 1.45; color: var(--text-secondary)">{text}</span></div>')
