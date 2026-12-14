@@ -2,7 +2,7 @@
 // (kind 'avatar') the member has to own. The pictures are web/avatars/<slug>.svg (design/tools/avatars.py).
 import { fail } from './core.js';
 
-export const FREE_AVATARS = ['blob', 'bot', 'kit', 'boo', 'zip', 'bun', 'chick', 'cube', 'star', 'drop', 'moon', 'spike', 'frog', 'owl', 'rock', 'mush'];
+export const FREE_AVATARS = ['bravo', 'blob', 'bot', 'kit', 'boo', 'zip', 'bun', 'chick', 'cube', 'star', 'drop', 'moon', 'spike', 'frog', 'owl', 'rock', 'mush'];
 
 // Slugs of the paid avatars the member owns, in shop order.
 export async function ownedAvatars(env, memberId) {

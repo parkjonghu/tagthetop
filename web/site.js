@@ -219,7 +219,7 @@
   var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;'); };
   // Avatars: a picture before the initials. The free ones (same list as server/src/lib/avatars.js), then the
   // paid ones the Gift Shop sells. Pictures are /avatars/<slug>.svg (design/tools/avatars.py).
-  var AVATARS = [['blob', 'Blob'], ['bot', 'Bot'], ['kit', 'Kit'], ['boo', 'Boo'], ['zip', 'Zip'], ['bun', 'Bun'], ['chick', 'Chick'], ['cube', 'Cube'],
+  var AVATARS = [['bravo', 'Bravo'], ['blob', 'Blob'], ['bot', 'Bot'], ['kit', 'Kit'], ['boo', 'Boo'], ['zip', 'Zip'], ['bun', 'Bun'], ['chick', 'Chick'], ['cube', 'Cube'],
     ['star', 'Star'], ['drop', 'Drop'], ['moon', 'Moon'], ['spike', 'Spike'], ['frog', 'Frog'], ['owl', 'Owl'], ['rock', 'Rock'], ['mush', 'Mush']];
   var AVATAR_FREE = {}, AVATAR_NAMES = { champ: 'Champ', astro: 'Astro', ninja: 'Ninja' };
   AVATARS.forEach(function (v) { AVATAR_FREE[v[0]] = true; AVATAR_NAMES[v[0]] = v[1]; });
@@ -1428,7 +1428,7 @@
       });
     }
     // Account page: Change avatar opens a picker (a bottom sheet on a phone). The first tile is the initials,
-    // then the free avatars, then the paid ones this member owns. Nothing changes until Save.
+    // then the free avatars, then the paid ones this member owns, each with its name under it. Nothing changes until Save.
     var avBox = document.querySelector('.t-auth[data-avatar-pick]'), avOpen = document.querySelector('[data-avatar-open]');
     if (avBox && avOpen) {
       var avGrid = avBox.querySelector('[data-avatar-grid]'), avErr = avBox.querySelector('.t-err'), avSave = avBox.querySelector('[data-avatar-save]');
@@ -1440,8 +1440,8 @@
         var list = [''].concat(AVATARS.map(function (v) { return v[0]; }), (a.avatarsOwned || []).filter(function (v) { return AVATAR_NAMES[v] && !AVATAR_FREE[v]; }));
         if (a.avatar && list.indexOf(a.avatar) === -1) list.push(a.avatar);
         avGrid.innerHTML = list.map(function (v) {
-          return v ? '<button type="button" role="radio" class="t-av" data-av="' + v + '" aria-label="' + esc(AVATAR_NAMES[v] || v) + '"><img src="' + avatarSrc(v) + '" alt="" width="64" height="64"></button>'
-            : '<button type="button" role="radio" class="t-av" data-av="" aria-label="No avatar, use my initials"><span class="t-av-ini">' + esc(a.initials) + '</span></button>';
+          return v ? '<button type="button" role="radio" class="t-av" data-av="' + v + '" aria-label="' + esc(AVATAR_NAMES[v] || v) + '"><img src="' + avatarSrc(v) + '" alt="" width="64" height="64"><span class="t-av-name" aria-hidden="true">' + esc(AVATAR_NAMES[v] || v) + '</span></button>'
+            : '<button type="button" role="radio" class="t-av" data-av="" aria-label="No avatar, use my initials"><span class="t-av-ini">' + esc(a.initials) + '</span><span class="t-av-name" aria-hidden="true">Initials</span></button>';
         }).join('');
         avMark();
       };

@@ -71,9 +71,11 @@ try {
   check('no photo upload any more', (await page.locator('input[type="file"]').count()) === 0);
   await page.locator('[data-avatar-open]').click();
   const pick = page.locator('.t-auth[data-avatar-pick]');
-  check('picker opens with the initials tile chosen and 17 tiles', await pick.isVisible() && (await pick.locator('[data-av]').count()) === 17 && (await pick.locator('[aria-checked="true"]').getAttribute('data-av')) === '');
+  check('picker opens with the initials tile chosen and 18 tiles', await pick.isVisible() && (await pick.locator('[data-av]').count()) === 18 && (await pick.locator('[aria-checked="true"]').getAttribute('data-av')) === '');
   const pickRow = await pick.locator('[data-av]').evaluateAll((els) => els.slice(0, 8).map((b) => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width)]; }));
   check('PC picker: 7 tiles of 64px a row, 8px apart', pickRow[6][1] === pickRow[0][1] && pickRow[7][1] > pickRow[0][1] && pickRow[0][2] === 64 && pickRow[1][0] - pickRow[0][0] === 72, pickRow);
+  const avNames = await pick.locator('[data-av]').evaluateAll((els) => els.slice(0, 4).map((b) => { const n = b.querySelector('.t-av-name'); return n && n.getBoundingClientRect().top > b.querySelector('img,.t-av-ini').getBoundingClientRect().bottom ? n.textContent : '?'; }));
+  check('each tile has its name under it, Bravo right after the initials', avNames.join() === 'Initials,Bravo,Blob,Bot', avNames);
   check('Shop avatars goes to the Gift Shop', (await pick.locator('.t-av-shop').getAttribute('href')) === 'gift-shop.html#avatars');
   await pick.locator('[data-av="owl"]').click();
   check('only the check marks the choice', (await pick.locator('[aria-checked="true"]').getAttribute('data-av')) === 'owl');

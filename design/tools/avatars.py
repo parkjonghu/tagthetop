@@ -4,6 +4,7 @@
 transparent background, viewBox 120. Writes web/avatars/<slug>.svg; run again after a change:
     python3 design/tools/avatars.py
 The free list must match FREE_AVATARS in server/src/lib/avatars.js and AVATARS in web/site.js.
+Bravo, the first free avatar, is drawn by hand (web/avatars/bravo.svg); this script does not write it.
 """
 import json, os, sys
 

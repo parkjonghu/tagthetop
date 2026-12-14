@@ -311,9 +311,11 @@ async function main() {
   const upd = await ann('PATCH', '/api/me', { initials: 'ann', alerts: false, updatePastRecords: false });
   check('account saved, earlier records kept when asked', upd.body.member.initials === 'ANN' && upd.body.member.alerts === false && upd.body.recordsUpdated === 0, upd.body);
   check('bad initials not saved', (await ann('PATCH', '/api/me', { initials: 'toolong' })).status === 400);
-  // avatars: 16 free ones, paid ones only when owned; photos can no longer be uploaded
+  // avatars: 17 free ones (Bravo first), paid ones only when owned; photos can no longer be uploaded
   const pick = await ann('PATCH', '/api/me', { avatar: 'owl' });
   check('free avatar saved', pick.status === 200 && pick.body.member.avatar === 'owl', pick.body);
+  check('Bravo, the hand-drawn one, is free', (await ann('PATCH', '/api/me', { avatar: 'bravo' })).body.member.avatar === 'bravo');
+  await ann('PATCH', '/api/me', { avatar: 'owl' });
   check('unknown avatar refused', (await ann('PATCH', '/api/me', { avatar: 'nope' })).status === 400);
   check('paid avatar refused until owned', (await ann('PATCH', '/api/me', { avatar: 'champ' })).status === 403);
   const meAv = (await ann('GET', '/api/me')).body.member;
