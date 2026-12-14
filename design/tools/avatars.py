@@ -1,7 +1,7 @@
 """TagTheTop avatars, drawn for the site (all original).
 
 16 free ones (FREE) and the paid ones sold in the Gift Shop (PAID). Each is one SVG with its own
-rounded tile and ink border, viewBox 120. Writes web/avatars/<slug>.svg; run again after a change:
+rounded tile (no outline), viewBox 120. Writes web/avatars/<slug>.svg; run again after a change:
     python3 design/tools/avatars.py
 The free list must match FREE_AVATARS in server/src/lib/avatars.js and AVATARS in web/site.js.
 """
@@ -123,11 +123,11 @@ add('mush', 'Mush', MINT_L,
     + dot_eyes(52, 68, 74, 4.5) + smile(55, 65, 83, 5))
 
 
-def svg(a, size=None, border=True):
+def svg(a, size=None):
+    # The tile has no outline (2026-12-14); the character keeps its ink lines.
     sz = f' width="{size}" height="{size}"' if size else ''
-    edge = f' stroke="{INK}" stroke-width="5"' if border else ''
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"{sz}>'
-            f'<rect x="2.5" y="2.5" width="115" height="115" rx="28" fill="{a["bg"]}"{edge}/>'
+            f'<rect width="120" height="120" rx="30" fill="{a["bg"]}"/>'
             f'{a["body"]}</svg>')
 
 

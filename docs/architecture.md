@@ -70,7 +70,7 @@ DEV_SHOW_CODES=1
 
 ## Avatars
 
-- A picture before the initials, in place of the old profile photo (no more uploads; `member_photos` and `members.photo_url` stay until the old photos are removed). Pictures: `web/avatars/<slug>.svg`, drawn for the site by `design/tools/avatars.py` (all original).
+- A picture before the initials, in place of the old profile photo (no more uploads; `member_photos` and `members.photo_url` stay until the old photos are removed). Pictures: `web/avatars/<slug>.svg`, drawn for the site by `design/tools/avatars.py` (all original; a rounded tile with no outline).
 - 16 free avatars, listed in `server/src/lib/avatars.js` (`FREE_AVATARS`) and in `AVATARS` in `site.js`; keep the two lists the same. Paid ones are Gift Shop items of kind `avatar` (Champ, Astro, Ninja at $0.99, migration `0018_avatars.sql`), shown in the shop's Avatars section (`#avatars`).
 - `members.avatar` holds the slug; NULL is the initials tile. `PATCH /api/me { avatar }` takes a free slug, a paid one the member owns (else `not_owned`), or null. `GET /api/me` adds `avatarsOwned`.
 - Account: the Avatar card shows the avatar (or the initials) and Change avatar. The picker is a dialog on a PC (7 tiles of 64px a row) and a bottom sheet on a phone (6 tiles of 52px); the first tile is the initials, then the free ones, then owned paid ones. Only a check marks the choice. Shop avatars goes to the Gift Shop; nothing changes until Save.
