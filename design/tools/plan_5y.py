@@ -56,7 +56,7 @@ left = f'''    <section style="display: flex; flex-direction: column">
       </div>
       <div style="display: flex; padding-left: 30px; margin-top: 6px">{axis}</div>
       <p style="margin: 16px 0 0; font-size: 13px; line-height: 1.65">5년차 {f1(y5[3])}만 달러는 광고 {f1(y5[0])}만, 상점 {f1(y5[1])}만, 브랜드 챌린지 {f1(y5[2])}만 달러다(월 {n5 // 12}건, 건당 {wn(p5)} 원). 4년차에 연 약 {eok(y4[3]):.0f}억 원({f1(y4[3])}만 달러), 5년차에 약 {eok(y5[3]):.0f}억 원이다. 브랜드 챌린지는 3년차에 시작하고, 건수는 천천히 늘리되 단가가 이용자 수를 따라 오른다.</p>
-      <p style="margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-secondary)">비슷한 길을 간 CrazyGames는 첫 3년 순이익이 연 5만~13만 유로였고, 4년차부터 급하게 늘었다(11-1쪽).</p>
+      <p style="margin: 8px 0 0; font-size: 12px; line-height: 1.6; color: var(--text-secondary)">비슷한 길을 간 CrazyGames는 첫 3년 순이익이 연 5.5만~15.8만 달러였고, 4년차부터 급하게 늘었다(11-1쪽).</p>
     </section>
 '''
 
