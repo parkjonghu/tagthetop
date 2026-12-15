@@ -7,7 +7,7 @@ export const TOPICS = {
   question: 'Question',
   problem: 'Bug report',
   record: 'Record or player',
-  game: 'Add my game',
+  game: 'Add your game',
   business: 'Business',
 };
 

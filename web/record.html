@@ -8,7 +8,7 @@
 <!--ttt:meta-->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css?v=2431b906e3">
-<link rel="stylesheet" href="styles.css?v=5536bdd90f">
+<link rel="stylesheet" href="styles.css?v=9acf682335">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -30,8 +30,8 @@
         <details class="t-menu">
           <summary class="t-avatar" aria-label="Account menu, signed in as HJK"><span class="t-face t-face-sm" data-acct-photo hidden></span><span data-user-ini>HJK</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary>
           <div class="t-menu-pop">
-            <a href="my-records.html">My records</a>
-            <a href="my-items.html">My items</a>
+            <a href="my-records.html">Your records</a>
+            <a href="my-items.html">Your items</a>
             <a href="account.html">Account</a>
             <button type="button" data-auth-logout>Log out</button>
           </div>
@@ -63,13 +63,17 @@
     </div>
   </section>
   <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 32px 24px 56px">
-    <div data-rec-tools hidden style="display: flex; flex-wrap: wrap; gap: 28px; box-sizing: border-box; max-width: 760px; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; padding: 24px 28px; font-size: 14px; line-height: 1.45">
+    <div data-rec-tools id="share" hidden style="display: flex; flex-wrap: wrap; gap: 28px; box-sizing: border-box; max-width: 760px; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; padding: 24px 28px; font-size: 14px; line-height: 1.45">
   <div style="position: relative; width: 300px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px">
-    <div style="font-size: 13px; font-weight: 700">Preview</div>
-    <div style="width: 300px; height: 300px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 2px solid var(--ink); border-radius: 16px; background: var(--page); overflow: hidden">
+    <div class="t-sh-prev">
       <img data-sh-img alt="Rank card" style="display: block; max-width: 100%; max-height: 100%">
     </div>
-    <p data-sh-skin class="t-hint2" style="margin: 0">Card template: Classic. Change it in <a href="my-items.html" class="t-link">My items</a>.</p>
+    <div data-sh-tpls hidden class="t-sh-tpls">
+      <button type="button" class="t-sh-arrow" data-sh-step="-1" aria-label="Earlier templates"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div role="radiogroup" aria-label="Card template" data-sh-tpl-list class="t-sh-row"></div>
+      <button type="button" class="t-sh-arrow" data-sh-step="1" aria-label="More templates"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <a data-sh-shop hidden href="gift-shop.html" class="t-link" style="display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 11h-13z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2"/></svg>Get more in the Gift Shop</a>
   </div>
 
   <div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 12px">
@@ -183,7 +187,7 @@
     <li data-alerts="on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We email you when someone beats your record.</span></li>
     <li data-alerts="off" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Rank emails are off. You can turn them on in your account.</span></li>
   </ul>
-  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to my record</button>
+  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to your record</button>
 </section>
 <section class="t-auth-box" hidden data-step="find" role="dialog" aria-modal="true" aria-labelledby="auth-h-find">
   <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -210,6 +214,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=43b0b98bc4"></script>
+<script src="site.js?v=2d8e7c7a81"></script>
 </body>
 </html>

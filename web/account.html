@@ -8,7 +8,7 @@
 <meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css?v=2431b906e3">
-<link rel="stylesheet" href="styles.css?v=5536bdd90f">
+<link rel="stylesheet" href="styles.css?v=9acf682335">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -30,8 +30,8 @@
         <details class="t-menu">
           <summary class="t-avatar" aria-label="Account menu, signed in as HJK"><span class="t-face t-face-sm" data-acct-photo hidden></span><span data-user-ini>HJK</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary>
           <div class="t-menu-pop">
-            <a href="my-records.html">My records</a>
-            <a href="my-items.html">My items</a>
+            <a href="my-records.html">Your records</a>
+            <a href="my-items.html">Your items</a>
             <a href="account.html" aria-current="page" style="background: var(--page)">Account</a>
             <button type="button" data-auth-logout>Log out</button>
           </div>
@@ -86,7 +86,7 @@
           <div class="t-kv" style="border-top-color: var(--ink)"><span>Right now</span><span data-acct-country style="font-weight: 600">Not known yet</span></div>
           <div class="t-kv"><span>If hidden</span><span style="color: var(--muted)"><img class="t-nat" src="/flags/zz.svg" alt="Country not shown">shown in place of your flag</span></div>
         </div>
-        <label class="t-check" style="align-items: flex-start; font-size: 14px"><input type="checkbox" data-acct-pref="hideCountry"><span><span style="font-weight: 700">Hide my country</span><br><span style="font-size: 13px; color: var(--muted)">Shows the question-mark flag everywhere, on your past records too. Turn it off to show your flags again.</span></span></label>
+        <label class="t-check" style="align-items: flex-start; font-size: 14px"><input type="checkbox" data-acct-pref="hideCountry"><span><span style="font-weight: 700">Hide your country</span><br><span style="font-size: 13px; color: var(--muted)">Shows the question-mark flag everywhere, on your past records too. Turn it off to show your flags again.</span></span></label>
       </div>
 
       <div class="t-card">
@@ -99,7 +99,7 @@
 
       <div class="t-card">
         <h2 class="t-display">Emails</h2>
-        <label class="t-check" style="align-items: flex-start; font-size: 14px"><input type="checkbox" data-acct-pref="alerts" checked><span><span style="font-weight: 700">When someone beats my record</span><br><span style="font-size: 13px; color: var(--muted)">Who passed you and how many points win it back.</span></span></label>
+        <label class="t-check" style="align-items: flex-start; font-size: 14px"><input type="checkbox" data-acct-pref="alerts" checked><span><span style="font-weight: 700">When someone beats your record</span><br><span style="font-size: 13px; color: var(--muted)">Who passed you and how many points win it back.</span></span></label>
         <label class="t-check" style="align-items: flex-start; font-size: 14px"><input type="checkbox" data-acct-pref="newGames"><span><span style="font-weight: 700">When a new game opens</span><br><span style="font-size: 13px; color: var(--muted)">A head start on thrones nobody holds yet.</span></span></label>
       </div>
 
@@ -153,7 +153,7 @@
     <label class="t-check"><input type="checkbox" name="sure"><span>I understand, delete my account.</span></label>
     <div class="t-err" role="alert"></div>
     <div style="display: flex; gap: 12px; justify-content: flex-end">
-      <button type="button" class="t-btn t-btn-paper" data-leave-close>Keep my account</button>
+      <button type="button" class="t-btn t-btn-paper" data-leave-close>Keep your account</button>
       <button type="submit" class="t-btn t-btn-ink">Delete account</button>
     </div>
   </form>
@@ -223,7 +223,7 @@
     <li data-alerts="on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We email you when someone beats your record.</span></li>
     <li data-alerts="off" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Rank emails are off. You can turn them on in your account.</span></li>
   </ul>
-  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to my record</button>
+  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to your record</button>
 </section>
 <section class="t-auth-box" hidden data-step="find" role="dialog" aria-modal="true" aria-labelledby="auth-h-find">
   <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -250,6 +250,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=43b0b98bc4"></script>
+<script src="site.js?v=2d8e7c7a81"></script>
 </body>
 </html>

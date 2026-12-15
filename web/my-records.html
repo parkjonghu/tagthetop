@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=1128">
 <script>/* Phone layout: on by default on phone-sized screens. ?m=1 forces it on in this browser, ?m=0 forces the desktop page. */(function(){var s=null;try{var q=/[?&]m=([01])(?:&|$)/.exec(location.search);if(q)localStorage.setItem('ttt_m',q[1]);s=q?q[1]:localStorage.getItem('ttt_m');}catch(e){}if(s==='1'||(s!=='0'&&Math.min(screen.width,screen.height)<=600)){document.documentElement.className+=' m';document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1');}})();</script>
-<title>My records on TagTheTop</title>
+<title>Your records on TagTheTop</title>
 <meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css?v=2431b906e3">
-<link rel="stylesheet" href="styles.css?v=5536bdd90f">
+<link rel="stylesheet" href="styles.css?v=9acf682335">
 </head>
 <body>
 <div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
@@ -30,8 +30,8 @@
         <details class="t-menu">
           <summary class="t-avatar" aria-label="Account menu, signed in as HJK"><span class="t-face t-face-sm" data-acct-photo hidden></span><span data-user-ini>HJK</span><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></summary>
           <div class="t-menu-pop">
-            <a href="my-records.html" aria-current="page" style="background: var(--page)">My records</a>
-            <a href="my-items.html">My items</a>
+            <a href="my-records.html" aria-current="page" style="background: var(--page)">Your records</a>
+            <a href="my-items.html">Your items</a>
             <a href="account.html">Account</a>
             <button type="button" data-auth-logout>Log out</button>
           </div>
@@ -50,12 +50,12 @@
     </div>
   </div>
 
-  <section data-acct-in aria-label="My profile" style="background: var(--sun)">
+  <section data-acct-in aria-label="Your profile" style="background: var(--sun)">
     <div style="max-width: 1080px; width: 100%; box-sizing: border-box; margin: 0 auto; min-height: 400px; padding: 36px 24px 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 32px 40px">
       <div style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
         <div style="display: flex; align-items: center; gap: 24px">
           <div style="min-width: 0">
-            <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">My records</h1>
+            <h1 class="t-display" style="margin: 0; font-size: 44px; line-height: 1.05">Your records</h1>
             <p style="margin: 8px 0 0; font-size: 15px; font-weight: 600">Playing as <span data-acct-ini>HJK</span> since <span data-acct-since>Dec 8, 2026</span></p>
           </div>
         </div>
@@ -78,7 +78,7 @@
         </div>
         <span class="t-display" style="flex-grow: 1; min-height: 84px; box-sizing: border-box; padding: 8px 16px 10px; background: var(--pink); border: 2px solid var(--ink); border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 24px; line-height: 1.2; text-align: center; word-break: keep-all">이 점수 넘으면 커피 삼</span>
         <div style="display: flex; flex-wrap: wrap; gap: 12px">
-          <a href="game.html" class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Share my rank</a>
+          <a href="game.html" class="t-btn t-btn-ink" style="height: 40px; padding: 0 16px; font-size: 14px">Share your rank</a>
           <a href="game.html" class="t-btn t-btn-paper" style="height: 40px; padding: 0 16px; font-size: 14px">Play again</a>
         </div>
         <a href="index.html" style="margin: 8px -20px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 20px; background: var(--mint); font-size: 13px; font-weight: 700">
@@ -298,7 +298,7 @@
     <li data-alerts="on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We email you when someone beats your record.</span></li>
     <li data-alerts="off" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Rank emails are off. You can turn them on in your account.</span></li>
   </ul>
-  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to my record</button>
+  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to your record</button>
 </section>
 <section class="t-auth-box" hidden data-step="find" role="dialog" aria-modal="true" aria-labelledby="auth-h-find">
   <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -325,6 +325,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=43b0b98bc4"></script>
+<script src="site.js?v=2d8e7c7a81"></script>
 </body>
 </html>

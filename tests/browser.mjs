@@ -230,7 +230,7 @@ try {
   await page.locator('[data-leave-form] button[type="submit"]').click();
   check('nothing is deleted without the tick', /Tick the box/.test(await page.locator('[data-leave-form] .t-err').textContent()) && (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member !== null);
   await page.locator('[data-leave] [data-leave-close]').last().click();
-  check('Keep my account closes the dialog', !(await page.locator('[data-leave]').isVisible()));
+  check('Keep your account closes the dialog', !(await page.locator('[data-leave]').isVisible()));
   await page.locator('[data-acct-leave-open]').click();
   await page.locator('[data-leave-form] input[name="sure"]').check();
   await page.locator('[data-leave-form] button[type="submit"]').click();
@@ -342,8 +342,8 @@ try {
   // ---- gift shop as a guest ----
   await vpage.goto(BASE + '/gift-shop');
   await vpage.waitForFunction(() => document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length === 6, null, { timeout: 6000 }).catch(() => {});
-  const shopV = await vpage.evaluate(() => ({ skins: document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length, stamps: document.querySelectorAll('[data-shop-kind="stamp"]').length + (/stamp/i.test(document.body.textContent) ? 1 : 0), avatars: [...document.querySelectorAll('[data-shop-kind="avatar"] .g-item[data-item] img.g-avatar')].map((i) => i.getAttribute('src')).join(), tabs: [...document.querySelectorAll('[data-shop-sort]')].map((c) => c.textContent).join(), packs: !!document.querySelector('#packs') && /Coming soon/.test(document.querySelector('#packs').textContent), text: document.body.textContent, nav: !!document.querySelector('.t-nav a[href="gift-shop.html"][aria-current="page"]'), buys: document.querySelectorAll('[data-shop] [data-buy]').length }));
-  check('the Gift Shop lists 6 skins and 3 avatars from the server, without stamps, name plates or Your items', shopV.skins === 6 && shopV.stamps === 0 && shopV.avatars === '/avatars/champ.svg,/avatars/astro.svg,/avatars/ninja.svg' && shopV.tabs === 'Popular,New' && shopV.packs && !/Name plate|Your items/.test(shopV.text) && shopV.nav && shopV.buys === 8, { ...shopV, text: undefined });
+  const shopV = await vpage.evaluate(() => ({ skins: document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length, stamps: document.querySelectorAll('[data-shop-kind="stamp"]').length + (/stamp/i.test(document.body.textContent) ? 1 : 0), avatars: [...document.querySelectorAll('[data-shop-kind="avatar"] .g-item[data-item] img.g-avatar')].map((i) => i.getAttribute('src')).join(), tabs: [...document.querySelectorAll('[data-shop-sort]')].map((c) => c.textContent).join(), packs: !!document.querySelector('#packs') && /Coming soon/.test(document.querySelector('#packs').textContent), text: document.querySelector('[data-shop]').textContent, nav: !!document.querySelector('.t-nav a[href="gift-shop.html"][aria-current="page"]'), buys: document.querySelectorAll('[data-shop] [data-buy]').length }));
+  check('the Gift Shop lists 6 skins and 3 avatars from the server, without stamps, name plates or a Your items section', shopV.skins === 6 && shopV.stamps === 0 && shopV.avatars === '/avatars/champ.svg,/avatars/astro.svg,/avatars/ninja.svg' && shopV.tabs === 'Popular,New' && shopV.packs && !/Name plate|Your items/.test(shopV.text) && shopV.nav && shopV.buys === 8, { ...shopV, text: undefined });
   await vpage.locator('[data-shop-sort="new"]').click();
   check('the New tab is picked and both kinds stay on the page', (await vpage.locator('[data-shop-sort="new"]').getAttribute('aria-selected')) === 'true' && await vpage.locator('[data-shop-kind="skin"]').isVisible() && await vpage.locator('[data-shop-kind="avatar"]').isVisible());
   await vpage.locator('[data-shop-sort="popular"]').click();
@@ -352,12 +352,14 @@ try {
   check('a guest who presses Buy is asked to log in', await vpage.locator('.t-auth [data-step="login"], .t-auth [data-step="method"]').first().isVisible() && /Log in to buy/.test(await vpage.locator('.g-tip').textContent()));
   await vpage.goto(BASE + '/my-items');
   await vpage.waitForTimeout(700);
-  check('My items asks a guest to log in', await vpage.locator('[data-acct-out]').isVisible() && !(await vpage.locator('[data-myitems]').isVisible()));
+  check('Your items asks a guest to log in', await vpage.locator('[data-acct-out]').isVisible() && !(await vpage.locator('[data-myitems]').isVisible()));
   // ---- gift shop and My items as a member ----
   await page.goto(BASE + '/gift-shop');
   await page.waitForFunction(() => document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length === 6, null, { timeout: 6000 }).catch(() => {});
   await page.locator('details.t-menu summary').first().click();
-  check('the account menu has My items', await page.locator('.t-menu-pop a[href="my-items.html"]').first().isVisible());
+  check('the account menu has Your items', await page.locator('.t-menu-pop a[href="my-items.html"]').first().isVisible());
+  const menuWords = await page.evaluate(() => [...document.querySelectorAll('.t-menu-pop a')].map((a) => a.textContent.trim()).join('|'));
+  check('the menu says Your records and Your items, never My', /Your records/.test(menuWords) && /Your items/.test(menuWords) && !/\bMy\b/.test(menuWords), menuWords);
   await page.locator('details.t-menu summary').first().click();
   await page.locator('[data-buy="avatar_champ"]').click();
   await page.waitForSelector('.g-tip', { timeout: 5000 }).catch(() => {});
@@ -370,9 +372,9 @@ try {
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/shop.png', fullPage: true });
   await page.goto(BASE + '/my-items');
   await page.waitForFunction(() => document.querySelectorAll('[data-mi-grid="skin"] .g-item').length === 1, null, { timeout: 6000 }).catch(() => {});
-  check('My items has no avatar tile at the top', (await page.locator('section[data-acct-in] .t-face').count()) === 0);
+  check('Your items has no avatar tile at the top', (await page.locator('section[data-acct-in] .t-face').count()) === 0);
   let mi = await page.evaluate(() => ({ skins: document.querySelectorAll('[data-mi-grid="skin"] .g-item').length, used: document.querySelector('[data-mi-grid="skin"] .g-used')?.textContent, now: document.querySelector('[data-mi-now]').textContent, noStamp: !document.querySelector('[data-mi-none="stamp"], [data-mi-grid="stamp"], [data-mi-nstamp]') && !/stamp/i.test(document.body.textContent), noBuys: !document.querySelector('[data-mi-nobuys]').hidden, card: document.querySelector('[data-mi-card] .g-card')?.getAttribute('data-skin'), n: document.querySelector('[data-mi-nskin]').textContent, cur: !!document.querySelector('.t-menu-pop a[href="my-items.html"][aria-current="page"]') }));
-  check('My items starts with the Classic skin in use and nothing bought', mi.skins === 1 && mi.used === 'In use' && mi.now === 'Classic template' && mi.noStamp && mi.noBuys && mi.card === 'classic' && mi.n === '1' && mi.cur, mi);
+  check('Your items starts with the Classic skin in use and nothing bought', mi.skins === 1 && mi.used === 'In use' && mi.now === 'Classic template' && mi.noStamp && mi.noBuys && mi.card === 'classic' && mi.n === '1' && mi.cur, mi);
   const meId = (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.id;
   await page.evaluate(() => 0);
   execSync(`npx wrangler d1 execute tagthetop --local --command "INSERT INTO orders (id, member_id, item_id, price_cents, currency, status, created_at, paid_at) VALUES ('o1', '${meId}', 'skin_neon', 99, 'USD', 'paid', 1796774400, 1796774400); INSERT INTO member_items (member_id, item_id, source, order_id, acquired_at) VALUES ('${meId}', 'skin_neon', 'purchase', 'o1', 1796774400), ('${meId}', 'stamp_gg', 'grant', NULL, 1796774400);"`, { stdio: 'ignore' });
@@ -568,9 +570,9 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('[data-rec]').length === 1 && /Sky Hopper/.test(document.querySelector('[data-rec]').textContent), null, { timeout: 6000 }).catch(() => {});
   const mineText = await page.evaluate(() => ({ rows: [...document.querySelectorAll('[data-rec]')].map((r) => r.textContent.replace(/\s+/g, ' ').trim()), hero: document.querySelector('section[data-acct-in]').textContent.replace(/\s+/g, ' '), tabs: [...document.querySelectorAll('[data-rec-sort]')].map((b) => b.textContent).join() }));
   await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/mine.png', fullPage: false });
-  check('My records sorts with Recent, Best rank and A-Z tabs', mineText.tabs === 'Recent,Best rank,A–Z', mineText.tabs);
-  check('My records lists the member\'s real records', mineText.rows.length === 1 && /Sky Hopper/.test(mineText.rows[0]) && /#1/.test(mineText.rows[0]) && /777/.test(mineText.rows[0]) && /On the throne/.test(mineText.rows[0]), mineText.rows);
-  check('My records summary is real', /1 ?throne now/.test(mineText.hero) && /1 ?in a top 10/.test(mineText.hero) && /1 ?games played/.test(mineText.hero) && /Your throne/.test(mineText.hero) && /Sky Hopper/.test(mineText.hero) && !/Block Stack|215,800/.test(mineText.hero), mineText.hero.slice(0, 300));
+  check('Your records sorts with Recent, Best rank and A-Z tabs', mineText.tabs === 'Recent,Best rank,A–Z', mineText.tabs);
+  check('Your records lists the member\'s real records', mineText.rows.length === 1 && /Sky Hopper/.test(mineText.rows[0]) && /#1/.test(mineText.rows[0]) && /777/.test(mineText.rows[0]) && /On the throne/.test(mineText.rows[0]), mineText.rows);
+  check('Your records summary is real', /1 ?throne now/.test(mineText.hero) && /1 ?in a top 10/.test(mineText.hero) && /1 ?games played/.test(mineText.hero) && /Your throne/.test(mineText.hero) && /Sky Hopper/.test(mineText.hero) && !/Block Stack|215,800/.test(mineText.hero), mineText.hero.slice(0, 300));
   // ---- admin Records and Members ----
   const c3 = await browser.newContext(); const p3 = await c3.newPage();
   await p3.goto(BASE + '/');
@@ -774,7 +776,7 @@ try {
   check('a guest still gets the initials box', !iniGuest.member && iniGuest.guest && iniGuest.focus === '3', iniGuest);
   await gv.close();
   await page.locator('label[for="pop-share"]').first().click();
-  check('Share my rank asks to register first', /Register first/.test(await page.locator('form[data-popup]').textContent()) && !(await page.locator('.t-pop-share').isVisible()));
+  check('Share your rank asks to register first', /Register first/.test(await page.locator('form[data-popup]').textContent()) && !(await page.locator('.t-pop-share').isVisible()));
   await page.waitForTimeout(3500); // the test plays faster than the shortest round the server accepts
   await page.locator('form[data-popup] [data-register]').click();
   await page.waitForFunction(() => /^Registered/.test(document.querySelector('form[data-popup] .t-err').textContent), null, { timeout: 8000 }).catch(() => {});
@@ -815,6 +817,28 @@ try {
   const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   check('Copy link puts the record link on the clipboard', clip === shareInfo.link && /Link copied/.test(await page.locator('.t-pop-share [data-sh-note]').textContent()), clip);
   check('no Copy text and link button (removed 2026-12-15)', (await page.locator('[data-sh-text]').count()) === 0);
+  // templates: only the ones the member owns, one row with arrows, a click puts it on the card; more in the Gift Shop
+  await page.waitForFunction(() => { const b = document.querySelector('.t-pop-share [data-sh-tpls]'); return b && !b.hidden && b.querySelector('[data-sh-tpl]'); }, null, { timeout: 8000 }).catch(() => {});
+  const tplLook = await page.evaluate(async () => {
+    const b = document.querySelector('.t-pop-share'), own = await fetch('/api/me/items').then((r) => r.json());
+    return { names: [...b.querySelectorAll('[data-sh-tpl]')].map((x) => x.textContent), on: [...b.querySelectorAll('[data-sh-tpl][aria-checked="true"]')].map((x) => x.textContent),
+      owned: own.items.filter((i) => i.kind === 'skin').map((i) => i.name), arrows: [...b.querySelectorAll('[data-sh-step]')].map((x) => x.disabled),
+      shop: b.querySelector('[data-sh-shop]').getAttribute('href'), shopShown: !b.querySelector('[data-sh-shop]').hidden,
+      label: [...b.querySelectorAll('div')].some((d) => d.children.length === 0 && d.textContent.trim() === 'Preview'), note: !!b.querySelector('[data-sh-skin]'),
+      ground: getComputedStyle(b.querySelector('.t-sh-prev')).backgroundImage, border: getComputedStyle(b.querySelector('.t-sh-prev')).borderTopWidth };
+  });
+  check('the share view lists only owned templates with the one in use checked, arrows off for three or fewer, and a Gift Shop link that comes back', tplLook.names.join() === tplLook.owned.slice(0, 3).join() && tplLook.owned.length <= 3 && tplLook.on.length === 1 && tplLook.arrows.every(Boolean) && tplLook.shopShown && tplLook.shop === 'gift-shop.html?back=' + shareInfo.link.split('/r/')[1], tplLook);
+  check('the preview has no Preview label, no border and a hatched ground', !tplLook.label && !tplLook.note && /repeating-linear-gradient/.test(tplLook.ground) && tplLook.border === '0px', tplLook);
+  const tplOther = tplLook.names.find((n) => n !== tplLook.on[0]);
+  const imgBefore = await page.evaluate(() => document.querySelector('.t-pop-share [data-sh-img]').src);
+  await page.locator('.t-pop-share [data-sh-tpl]', { hasText: tplOther }).click();
+  await page.waitForFunction((n) => { const x = document.querySelector('.t-pop-share [data-sh-tpl][aria-checked="true"]'); return x && x.textContent === n; }, tplOther, { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(600);
+  const tplAfter = await page.evaluate(async () => ({ img: document.querySelector('.t-pop-share [data-sh-img]').src, use: (await fetch('/api/me/items').then((r) => r.json())).using.skin }));
+  check('picking another owned template puts it on the card and saves it', tplAfter.img !== imgBefore && tplAfter.use === 'skin_' + tplOther.toLowerCase(), { tplOther, use: tplAfter.use });
+  await page.locator('.t-pop-share [data-sh-tpl]', { hasText: tplLook.on[0] }).click();
+  await page.waitForFunction((n) => { const x = document.querySelector('.t-pop-share [data-sh-tpl][aria-checked="true"]'); return x && x.textContent === n; }, tplLook.on[0], { timeout: 8000 }).catch(() => {});
+  await page.waitForTimeout(600);
   const cardShot = await page.evaluate(() => document.querySelector('.t-pop-share img') && document.querySelector('.t-pop-share img').src);
   if (cardShot && cardShot.startsWith('data:image')) (await import('node:fs')).writeFileSync('/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/flag-card.jpg', Buffer.from(cardShot.split(',')[1], 'base64'));
   const places = await page.locator('.t-pop-share [data-sh-pick] option').allTextContents();
@@ -848,11 +872,42 @@ try {
   const rErrors = []; rpage.on('pageerror', (e) => rErrors.push(String(e)));
   await rpage.goto(BASE + '/r/' + recCode);
   await rpage.waitForFunction(() => { const i = document.querySelector('[data-rec-tools] [data-sh-img]'); return i && i.naturalWidth > 0; }, null, { timeout: 8000 }).catch(() => {});
-  const recInfo = await rpage.evaluate(() => ({ head: document.querySelector('[data-rec="head"]').textContent, score: document.querySelector('[data-rec="score"]').textContent, play: document.querySelector('[data-rec-play]').getAttribute('href'), playText: document.querySelector('[data-rec-play]').textContent, og: document.querySelector('meta[property="og:image"]').content, title: document.title, facts: document.querySelector('[data-rec="facts"]').textContent, views: document.querySelector('[data-rec-views]').hidden, skin: document.querySelector('[data-sh-skin]').hidden, css: getComputedStyle(document.querySelector('.t-display')).fontFamily }));
+  const recInfo = await rpage.evaluate(() => ({ head: document.querySelector('[data-rec="head"]').textContent, score: document.querySelector('[data-rec="score"]').textContent, play: document.querySelector('[data-rec-play]').getAttribute('href'), playText: document.querySelector('[data-rec-play]').textContent, og: document.querySelector('meta[property="og:image"]').content, title: document.title, facts: document.querySelector('[data-rec="facts"]').textContent, views: document.querySelector('[data-rec-views]').hidden, skin: document.querySelector('[data-rec-tools] [data-sh-tpls]').hidden && document.querySelector('[data-rec-tools] [data-sh-shop]').hidden, css: getComputedStyle(document.querySelector('.t-display')).fontFamily }));
   check('a visitor who opens the link sees the record and a Beat this button', recInfo.head === 'ADM holds #1 in 2048' && recInfo.score === gameScore.toLocaleString('en-US') && recInfo.play === 'game.html?g=number-merge&from=' + recCode && recInfo.playText === 'Beat this' && /\/r\/[a-z0-9]+\/card\.jpg\?v=/.test(recInfo.og) && /holds #1 in 2048/.test(recInfo.title) && /^Registered on /.test(recInfo.facts) && recInfo.views && recInfo.skin && /Bagel/.test(recInfo.css) && rErrors.length === 0, { ...recInfo, rErrors });
   await rpage.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/record-page.png', fullPage: true });
   const jp = await rpage.evaluate(() => ({ first: document.querySelector('[data-rec-tools] [data-sh-pick]').value, lang: document.documentElement.lang, country: document.documentElement.getAttribute('data-country'), loc: window.tttLocale.country + '/' + window.tttLocale.lang }));
   check('a visitor from Japan gets LINE first; the page language stays English until Japanese exists', jp.first === 'line' && jp.lang === 'en' && jp.country === 'JP' && jp.loc === 'JP/en', jp);
+  const visTpl = await rpage.evaluate(() => ({ tpls: document.querySelector('[data-rec-tools] [data-sh-tpls]').hidden, shop: document.querySelector('[data-rec-tools] [data-sh-shop]').hidden }));
+  check('a visitor on the record page gets no template row and no Gift Shop link', visTpl.tpls && visTpl.shop, visTpl);
+  {
+    const bc = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await bc.addCookies(await page.context().cookies());
+    const bp = await bc.newPage();
+    await bp.goto(BASE + '/gift-shop.html?back=' + recCode);
+    await bp.waitForFunction(() => !document.querySelector('[data-shop-back]').hidden, null, { timeout: 8000 }).catch(() => {});
+    const band = await bp.evaluate(() => { const b = document.querySelector('[data-shop-back]'); return { shown: !b.hidden, href: b.querySelector('a').getAttribute('href'), text: b.textContent }; });
+    check('the Gift Shop opened from sharing shows a Back to sharing band that leads to the record\'s share tools', band.shown && band.href === '/r/' + recCode + '#share' && /Back to sharing/.test(band.text) && /2048 record: #\d+, [\d,]+ points\. It is saved/.test(band.text), band);
+    await bp.goto(BASE + band.href);
+    await bp.waitForFunction(() => { const t = document.querySelector('[data-rec-tools]'); return t && !t.hidden; }, null, { timeout: 8000 }).catch(() => {});
+    await bp.waitForTimeout(400);
+    const at = await bp.evaluate(() => { const r = document.querySelector('[data-rec-tools]').getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; });
+    check('Back to sharing lands on the record page with the share tools in view', at);
+    await bp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/share-back-record.png' });
+    await bp.setViewportSize({ width: 390, height: 844 });
+    await bp.goto(BASE + '/gift-shop.html?m=1&back=' + recCode);
+    await bp.waitForFunction(() => !document.querySelector('[data-shop-back]').hidden, null, { timeout: 8000 }).catch(() => {});
+    await bp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/share-back-shop-phone.png' });
+    await bp.goto(BASE + '/r/' + recCode + '?m=1#share');
+    await bp.waitForFunction(() => { const t = document.querySelector('[data-rec-tools] [data-sh-tpls]'); return t && !t.hidden; }, null, { timeout: 8000 }).catch(() => {});
+    await bp.waitForTimeout(500);
+    await bp.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/share-record-phone.png', fullPage: true });
+    await bc.close();
+    await rpage.goto(BASE + '/gift-shop.html?back=' + recCode);
+    await rpage.waitForTimeout(800);
+    check('a visitor gets no Back to sharing band for someone else\'s record', await rpage.evaluate(() => document.querySelector('[data-shop-back]').hidden));
+    await rpage.goto(BASE + '/r/' + recCode);
+    await rpage.waitForSelector('[data-rec-play]:not([hidden])', { timeout: 8000 }).catch(() => {});
+  }
   await rpage.locator('[data-rec-play]').click();
   await rpage.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});
   check('Beat this opens the game', /game\.html\?g=number-merge&from=/.test(rpage.url()) || /game\?g=number-merge&from=/.test(rpage.url()), rpage.url());
@@ -862,8 +917,8 @@ try {
   check('the owner sees how often the link was opened', /Your link was opened \d+ times?\./.test(await page.locator('[data-rec-views]').textContent()) && (await page.locator('[data-rec-play]').textContent()) === 'Play again', await page.locator('[data-rec-views]').textContent());
   await page.goto(BASE + '/my-records');
   await page.waitForFunction((c) => !!document.querySelector('a[href="r/' + c + '"]'), recCode, { timeout: 8000 }).catch(() => {});
-  check('My records has no avatar tile at the top', (await page.locator('section[data-acct-in] .t-face').count()) === 0);
-  check('My records links Share my rank to the record page', (await page.locator('a[href="r/' + recCode + '"]').count()) >= 1);
+  check('Your records has no avatar tile at the top', (await page.locator('section[data-acct-in] .t-face').count()) === 0);
+  check('Your records links Share your rank to the record page', (await page.locator('a[href="r/' + recCode + '"]').count()) >= 1);
   await page.goto(BASE + '/game?g=number-merge');
   await page.waitForSelector('iframe[data-game-frame][data-ready]', { timeout: 10000 }).catch(() => {});
   await page.evaluate(() => { const f = document.querySelector('iframe[data-game-frame]'); f.contentWindow.postMessage({ source: 'tagthetop-site', type: 'noop' }, '*'); });
@@ -893,14 +948,14 @@ try {
   await page.goto(BASE + '/game.html?g=number-merge'); await page.waitForTimeout(1500);
   const hiddenLook = await page.evaluate(() => { const h = [...document.querySelectorAll('h2')].find((x) => /ranking$/.test(x.textContent)); const row = [...h.parentElement.parentElement.children].find((d) => d.children.length === 5 && /^#1/.test(d.textContent.trim())); const f = row.children[1].querySelector('img.t-nat'); return { cc: f && f.getAttribute('data-cc'), alt: f && f.alt, me: null }; });
   hiddenLook.me = (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.hideCountry;
-  check('Account shows the country and Hide my country turns the flag into the question mark', nowText.length > 1 && nowText !== 'Not known yet' && hiddenLook.me === true && hiddenLook.cc === 'zz' && hiddenLook.alt === 'Country not shown', { nowText, hiddenLook });
+  check('Account shows the country and Hide your country turns the flag into the question mark', nowText.length > 1 && nowText !== 'Not known yet' && hiddenLook.me === true && hiddenLook.cc === 'zz' && hiddenLook.alt === 'Country not shown', { nowText, hiddenLook });
   await page.evaluate(() => fetch('/api/me', { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ hideCountry: false }) }));
   // ---- signed-in pages draw at once, without flashing the signed-out view ----
   await page.goto(BASE + '/index.html'); await page.waitForTimeout(800);
   await page.route('**/api/me', async (r) => { await new Promise((ok) => setTimeout(ok, 1500)); r.continue(); });
   await page.goto(BASE + '/my-records'); await page.waitForTimeout(400);
   const early = await page.evaluate(() => ({ out: document.querySelector('[data-acct-out]').hidden, inn: !document.querySelector('[data-acct-in]').hidden, user: [...document.querySelectorAll('.t-user')].some((e) => !e.hidden), guest: [...document.querySelectorAll('.t-guest')].some((e) => !e.hidden) }));
-  check('My records shows the signed-in view before the server answers', early.out && early.inn && early.user && !early.guest, early);
+  check('Your records shows the signed-in view before the server answers', early.out && early.inn && early.user && !early.guest, early);
   await page.unroute('**/api/me');
   await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }));
   await page.goto(BASE + '/my-records'); await page.waitForTimeout(1200);

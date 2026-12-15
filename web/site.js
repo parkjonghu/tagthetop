@@ -1222,7 +1222,7 @@
       q('done', '[data-auth-already]').hidden = !st.already;
       q('done', '[data-alerts="on"]').hidden = !a.alerts;
       q('done', '[data-alerts="off"]').hidden = !!a.alerts;
-      q('done', '[data-auth-finish]').textContent = st.record ? 'Back to my record' : 'Start playing';
+      q('done', '[data-auth-finish]').textContent = st.record ? 'Back to your record' : 'Start playing';
       paint();
       if (st.record) document.dispatchEvent(new CustomEvent('tagthetop:signedin-for-record'));
       show('done');
@@ -1462,7 +1462,7 @@
         if (a.avatar && list.indexOf(a.avatar) === -1) list.push(a.avatar);
         avGrid.innerHTML = list.map(function (v) {
           return v ? '<button type="button" role="radio" class="t-av" data-av="' + v + '" aria-label="' + esc(AVATAR_NAMES[v] || v) + '"><img src="' + avatarSrc(v) + '" alt="" width="64" height="64"><span class="t-av-name" aria-hidden="true">' + esc(AVATAR_NAMES[v] || v) + '</span></button>'
-            : '<button type="button" role="radio" class="t-av" data-av="" aria-label="No avatar, use my initials"><span class="t-av-ini">' + esc(a.initials) + '</span><span class="t-av-name" aria-hidden="true">Initials</span></button>';
+            : '<button type="button" role="radio" class="t-av" data-av="" aria-label="No avatar, use your initials"><span class="t-av-ini">' + esc(a.initials) + '</span><span class="t-av-name" aria-hidden="true">Initials</span></button>';
         }).join('');
         avMark();
       };
@@ -2221,7 +2221,7 @@
         }
       });
       document.addEventListener('visibilitychange', function () { toGame(document.hidden ? 'pause' : 'resume'); });
-      // Share my rank: the card links to a registered record, so it opens after Register.
+      // Share your rank: the card links to a registered record, so it opens after Register.
       var shareSwitch = document.getElementById('pop-share'), shareView = document.querySelector('.t-pop-share');
       if (shareSwitch && shareView) shareSwitch.addEventListener('change', function () {
         if (!shareSwitch.checked) return;
@@ -2397,6 +2397,23 @@
   if (shopMain) {
     var shopItems = null, shopSigned = false, shopOrder = 'popular';
     var shopSorts = shopMain.querySelectorAll('[data-shop-sort]'), shopHero = document.querySelector('[data-shop-hero]');
+    // Opened from a share window (?back=<record code>): a band leads back to that record's share tools,
+    // and a purchase goes straight back there too.
+    var shopBack = (new URLSearchParams(location.search).get('back') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40), shopBackTo = '';
+    if (shopBack) {
+      fetch('/api/records/code/' + encodeURIComponent(shopBack), { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (res) {
+        var rec = res && res.record, band = document.querySelector('[data-shop-back]');
+        if (!rec || !rec.mine || !band) return;
+        shopBackTo = '/r/' + encodeURIComponent(rec.code) + '#share';
+        var rank = rec.rankNow || rec.rankAt, score = Number(rec.score).toLocaleString('en-US'), unit = rec.game.scoreUnit || 'points';
+        var line = band.querySelector('[data-back-text]'), part = function (attr, text) { var s = document.createElement('span'); s.setAttribute(attr, ''); s.textContent = text; line.appendChild(s); };
+        line.textContent = '';
+        part('data-back-long', 'Your ' + rec.game.title + ' record: ' + (rank ? '#' + rank + ', ' : '') + score + ' ' + unit + '. It is saved; pick it up after you buy.');
+        part('data-back-short', 'Sharing your ' + rec.game.title + ' ' + (rank ? '#' + rank + ', ' : '') + score + '. Saved.');
+        band.querySelector('a').setAttribute('href', shopBackTo);
+        band.hidden = false;
+      }, function () {});
+    }
     // A short answer shows in a bubble under the Buy button that was pressed, and goes away after a few
     // seconds, on the next click, or when the page scrolls.
     var shopTipEl = null, shopTipTimer = 0;
@@ -2455,7 +2472,9 @@
       }
       bt.disabled = true;
       window.tttApi('POST', '/api/shop/orders', { itemId: bt.getAttribute('data-buy') }).then(function () {
-        shopTipOff(); shopLoad();
+        shopTipOff();
+        if (shopBackTo) { location.href = shopBackTo; return; }
+        shopLoad();
       }, function (err) { bt.disabled = false; shopTip(bt, err.message); });
     });
     var shopWas = null;
@@ -2592,6 +2611,13 @@
     pixel: { bg: '#b6f23a', ink: '#17142b', brand: 'rgba(23,20,43,0.75)', ini: '#17142b', box: '#17142b', boxInk: '#b6f23a', mono: true },
     comic: { bg: '#ffffff', dots: '#d9d5ea', ink: '#17142b', brand: 'rgba(23,20,43,0.75)', ini: '#7b5cff', box: '#ffd23f', boxLine: '#17142b', boxInk: '#17142b' }
   };
+  // The small template swatches in the share window: the card's ground and its message box.
+  var TPL_SWATCH = {
+    classic: ['#ffd23f', '#ff3d8b'], neon: ['#17142b', '#2ee6d6'], gold: ['linear-gradient(135deg,#fff6cf,#ffd23f 42%,#d99a00)', '#17142b'],
+    sweet: ['#ffe1ee', '#ffffff;box-shadow:inset 0 0 0 2px #ff3d8b'], pixel: ['#b6f23a', '#17142b'],
+    comic: ['#ffffff radial-gradient(#d9d5ea 22%,transparent 24%) 0 0/8px 8px', '#ffd23f']
+  };
+  var TPL_CHECK = '<span class="t-sh-check" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>';
   var CARD_UI = "'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
   var CARD_FAT = "'Bagel Fat One', " + CARD_UI, CARD_MONO = "ui-monospace, 'Courier New', monospace";
   var cardRankLine = function (rec) {
@@ -2761,13 +2787,56 @@
       var set = function (k, v) { var el = box.querySelector('[data-sh-row="' + k + '"]'); if (el) el.textContent = v; return el; };
       set('game', cardRankLine(r)); set('who', r.initials + ', ' + Number(r.score).toLocaleString('en-US')); set('msg', r.message || 'Beat this if you can');
       var a = set('link', recLink(r).replace(/^https?:\/\//, '')); if (a) a.setAttribute('href', recLink(r));
-      var skinNote = box.querySelector('[data-sh-skin]');
-      if (skinNote) { skinNote.hidden = !r.mine; skinNote.firstChild.nodeValue = 'Card template: ' + (r.look.skin.charAt(0).toUpperCase() + r.look.skin.slice(1)) + '. Change it in '; }
       say('');
+      tplShow();
+    };
+    // The record's owner picks the card template here, from the templates they own. More are bought in the Gift Shop.
+    var tplBox = box.querySelector('[data-sh-tpls]'), tplList = box.querySelector('[data-sh-tpl-list]'), shopLink = box.querySelector('[data-sh-shop]');
+    var tplShow = function () {
+      var r = box.__rec, mine = !!(r.mine && window.tttApi);
+      if (shopLink) { shopLink.hidden = !mine; shopLink.setAttribute('href', 'gift-shop.html?back=' + encodeURIComponent(r.code)); }
+      if (!tplBox) return;
+      if (!mine) { tplBox.hidden = true; return; }
+      if (box.__tpls) { tplDraw(); return; }
+      if (box.__tplAsk) return;
+      box.__tplAsk = window.tttApi('GET', '/api/me/items').then(function (res) {
+        box.__tpls = res.items.filter(function (i) { return i.kind === 'skin'; });
+        box.__tplUse = res.using && res.using.skin;
+        var at = box.__tpls.map(function (i) { return i.id; }).indexOf(box.__tplUse);
+        box.__tplFirst = at < 3 ? 0 : Math.min(at - 2, Math.max(0, box.__tpls.length - 3));
+        tplDraw();
+      }, function () { box.__tplAsk = null; tplBox.hidden = true; });
+    };
+    var tplDraw = function () {
+      var list = box.__tpls || [], first = box.__tplFirst || 0;
+      tplBox.hidden = !list.length;
+      tplList.innerHTML = list.slice(first, first + 3).map(function (i) {
+        var sw = TPL_SWATCH[i.slug] || [(CARD_SKIN[i.slug] || CARD_SKIN.classic).bg || '#ffffff', (CARD_SKIN[i.slug] || CARD_SKIN.classic).box || '#17142b'], on = i.id === box.__tplUse;
+        return '<button type="button" role="radio" class="t-sh-tpl" data-sh-tpl="' + gAttr(i.id) + '" aria-checked="' + on + '">' +
+          '<span class="t-sh-sw" style="background: ' + sw[0] + '"><span class="t-sh-sq" style="background: ' + sw[1] + '"></span>' + (on ? TPL_CHECK : '') + '</span>' + esc(i.name) + '</button>';
+      }).join('');
+      tplBox.querySelector('[data-sh-step="-1"]').disabled = first <= 0;
+      tplBox.querySelector('[data-sh-step="1"]').disabled = first + 3 >= list.length;
     };
     paint();
     if (box.__wired) return;
     box.__wired = true;
+    tplBox && tplBox.addEventListener('click', function (e) {
+      var step = e.target.closest('[data-sh-step]');
+      if (step && !step.disabled) { box.__tplFirst = Math.max(0, Math.min((box.__tplFirst || 0) + Number(step.getAttribute('data-sh-step')), (box.__tpls || []).length - 3)); tplDraw(); return; }
+      var b = e.target.closest('[data-sh-tpl]');
+      if (!b || b.getAttribute('aria-checked') === 'true') return;
+      var id = b.getAttribute('data-sh-tpl'), r = box.__rec;
+      tplList.querySelectorAll('[data-sh-tpl]').forEach(function (x) { x.disabled = true; });
+      // Put it on the card, then fetch the record again: its look and the link picture follow the new template.
+      window.tttApi('PUT', '/api/me/items', { skin: id }).then(function () {
+        box.__tplUse = id;
+        return window.tttApi('GET', '/api/records/code/' + encodeURIComponent(r.code));
+      }).then(function (res) {
+        Object.assign(r, res.record);
+        paint(); cardKeep(r);
+      }, function (err) { tplDraw(); say(err.message); });
+    });
     var copy = function (text, done) {
       var ok = function () { say(done); }, no = function () { say('Could not copy. Select the link below and copy it.'); };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, no); else no();
@@ -2832,6 +2901,8 @@
       var tools = recPage.querySelector('[data-rec-tools]');
       tools.hidden = rec.status !== 'public';
       if (rec.status === 'public') shareTools(tools, rec);
+      // back from the Gift Shop: straight to the share tools
+      if (rec.status === 'public' && location.hash === '#share' && !recPage.__toShare) { recPage.__toShare = true; tools.scrollIntoView({ block: 'center' }); }
       cardKeep(rec);
     };
     recShow(recData);

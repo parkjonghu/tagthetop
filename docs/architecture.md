@@ -62,7 +62,7 @@ DEV_SHOW_CODES=1
 - 사진과 썸네일은 파일 저장소(R2) 연결 전입니다. 지금은 주소(URL)를 입력받습니다.
 - 유료 템플릿 구매, 개발사 정산 표는 필요해질 때 새 번호 파일로 추가합니다.
 
-## Gift Shop and My items
+## Gift Shop and Your items
 
 - Tables (migration `0005_shop.sql`): `items` (kind `skin`, `pack`, or `avatar` from `0018_avatars.sql`; `slug` is the key the styles use), `orders` (one row per payment attempt, for when payments open), `member_items` (what a member owns; free items have no row), and `members.card_skin` (the template the rank card uses now). Message stamps were taken out in `0019_no_stamps.sql`: the three `stamp` items are switched off (kept, not deleted) and `members.card_stamp` is cleared and no longer read. The launch pack (`pack_launch`) is switched off in `0020_pack_off.sql` until packs are sold; the Gift Shop's top card shows the paid avatars instead. A Buy that cannot go through (not logged in, buying not open) answers in a bubble under the pressed button.
 - API: `GET /api/shop`, `POST /api/shop/orders` (answers `shop_closed` until a payment provider is connected), `GET /api/me/items`, `PUT /api/me/items`.
@@ -75,7 +75,7 @@ DEV_SHOW_CODES=1
 - 18 free avatars (Bravo and Brava first: drawn by hand, `web/avatars/bravo.svg` and `brava.svg` are cleaned with `design/tools/clean_avatar_svg.py`, not made by `design/tools/avatars.py`), listed in `server/src/lib/avatars.js` (`FREE_AVATARS`) and in `AVATARS` in `site.js`; keep the two lists the same. Paid ones are Gift Shop items of kind `avatar` (Champ, Astro, Ninja at $0.99, migration `0018_avatars.sql`), shown in the shop's Avatars section (`#avatars`). The Account picker shows each avatar's name under it, two rows at a time with arrows above and below; the chosen one has a check mark and a pink backdrop. In the menu button the avatar is 70px and covers the button's border (52px in the phone menu).
 - `members.avatar` holds the slug; NULL is the initials tile. `PATCH /api/me { avatar }` takes a free slug, a paid one the member owns (else `not_owned`), or null. `GET /api/me` adds `avatarsOwned`.
 - Account: the Avatar card shows the avatar (or the initials) and Change avatar. The picker is a dialog on a PC (7 tiles of 64px a row) and a bottom sheet on a phone (6 tiles of 52px); the first tile is the initials, then the free ones, then owned paid ones. Only a check marks the choice. Shop avatars goes to the Gift Shop; nothing changes until Save.
-- Where it shows: every face tile (`[data-acct-photo]`: the header chip, the phone menu, Account, My records, My items), the record page heading (flag as a badge on its corner, `.t-avhead`), and the rank card (`drawCard`: avatar before the initials; the look key ends with the avatar). Boards and the Live list keep flag and initials only.
+- Where it shows: every face tile (`[data-acct-photo]`: the header chip, the phone menu, Account, Your records, Your items), the record page heading (flag as a badge on its corner, `.t-avhead`), and the rank card (`drawCard`: avatar before the initials; the look key ends with the avatar). Boards and the Live list keep flag and initials only.
 
 ## Home page games and menu
 
@@ -105,6 +105,7 @@ DEV_SHOW_CODES=1
 - Every record has a short code and its own page, `/r/<code>` (made by the worker from `web/record.html`, with the link-preview tags filled in). `/r/<code>/card.jpg` is the share picture.
 - The rank card is drawn in the browser (`drawCard` in `site.js`, three sizes: link 1200×630, square 1080, story 1080×1920) from the record and the member's skin and avatar. The record's owner sends the link-sized JPG to the server (`PUT /api/records/:id/card`); it is redrawn when the skin, avatar, initials or rank change (`records.card_look`). The free plan's CPU limit rules out drawing it on the server; the picture's address stays the same if that changes later.
 - Share controls (game popup after Register, and the record page): X and Facebook open their post window with the link; Instagram and TikTok save the picture and copy the text; Save image; Copy link (Copy text and link was dropped on 2026-12-15). Nothing is posted for the player.
+- Card template in the share controls (2026-12-15): templates are bought only in the Gift Shop. The record's owner sees the templates they own (`GET /api/me/items`) in one row of three under the preview, with arrows that are always there and turn on only when there are more; a click saves it (`PUT /api/me/items`), fetches the record again for its new look and refreshes the link picture. Under the row, "Get more in the Gift Shop" opens `gift-shop.html?back=<code>`. There a "Back to sharing" band (only for the owner of that record) and any purchase lead to `/r/<code>#share`, which scrolls to the share tools. Visitors see neither the row nor the link. The preview has no label or border; empty space around the card is hatched like game thumbnails.
 - Counted: `records.link_views` (people opening the page, link-preview robots left out) and `plays.ref_code` (plays started from a record page via `?from=<code>`).
 
 ## Fixing a message after Register

@@ -333,11 +333,11 @@ body{margin:0}
 .ttt .g-avatar{display:block;width:84px;height:84px}
 .ttt .g-row{width:100%;box-sizing:border-box;height:40px;padding:0 10px;display:flex;align-items:center;gap:8px;border:2px solid var(--ink);border-radius:10px;background:var(--paper);font-size:12px;font-weight:800}
 .ttt .g-price{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
-.ttt .g-buy{height:30px;padding:0 14px;display:inline-flex;align-items:center;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--sun);font-size:13px;font-weight:800;cursor:pointer}
+.ttt .g-buy{height:30px;padding:0 14px;display:inline-flex;align-items:center;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--paper);font-size:13px;font-weight:800;cursor:pointer}
 .ttt .g-buy:hover{background:var(--pink)}
 .ttt .g-free{height:24px;padding:0 10px;display:inline-flex;align-items:center;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:999px;background:var(--lime);font-size:12px;font-weight:700}
 .ttt button.g-buy{font-family:inherit;color:var(--ink)}
-.ttt .g-buy[disabled]{opacity:.45;cursor:default;background:var(--paper)}
+.ttt .g-buy[disabled]{opacity:.35;cursor:default;background:var(--paper)}
 /* Gift Shop top card: the new avatars */
 .ttt .g-hero-avs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ttt .g-hero-av{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border:2px solid var(--ink);border-radius:12px;background:var(--page)}
@@ -478,7 +478,7 @@ html.m .ttt > section:not(.t-promo):not(.m-gband){background:none!important}
 html.m .ttt > section:not(.t-promo) > div[style*="max-width: 1080px"]{padding-bottom:0!important}
 html.m .ttt > section .t-face:not(.t-face-sm){display:none!important}
 html.m .ttt > section:not(.t-promo) h1 + p{margin-top:4px!important;font-size:13px!important;font-weight:400!important;color:var(--muted)}
-html.m .ttt section[aria-label="My profile"] > div > div:nth-child(2){display:none!important}
+html.m .ttt section[aria-label="Your profile"] > div > div:nth-child(2){display:none!important}
 html.m .ttt [data-shop-hero]{background:var(--sun)!important;box-shadow:4px 4px 0 var(--ink)!important;border-radius:16px!important}
 html.m .ttt .g-hero-av img{width:56px;height:56px}
 /* my records: one card per record */
@@ -562,3 +562,26 @@ html.m .ttt [data-find-row].is-open .t-tabs{display:none}
 html.m .ttt [data-find-row].is-open .t-find{flex:1 1 auto;width:auto;margin-left:0}
 html.m .ttt [data-find-row].is-open .t-find-btn{height:36px;margin-bottom:4px}
 html.m .ttt .t-find input{font-size:16px}
+/* share window: the preview on a hatched ground, the templates the member owns in one row with arrows */
+.ttt .t-sh-prev{width:300px;height:300px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-radius:16px;background:repeating-linear-gradient(45deg,#efecf9 0 10px,#e4e0f3 10px 20px);overflow:hidden}
+.ttt .t-sh-tpls{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.ttt .t-sh-tpls[hidden]{display:none}
+.ttt .t-sh-row{display:flex;gap:8px;min-width:0}
+.ttt .t-sh-arrow{flex-shrink:0;width:28px;height:28px;margin-bottom:20px;padding:0;box-sizing:border-box;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ttt .t-sh-arrow:disabled{opacity:.3;cursor:default}
+.ttt .t-sh-tpl{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+.ttt .t-sh-tpl[aria-checked="true"]{font-weight:800}
+.ttt .t-sh-tpl:disabled{cursor:progress}
+.ttt .t-sh-sw{position:relative;display:flex;align-items:center;justify-content:flex-end;width:64px;height:40px;box-sizing:border-box;padding-right:5px;border:2px solid var(--ink);border-radius:8px}
+.ttt .t-sh-sq{width:24px;height:24px;border-radius:4px}
+.ttt .t-sh-check{position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--pink);border:2px solid var(--ink);box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+/* Gift Shop opened from a share window: the way back */
+.ttt .t-shop-back{background:var(--ink);color:var(--paper)}
+.ttt .t-shop-back > div{max-width:1080px;margin:0 auto;box-sizing:border-box;min-height:52px;padding:8px 24px;display:flex;align-items:center;gap:16px}
+.ttt .t-shop-back a{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:var(--sun);color:var(--ink);font-size:14px;font-weight:800;white-space:nowrap;text-decoration:none}
+.ttt .t-shop-back > div > span{font-size:14px;font-weight:600}
+html.m .ttt .t-shop-back > div{min-height:0;padding:10px 16px;gap:10px}
+html.m .ttt .t-shop-back a{height:30px;padding:0 12px;font-size:13px}
+html.m .ttt .t-shop-back > div > span{font-size:13px}
+html.m .ttt .t-shop-back [data-back-long],.ttt .t-shop-back [data-back-short]{display:none}
+html.m .ttt .t-shop-back [data-back-short]{display:inline}
