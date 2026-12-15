@@ -104,7 +104,7 @@ DEV_SHOW_CODES=1
 
 - Every record has a short code and its own page, `/r/<code>` (made by the worker from `web/record.html`, with the link-preview tags filled in). `/r/<code>/card.jpg` is the share picture.
 - The rank card is drawn in the browser (`drawCard` in `site.js`, three sizes: link 1200×630, square 1080, story 1080×1920) from the record and the member's skin and avatar. The record's owner sends the link-sized JPG to the server (`PUT /api/records/:id/card`); it is redrawn when the skin, avatar, initials or rank change (`records.card_look`). The free plan's CPU limit rules out drawing it on the server; the picture's address stays the same if that changes later.
-- Share controls (game popup after Register, and the record page): X and Facebook open their post window with the link; Instagram and TikTok save the picture and copy the text; Save image; Copy link; Copy text and link. Nothing is posted for the player.
+- Share controls (game popup after Register, and the record page): X and Facebook open their post window with the link; Instagram and TikTok save the picture and copy the text; Save image; Copy link (Copy text and link was dropped on 2026-12-15). Nothing is posted for the player.
 - Counted: `records.link_views` (people opening the page, link-preview robots left out) and `plays.ref_code` (plays started from a record page via `?from=<code>`).
 
 ## Fixing a message after Register

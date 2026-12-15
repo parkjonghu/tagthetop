@@ -814,10 +814,7 @@ try {
   await page.waitForTimeout(300);
   const clip = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
   check('Copy link puts the record link on the clipboard', clip === shareInfo.link && /Link copied/.test(await page.locator('.t-pop-share [data-sh-note]').textContent()), clip);
-  await page.locator('.t-pop-share [data-sh-text]').click();
-  await page.waitForTimeout(300);
-  const clip2 = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
-  check('Copy text and link gives a ready-made line', clip2.includes('#1 in 2048') && clip2.includes('Beat this if you can.') && clip2.endsWith(shareInfo.link), clip2);
+  check('no Copy text and link button (removed 2026-12-15)', (await page.locator('[data-sh-text]').count()) === 0);
   const cardShot = await page.evaluate(() => document.querySelector('.t-pop-share img') && document.querySelector('.t-pop-share img').src);
   if (cardShot && cardShot.startsWith('data:image')) (await import('node:fs')).writeFileSync('/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/flag-card.jpg', Buffer.from(cardShot.split(',')[1], 'base64'));
   const places = await page.locator('.t-pop-share [data-sh-pick] option').allTextContents();

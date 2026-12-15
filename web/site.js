@@ -2784,7 +2784,6 @@
     pick.addEventListener('input', function () { box.__picked = true; });
     box.querySelector('[data-sh-save]').addEventListener('click', function () { save(); say('Saved the picture.'); });
     box.querySelector('[data-sh-link]').addEventListener('click', function () { copy(recLink(box.__rec), 'Link copied.'); });
-    box.querySelector('[data-sh-text]').addEventListener('click', function () { copy(recText(box.__rec) + ' ' + recLink(box.__rec), 'Text and link copied.'); });
     box.querySelector('[data-sh-go]').addEventListener('click', function () {
       var r = box.__rec, link = recLink(r), to = pick.value;
       if (to === 'x') window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(recText(r)) + '&url=' + encodeURIComponent(link), '_blank', 'noopener');
