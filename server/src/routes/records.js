@@ -1,5 +1,7 @@
 // Registering a score, rankings, a member's own records, reports.
 import { newCode } from './share.js';
+import { pagesOf } from '../lib/pages.js';
+import { readHome } from './games.js';
 import { now, uid, json, readJson, fail, cleanMessage, cleanText, intIn, shownCountry } from '../lib/core.js';
 import { currentMember, requireMember } from '../lib/session.js';
 
@@ -10,6 +12,10 @@ const MAX_SCORE = 9_007_199_254_740_991;
 const better = (order) => (order === 'low' ? 'ASC' : 'DESC');
 
 // Marks the member's best public record for a game. Call after anything that could change it.
+
+// The longest message allowed, set in the admin (Pages, Game page).
+const messageMax = async (env) => pagesOf(await readHome(env)).game.msgLen;
+
 export async function recomputeBest(env, gameId, memberId) {
   const game = await env.DB.prepare('SELECT rank_order FROM games WHERE id = ?').bind(gameId).first();
   if (!game) return;
@@ -86,7 +92,7 @@ export async function createRecord({ env, request }) {
 
   const beyond = game.review_above != null && (game.rank_order === 'low' ? score < game.review_above : score > game.review_above);
   const status = beyond ? 'review' : 'public';
-  const message = member.status === 'muted' ? null : cleanMessage(body.message);
+  const message = member.status === 'muted' ? null : cleanMessage(body.message, await messageMax(env));
   const id = uid(), code = newCode();
 
   // The UPDATE only succeeds once per play, so two requests cannot both claim it.
@@ -125,7 +131,7 @@ export async function updateMessage({ env, request, params }) {
   const t = now();
   if (t - r.created_at > MESSAGE_EDIT_WINDOW) fail(403, 'edit_closed', 'The message can only be fixed right after registering.');
   const body = await readJson(request);
-  const message = cleanMessage(body.message);
+  const message = cleanMessage(body.message, await messageMax(env));
   await env.DB.prepare('UPDATE records SET message = ?, updated_at = ? WHERE id = ?').bind(message, t, r.id).run();
   return json({ record: { id: r.id, code: r.code, message: r.message_hidden ? null : message } });
 }
@@ -218,15 +224,17 @@ export async function countryRankings({ env, url }) {
 // The latest records across every open game, for the home page.
 export async function recentRecords({ env, url }) {
   const limit = intIn(url.searchParams.get('limit'), 1, 20, 5);
+  // ?max=1 keeps only records that hold #1 now, ?max=10 the top 10 (Live records options in the admin).
+  const max = intIn(url.searchParams.get('max'), 0, 1000, 0);
   const rows = await env.DB.prepare(
-    `SELECT r.*, g.slug, g.title, m.hide_country,
+    `SELECT * FROM (SELECT r.*, g.slug, g.title, m.hide_country,
        1 + (SELECT COUNT(*) FROM records o WHERE o.game_id = r.game_id AND o.is_best = 1 AND o.status = 'public'
             AND (CASE WHEN g.rank_order = 'low' THEN o.score < r.score ELSE o.score > r.score END
                  OR (o.score = r.score AND o.created_at < r.created_at))) AS rank
      FROM records r JOIN games g ON g.id = r.game_id JOIN members m ON m.id = r.member_id
      WHERE r.is_best = 1 AND r.status = 'public' AND g.status IN ('live','new')
-     ORDER BY r.created_at DESC, r.rowid DESC LIMIT ?`
-  ).bind(limit).all();
+     ORDER BY r.created_at DESC, r.rowid DESC LIMIT 200) WHERE ? = 0 OR rank <= ? ORDER BY created_at DESC LIMIT ?`
+  ).bind(max, max, limit).all();
   return json({ records: rows.results.map((r) => ({ ...recordView(r), rank: r.rank, game: { slug: r.slug, title: r.title } })) });
 }
 

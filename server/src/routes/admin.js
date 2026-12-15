@@ -1,4 +1,5 @@
 // Admin: games, developers, home page settings, records, reports, members. Every change is logged.
+import { cleanPages, cleanSlide, cleanBanners, PAGE_DEFAULTS } from '../lib/pages.js';
 import { now, uid, json, readJson, fail, cleanText, cleanUrl, cleanEmail, intIn, logAdmin, b64urlDecode } from '../lib/core.js';
 import { requireAdmin, endAllSessions } from '../lib/session.js';
 import { readHome } from './games.js';
@@ -270,10 +271,15 @@ export async function putHome({ env, request }) {
     // A slide button may go to a page of this site, a place on the page, or an https address. Nothing else (no script links).
     const href = String(o.href || '').trim();
     const okHref = /^(#[\w-]*|https:\/\/[^\s"'<>]+|\/?[\w][\w./?=&%-]*)$/.test(href) && !/^[a-z][a-z0-9+.-]*:/i.test(href.replace(/^https:/i, ''));
-    return { on: true, tag: String(o.tag || ''), head: String(o.head || ''), text: String(o.text || ''), btn: String(o.btn || ''), href: okHref ? href : '#games', img: String(o.img || '') };
+    return { on: true, tag: String(o.tag || ''), head: String(o.head || ''), text: String(o.text || ''), btn: String(o.btn || ''), href: okHref ? href : '#games', img: String(o.img || ''), ...cleanSlide(o) };
   });
   value.perPage = intIn(value.perPage, 3, 60, 18);
   value.auto = intIn(value.auto, 0, 60, 6);
+  value.sort = ['listed', 'newest', 'played'].includes(value.sort) ? value.sort : 'listed';
+  // Pages and Ads (lib/pages.js): every option checked against its list or range.
+  Object.assign(value, cleanPages(value));
+  value.banners = cleanBanners(value.banners);
+  for (const k of Object.keys(value)) if (!['slides', 'perPage', 'auto', 'sort', 'banners'].includes(k) && !(k in PAGE_DEFAULTS)) delete value[k];
   const text = JSON.stringify(value);
   if (text.length > 60_000) fail(413, 'too_large', 'Those settings are too large.');
   const t = now();

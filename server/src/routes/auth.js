@@ -196,7 +196,9 @@ export async function me({ env, request }) {
   const member = await currentMember(env, request);
   if (!member) return json({ member: null });
   const methods = await env.DB.prepare('SELECT provider FROM member_identities WHERE member_id = ? ORDER BY created_at').bind(member.id).all();
-  return json({ member: { ...memberView(member), methods: methods.results.map((r) => r.provider), avatarsOwned: await ownedAvatars(env, member.id) } });
+  // When the member last bought something: pages can leave ads out for a while after a purchase (admin, Ads).
+  const paid = await env.DB.prepare("SELECT MAX(paid_at) AS at FROM orders WHERE member_id = ? AND status = 'paid'").bind(member.id).first();
+  return json({ member: { ...memberView(member), methods: methods.results.map((r) => r.provider), avatarsOwned: await ownedAvatars(env, member.id), boughtAt: paid && paid.at ? paid.at : null } });
 }
 
 export async function updateMe({ env, request }) {

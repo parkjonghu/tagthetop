@@ -140,6 +140,19 @@ async function main() {
   const homeGet = await ann('GET', '/api/home');
   check('home settings saved and served to everyone', homePut.status === 200 && homeGet.body.home.perPage === 12 && homeGet.body.home.slides[0].img === pic.body.url && homeGet.body.home.banners.home.href === 'https://x.test', homeGet.body);
   check('every saved slide is shown and old date fields are dropped', homeGet.body.home.slides.length === 2 && homeGet.body.home.slides.every((sl) => sl.on === true && !('from' in sl)), homeGet.body.home.slides);
+  // Pages and Ads (2026-12-15): every option is checked; unknown values fall back to the default and unknown keys are dropped.
+  const opts = await boss('PUT', '/api/admin/home', { home: { ...homeCfg,
+    slides: [{ head: 'A', tagOn: false, btnOn: 'yes', pc: 'top', phone: 'center', ink: 'light' }, { head: 'B', pc: 'sideways', ink: 'red' }],
+    live: { on: false, rows: '8', which: 'first', phone: false, extra: 1 }, game: { rows: 999, msgLen: 99, simBy: 'genre', simCount: '6' },
+    hof: { top: 'live', order: 'reign', countryRows: '0' }, shop: { heroItems: ['avatar_ninja', 'bad id', 'skin_neon', 'avatar_champ', 'avatar_astro'], heroTitle: 'Buy now!!' },
+    ads: { code: '<script>ad()</script>', every: 0, noBuyers: true }, banners: { home: { type: 'image', img: pic.body.url, href: 'http://plain.test' }, shop: { type: 'off', phone: false }, nowhere: { type: 'image' } },
+    secret: 'dropped' } });
+  const ob = opts.body.home || {};
+  check('slide options keep valid choices and fall back to the defaults', opts.status === 200 && ob.slides[0].tagOn === false && ob.slides[0].btnOn === true && ob.slides[0].pc === 'top' && ob.slides[0].phone === 'center' && ob.slides[0].ink === 'light' && ob.slides[1].pc === 'middle' && ob.slides[1].ink === 'dark', ob.slides);
+  check('page options are checked against their lists and ranges', ob.live.on === false && ob.live.rows === 8 && ob.live.which === 'first' && ob.live.phone === false && !('extra' in ob.live) && ob.game.rows === 10 && ob.game.msgLen === 40 && ob.game.simCount === 6 && ob.hof.top === 'live' && ob.hof.countryRows === 0 && ob.shop.heroTitle === 'New avatars' && ob.shop.heroItems.join() === 'avatar_ninja,skin_neon,avatar_champ' && ob.strip.on === true, ob);
+  check('ads: one network code, rounds at least 1, banner links only over https, unknown places and keys dropped', ob.ads.code === '<script>ad()</script>' && ob.ads.every === 1 && ob.ads.noBuyers === true && ob.banners.home.href === '' && ob.banners.shop.type === 'off' && ob.banners.shop.phone === false && !('nowhere' in ob.banners) && ob.banners.member.type === 'network' && !('secret' in ob), ob.banners);
+  const recentMax = await ann('GET', '/api/records/recent?limit=20&max=1');
+  check('recent records can be limited to the ones holding #1', recentMax.status === 200 && recentMax.body.records.every((r) => r.rank === 1));
   const one = await boss('PUT', '/api/admin/home', { home: { ...homeCfg, slides: [{ head: 'Only one', from: '2026-01-01' }] } });
   check('a single slide can be saved', one.status === 200 && one.body.home.slides.length === 1 && one.body.home.slides[0].head === 'Only one', one.body);
 
@@ -230,6 +243,15 @@ async function main() {
   const fixedMsg = await ann('PUT', fixUrl, { message: '  beat   this,\n fixed  ' });
   const afterFix = (await ann('GET', `/api/records/code/${code1}`)).body.record;
   check('right after registering, the owner can fix the message; score and rank stay', fixedMsg.status === 200 && fixedMsg.body.record.message === 'beat this, fixed' && afterFix.message === 'beat this, fixed' && afterFix.score === 500 && afterFix.rankNow === 1 && afterFix.lookKey !== keyBefore, { fixedMsg: fixedMsg.body, afterFix });
+  // The longest message and the link preview picture follow the admin (Pages): 30 characters, then the site picture.
+  await boss('PUT', '/api/admin/home', { home: { slides: [{ head: 'x' }], game: { msgLen: 30 }, record: { preview: 'site' } } });
+  const longFix = await ann('PUT', fixUrl, { message: 'a'.repeat(28) + ' b c' });
+  const sitePic = await (await fetch(BASE + '/r/' + code1)).text();
+  check('a message can be as long as the admin allows', longFix.status === 200 && longFix.body.record.message === 'a'.repeat(28) + ' b', longFix.body);
+  check('link previews can use the site picture instead of the rank card', /og:image" content="[^"]*\/share-default\.jpg"/.test(sitePic) && !/card\.jpg/.test(sitePic.split('og:image')[1] || ''));
+  await boss('PUT', '/api/admin/home', { home: null });
+  const cardPic = await (await fetch(BASE + '/r/' + code1)).text();
+  check('by default link previews show the rank card', /og:image" content="[^"]*\/r\/[a-z0-9]+\/card\.jpg/.test(cardPic));
   await ann('PUT', fixUrl, { message: 'beat this if you can' });
   check('one score per play', (await ann('POST', '/api/records', { playId: play1.body.playId, score: 900 })).status === 409);
   check('made-up play refused', (await ann('POST', '/api/records', { playId: 'nope', score: 900 })).status === 400);
@@ -344,7 +366,7 @@ async function main() {
   const again = await join(ann, 'ann@example.test', 'NEW');
   check('deleted address can sign up fresh', again.status === 201 && again.body.created === true && again.body.member.initials === 'NEW', again.body);
   const log = await boss('GET', '/api/admin/log?limit=200');
-  check('admin log has every change', log.body.log.length === 20 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
+  check('admin log has every change', log.body.log.length === 23 && log.body.log.every((l) => l.admin === 'admin@example.test'), log.body.log.length);
   const ov = await boss('GET', '/api/admin/overview');
   check('overview counts', ov.body.openGames === 2 && ov.body.inReview === 1 && ov.body.openReports === 0, ov.body);
 

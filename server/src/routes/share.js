@@ -1,5 +1,7 @@
 // A record's own page (/r/<code>), its share picture, and the numbers behind sharing.
 import { now, uid, json, fail, readJson, b64urlDecode, shownCountry } from '../lib/core.js';
+import { pagesOf } from '../lib/pages.js';
+import { readHome } from './games.js';
 import { currentMember, requireMember } from '../lib/session.js';
 import { rankOf } from './records.js';
 
@@ -105,7 +107,9 @@ export async function recordPage(request, env, url) {
       : rank ? `${data.initials} is #${rank} in ${data.game.title} with ${score}` : `${data.initials} scored ${score} in ${data.game.title}`;
     const about = `${data.message ? `"${data.message}" ` : ''}Beat this record on TagTheTop. No install needed.`;
     const page = new URL(`/r/${data.code}`, url).toString();
-    const image = new URL(`/r/${data.code}/card.jpg${r.card_image ? `?v=${r.card_image.slice(0, 8)}` : ''}`, url).toString();
+    // Link previews show the rank card, or the site picture when the admin chose that (Pages, Record page).
+    const useCard = pagesOf(await readHome(env)).record.preview === 'card';
+    const image = new URL(useCard ? `/r/${data.code}/card.jpg${r.card_image ? `?v=${r.card_image.slice(0, 8)}` : ''}` : '/share-default.jpg', url).toString();
     meta = [
       `<title>${esc(title)}</title>`,
       `<meta name="description" content="${esc(about)}">`,

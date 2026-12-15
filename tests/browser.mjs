@@ -303,6 +303,12 @@ try {
   await page.reload();
   await page.waitForTimeout(900);
   check('the added slide is still there after coming back', (await sCount()) === 4);
+  // A slide folds as a whole; only the first one is open when the page opens.
+  const openSlide = async (n) => { const s = page.locator('[data-slist] [data-slide]').nth(n); if ((await s.getAttribute('data-open')) !== 'true') await s.locator('[data-stoggle]').click(); };
+  check('only the first slide is open; the others show one line with the heading and where the words go', (await page.locator('[data-slist] [data-slide][data-open="true"]').count()) === 1
+    && /PC: Middle · Phone: Left · Dark text/.test(await page.locator('[data-slist] [data-slide]').nth(1).locator('[data-sinfo]').textContent())
+    && await page.locator('[data-slist] [data-slide]').nth(1).locator('[data-shead]').isVisible() && !(await page.locator('[data-slist] [data-slide]').nth(1).locator('[data-f="head"]').isVisible()));
+  await openSlide(3);
   await page.locator('[data-slist] [data-slide]').nth(3).locator('[data-f="head"]').fill('Fourth one');
   await page.locator('[data-slist] [data-slide]').nth(1).locator('[data-sdel]').click();
   await page.locator('[data-splus]').click();
@@ -341,6 +347,102 @@ try {
   await vpage.goto(BASE + '/');
   await vpage.waitForFunction(() => document.querySelectorAll('.t-promo .t-slide').length === 3, null, { timeout: 6000 }).catch(() => {});
   check('visitors are back to 3 slides and 3 dots', (await vpage.locator('.t-promo .t-slide').count()) === 3 && (await vpage.locator('.t-promo .t-dots button').count()) === 3);
+  // ---- Pages: tabs per page, slide options with a preview, and what each page shows (2026-12-15) ----
+  await page.goto(BASE + '/admin-home');
+  await page.waitForTimeout(900);
+  check('Pages has a tab for each page and the admin menu has Pages and Ads', (await page.locator('[data-ptab]').allTextContents()).join() === 'Home,Game page,Hall of Fame,Gift Shop,Record page'
+    && await page.locator('.t-anav a[href="admin-home.html"]', { hasText: 'Pages' }).isVisible() && await page.locator('.t-anav a[href="admin-ads.html"]', { hasText: 'Ads' }).isVisible());
+  const s1 = page.locator('[data-slist] [data-slide]').first();
+  await s1.locator('[data-f="tagOn"]').uncheck();
+  await s1.locator('label.t-pos', { hasText: 'Top' }).click();
+  await s1.locator('label.t-pos', { hasText: 'Center' }).click();
+  await s1.locator('.t-seg label', { hasText: 'Light' }).click();
+  await s1.locator('[data-sprev]').click();
+  const pv = await page.evaluate(() => { const d = document.querySelector('[data-spv]'); return { shown: !d.hidden, info: d.querySelector('[data-spv-info]').textContent, pcWords: d.querySelector('[data-spv-pc]').textContent, phone: !!d.querySelector('[data-spv-ph] .t-display') }; });
+  check('Preview opens a popup with the slide on a PC and a phone, as set and before saving', pv.shown && /PC: Top · Phone: Center · Light text\. Not saved yet\./.test(pv.info) && !/Launch week/.test(pv.pcWords) && /Every throne/.test(pv.pcWords) && pv.phone, pv);
+  await page.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/admin-preview.png' });
+  await page.keyboard.press('Escape');
+  check('Escape closes the preview', await page.locator('[data-spv]').isHidden());
+  await page.locator('[data-p="live.on"]').uncheck();
+  await page.locator('[data-p="strip.on"]').uncheck();
+  await page.locator('[data-p="list.firstTab"]').selectOption('newest');
+  await page.locator('[data-ptab="game"]').click();
+  check('a tab shows only its own options', await page.locator('[data-p="game.rows"]').isVisible() && !(await page.locator('[data-p="live.rows"]').isVisible()) && /#game$/.test(page.url()));
+  await page.locator('[data-p="game.rows"]').selectOption('20');
+  await page.locator('[data-p="game.when"]').uncheck();
+  await page.locator('[data-p="game.msgLen"]').fill('30');
+  await page.locator('[data-p="game.controls"]').uncheck();
+  await page.locator('[data-ptab="hof"]').click();
+  await page.locator('.t-seg label', { hasText: 'Live records' }).click();
+  await page.locator('[data-p="hof.countries"]').uncheck();
+  await page.locator('[data-p="hof.games"]').uncheck();
+  check('the Hall of Fame keeps at least one tab', await page.locator('[data-p="hof.countries"]').isChecked());
+  await page.locator('[data-ptab="shop"]').click();
+  await page.locator('[data-p="shop.packsSoon"]').uncheck();
+  await page.locator('[data-p="shop.firstTab"]').selectOption('new');
+  await page.locator('[data-p="shop.order"]').selectOption('avatar,skin,pack');
+  await page.locator('[data-ptab="record"]').click();
+  await page.locator('.t-seg label', { hasText: 'Play this game' }).click();
+  await page.locator('[data-p="record.ranking"]').uncheck();
+  await page.locator('[data-hsave]').click();
+  await page.waitForFunction(() => /^Saved|^Not saved/.test(document.querySelector('[data-hstatus]').textContent), null, { timeout: 8000 }).catch(() => {});
+  const pSaved = (await page.evaluate(() => fetch('/api/home').then((r) => r.json()))).home;
+  check('Pages saves every tab at once', /^Saved/.test(await page.locator('[data-hstatus]').textContent()) && pSaved.slides[0].tagOn === false && pSaved.slides[0].pc === 'top' && pSaved.slides[0].phone === 'center' && pSaved.slides[0].ink === 'light'
+    && pSaved.live.on === false && pSaved.strip.on === false && pSaved.list.firstTab === 'newest' && pSaved.game.rows === 20 && pSaved.game.when === false && pSaved.game.msgLen === 30 && pSaved.game.controls === false
+    && pSaved.hof.top === 'live' && pSaved.hof.games === false && pSaved.hof.countries === true && pSaved.shop.packsSoon === false && pSaved.shop.firstTab === 'new' && pSaved.record.main === 'play' && pSaved.record.ranking === false, pSaved);
+  await vpage.goto(BASE + '/');
+  await vpage.waitForFunction(() => document.querySelector('.t-promo .t-slide').getAttribute('data-pc') === 'top', null, { timeout: 6000 }).catch(() => {});
+  await vpage.waitForTimeout(800);
+  const vHome = await vpage.evaluate(() => { const s = document.querySelector('.t-promo .t-slide'), tag = s.querySelector('span[style*="border-radius: 999px"]'), live = document.querySelector('.t-promo div[style*="pointer-events: auto"]');
+    return { pc: s.getAttribute('data-pc'), ink: s.getAttribute('data-ink'), tag: tag && getComputedStyle(tag).display, h1: getComputedStyle(s.querySelector('h1')).color, live: live && getComputedStyle(live).display, tab: (document.querySelector('[data-sorts] [aria-selected="true"]') || {}).textContent }; });
+  check('visitors see the slide words at the top in light text without the label, no Live records box, and the New tab first', vHome.pc === 'top' && vHome.ink === 'light' && vHome.tag === 'none' && vHome.h1 === 'rgb(255, 255, 255)' && vHome.live === 'none' && vHome.tab === 'New', vHome);
+  await vpage.screenshot({ path: '/tmp/claude-0/-home-claude/199caad4-aefc-5cb5-a411-08d6018b07aa/scratchpad/home-options.png', clip: { x: 0, y: 0, width: 1280, height: 480 } });
+  await vpage.goto(BASE + '/game.html?g=skyhop');
+  await vpage.waitForTimeout(1500);
+  const vGame = await vpage.evaluate(() => { const box = [...document.querySelectorAll('h2')].find((h) => /ranking$/.test(h.textContent)).parentElement.parentElement; const inp = document.querySelector('form[data-popup] input[placeholder^="Say something"]');
+    return { noWhen: box.classList.contains('t-nowhen'), max: inp && inp.getAttribute('maxlength'), hint: document.getElementById('hint-message').textContent, controls: document.querySelector('[data-game-controls-box]').hidden,
+      similar: [...document.querySelectorAll('h2')].find((h) => h.textContent.trim() === 'Similar games').nextElementSibling.querySelectorAll('a.t-game').length, simHref: [...document.querySelectorAll('h2')].find((h) => h.textContent.trim() === 'Similar games').nextElementSibling.querySelector('a.t-game').getAttribute('href') }; });
+  check('the game page follows its options: no When column, 30-character messages, no Controls, real similar games', vGame.noWhen && vGame.max === '30' && /Up to 30 characters/.test(vGame.hint) && vGame.controls && vGame.similar >= 1 && /^game\.html\?g=/.test(vGame.simHref) && !/g=skyhop$/.test(vGame.simHref), vGame);
+  await vpage.goto(BASE + '/hall-of-fame');
+  await vpage.waitForTimeout(1000);
+  const vHof = await vpage.evaluate(() => { const top = document.querySelector('section[aria-label="Live records"] > div'); return { lead: top.children[0].hidden, live: top.children[1].hidden, tabs: document.querySelector('[data-views]').hidden, country: !document.querySelector('[data-view-box="country"]').hidden }; });
+  check('the Hall of Fame shows only Live records on top and only the By country list', vHof.lead && !vHof.live && vHof.tabs && vHof.country, vHof);
+  await vpage.goto(BASE + '/gift-shop');
+  await vpage.waitForTimeout(1000);
+  const vShop = await vpage.evaluate(() => ({ packs: document.getElementById('packs').hidden, tab: document.querySelector('[data-shop-sorts] [aria-selected="true"]').textContent, first: document.querySelector('[data-shop] [data-shop-kind]').getAttribute('data-shop-kind') }));
+  check('the Gift Shop opens on New, lists avatars first and has no Packs section', vShop.packs && vShop.tab === 'New' && vShop.first === 'avatar', vShop);
+  // ---- Ads: one network code, each place on a PC and a phone ----
+  await page.goto(BASE + '/admin-ads');
+  await page.waitForTimeout(900);
+  check('Ads lists five places', (await page.locator('[data-banner]').count()) === 5);
+  await page.locator('[data-p="ads.code"]').fill('<b id="adx">ad here</b>');
+  await page.locator('[data-banner="hof"] [data-f="phone"]').uncheck();
+  await page.locator('[data-banner="shop"] [data-f="type"]').selectOption('off');
+  await page.locator('[data-hsave]').click();
+  await page.waitForFunction(() => /^Saved|^Not saved/.test(document.querySelector('[data-hstatus]').textContent), null, { timeout: 8000 }).catch(() => {});
+  const aSaved = (await page.evaluate(() => fetch('/api/home').then((r) => r.json()))).home;
+  check('Ads saves its part and keeps the Pages settings', /^Saved/.test(await page.locator('[data-hstatus]').textContent()) && aSaved.ads.code === '<b id="adx">ad here</b>' && aSaved.banners.hof.phone === false && aSaved.banners.shop.type === 'off' && aSaved.game.rows === 20 && aSaved.slides[0].pc === 'top', aSaved);
+  await vpage.goto(BASE + '/hall-of-fame');
+  await vpage.waitForTimeout(900);
+  const vAd = await vpage.evaluate(() => { const f = document.querySelector('[data-ad-slot] iframe.t-adframe'); return f ? { sandbox: f.getAttribute('sandbox'), doc: f.getAttribute('srcdoc') } : null; });
+  check('a place set to Ad network shows the code in a sandboxed frame', !!vAd && vAd.sandbox === 'allow-scripts allow-popups allow-popups-to-escape-sandbox' && /ad here/.test(vAd.doc), vAd);
+  await vpage.goto(BASE + '/gift-shop');
+  check('a place set to Nothing shows no ad', await vpage.locator('[data-ad-slot]').isHidden());
+  const phoneV = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const pvp = await phoneV.newPage();
+  await pvp.goto(BASE + '/hall-of-fame?m=1');
+  await pvp.waitForTimeout(1200);
+  check('a place switched off for phones shows no ad on a phone', await pvp.locator('[data-ad-slot]').isHidden());
+  await phoneV.close();
+  await page.locator('[data-hreset]').click();
+  await page.waitForFunction(() => /defaults|Not changed/.test(document.querySelector('[data-hstatus]').textContent), null, { timeout: 6000 }).catch(() => {});
+  await page.goto(BASE + '/admin-home');
+  await page.waitForTimeout(900);
+  await page.locator('[data-hreset]').click();
+  await page.waitForFunction(() => /defaults|Not changed/.test(document.querySelector('[data-hstatus]').textContent), null, { timeout: 6000 }).catch(() => {});
+  check('back to the defaults on both admin pages removes the saved settings', (await page.evaluate(() => fetch('/api/home').then((r) => r.json()))).home === null);
+  // a visitor's page draws again once when the settings change; let that happen before going on
+  await vpage.goto(BASE + '/'); await vpage.waitForTimeout(1500);
   // ---- gift shop as a guest ----
   await vpage.goto(BASE + '/gift-shop');
   await vpage.waitForFunction(() => document.querySelectorAll('[data-shop-kind="skin"] .g-item[data-item]').length === 6, null, { timeout: 6000 }).catch(() => {});

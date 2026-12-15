@@ -108,10 +108,10 @@ export function cleanInitials(value) {
   return initials;
 }
 
-export function cleanMessage(value) {
-  // Strip control characters, collapse spaces, cap at 20 characters (same as the form).
+export function cleanMessage(value, max = 20) {
+  // Strip control characters, collapse spaces, cap at the length set in the admin (Pages, Game page; 20 by default, same as the form).
   const message = String(value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
-  return [...message].slice(0, 20).join('') || null;
+  return [...message].slice(0, max).join('') || null;
 }
 
 export function cleanText(value, max, { required = false, name = 'value' } = {}) {

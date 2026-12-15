@@ -587,3 +587,58 @@ html.m .ttt .t-shop-back a{height:30px;padding:0 12px;font-size:13px}
 html.m .ttt .t-shop-back > div > span{font-size:13px}
 html.m .ttt .t-shop-back [data-back-long],.ttt .t-shop-back [data-back-short]{display:none}
 html.m .ttt .t-shop-back [data-back-short]{display:inline}
+/* admin, Pages and Ads (2026-12-15): tabs, switches, picture choices, segmented choices, folding slides, preview */
+.ttt .t-ptabs{display:flex;border-bottom:2px solid var(--line)}
+.ttt .t-ptabs button{height:44px;padding:0 18px;margin-bottom:-2px;border:0;border-bottom:4px solid transparent;background:none;font:inherit;font-size:15px;font-weight:500;color:var(--ink);cursor:pointer}
+.ttt .t-ptabs button[aria-selected="true"]{font-weight:800;border-bottom-color:var(--ink)}
+.ttt .t-ptabs button:hover{border-bottom-color:var(--pink)}
+.ttt .t-sw{appearance:none;-webkit-appearance:none;position:relative;flex-shrink:0;width:36px;height:20px;margin:0;box-sizing:border-box;border:2px solid var(--ink);border-radius:999px;background:var(--page);cursor:pointer}
+.ttt .t-sw::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--ink);transition:left .12s}
+.ttt .t-sw:checked{background:var(--lime)}
+.ttt .t-sw:checked::after{left:18px}
+.ttt .t-sw:disabled{opacity:.4;cursor:default}
+.ttt .t-tog{display:flex;align-items:center;gap:12px;min-height:38px;font-size:13px;font-weight:700}
+.ttt .t-orow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px}
+.ttt .t-line{display:block;height:1px;background:var(--line)}
+.ttt .t-seg{display:inline-flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.ttt .t-seg label{position:relative}
+.ttt .t-seg label + label{border-left:2px solid var(--ink)}
+.ttt .t-seg span{height:34px;padding:0 14px;display:inline-flex;align-items:center;font-size:13px;font-weight:700;background:var(--paper);cursor:pointer}
+.ttt .t-seg input:checked + span{background:var(--ink);color:var(--paper)}
+.ttt .t-seg input:focus-visible + span{outline:3px solid var(--violet);outline-offset:-3px}
+.ttt .t-pos{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer}
+.ttt .t-pos-pic{position:relative;display:block;width:118px;height:44px;box-sizing:border-box;border:2px solid var(--ink);border-radius:8px;background:var(--sun);overflow:hidden}
+.ttt .t-pos input:checked + .t-pos-pic{outline:3px solid var(--violet);outline-offset:2px}
+.ttt .t-pos input:focus-visible + .t-pos-pic{outline:3px dashed var(--violet);outline-offset:2px}
+.ttt .t-pos:has(input:checked){font-weight:800}
+.ttt .t-pos-pic i{position:absolute;display:block;border-radius:2px;background:var(--ink)}
+.ttt .t-sfold{display:flex;align-items:center;gap:12px}
+.ttt .t-sfold > button{display:flex;align-items:center;gap:10px;padding:0;border:0;background:none;font:inherit;color:var(--ink);cursor:pointer}
+.ttt .t-sfold > button svg{transition:transform .15s}
+.ttt [data-slide][data-open="true"] .t-sfold > button svg{transform:rotate(90deg)}
+.ttt [data-slide]:not([data-open="true"]) [data-sbody]{display:none!important}
+.ttt [data-slide][data-open="true"] [data-ssum]{display:none!important}
+.ttt .t-words{border-radius:12px;background:var(--page);padding:12px 16px 16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:14px 24px}
+.ttt .t-words > :last-child{grid-column:1 / -1}
+.ttt .t-new{margin-left:8px;height:20px;padding:0 7px;display:inline-flex;align-items:center;vertical-align:middle;border-radius:6px;background:var(--violet);color:#fff;font-size:11px;font-weight:800}
+.ttt .t-label-sw{display:flex;align-items:center;gap:8px}
+.ttt .t-off-field{opacity:.45}
+/* slide preview dialog */
+.ttt .t-spv{width:1100px;max-width:calc(100vw - 32px)}
+.ttt .t-spv-pc{position:relative;width:600px;height:200px;box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--sun) center/cover}
+.ttt .t-spv-ph{position:relative;width:390px;height:136px;box-sizing:border-box;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--sun) center/cover}
+/* home slides: where the words go (Pages, Home) */
+.ttt .t-slide[data-pc="top"] > div[style*="max-width: 1080px"] > div{justify-content:flex-start!important}
+.ttt .t-slide[data-pc="bottom"] > div[style*="max-width: 1080px"] > div{justify-content:flex-end!important}
+.ttt .t-slide[data-ink="light"]{color:#fff}
+.ttt .t-slide[data-ink="light"] h1,.ttt .t-slide[data-ink="light"] p{color:#fff}
+html.m .ttt .t-slide[data-phone="center"] > div[style*="max-width: 1080px"] > div{align-items:center!important;text-align:center}
+html.m .ttt .t-slide[data-phone="center"] p{padding-right:0!important;-webkit-line-clamp:1}
+html.m .ttt .t-slide[data-phone="center"] .t-btn{position:static;align-self:center;height:28px;margin-top:4px!important}
+/* game page ranking: no When column, no flags (Pages, Game page) */
+.ttt .t-nowhen > div[style*="44px 66px minmax(0, 1fr) 72px 44px"]{grid-template-columns:44px 66px minmax(0,1fr) 72px!important}
+.ttt .t-nowhen > div[style*="44px 66px minmax(0, 1fr) 72px 44px"] > :nth-child(5){display:none}
+.ttt .t-noflags .t-nat{display:none!important}
+/* ads from the network sit in a sandboxed frame the size of the slot */
+.ttt .t-adframe{display:block;width:100%;height:100%;border:0}
+.ttt .g-newtag{height:18px;padding:0 6px;display:inline-flex;align-items:center;border-radius:5px;background:var(--violet);color:#fff;font-size:11px;font-weight:800}

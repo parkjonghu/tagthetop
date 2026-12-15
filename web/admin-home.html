@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1128">
-<title>Home page: TagTheTop admin</title>
+<title>Pages: TagTheTop admin</title>
 <meta name="description" content="Play casual games in your browser, take a top rank, and leave your initials and a message.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ff3d8b'/%3E%3Cpath fill='%2317142b' d='M4.5 8.5l3.8 3.4L12 6.2l3.7 5.7 3.8-3.4-1.5 8.7H6z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css?v=2431b906e3">
-<link rel="stylesheet" href="styles.css?v=65e63b7dce">
+<link rel="stylesheet" href="styles.css?v=016d860907">
 </head>
 <body>
-<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 2330px; display: flex; flex-direction: column">
+<div class="ttt" data-theme="light" style="background: var(--page); color: var(--ink); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; min-width: 1128px; min-height: 100vh; display: flex; flex-direction: column">
   <header style="background: var(--ink); color: var(--paper)">
     <div style="height: 56px; padding: 0 24px; display: flex; align-items: center; gap: 12px">
       <span class="t-display" style="font-size: 22px; line-height: 1">TagTheTop</span>
@@ -24,21 +24,24 @@
     <nav class="t-anav" aria-label="Admin menu" style="width: 220px; flex-shrink: 0; box-sizing: border-box; padding: 24px 16px; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px">
       <a href="admin.html">All games</a>
       <a data-nav-add href="admin-game.html">Add a game</a>
-      <a href="admin-home.html" aria-current="page">Home page</a>
+      <a href="admin-home.html" aria-current="page">Pages</a>
+      <a href="admin-ads.html">Ads</a>
       <a href="admin-records.html">Records</a>
       <a href="admin-members.html">Members</a>
       <a href="admin-traffic.html">Traffic</a>
       <a href="admin-messages.html">Messages</a>
-      <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts and ads come later.</p>
+      <p style="margin: 18px 12px 0; font-size: 12px; line-height: 1.5; color: var(--muted)">Payouts come later.</p>
       <p style="margin: auto 12px 0; padding-top: 16px; font-size: 12px; line-height: 1.5; color: var(--muted)">Prototype. Changes stay in this browser.</p>
     </nav>
     <main style="flex-grow: 1; min-width: 0; box-sizing: border-box; padding: 36px 40px 56px">
       <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 20px">
         <div>
-          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Home page</h1>
-          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">The images at the top, how the game list is laid out, and the banners.</p>
+          <h1 class="t-display" style="margin: 0; font-size: 30px; line-height: 1.05">Pages</h1>
+          <p style="margin: 6px 0 0; font-size: 14px; color: var(--muted)">What each page shows. Ads have their own menu.</p>
         </div>
-        <div data-hform style="display: flex; flex-direction: column; gap: 32px">
+        <div data-hform data-hpart="pages" style="display: flex; flex-direction: column; gap: 32px">
+        <div class="t-ptabs" role="tablist" aria-label="Pages"><button type="button" role="tab" id="ptab-home" aria-controls="ppanel-home" aria-selected="true" data-ptab="home">Home</button><button type="button" role="tab" id="ptab-game" aria-controls="ppanel-game" aria-selected="false" data-ptab="game">Game page</button><button type="button" role="tab" id="ptab-hof" aria-controls="ppanel-hof" aria-selected="false" data-ptab="hof">Hall of Fame</button><button type="button" role="tab" id="ptab-shop" aria-controls="ppanel-shop" aria-selected="false" data-ptab="shop">Gift Shop</button><button type="button" role="tab" id="ptab-record" aria-controls="ppanel-record" aria-selected="false" data-ptab="record">Record page</button></div>
+        <div role="tabpanel" id="ppanel-home" aria-labelledby="ptab-home" data-ppanel="home" style="display: flex; flex-direction: column; gap: 32px">
         <section style="display: flex; flex-direction: column; gap: 20px">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: -6px">
             <h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Top images</h2>
@@ -55,93 +58,107 @@
             </div>
             <div data-slist style="display: flex; flex-direction: column; gap: 16px"></div>
             <template data-stpl>
-            <div data-slide style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line)">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-              <h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1"><span data-sname>Slide 1</span></h3>
-              <button type="button" data-sdel aria-label="Delete this slide" style="height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Delete</button>
+            <div data-slide data-open="false" style="display: flex; flex-direction: column; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line)">
+            <div class="t-sfold">
+              <button type="button" data-stoggle aria-expanded="false"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg><h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1"><span data-sname>Slide 1</span></h3></button>
+              <span data-ssum style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 14px"><span data-ssw aria-hidden="true" style="flex-shrink: 0; width: 96px; height: 30px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 6px; background: var(--page) center/cover"></span><span data-shead style="min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700"></span><span data-sinfo class="t-hint2" style="margin-left: auto; white-space: nowrap"></span></span>
+              <span style="margin-left: auto; display: flex; gap: 8px"><button type="button" data-sprev style="height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Preview</button><button type="button" data-sdel aria-label="Delete this slide" style="height: 34px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>Delete</button></span>
             </div>
+            <div data-sbody style="display: flex; flex-direction: column; gap: 12px">
             <div style="display: flex; align-items: center; gap: 16px">
               <span data-simg aria-hidden="true" style="flex-shrink: 0; width: 256px; height: 80px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: var(--page); background-size: cover; background-position: center"></span>
               <div style="display: flex; flex-direction: column; gap: 8px">
-                <span class="t-hint2">2560×800. Keep the middle 1200 clear on the left for the words and on the right for Live records. Without an image the slide keeps its plain color.</span>
+                <span class="t-hint2">1920×600. Keep the important parts inside the safe area of the slide template; on a PC, Live records covers the right side. Without an image the slide keeps its plain color.</span>
                 <span style="display: flex; align-items: center; gap: 14px"><label class="t-btn t-btn-paper t-smallbtn"><input class="t-pr" type="file" accept="image/png,image/jpeg,image/webp" data-sfile>Upload image</label><button type="button" class="t-textbtn" data-sclear hidden style="font-size: 13px">Remove image</button></span>
                 <span class="t-err" data-serr role="alert"></span>
               </div>
             </div>
+            <span class="t-hint2" style="margin-bottom: -4px">Switch off any part you do not want on this slide.</span>
             <div style="display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px">
-              <label class="t-field" style="font-size: 13px">Label<input class="t-input" data-f="tag" value="" style="height: 38px; font-size: 13px"></label>
-              <label class="t-field" style="font-size: 13px">Heading, up to 2 lines<textarea class="t-input" data-f="head" rows="2" style="height: auto; padding: 8px 14px; font-size: 13px; line-height: 1.4; resize: none"></textarea></label>
+              <label class="t-field" style="font-size: 13px"><span class="t-label-sw">Label<input type="checkbox" class="t-sw" data-f="tagOn" aria-label="Show the label"></span><input class="t-input" data-f="tag" value="" style="height: 38px; font-size: 13px"></label>
+              <label class="t-field" style="font-size: 13px"><span class="t-label-sw">Heading, up to 2 lines<input type="checkbox" class="t-sw" data-f="headOn" aria-label="Show the heading"></span><textarea class="t-input" data-f="head" rows="2" style="height: auto; padding: 8px 14px; font-size: 13px; line-height: 1.4; resize: none"></textarea></label>
             </div>
-            <label class="t-field" style="font-size: 13px">Text<input class="t-input" data-f="text" value="" style="height: 38px; font-size: 13px"></label>
+            <label class="t-field" style="font-size: 13px"><span class="t-label-sw">Text<input type="checkbox" class="t-sw" data-f="textOn" aria-label="Show the text"></span><input class="t-input" data-f="text" value="" style="height: 38px; font-size: 13px"></label>
             <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
-              <label class="t-field" style="font-size: 13px">Button<input class="t-input" data-f="btn" value="" style="height: 38px; font-size: 13px"></label>
+              <label class="t-field" style="font-size: 13px"><span class="t-label-sw">Button<input type="checkbox" class="t-sw" data-f="btnOn" aria-label="Show the button"></span><input class="t-input" data-f="btn" value="" style="height: 38px; font-size: 13px"></label>
               <label class="t-field" style="font-size: 13px">Button goes to<input class="t-input" data-f="href" value="" style="height: 38px; font-size: 13px"></label>
+            </div>
+            <div class="t-words">
+              <div style="grid-column: 1 / -1; font-size: 14px; font-weight: 800">Where the words go</div>
+              <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700">Words on a PC</span><span role="radiogroup" aria-label="Words on a PC" style="display: flex; gap: 12px"><label class="t-pos"><input class="t-pr" type="radio" data-f="pc" value="top"><span class="t-pos-pic" aria-hidden="true"><i style="left: 64px; top: 5px; width: 46px; height: 30px; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 4px"></i><i style="left: 9px; top: 6px; width: 44px; height: 5px"></i><i style="left: 9px; top: 13px; width: 34px; height: 3px; opacity: .5"></i><i style="left: 9px; top: 18px; width: 16px; height: 4px"></i></span>Top</label><label class="t-pos"><input class="t-pr" type="radio" data-f="pc" value="middle"><span class="t-pos-pic" aria-hidden="true"><i style="left: 64px; top: 5px; width: 46px; height: 30px; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 4px"></i><i style="left: 9px; top: 14px; width: 44px; height: 5px"></i><i style="left: 9px; top: 21px; width: 34px; height: 3px; opacity: .5"></i><i style="left: 9px; top: 26px; width: 16px; height: 4px"></i></span>Middle</label><label class="t-pos"><input class="t-pr" type="radio" data-f="pc" value="bottom"><span class="t-pos-pic" aria-hidden="true"><i style="left: 64px; top: 5px; width: 46px; height: 30px; border: 1.5px solid var(--ink); background: var(--paper); border-radius: 4px"></i><i style="left: 9px; top: 21px; width: 44px; height: 5px"></i><i style="left: 9px; top: 28px; width: 34px; height: 3px; opacity: .5"></i><i style="left: 9px; top: 33px; width: 16px; height: 4px"></i></span>Bottom</label></span><span class="t-hint2">Live records sits on the right, so the words move up and down on the left.</span></div>
+              <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700">Words on a phone</span><span role="radiogroup" aria-label="Words on a phone" style="display: flex; gap: 12px"><label class="t-pos"><input class="t-pr" type="radio" data-f="phone" value="left"><span class="t-pos-pic" aria-hidden="true"><i style="left: 8px; top: 12px; width: 56px; height: 5px"></i><i style="left: 8px; top: 20px; width: 48px; height: 3px; opacity: .5"></i><i style="left: 8px; top: 26px; width: 42px; height: 3px; opacity: .5"></i><i style="right: 7px; top: 16px; width: 30px; height: 12px; border-radius: 6px"></i></span>Left</label><label class="t-pos"><input class="t-pr" type="radio" data-f="phone" value="center"><span class="t-pos-pic" aria-hidden="true"><i style="left: 24px; top: 7px; width: 70px; height: 5px"></i><i style="left: 21px; top: 15px; width: 76px; height: 3px; opacity: .5"></i><i style="left: 44px; top: 23px; width: 30px; height: 10px; border-radius: 5px"></i></span>Center</label></span><span class="t-hint2">The slide is 136px tall on a phone: words on the left with the button beside them, or in the middle with the button below.</span></div>
+              <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; font-weight: 700">Text color</span><span class="t-seg" role="radiogroup" aria-label="Text color"><label><input class="t-pr" type="radio" data-f="ink" value="dark"><span>Dark</span></label><label><input class="t-pr" type="radio" data-f="ink" value="light"><span>Light</span></label></span><span class="t-hint2">Pick Light on a dark picture.</span></div>
+            </div>
             </div>
             </div>
             </template>
           </div>
         </section>
         <section style="display: flex; flex-direction: column; gap: 20px">
-          <h2 class="t-display" style="margin: 0 0 -6px; font-size: 24px; line-height: 1.1">Game list</h2>
-          <div class="t-acard" style="gap: 12px">
-            <div style="display: grid; grid-template-columns: 220px 280px minmax(0, 1fr); gap: 16px; align-items: end">
-              <label class="t-field" style="font-size: 13px">Games on the first screen<select class="t-input" data-h="perPage" style="height: 38px; font-size: 13px"><option>12</option><option selected>18</option><option>24</option><option>30</option></select></label>
-              <label class="t-field" style="font-size: 13px">Order<select class="t-input" data-h="sort" style="height: 38px; font-size: 13px"><option value="listed">As listed in All games</option><option value="newest">Newest first</option><option value="played">Most played first</option></select></label>
-              <p class="t-hint2" style="padding-bottom: 10px">3 thumbnails per row, at a fixed 219×123. The rest open with Show more games.</p>
-            </div>
-          </div>
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Live records</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-tog"><input type="checkbox" class="t-sw" data-p="live.on">Show the Live records box<span class="t-hint2" style="font-weight: 400">On a PC it sits on the right of the top images; on a phone it is under the game list.</span></label></div><span class="t-line" aria-hidden="true"></span><div class="t-orow"><label class="t-field" style="font-size: 13px; width: 120px">Rows<select class="t-input" data-p="live.rows" style="height: 38px; font-size: 13px"><option value="5">5</option><option value="8">8</option><option value="10">10</option></select></label><label class="t-field" style="font-size: 13px; width: 260px">Which records<select class="t-input" data-p="live.which" style="height: 38px; font-size: 13px"><option value="all">Every new record</option><option value="first">Only new #1s</option><option value="top10">New records in the top 10</option></select></label><label class="t-field" style="font-size: 13px; width: 240px">On a phone<select class="t-input" data-p="live.phone" style="height: 38px; font-size: 13px"><option value="true">Show it under the game list</option><option value="false">Hide it</option></select></label></div></div>
         </section>
         <section style="display: flex; flex-direction: column; gap: 20px">
-          <h2 class="t-display" style="margin: 0 0 -6px; font-size: 24px; line-height: 1.1">Banners</h2>
-          <div class="t-acard" data-banner="home" style="gap: 12px">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-              <h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Home page <span style="font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--muted)">300×250</span></h3>
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Shows<select class="t-input" data-f="type" style="height: 38px; font-size: 13px"><option value="network">Ad network</option><option value="image">My own banner</option><option value="off">Nothing</option></select></label>
-            </div>
-            <div data-b-network><label class="t-field" style="font-size: 13px">Ad code from the network<textarea class="t-input" data-f="code" rows="2" placeholder="Paste the code the ad network gave you" style="height: auto; padding: 8px 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.4; resize: vertical"></textarea></label></div>
-            <div data-b-image hidden style="display: flex; align-items: flex-start; gap: 16px">
-              <span data-bimg aria-hidden="true" style="flex-shrink: 0; width: 120px; height: 100px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span>
-              <div style="flex-grow: 1; display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; gap: 12px; align-items: end">
-                <label class="t-field" style="font-size: 13px">Opens this address<input class="t-input" data-f="href" placeholder="https://…" style="height: 38px; font-size: 13px"></label>
-                <label class="t-field" style="font-size: 13px">Show from<input class="t-input" type="date" data-f="from" style="height: 38px; font-size: 13px"></label>
-                <label class="t-field" style="font-size: 13px">Until<input class="t-input" type="date" data-f="until" style="height: 38px; font-size: 13px"></label>
-                <span style="grid-column: 1 / -1; display: flex; align-items: center; gap: 14px"><label class="t-btn t-btn-paper t-smallbtn"><input class="t-pr" type="file" accept="image/png,image/jpeg,image/webp" data-bfile>Upload banner</label><span class="t-err" data-berr role="alert"></span></span>
-              </div>
-            </div>
-          </div>
-          <div class="t-acard" data-banner="game" style="gap: 12px">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-              <h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Game pages <span style="font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--muted)">300×250</span></h3>
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Shows<select class="t-input" data-f="type" style="height: 38px; font-size: 13px"><option value="network">Ad network</option><option value="image">My own banner</option><option value="off">Nothing</option></select></label>
-            </div>
-            <div data-b-network><label class="t-field" style="font-size: 13px">Ad code from the network<textarea class="t-input" data-f="code" rows="2" placeholder="Paste the code the ad network gave you" style="height: auto; padding: 8px 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.4; resize: vertical"></textarea></label></div>
-            <div data-b-image hidden style="display: flex; align-items: flex-start; gap: 16px">
-              <span data-bimg aria-hidden="true" style="flex-shrink: 0; width: 120px; height: 100px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span>
-              <div style="flex-grow: 1; display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; gap: 12px; align-items: end">
-                <label class="t-field" style="font-size: 13px">Opens this address<input class="t-input" data-f="href" placeholder="https://…" style="height: 38px; font-size: 13px"></label>
-                <label class="t-field" style="font-size: 13px">Show from<input class="t-input" type="date" data-f="from" style="height: 38px; font-size: 13px"></label>
-                <label class="t-field" style="font-size: 13px">Until<input class="t-input" type="date" data-f="until" style="height: 38px; font-size: 13px"></label>
-                <span style="grid-column: 1 / -1; display: flex; align-items: center; gap: 14px"><label class="t-btn t-btn-paper t-smallbtn"><input class="t-pr" type="file" accept="image/png,image/jpeg,image/webp" data-bfile>Upload banner</label><span class="t-err" data-berr role="alert"></span></span>
-              </div>
-            </div>
-          </div>
-          <div class="t-acard" data-banner="hof" style="gap: 12px">
-            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
-              <h3 class="t-display" style="margin: 0; font-size: 20px; line-height: 1.1">Hall of Fame <span style="font-family: var(--font-ui); font-size: 13px; font-weight: 600; color: var(--muted)">300×250</span></h3>
-              <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700">Shows<select class="t-input" data-f="type" style="height: 38px; font-size: 13px"><option value="network">Ad network</option><option value="image">My own banner</option><option value="off">Nothing</option></select></label>
-            </div>
-            <div data-b-network><label class="t-field" style="font-size: 13px">Ad code from the network<textarea class="t-input" data-f="code" rows="2" placeholder="Paste the code the ad network gave you" style="height: auto; padding: 8px 14px; font-family: var(--font-mono); font-size: 12px; line-height: 1.4; resize: vertical"></textarea></label></div>
-            <div data-b-image hidden style="display: flex; align-items: flex-start; gap: 16px">
-              <span data-bimg aria-hidden="true" style="flex-shrink: 0; width: 120px; height: 100px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 10px; background: repeating-linear-gradient(45deg, #efecf9 0 10px, #e4e0f3 10px 20px); background-size: cover; background-position: center"></span>
-              <div style="flex-grow: 1; display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px; gap: 12px; align-items: end">
-                <label class="t-field" style="font-size: 13px">Opens this address<input class="t-input" data-f="href" placeholder="https://…" style="height: 38px; font-size: 13px"></label>
-                <label class="t-field" style="font-size: 13px">Show from<input class="t-input" type="date" data-f="from" style="height: 38px; font-size: 13px"></label>
-                <label class="t-field" style="font-size: 13px">Until<input class="t-input" type="date" data-f="until" style="height: 38px; font-size: 13px"></label>
-                <span style="grid-column: 1 / -1; display: flex; align-items: center; gap: 14px"><label class="t-btn t-btn-paper t-smallbtn"><input class="t-pr" type="file" accept="image/png,image/jpeg,image/webp" data-bfile>Upload banner</label><span class="t-err" data-berr role="alert"></span></span>
-              </div>
-            </div>
-          </div>
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Champion strip</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-tog"><input type="checkbox" class="t-sw" data-p="strip.on">Show the strip under Live records<span class="t-hint2" style="font-weight: 400">It reads "3 games have no champion yet".</span></label></div></div>
         </section>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Game list</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-field" style="font-size: 13px; width: 200px">Games on the first screen<select class="t-input" data-h="perPage" style="height: 38px; font-size: 13px"><option>12</option><option selected>18</option><option>24</option><option>30</option></select></label><label class="t-field" style="font-size: 13px; width: 260px">Order<select class="t-input" data-h="sort" style="height: 38px; font-size: 13px"><option value="listed">As listed in All games</option><option value="newest">Newest first</option><option value="played">Most played first</option></select></label><label class="t-field" style="font-size: 13px; width: 160px">Tab open first<select class="t-input" data-p="list.firstTab" style="height: 38px; font-size: 13px"><option value="popular">Popular</option><option value="newest">New</option></select></label></div><span class="t-line" aria-hidden="true"></span><div class="t-orow"><label class="t-tog"><input type="checkbox" class="t-sw" data-p="list.slots">Show open games with no game link yet as Coming soon</label></div><p class="t-hint2">3 thumbnails per row, at a fixed 219×123. The rest open with Show more games. How long a game keeps its New tag is set on each game.</p></div>
+        </section>
+        </div>
+        <div role="tabpanel" id="ppanel-game" aria-labelledby="ptab-game" data-ppanel="game" hidden style="display: flex; flex-direction: column; gap: 32px">
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Ranking box</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-field" style="font-size: 13px; width: 160px">Rows on the page<select class="t-input" data-p="game.rows" style="height: 38px; font-size: 13px"><option value="10">10</option><option value="20">20</option><option value="50">50</option></select></label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="game.when">When column</label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="game.flags">Flags before names</label></div></div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Similar games</h2><span class="t-hint2">The list under the game.</span></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-field" style="font-size: 13px; width: 220px">Pick them by<select class="t-input" data-p="game.simBy" style="height: 38px; font-size: 13px"><option value="genre">Same genre</option><option value="played">Most played</option><option value="newest">Newest</option></select></label><label class="t-field" style="font-size: 13px; width: 120px">How many<select class="t-input" data-p="game.simCount" style="height: 38px; font-size: 13px"><option value="3">3</option><option value="6">6</option></select></label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="game.simHideEmpty">Leave out games with no champion yet</label></div></div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">After a round</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-field" style="font-size: 13px">Message length<span style="display: flex; align-items: center; gap: 8px"><input class="t-input" type="number" min="10" max="40" data-p="game.msgLen" style="width: 80px; height: 38px; font-size: 13px"><span style="font-size: 13px; font-weight: 600; color: var(--muted)">characters</span></span></label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="game.shareAfter">Open the share window right after Register</label></div></div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Game info</h2><span class="t-hint2">Under the game. Each part also hides when a game has nothing for it.</span></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-tog"><input type="checkbox" class="t-sw" data-p="game.about">About the game</label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="game.scoring">Scoring</label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="game.controls">Controls</label></div></div>
+        </section>
+        </div>
+        <div role="tabpanel" id="ppanel-hof" aria-labelledby="ptab-hof" data-ppanel="hof" hidden style="display: flex; flex-direction: column; gap: 32px">
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Top area</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700">Shows</span><span class="t-seg" role="radiogroup" aria-label="Shows"><label><input class="t-pr" type="radio" name="hof-top" value="first" data-p="hof.top"><span>Newest #1</span></label><label><input class="t-pr" type="radio" name="hof-top" value="live" data-p="hof.top"><span>Live records</span></label><label><input class="t-pr" type="radio" name="hof-top" value="both" data-p="hof.top"><span>Both</span></label></span><span class="t-hint2">Newest #1 is the big "New #1 in Snake" card.</span></div></div></div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Lists</h2><span class="t-hint2">At least one tab stays on.</span></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-tog"><input type="checkbox" class="t-sw" data-p="hof.games">By game tab</label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="hof.countries">By country tab</label><label class="t-field" style="font-size: 13px; width: 160px">Tab open first<select class="t-input" data-p="hof.firstTab" style="height: 38px; font-size: 13px"><option value="games">By game</option><option value="countries">By country</option></select></label></div><span class="t-line" aria-hidden="true"></span><div class="t-orow"><label class="t-field" style="font-size: 13px; width: 260px">Games in the list<select class="t-input" data-p="hof.list" style="height: 38px; font-size: 13px"><option value="all">Every game</option><option value="champ">Only games with a champion</option></select></label><label class="t-field" style="font-size: 13px; width: 220px">Order<select class="t-input" data-p="hof.order" style="height: 38px; font-size: 13px"><option value="newest">Newest #1 first</option><option value="reign">Longest reign first</option><option value="az">A–Z</option></select></label><label class="t-field" style="font-size: 13px; width: 140px">Countries listed<select class="t-input" data-p="hof.countryRows" style="height: 38px; font-size: 13px"><option value="10">Top 10</option><option value="20">Top 20</option><option value="0">All</option></select></label></div></div>
+        </section>
+        </div>
+        <div role="tabpanel" id="ppanel-shop" aria-labelledby="ptab-shop" data-ppanel="shop" hidden style="display: flex; flex-direction: column; gap: 32px">
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Top card</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-tog"><input type="checkbox" class="t-sw" data-p="shop.hero">Show the top card</label></div><span class="t-line" aria-hidden="true"></span><div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700">Items on the card, up to 3</span><div data-hero-items style="display: flex; flex-wrap: wrap; gap: 8px 16px"><span class="t-hint2">Loading the items on sale…</span></div></div><div class="t-orow"><label class="t-field" style="font-size: 13px; width: 220px">Title<select class="t-input" data-p="shop.heroTitle" style="height: 38px; font-size: 13px"><option value="New avatars">New avatars</option><option value="New card templates">New card templates</option><option value="This week">This week</option></select></label></div><p class="t-hint2">The price shown is the lowest price of the items on the card.</p></div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Sections</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-field" style="font-size: 13px; width: 280px">Order<select class="t-input" data-p="shop.order" style="height: 38px; font-size: 13px"><option value="skin,avatar,pack">Card templates, Avatars, Packs</option><option value="avatar,skin,pack">Avatars, Card templates, Packs</option></select></label><label class="t-field" style="font-size: 13px; width: 160px">Tab open first<select class="t-input" data-p="shop.firstTab" style="height: 38px; font-size: 13px"><option value="popular">Popular</option><option value="new">New</option></select></label></div><span class="t-line" aria-hidden="true"></span><div class="t-orow"><label class="t-tog"><input type="checkbox" class="t-sw" data-p="shop.packsSoon">Packs: show "Coming soon" while no pack is on sale</label><label class="t-field" style="font-size: 13px">"New" tag on items added in the last<span style="display: flex; align-items: center; gap: 8px"><input class="t-input" type="number" min="0" max="90" data-p="shop.newDays" style="width: 80px; height: 38px; font-size: 13px"><span style="font-size: 13px; font-weight: 600; color: var(--muted)">days, 0 for none</span></span></label></div></div>
+        </section>
+        </div>
+        <div role="tabpanel" id="ppanel-record" aria-labelledby="ptab-record" data-ppanel="record" hidden style="display: flex; flex-direction: column; gap: 32px">
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Visitors</h2><span class="t-hint2">The owner always sees Play again.</span></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700">Main button</span><span class="t-seg" role="radiogroup" aria-label="Main button"><label><input class="t-pr" type="radio" name="record-main" value="beat" data-p="record.main"><span>Beat this</span></label><label><input class="t-pr" type="radio" name="record-main" value="play" data-p="record.main"><span>Play this game</span></label></span></div><label class="t-tog"><input type="checkbox" class="t-sw" data-p="record.ranking">See the ranking button</label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="record.history">Registered date and rank history</label></div></div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Owner</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><label class="t-tog"><input type="checkbox" class="t-sw" data-p="record.views">How many times the link was opened</label><label class="t-tog"><input type="checkbox" class="t-sw" data-p="record.tpls">Pick from owned templates in the share tools</label></div></div>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 20px">
+          <div style="display: flex; align-items: baseline; gap: 12px; margin-bottom: -6px"><h2 class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Link preview</h2></div>
+          <div class="t-acard" style="gap: 14px"><div class="t-orow"><div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 700">Picture in link previews</span><span class="t-seg" role="radiogroup" aria-label="Picture in link previews"><label><input class="t-pr" type="radio" name="record-preview" value="card" data-p="record.preview"><span>Rank card</span></label><label><input class="t-pr" type="radio" name="record-preview" value="site" data-p="record.preview"><span>Site picture</span></label></span><span class="t-hint2">The rank card is made when the record is registered and when its look changes.</span></div></div></div>
+        </section>
+        </div>
         <div style="position: sticky; bottom: 0; z-index: 3; margin: 0 -8px; padding: 14px 8px; background: var(--page); border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px">
           <button type="button" class="t-btn t-btn-ink" data-hsave>Save</button>
           <button type="button" class="t-textbtn" data-hreset style="font-size: 13px">Back to the defaults</button>
@@ -149,6 +166,13 @@
         </div>
         </div>
       </div>
+    <div class="t-auth" data-spv hidden role="dialog" aria-modal="true" aria-labelledby="spv-h">
+      <div class="t-spv" style="box-sizing: border-box; background: var(--paper); border: 2px solid var(--ink); border-radius: 20px; box-shadow: 8px 8px 0 var(--ink); padding: 24px 28px; display: flex; flex-direction: column; gap: 18px">
+        <div style="display: flex; align-items: center; gap: 12px"><h2 id="spv-h" class="t-display" style="margin: 0; font-size: 24px; line-height: 1.1">Slide 1 preview</h2><span data-spv-info class="t-hint2"></span>
+          <button type="button" data-spv-close aria-label="Close" style="margin-left: auto; width: 32px; height: 32px; padding: 0; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start"><figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><div class="t-spv-pc" data-spv-pc></div><figcaption class="t-hint2">PC, 1200px wide</figcaption></figure><figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><div class="t-spv-ph" data-spv-ph></div><figcaption class="t-hint2">Phone, 390px wide</figcaption></figure></div>
+      </div>
+    </div>
     </main>
   </div>
 <div class="t-auth" hidden>
@@ -215,7 +239,7 @@
     <li data-alerts="on"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>We email you when someone beats your record.</span></li>
     <li data-alerts="off" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#17142b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Rank emails are off. You can turn them on in your account.</span></li>
   </ul>
-  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to my record</button>
+  <button type="button" class="t-btn t-btn-ink t-wide" data-auth-finish>Back to your record</button>
 </section>
 <section class="t-auth-box" hidden data-step="find" role="dialog" aria-modal="true" aria-labelledby="auth-h-find">
   <button type="button" class="t-x" data-auth-close aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -242,6 +266,6 @@
 </section>
 </div>
 </div>
-<script src="site.js?v=2d8e7c7a81"></script>
+<script src="site.js?v=fbef126de8"></script>
 </body>
 </html>
