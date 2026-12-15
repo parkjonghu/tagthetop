@@ -216,6 +216,8 @@ body{margin:0}
 .ttt .t-face-sm.t-has-photo{border-radius:6px}
 /* the menu button: a bigger avatar that covers the button's border at the top, the bottom and the left */
 .ttt .t-menu > summary .t-face-sm.t-has-photo{width:70px;height:70px;margin:-20px -6px -20px -35px;border-radius:0}
+/* the 70px avatar spills over the pill with negative margins; without this the pill sits on the face's baseline and the header grows by about 20px */
+.ttt .t-menu > summary.t-avatar{vertical-align:top}
 /* avatar picker (Account): a dialog on a PC, a bottom sheet on a phone */
 .ttt .t-av-box{width:560px}
 /* two rows show at a time; the arrows above and below (or a swipe) move a row at a time */

@@ -101,6 +101,8 @@ try {
   check('Save keeps the avatar and closes the picker', (await page.evaluate(() => fetch('/api/me').then((r) => r.json()))).member.avatar === 'owl' && await pick.isHidden());
   const menuFace = await page.evaluate(() => { const s = document.querySelector('summary.t-avatar'), f = s.querySelector('.t-face-sm'); const a = s.getBoundingClientRect(), b = f.getBoundingClientRect(); return { size: Math.round(b.width), out: b.top < a.top && b.bottom > a.bottom && b.left < a.left, line: getComputedStyle(s).borderTopWidth }; });
   check('menu button: a 70px avatar covers its border at the top, bottom and left; the line is 3px', menuFace.size === 70 && menuFace.out && menuFace.line === '3px', menuFace);
+  const headH = await page.evaluate(() => Math.round(document.querySelector('header').getBoundingClientRect().height));
+  check('the big menu avatar does not make the top bar taller (57px, as without it)', headH === 57, headH);
   check('the avatar fills the account tile and the header', /avatars\/owl\.svg/.test(await page.locator('[data-acct-avatar] [data-acct-photo]').evaluate((el) => el.style.backgroundImage)) && await page.locator('summary .t-face-sm').first().isVisible());
   check('the avatar picture is served', (await page.evaluate(() => fetch('/avatars/owl.svg').then((r) => r.status))) === 200);
   // On a phone the picker is a bottom sheet: 6 tiles of 52px a row, Shop avatars and Save side by side, no Cancel.
